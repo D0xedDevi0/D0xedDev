@@ -1,0 +1,6 @@
+[submodule "d0xeddev-hub"]
+	path = d0xeddev-hub
+	url = ./d0xeddev-hub
+[submodule "d0xeddev-site"]
+	path = d0xeddev-site
+	url = ./d0xeddev-site

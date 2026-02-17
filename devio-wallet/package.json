@@ -1,0 +1,13 @@
+{
+  "name": "devio-wallet",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Devio Agentic Wallet on Base",
+  "dependencies": {
+    "@coinbase/cdp-sdk": "^1.44.1",
+    "bip39": "^3.1.0",
+    "dotenv": "^17.3.1",
+    "ethers": "^6.16.0",
+    "viem": "^2.46.0"
+  }
+}

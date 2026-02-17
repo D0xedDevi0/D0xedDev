@@ -1,0 +1,12 @@
+{
+  "name": "devio-contracts",
+  "version": "1.0.0",
+  "description": "D0xedDev Smart Contracts for Base L2",
+  "type": "module",
+  "dependencies": {
+    "@nomicfoundation/hardhat-verify": "^3.0.10",
+    "@openzeppelin/contracts": "^5.1.0",
+    "dotenv": "^17.3.1",
+    "hardhat": "^3.1.8"
+  }
+}
