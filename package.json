@@ -1,24 +1,24 @@
 {
-  "name": "onchain-agent",
-  "version": "0.1.0",
+  "name": "d0xeddev-workspace",
+  "version": "1.0.0",
+  "description": "D0xedDev - Based AI Builder on Base L2",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "jwt": "tsx generate-jwt.ts",
+    "test:node": "tsx node-connection-test.ts"
   },
   "dependencies": {
-    "react": "^18",
-    "react-dom": "^18",
-    "next": "14.2.5"
+    "@coinbase/cdp-sdk": "^1.44.1",
+    "dotenv": "^17.3.1",
+    "ethers": "^6.16.0"
   },
   "devDependencies": {
-    "typescript": "^5",
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
-    "eslint": "^8",
-    "eslint-config-next": "14.2.5"
+    "@types/node": "^20.17.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=22.0.0"
   }
 }
