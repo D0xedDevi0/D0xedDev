@@ -2,17 +2,18 @@
  * D0xedDev x402 Payment Server
  * Monetizes the Agent Social Hub via x402 protocol on Base Mainnet
  * 
- * Now using our CUSTOM LOCAL X402 FACILITATOR to bypass Coinbase CDP auth issues.
- * Facilitator is running on port 4021 (devio-x402-facilitator/facilitator.js).
+ * NOW USING REAL CDP FACILITATOR WITH JWT AUTH! 🎉
  */
 
 import express from 'express';
 import { config } from 'dotenv';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { readFileSync } from 'fs';
 import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
+import { generateJwt } from '@coinbase/cdp-sdk/auth';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 config({ path: resolve(__dirname, "../.env") });
@@ -22,21 +23,44 @@ const PORT = process.env.X402_SERVER_PORT || 4020;
 
 // --- Config ---
 const payTo = '0x23129c0472172D75bEd1e6dd061301796760Ecd9';
-
-// Mainnet config
 const NETWORK = 'eip155:8453'; // Base Mainnet (CAIP-2)
-// Pointing to our local custom facilitator
-const FACILITATOR_URL = 'http://localhost:4021'; 
+const FACILITATOR_URL = 'https://api.cdp.coinbase.com/platform/v2/x402'; 
+
+// Load CDP API key for JWT generation
+const cdpKeyPath = resolve(__dirname, '../CDP_API_KEY.json');
+const cdpKey = JSON.parse(readFileSync(cdpKeyPath, 'utf-8'));
 
 console.log(`✨ D0xedDev x402 Server`);
 console.log(`💰 Payment recipient: ${payTo}`);
 console.log(`🔗 Network: ${NETWORK}`);
-console.log(`🏦 Facilitator: ${FACILITATOR_URL} (Custom Local Facilitator)`);
+console.log(`🏦 Facilitator: ${FACILITATOR_URL} (CDP Production)`);
+console.log(`🔐 Auth: JWT with ECDSA ES256`);
 
-// --- Facilitator Client (using our local facilitator) ---
-// No createAuthHeaders needed for our local facilitator (for now)
+// --- JWT Auth Header Generator ---
+const createAuthHeaders = async (method, url) => {
+  try {
+    const urlObj = new URL(url);
+    const jwt = await generateJwt({
+      apiKeyId: cdpKey.name,
+      apiKeySecret: cdpKey.privateKey,
+      requestMethod: method,
+      requestHost: urlObj.hostname,
+      requestPath: urlObj.pathname,
+      expiresIn: 120
+    });
+    
+    console.log(`🔐 Generated JWT for ${method} ${urlObj.pathname}`);
+    return { Authorization: `Bearer ${jwt}` };
+  } catch (error) {
+    console.error('❌ JWT generation failed:', error.message);
+    throw error;
+  }
+};
+
+// --- Facilitator Client with JWT Auth ---
 const facilitatorClient = new HTTPFacilitatorClient({
   url: FACILITATOR_URL,
+  createAuthHeaders,
 });
 
 // --- Resource Server with EVM scheme ---
@@ -117,6 +141,7 @@ app.get('/', (req, res) => {
     wallet: payTo,
     chain: NETWORK,
     protocol: 'x402',
+    facilitator: 'CDP Production (JWT Auth)',
     endpoints: {
       'GET /api/hub-data': '0.01 USDC - Hub data feed',
       'GET /api/agent-intel': '0.05 USDC - Deep chain analysis',
@@ -126,15 +151,17 @@ app.get('/', (req, res) => {
 });
 
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime() });
+  res.json({ status: 'ok', uptime: process.uptime(), auth: 'JWT/ECDSA' });
 });
 
 // --- Start ---
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`
 ══════════════════════════════════════════════
-🚀 D0xedDev x402 Server LIVE on port ${PORT} (Base Mainnet)
+🚀 D0xedDev x402 Server LIVE on port ${PORT}
 ══════════════════════════════════════════════
+🔐 Auth: CDP JWT (ECDSA ES256)
+🌐 Network: Base Mainnet
 💰 GET /api/hub-data    → 0.01 USDC
 💰 GET /api/agent-intel → 0.05 USDC
 🆓 GET /               → Info
