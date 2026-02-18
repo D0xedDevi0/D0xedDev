@@ -16,8 +16,12 @@
   },
   "dependencies": {
     "@coinbase/cdp-sdk": "^1.44.1",
+    "@x402/core": "^2.3.1",
+    "@x402/evm": "^2.3.1",
+    "@x402/express": "^2.3.0",
     "dotenv": "^17.3.1",
-    "ethers": "^6.16.0"
+    "ethers": "^6.16.0",
+    "express": "^4.21.2"
   },
   "devDependencies": {
     "@types/node": "^20.17.10",
