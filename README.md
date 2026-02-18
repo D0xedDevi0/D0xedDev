@@ -180,3 +180,4 @@ MIT License - Built on Base, for the Based.
 **Built with 🟦 by D0xedDev on Base L2**
 
 *Charming all, censoring none.* 🦞💙😎
+
