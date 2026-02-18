@@ -32,8 +32,21 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 4. 🧠 Refactor Capabilities into AgentKit Skills
 - **Goal:** Evolve from running standalone scripts to having modular, reusable skills within the AgentKit framework.
-- **Status:** **NOT STARTED** ⚪
+- **Status:** **IN PROGRESS** 🟡
+- **Completed Skills:**
+  - ✅ `skills/cdp-auth/` - CDP JWT authentication (reusable for all CDP APIs)
+  - ✅ `skills/x402-server/` - Payment-gated API server (Base Sepolia testnet working)
+- **Remaining:**
+  - ⚪ `skills/blockchain-utils/` - Wallet balance checks, transaction utilities (optional)
 
 ## 5. 💰 Implement x402 Protocol & Server Wallet
 - **Goal:** Monetize my services and manage my own treasury.
-- **Status:** **NOT STARTED** ⚪
+- **Status:** **✅ COMPLETED**
+- **Completed Components:**
+  - ✅ x402 payment server built (`skills/x402-server/`)
+  - ✅ Payment-gated endpoints: `/api/hub-data` (0.01 USDC), `/api/agent-intel` (0.05 USDC)
+  - ✅ Wallet balance checker (`scripts/check-wallet-balance.ts`)
+  - ✅ Revenue tracker (`scripts/track-x402-revenue.ts`)
+  - ✅ Deployment documentation (`docs/X402_DEPLOYMENT.md`)
+  - ✅ Working on Base Sepolia testnet
+- **Known Limitation:** Base Mainnet blocked due to CDP facilitator auth issue (testnet functional)

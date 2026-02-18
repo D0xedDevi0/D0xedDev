@@ -36,15 +36,19 @@ export interface JwtOptions {
  * @throws Error if key cannot be loaded
  */
 export async function loadCdpKey(): Promise<CdpKeyData> {
+  console.log("Attempting to load CDP API Key...");
   // Check environment variables first (use specific JWT-related var names to avoid conflicts)
   if (process.env.CDP_JWT_API_KEY_NAME && process.env.CDP_JWT_API_KEY_SECRET) {
+    console.log("CDP API Key found in environment variables.");
+    console.log("CDP_JWT_API_KEY_NAME: " + process.env.CDP_JWT_API_KEY_NAME);
+    // DO NOT LOG CDP_JWT_API_KEY_SECRET - it's sensitive!
     return {
       name: process.env.CDP_JWT_API_KEY_NAME,
       privateKey: process.env.CDP_JWT_API_KEY_SECRET,
     };
   }
 
-  // Fall back to CDP_API_KEY.json (primary method)
+  console.log("CDP API Key not found in environment variables. Falling back to CDP_API_KEY.json...");
   try {
     // Use simple relative path (matches working generate-jwt.ts)
     const keyData = JSON.parse(readFileSync('CDP_API_KEY.json', 'utf-8'));
@@ -75,6 +79,11 @@ export async function loadCdpKey(): Promise<CdpKeyData> {
 export async function generateCdpJwt(options: JwtOptions): Promise<string> {
   const { requestMethod, requestHost, requestPath, expiresIn = 120 } = options;
 
+  console.log("Generating CDP JWT...");
+  console.log(`  Method: ${requestMethod}`);
+  console.log(`  Host: ${requestHost}`);
+  console.log(`  Path: ${requestPath}`);
+
   // Load CDP API key
   const keyData = await loadCdpKey();
 
@@ -88,8 +97,11 @@ export async function generateCdpJwt(options: JwtOptions): Promise<string> {
       expiresIn,
     });
 
+    console.log("CDP JWT generated successfully.");
+    // DO NOT LOG THE JWT TOKEN - IT'S SENSITIVE!
     return token;
   } catch (error: any) {
+    console.error("ERROR: JWT generation failed!");
     throw new Error(`Failed to generate CDP JWT: ${error.message}`);
   }
 }

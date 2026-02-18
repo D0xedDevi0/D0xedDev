@@ -59,12 +59,17 @@ export function createX402Server(config: ServerConfig = {}): express.Application
     console.log(`🔓 Auth: None (public facilitator)`);
   }
 
+  console.log(`DEBUG: Instantiating HTTPFacilitatorClient with URL: ${FACILITATOR_URL}`);
   // Facilitator client (with or without JWT auth)
   const facilitatorClient = networkConfig.requiresAuth
     ? new HTTPFacilitatorClient({
         url: FACILITATOR_URL,
         createAuthHeaders: async (method: string, url: string) => {
-          return await createCdpAuthHeaders(method, url);
+          // Ensure method and url are valid before passing to createCdpAuthHeaders
+          const safeMethod = method || 'GET'; // Default to GET if undefined
+          const safeUrl = url || FACILITATOR_URL; // Default to facilitator URL if undefined
+          console.log(`DEBUG: Calling createCdpAuthHeaders with safeMethod: ${safeMethod}, safeUrl: ${safeUrl}`);
+          return await createCdpAuthHeaders(safeMethod, safeUrl);
         },
       })
     : new HTTPFacilitatorClient({
