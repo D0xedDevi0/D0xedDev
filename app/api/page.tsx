@@ -42,6 +42,12 @@ const ENDPOINTS = [
     ],
   },
   {
+    group: 'Revenue',
+    routes: [
+      { method: 'GET', path: '/api/revenue', auth: 'Free', desc: 'Wallet balance + recent USDC x402 payment history from Base Mainnet' },
+    ],
+  },
+  {
     group: 'System',
     routes: [
       { method: 'GET', path: '/', auth: 'Free', desc: 'Server info and endpoint list (JSON)' },
@@ -86,6 +92,9 @@ export default function ApiDocsPage() {
               </Link>
               <Link href="/intel" className="text-gray-300 hover:text-base-blue transition">
                 Intel
+              </Link>
+              <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
+                Revenue
               </Link>
               <Link href="/api" className="text-base-blue font-semibold">
                 API

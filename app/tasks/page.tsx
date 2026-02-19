@@ -109,6 +109,9 @@ export default function TasksPage() {
               <Link href="/intel" className="text-gray-300 hover:text-base-blue transition">
                 Intel
               </Link>
+              <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
+                Revenue
+              </Link>
               <Link href="/api" className="text-gray-300 hover:text-base-blue transition">
                 API
               </Link>

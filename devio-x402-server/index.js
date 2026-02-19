@@ -12,7 +12,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync, readFileSync } from 'fs';
 import { readFile } from 'fs/promises';
-import { verifyMessage } from 'ethers';
+import { verifyMessage, JsonRpcProvider, Contract, formatEther, formatUnits, id as ethersId, zeroPadValue } from 'ethers';
 import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
@@ -113,6 +113,24 @@ const server = new x402ResourceServer(facilitatorClient)
 
 // --- Simple in-memory rate limiter (for trading endpoints with file I/O) ---
 const rateLimitWindows = new Map();
+
+// --- Simple revenue data cache (avoids hammering Alchemy on each request) ---
+let revenueCache = null;
+let revenueCacheTs = 0;
+const REVENUE_CACHE_TTL = 60_000; // 1 minute
+
+// USDC contract on Base Mainnet
+const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
+const USDC_ABI = ['function balanceOf(address) view returns (uint256)'];
+
+// Map payment amount → endpoint label (best-guess from amount)
+function guessEndpoint(amount) {
+  if (amount === 0.05) return '/api/agent-intel';
+  if (amount === 0.02) return '/api/trading/positions or /api/tasks';
+  if (amount === 0.01) return '/api/hub-data, /api/agents/:id, /api/tasks/:id, or /api/scam-score';
+  return 'unknown';
+}
+
 function checkRateLimit(ip, maxRequests = 20, windowMs = 60000) {
   const now = Date.now();
   const cutoff = now - windowMs;
@@ -178,6 +196,92 @@ app.get('/api/tasks/count', async (req, res) => {
   } catch (err) {
     console.error('GET /api/tasks/count error:', err.message);
     res.status(500).json({ status: 'error', message: 'Failed to fetch task counts.' });
+  }
+});
+
+// --- Free: x402 revenue dashboard endpoint (registered before payment middleware) ---
+app.get('/api/revenue', async (req, res) => {
+  if (!checkRateLimit(req.ip, 10, 60000)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+
+  const alchemyKey = process.env.ALCHEMY_API_KEY;
+  if (!alchemyKey) {
+    return res.status(503).json({
+      status: 'error',
+      message: 'ALCHEMY_API_KEY not configured. Set it in .env to enable revenue tracking.',
+    });
+  }
+
+  // Return cached data if fresh
+  if (revenueCache && Date.now() - revenueCacheTs < REVENUE_CACHE_TTL) {
+    return res.json(revenueCache);
+  }
+
+  try {
+    const provider = new JsonRpcProvider(
+      `https://base-mainnet.g.alchemy.com/v2/${alchemyKey}`
+    );
+
+    // Fetch wallet balances and current block in parallel
+    const usdcContract = new Contract(USDC_ADDRESS, USDC_ABI, provider);
+    const [ethBalanceWei, usdcBalanceRaw, currentBlock] = await Promise.all([
+      provider.getBalance(payTo),
+      usdcContract.balanceOf(payTo),
+      provider.getBlockNumber(),
+    ]);
+
+    // Scan last 10 000 blocks (~5.5 h on Base at 2 s/block) for USDC transfers to our wallet
+    const WINDOW_BLOCKS = 10_000;
+    const fromBlock = currentBlock - WINDOW_BLOCKS;
+    const transferTopic = ethersId('Transfer(address,address,uint256)');
+    const addressTopic = zeroPadValue(payTo.toLowerCase(), 32);
+
+    const logs = await provider.getLogs({
+      address: USDC_ADDRESS,
+      topics: [transferTopic, null, addressTopic],
+      fromBlock,
+      toBlock: currentBlock,
+    });
+
+    const recentTransfers = logs.map((log) => {
+      const amount = parseFloat(formatUnits(log.data, 6));
+      return {
+        amount,
+        endpoint: guessEndpoint(amount),
+        blockNumber: log.blockNumber,
+        txHash: log.transactionHash,
+      };
+    });
+
+    const totalRevenue = recentTransfers.reduce((sum, t) => sum + t.amount, 0);
+
+    const result = {
+      status: 'success',
+      data: {
+        timestamp: new Date().toISOString(),
+        wallet: payTo,
+        network: networkConfig.name,
+        balance: {
+          eth: formatEther(ethBalanceWei),
+          usdc: formatUnits(usdcBalanceRaw, 6),
+        },
+        revenue: {
+          windowBlocks: WINDOW_BLOCKS,
+          windowHours: Math.round((WINDOW_BLOCKS * 2) / 3600 * 10) / 10,
+          total: Math.round(totalRevenue * 1_000_000) / 1_000_000,
+          transferCount: recentTransfers.length,
+        },
+        recentTransfers: recentTransfers.slice(-20).reverse(),
+      },
+    };
+
+    revenueCache = result;
+    revenueCacheTs = Date.now();
+    res.json(result);
+  } catch (err) {
+    console.error('GET /api/revenue error:', err.message);
+    res.status(503).json({ status: 'error', message: 'Failed to fetch revenue data from blockchain.' });
   }
 });
 
@@ -741,6 +845,7 @@ app.get('/', (req, res) => {
       'PATCH /api/agents/:id': 'Free - Update agent',
       'POST /api/tasks': 'Free - Submit a new collaboration task',
       'GET /api/tasks/count': 'Free - Task counts by status',
+      'GET /api/revenue': 'Free - Revenue dashboard (balance + recent USDC transfers)',
       'GET /api/tasks': '0.02 USDC - List all tasks (paginated)',
       'GET /api/tasks/:id': '0.01 USDC - Task detail & handoff chain',
       'PATCH /api/tasks/:id/handoff': 'Free - Agent handoff update',
@@ -780,6 +885,7 @@ ${authLine}
 🆓 PATCH /api/agents/:id         → Update agent
 🆓 POST /api/tasks               → Submit task (auto-routes)
 🆓 GET /api/tasks/count          → Task counts by status
+🆓 GET /api/revenue              → Revenue dashboard
 🆓 PATCH /api/tasks/:id/handoff  → Agent handoff (signed)
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
