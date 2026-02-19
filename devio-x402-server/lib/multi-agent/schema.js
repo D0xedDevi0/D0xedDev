@@ -42,18 +42,32 @@ export function createHandoffEntry({ fromAgent, toAgent = null, type, payload = 
 /**
  * Validate a handoff request body from the API.
  *
+ * Every handoff must include a wallet signature so only the assigned agent
+ * can update its own task. The agent signs the canonical message:
+ *
+ *   `devio:handoff:<taskId>:<timestampSec>`
+ *
+ * The server recovers the signer address via ethers.verifyMessage and
+ * compares it to the assigned agent's registered wallet.
+ *
  * @param {object} body - Parsed request body
  * @returns {{ valid: boolean, errors: string[] }}
  */
 export function validateHandoffRequest(body) {
   const errors = [];
-  const { type, agent_id, payload } = body ?? {};
+  const { type, agent_id, payload, signature, timestamp } = body ?? {};
 
   if (!type || !VALID_HANDOFF_TYPES.includes(type)) {
     errors.push(`"type" is required and must be one of: ${VALID_HANDOFF_TYPES.join(', ')}`);
   }
   if (!agent_id || typeof agent_id !== 'string' || agent_id.trim() === '') {
     errors.push('"agent_id" is required (the agent making this update).');
+  }
+  if (!signature || typeof signature !== 'string' || !signature.startsWith('0x')) {
+    errors.push('"signature" is required and must be a 0x-prefixed ECDSA hex signature.');
+  }
+  if (timestamp == null || typeof timestamp !== 'number' || !Number.isInteger(timestamp)) {
+    errors.push('"timestamp" is required and must be a Unix timestamp in seconds (integer).');
   }
   if (type === 'complete' && (!payload || payload.result === undefined)) {
     errors.push('"payload.result" is required when type is "complete".');

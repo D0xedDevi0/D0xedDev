@@ -49,11 +49,15 @@ This document summarises every completed phase, current blockers, and the priori
 - **Task routing** (`lib/multi-agent/router.js`) — maps `capability_required` to the best available active agent (load-balanced by open task count)
 - **Handoff protocol** (`lib/multi-agent/schema.js`) — typed message schema with validation; types: `assign`, `progress`, `handoff`, `complete`, `fail`
 - **State store** (`lib/multi-agent/state-store.js`) — Prisma-backed task CRUD with append-only `handoff_chain` audit log
+- **Webhook notifications** (`lib/multi-agent/webhook.js`) — fire-and-forget POST to agent's `endpoint_url` on task assignment and handoff
+- **Wallet-signature auth** on `PATCH /api/tasks/:id/handoff` — assigned agent must sign `devio:handoff:<taskId>:<timestamp>` with their wallet key; server verifies via `ethers.verifyMessage`
 - **Task API endpoints:**
-  - `POST /api/tasks` — free; auto-routes to capable agent
-  - `GET /api/tasks` — x402-gated (0.02 USDC); list with filters
+  - `POST /api/tasks` — free; auto-routes to capable agent + notifies via webhook
+  - `GET /api/tasks/count` — free; task counts by status (dashboard-friendly)
+  - `GET /api/tasks` — x402-gated (0.02 USDC); paginated list with filters
   - `GET /api/tasks/:id` — x402-gated (0.01 USDC); full detail + handoff chain
-  - `PATCH /api/tasks/:id/handoff` — free; agent progress/complete/fail/handoff
+  - `PATCH /api/tasks/:id/handoff` — free; agent progress/complete/fail/handoff (signed)
+- **`/tasks` UI page** — real-time task board with status counts + task submission form
 - **GitHub Actions CI** — frontend lint, server syntax check, multi-agent schema unit tests, ML server syntax check
 - Full guide: `docs/MULTI_AGENT.md`
 
@@ -73,10 +77,8 @@ This document summarises every completed phase, current blockers, and the priori
 | Priority | Item | Notes |
 |---|---|---|
 | 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks production revenue |
-| 🔴 High | Add wallet-signature auth to `PATCH /api/tasks/:id/handoff` | Security: only assigned agent should update its task |
 | 🟡 Medium | Phase 2 — Trading Engine | DEX swaps, price feeds, PnL tracking |
-| 🟡 Medium | Webhook/push notifications for task assignments | Agents need to know when they get a new task |
-| 🟡 Medium | `/tasks` UI page — real-time task board | Show open/in-progress/completed tasks |
+| 🟡 Medium | Wire `/tasks` page to live x402 data via wallet-connected payments | Needs wallet SDK integration |
 | 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟢 Low | Nginx rate limiting on free endpoints | Security hardening |
 | 🟢 Low | Sentry / PM2 Plus monitoring | Ops visibility |
@@ -95,8 +97,12 @@ This document summarises every completed phase, current blockers, and the priori
 | `devio-x402-server/prisma/schema.prisma` | Agent Registry + Task schema |
 | `devio-x402-server/lib/prisma.js` | Prisma client singleton |
 | `devio-x402-server/lib/multi-agent/router.js` | Capability → agent routing |
-| `devio-x402-server/lib/multi-agent/schema.js` | Handoff message validation |
+| `devio-x402-server/lib/multi-agent/schema.js` | Handoff message validation (incl. sig/timestamp) |
 | `devio-x402-server/lib/multi-agent/state-store.js` | Task CRUD helpers |
+| `devio-x402-server/lib/multi-agent/webhook.js` | Webhook notifications to agents |
+| `app/tasks/page.tsx` | Task board UI (/tasks) |
+| `app/api/tasks/route.ts` | Next.js proxy — POST /api/tasks |
+| `app/api/tasks/count/route.ts` | Next.js proxy — GET /api/tasks/count |
 | `ml/server.py` | Flask ML model inference server |
 | `ml/pipelines/` | ML training pipeline |
 | `ml/inference/` | Inference CLI |
@@ -115,9 +121,11 @@ This document summarises every completed phase, current blockers, and the priori
 | URL | Purpose |
 |---|---|
 | https://d0xeddev.com | Frontend (Next.js on Vercel) |
+| https://d0xeddev.com/tasks | Task board UI |
 | https://api.d0xeddev.com | API server (Express on VPS) |
 | https://api.d0xeddev.com/health | Health check |
 | https://api.d0xeddev.com/api/agents | Agent Registry (public) |
+| https://api.d0xeddev.com/api/tasks/count | Task counts by status (free) |
 | https://api.d0xeddev.com/api/tasks | Task list (x402 — 0.02 USDC) |
 
 ---

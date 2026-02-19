@@ -63,7 +63,16 @@ jobs:
           if (!src.includes('/api/tasks')) {
             process.exit(1);
           }
+          if (!src.includes('/api/tasks/count')) {
+            process.exit(1);
+          }
           if (!src.includes('/api/scam-score')) {
+            process.exit(1);
+          }
+          if (!src.includes('verifyMessage')) {
+            process.exit(1);
+          }
+          if (!src.includes('notifyAgent')) {
             process.exit(1);
           }
           console.log('✅ index.js contains expected route patterns.');
@@ -110,13 +119,27 @@ jobs:
           const r1 = validateHandoffRequest({ type: 'progress' });
           if (r1.valid) throw new Error('should be invalid');
 
+          // validateHandoffRequest — missing signature
+          const r2sig = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', timestamp: 1708372800 });
+          if (r2sig.valid) throw new Error('should be invalid — missing signature');
+          if (!r2sig.errors.some(e => e.includes('signature'))) throw new Error('error should mention signature');
+
+          // validateHandoffRequest — missing timestamp
+          const r2ts = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', signature: '0xdeadbeef' });
+          if (r2ts.valid) throw new Error('should be invalid — missing timestamp');
+          if (!r2ts.errors.some(e => e.includes('timestamp'))) throw new Error('error should mention timestamp');
+
           // validateHandoffRequest — complete missing result
-          const r2 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', payload: {} });
-          if (r2.valid) throw new Error('should be invalid — missing result');
+          const r3 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800, payload: {} });
+          if (r3.valid) throw new Error('should be invalid — missing result');
 
           // validateHandoffRequest — valid complete
-          const r3 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', payload: { result: { ok: true } } });
-          if (!r3.valid) throw new Error('should be valid: ' + JSON.stringify(r3.errors));
+          const r4 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800, payload: { result: { ok: true } } });
+          if (!r4.valid) throw new Error('should be valid: ' + JSON.stringify(r4.errors));
+
+          // validateHandoffRequest — valid progress
+          const r5 = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800 });
+          if (!r5.valid) throw new Error('should be valid: ' + JSON.stringify(r5.errors));
 
           // getNextStatus
           if (getNextStatus('complete') !== 'completed') throw new Error('getNextStatus mismatch');
