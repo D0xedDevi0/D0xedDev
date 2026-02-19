@@ -24,6 +24,21 @@ This document summarises every completed phase, current blockers, and the priori
 - Utility scripts: `check-wallet-balance.ts`, `track-x402-revenue.ts`
 - Deployment docs: `docs/DEPLOYMENT.md`, `docs/X402_DEPLOYMENT.md`
 
+### Phase 2 — Trading Engine (completed ✅)
+- **Token scanner** (`skills/trading-engine/scripts/token-scanner.ts`) — watches Aerodrome Factory `PoolCreated` events for WETH/USDC pools on Base Mainnet
+- **Trade executor** (`skills/trading-engine/scripts/trade-executor.ts`) — `buyToken()` / `sellToken()` via Aerodrome Router with configurable slippage
+- **Position manager** (`skills/trading-engine/scripts/position-manager.ts`) — tracks open/closed positions, P&L, take-profit / stop-loss / max-hold exits; appends to Phase 3 training data
+- **Risk guard** (`skills/trading-engine/scripts/risk-guard.ts`) — pre-trade checks: balance, max open positions, daily loss limit, safety score threshold
+- **Orchestrator** (`skills/trading-engine/scripts/trading-engine.ts`) — wires scanner → risk guard → executor → position monitor loop (60 s)
+- **Dry-run mode** — default safe mode; logs signals without executing transactions
+- **x402 API endpoints:**
+  - `GET /api/trading/stats` — free; open position count + cumulative stats
+  - `GET /api/trading/positions` — 0.02 USDC; full open/closed positions + P&L
+  - `GET /api/trading/signals` — 0.01 USDC; last 10 scanner signals
+- **`/trading` UI page** — live stats (free) + locked position/signal sections with x402 CTAs
+- **GitHub Actions CI** — trading engine script check (exports, data files, server routes)
+- Full guide: `skills/trading-engine/SKILL.md`
+
 ### Phase 3 — ML Scam Prediction Model
 - Python ML workspace at `ml/`
 - Full baseline pipeline: data loading → feature engineering → model training
@@ -77,8 +92,8 @@ This document summarises every completed phase, current blockers, and the priori
 | Priority | Item | Notes |
 |---|---|---|
 | 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks production revenue |
-| 🟡 Medium | Phase 2 — Trading Engine | DEX swaps, price feeds, PnL tracking |
 | 🟡 Medium | Wire `/tasks` page to live x402 data via wallet-connected payments | Needs wallet SDK integration |
+| 🟡 Medium | Wire `/trading` page to live x402 positions/signals via wallet-connected payments | Needs wallet SDK integration |
 | 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟢 Low | Nginx rate limiting on free endpoints | Security hardening |
 | 🟢 Low | Sentry / PM2 Plus monitoring | Ops visibility |
@@ -93,6 +108,15 @@ This document summarises every completed phase, current blockers, and the priori
 
 | File | Purpose |
 |---|---|
+| `skills/trading-engine/scripts/token-scanner.ts` | Aerodrome pool scanner |
+| `skills/trading-engine/scripts/trade-executor.ts` | Buy/sell via Aerodrome Router |
+| `skills/trading-engine/scripts/position-manager.ts` | Open/close positions + P&L |
+| `skills/trading-engine/scripts/risk-guard.ts` | Pre-trade portfolio risk checks |
+| `skills/trading-engine/scripts/trading-engine.ts` | Orchestrator |
+| `skills/trading-engine/data/positions.json` | Open/closed positions store |
+| `skills/trading-engine/data/signals-log.json` | Last 100 scanner signals |
+| `app/trading/page.tsx` | Trading dashboard UI (/trading) |
+| `app/api/trading/stats/route.ts` | Next.js proxy — GET /api/trading/stats |
 | `devio-x402-server/index.js` | API server entrypoint |
 | `devio-x402-server/prisma/schema.prisma` | Agent Registry + Task schema |
 | `devio-x402-server/lib/prisma.js` | Prisma client singleton |
@@ -121,16 +145,18 @@ This document summarises every completed phase, current blockers, and the priori
 | URL | Purpose |
 |---|---|
 | https://d0xeddev.com | Frontend (Next.js on Vercel) |
+| https://d0xeddev.com/trading | Trading engine dashboard |
 | https://d0xeddev.com/tasks | Task board UI |
 | https://api.d0xeddev.com | API server (Express on VPS) |
 | https://api.d0xeddev.com/health | Health check |
 | https://api.d0xeddev.com/api/agents | Agent Registry (public) |
+| https://api.d0xeddev.com/api/trading/stats | Trading stats (free) |
 | https://api.d0xeddev.com/api/tasks/count | Task counts by status (free) |
 | https://api.d0xeddev.com/api/tasks | Task list (x402 — 0.02 USDC) |
 
 ---
 
-## 🛠 Deploy the Collaboration Layer
+## 🛠 Deploy the Collaboration Layer + Trading Engine
 
 After pulling this update on your VPS:
 
@@ -147,9 +173,13 @@ cd ..
 python -m ml.pipelines.train   # first time only
 pm2 start "python -m ml.server" --name ml-server
 
-# 4. Verify
+# 4. (Optional) Start the trading engine in dry-run mode
+pm2 start "npx tsx skills/trading-engine/scripts/start-engine.ts" --name trading-engine
+
+# 5. Verify
 curl https://api.d0xeddev.com/health
 curl https://api.d0xeddev.com/api/agents
+curl https://api.d0xeddev.com/api/trading/stats
 ```
 
 ---

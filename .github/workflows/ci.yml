@@ -75,6 +75,12 @@ jobs:
           if (!src.includes('notifyAgent')) {
             process.exit(1);
           }
+          if (!src.includes('/api/trading/stats')) {
+            process.exit(1);
+          }
+          if (!src.includes('/api/trading/positions')) {
+            process.exit(1);
+          }
           console.log('✅ index.js contains expected route patterns.');
         "
 
@@ -147,6 +153,65 @@ jobs:
           if (getNextStatus('handoff') !== 'assigned') throw new Error('getNextStatus mismatch');
 
           console.log('✅ All multi-agent schema tests passed.');
+        "
+
+  # ─── Trading engine script check ───────────────────────────────────────────
+  trading-engine:
+    name: Trading Engine (script check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify trading engine script files exist and contain expected exports
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          const scripts = [
+            'skills/trading-engine/scripts/token-scanner.ts',
+            'skills/trading-engine/scripts/trade-executor.ts',
+            'skills/trading-engine/scripts/position-manager.ts',
+            'skills/trading-engine/scripts/risk-guard.ts',
+            'skills/trading-engine/scripts/trading-engine.ts',
+            'skills/trading-engine/scripts/start-engine.ts',
+          ];
+
+          for (const path of scripts) {
+            readFileSync(path, 'utf-8'); // throws if missing
+          }
+
+          const scanner = readFileSync('skills/trading-engine/scripts/token-scanner.ts', 'utf-8');
+          if (!scanner.includes('startScanner')) throw new Error('startScanner not found in token-scanner.ts');
+          if (!scanner.includes('TradeSignal')) throw new Error('TradeSignal not found in token-scanner.ts');
+
+          const executor = readFileSync('skills/trading-engine/scripts/trade-executor.ts', 'utf-8');
+          if (!executor.includes('buyToken')) throw new Error('buyToken not found in trade-executor.ts');
+          if (!executor.includes('sellToken')) throw new Error('sellToken not found in trade-executor.ts');
+          if (!executor.includes('getTokenPrice')) throw new Error('getTokenPrice not found in trade-executor.ts');
+
+          const posMgr = readFileSync('skills/trading-engine/scripts/position-manager.ts', 'utf-8');
+          if (!posMgr.includes('openPosition')) throw new Error('openPosition not found in position-manager.ts');
+          if (!posMgr.includes('closePosition')) throw new Error('closePosition not found in position-manager.ts');
+          if (!posMgr.includes('checkExitConditions')) throw new Error('checkExitConditions not found in position-manager.ts');
+
+          const riskGuard = readFileSync('skills/trading-engine/scripts/risk-guard.ts', 'utf-8');
+          if (!riskGuard.includes('validateTradeRisk')) throw new Error('validateTradeRisk not found in risk-guard.ts');
+
+          // Verify data files exist and are valid JSON
+          const positions = JSON.parse(readFileSync('skills/trading-engine/data/positions.json', 'utf-8'));
+          if (!Array.isArray(positions.openPositions)) throw new Error('positions.json missing openPositions array');
+          if (!Array.isArray(positions.closedPositions)) throw new Error('positions.json missing closedPositions array');
+          if (typeof positions.stats !== 'object') throw new Error('positions.json missing stats object');
+
+          const signals = JSON.parse(readFileSync('skills/trading-engine/data/signals-log.json', 'utf-8'));
+          if (!Array.isArray(signals.signals)) throw new Error('signals-log.json missing signals array');
+
+          // Verify free stats endpoint is registered in the server
+          const server = readFileSync('devio-x402-server/index.js', 'utf-8');
+          if (!server.includes('/api/trading/stats')) throw new Error('/api/trading/stats not found in index.js');
+          if (!server.includes('/api/trading/positions')) throw new Error('/api/trading/positions not found in index.js');
+          if (!server.includes('/api/trading/signals')) throw new Error('/api/trading/signals not found in index.js');
+
+          console.log('✅ All trading engine checks passed.');
         "
 
   # ─── ML model server syntax check ───────────────────────────────────────────

@@ -318,9 +318,9 @@ Full guides:
 |---|---|---|
 | **Phase 0** | Version Control & Dev Setup | ✅ Completed |
 | **Phase 1** | Core App + x402 Payment Server | ✅ Completed |
-| **Phase 2** | Trading Engine Integration | 🚧 Planned |
+| **Phase 2** | Trading Engine Integration | ✅ Completed |
 | **Phase 3** | ML Scam Prediction Model | ✅ Completed |
-| **Phase 4** | Agent Registry + Multi-Agent Collaboration | ✅ Registry merged · 🚧 Collaboration in progress |
+| **Phase 4** | Agent Registry + Multi-Agent Collaboration | ✅ Completed |
 
 ### Phase Details
 
@@ -336,12 +336,17 @@ Full guides:
 </details>
 
 <details>
-<summary><strong>🚧 Phase 2 — Trading Engine</strong></summary>
+<summary><strong>✅ Phase 2 — Trading Engine</strong></summary>
 
-- Planned: on-chain trade execution via AgentKit
-- Token swap capabilities on Base DEXes
-- Price feed integration and signal-based routing
-- Portfolio tracking and PnL reporting endpoint
+- Token scanner watches Aerodrome Finance for new WETH/USDC pools on Base Mainnet
+- Scam detector filters pools before any trade signal is issued
+- Risk guard validates portfolio-level checks (balance, max positions, daily loss limit)
+- Trade executor buys/sells via Aerodrome Router with configurable slippage
+- Position manager tracks open positions with take-profit / stop-loss / max-hold exits
+- Dry-run mode (default) — safe paper-trading without live transactions
+- x402 endpoints: `GET /api/trading/positions` (0.02 USDC), `GET /api/trading/signals` (0.01 USDC)
+- Free stats endpoint: `GET /api/trading/stats`
+- `/trading` dashboard page with live stats and locked premium data sections
 
 </details>
 
@@ -382,11 +387,22 @@ D0XEDDEV/
 ├── app/                         # Next.js app (frontend)
 │   ├── layout.tsx
 │   ├── page.tsx                 # Landing page
-│   └── globals.css
+│   ├── globals.css
+│   ├── trading/page.tsx         # Trading dashboard (/trading)
+│   ├── tasks/page.tsx           # Task board (/tasks)
+│   └── api/
+│       ├── trading/stats/       # Next.js proxy — GET /api/trading/stats
+│       └── tasks/               # Next.js proxies — POST/GET /api/tasks
 ├── devio-x402-server/           # Express API server + Agent Registry
 │   ├── index.js                 # Server entrypoint
 │   ├── prisma/                  # Prisma schema + migrations
-│   └── lib/prisma.js            # Prisma client singleton
+│   └── lib/
+│       ├── prisma.js            # Prisma client singleton
+│       └── multi-agent/         # Task routing, schema, state store, webhooks
+├── skills/
+│   └── trading-engine/          # Phase 2 — Trading engine
+│       ├── scripts/             # Scanner, executor, position mgr, risk guard
+│       └── data/                # positions.json, signals-log.json
 ├── ml/                          # ML scam prediction pipeline (Python)
 │   ├── pipelines/
 │   ├── inference/
@@ -403,6 +419,7 @@ D0XEDDEV/
 │   ├── DEPLOYMENT.md
 │   ├── X402_DEPLOYMENT.md
 │   ├── REGISTRY.md
+│   ├── MULTI_AGENT.md
 │   └── HANDOFF.md               # Phase summary & next steps
 ├── contracts/                   # Solidity contracts (future)
 ├── .env.example                 # Environment variable template
@@ -466,21 +483,21 @@ MIT License — Built on Base, for the Based.
 
 - ✅ **Phase 0** — Git + dev environment setup
 - ✅ **Phase 1** — Next.js frontend on Vercel + x402 Express API on VPS
+- ✅ **Phase 2** — Trading Engine (Aerodrome scanner, executor, position manager, risk guard, `/trading` dashboard)
 - ✅ **Phase 3** — ML scam prediction pipeline (`ml/`)
 - ✅ **Phase 4 Registry** — Postgres-backed Agent Registry merged and deployed
+- ✅ **Phase 4 Collaboration** — Multi-agent task routing and handoff protocol
 
 ### In Progress
 
-- 🚧 **Phase 4 Collaboration** — Multi-agent task routing and handoff protocol
 - 🚧 **Base Mainnet** — Blocked on CDP facilitator auth fix
 
 ### Next Steps
 
 1. Fix CDP facilitator auth → enable Base Mainnet payments
-2. Complete Phase 4 multi-agent collaboration layer
-3. Build Phase 2 trading engine (DEX swaps, price feeds, PnL)
-4. Expose ML scam score as x402-gated `/api/scam-score` endpoint
-5. Add Nginx rate limiting and monitoring (Sentry / PM2 Plus)
+2. Wire `/trading` and `/tasks` pages to live x402 data via wallet-connected payments
+3. Grow ML training dataset with `tradeHistory` from the trading engine
+4. Add Nginx rate limiting and monitoring (Sentry / PM2 Plus)
 
 ---
 

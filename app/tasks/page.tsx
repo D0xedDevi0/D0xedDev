@@ -100,6 +100,9 @@ export default function TasksPage() {
               <Link href="/agents" className="text-gray-300 hover:text-base-blue transition">
                 Agents
               </Link>
+              <Link href="/trading" className="text-gray-300 hover:text-base-blue transition">
+                Trading
+              </Link>
               <Link href="/tasks" className="text-base-blue font-semibold">
                 Tasks
               </Link>
