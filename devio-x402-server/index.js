@@ -11,6 +11,7 @@ import { config } from 'dotenv';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync, readFileSync } from 'fs';
+import { readFile } from 'fs/promises';
 import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
@@ -104,6 +105,18 @@ const facilitatorClient = networkConfig.requiresAuth
 const server = new x402ResourceServer(facilitatorClient)
   .register(NETWORK, new ExactEvmScheme());
 
+// --- Simple in-memory rate limiter (for trading endpoints with file I/O) ---
+const rateLimitWindows = new Map();
+function checkRateLimit(ip, maxRequests = 20, windowMs = 60000) {
+  const now = Date.now();
+  const cutoff = now - windowMs;
+  const hits = (rateLimitWindows.get(ip) || []).filter((t) => t > cutoff);
+  if (hits.length >= maxRequests) return false;
+  hits.push(now);
+  rateLimitWindows.set(ip, hits);
+  return true;
+}
+
 // --- Apply x402 Payment Middleware ---
 app.use(express.json());
 
@@ -132,6 +145,30 @@ app.use(
           },
         ],
         description: 'D0xedDev Agent Intel - Deep Chain Analysis',
+        mimeType: 'application/json',
+      },
+      'GET /api/trading/positions': {
+        accepts: [
+          {
+            scheme: 'exact',
+            price: '$0.02',
+            network: NETWORK,
+            payTo,
+          },
+        ],
+        description: 'D0xedDev Trading Engine - Open Positions & Stats',
+        mimeType: 'application/json',
+      },
+      'GET /api/trading/signals': {
+        accepts: [
+          {
+            scheme: 'exact',
+            price: '$0.01',
+            network: NETWORK,
+            payTo,
+          },
+        ],
+        description: 'D0xedDev Trading Engine - Recent Scanner Signals',
         mimeType: 'application/json',
       },
     },
@@ -178,12 +215,57 @@ app.get('/api/agent-intel', (req, res) => {
   });
 });
 
+app.get('/api/trading/positions', async (req, res) => {
+  if (!checkRateLimit(req.ip)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  try {
+    const positionsPath = resolve(__dirname, '../skills/trading-engine/data/positions.json');
+    const raw = await readFile(positionsPath, 'utf-8');
+    const data = JSON.parse(raw);
+    res.json({
+      status: 'success',
+      message: '📈 Payment verified! Trading positions unlocked.',
+      data: {
+        timestamp: new Date().toISOString(),
+        openPositions: data.openPositions ?? [],
+        closedPositions: data.closedPositions ?? [],
+        stats: data.stats ?? {},
+      },
+    });
+  } catch {
+    res.status(500).json({ status: 'error', message: 'Failed to read positions data.' });
+  }
+});
+
+app.get('/api/trading/signals', async (req, res) => {
+  if (!checkRateLimit(req.ip)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  try {
+    const signalsPath = resolve(__dirname, '../skills/trading-engine/data/signals-log.json');
+    const raw = await readFile(signalsPath, 'utf-8');
+    const data = JSON.parse(raw);
+    const signals = (data.signals ?? []).slice(-10);
+    res.json({
+      status: 'success',
+      message: '🔭 Payment verified! Recent scanner signals unlocked.',
+      data: {
+        timestamp: new Date().toISOString(),
+        signals,
+      },
+    });
+  } catch {
+    res.status(500).json({ status: 'error', message: 'Failed to read signals data.' });
+  }
+});
+
 // --- Free Endpoints ---
 
 app.get('/', (req, res) => {
   res.json({
     name: 'D0xedDev Agent Hub',
-    version: '1.0.0',
+    version: '2.0.0',
     wallet: payTo,
     chain: NETWORK,
     network: networkConfig.name,
@@ -192,6 +274,8 @@ app.get('/', (req, res) => {
     endpoints: {
       'GET /api/hub-data': '0.01 USDC - Hub data feed',
       'GET /api/agent-intel': '0.05 USDC - Deep chain analysis',
+      'GET /api/trading/positions': '0.02 USDC - Open positions & stats',
+      'GET /api/trading/signals': '0.01 USDC - Recent scanner signals',
       'GET /health': 'Free - Health check',
     },
   });
@@ -213,10 +297,12 @@ app.listen(PORT, '0.0.0.0', () => {
 ══════════════════════════════════════════════
 ${authLine}
 🌐 Network: ${networkConfig.name}
-💰 GET /api/hub-data    → 0.01 USDC
-💰 GET /api/agent-intel → 0.05 USDC
-🆓 GET /               → Info
-🆓 GET /health         → Health check
+💰 GET /api/hub-data             → 0.01 USDC
+💰 GET /api/agent-intel          → 0.05 USDC
+💰 GET /api/trading/positions    → 0.02 USDC
+💰 GET /api/trading/signals      → 0.01 USDC
+🆓 GET /                        → Info
+🆓 GET /health                  → Health check
 ══════════════════════════════════════════════
   `);
 });
