@@ -88,6 +88,9 @@ export default function IntelPage() {
               <Link href="/intel" className="text-base-blue font-semibold">
                 Intel
               </Link>
+              <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
+                Revenue
+              </Link>
               <Link href="/api" className="text-gray-300 hover:text-base-blue transition">
                 API
               </Link>

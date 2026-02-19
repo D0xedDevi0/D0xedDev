@@ -88,6 +88,18 @@ This document summarises every completed phase, current blockers, and the priori
 - **GitHub Actions CI** — frontend lint, server syntax check, multi-agent schema unit tests, ML server syntax check
 - Full guide: `docs/MULTI_AGENT.md`
 
+### Phase 7 — Revenue Dashboard (completed ✅)
+- `GET /api/revenue` free endpoint in Express server — queries USDC Transfer events on Base Mainnet via Alchemy
+  - Returns: wallet ETH + USDC balance, recent x402 USDC payments, 60-second in-memory cache
+  - Graceful degradation: returns `503` if `ALCHEMY_API_KEY` is not configured
+- `app/api/revenue/route.ts` — Next.js proxy for the revenue endpoint (CORS-free, 60 s revalidation)
+- `/revenue` frontend page (`app/revenue/page.tsx`) — live dashboard with:
+  - Wallet balance cards (USDC + ETH)
+  - Revenue window stats (~5.5h window, transfer count)
+  - Recent transactions table with tx hash links to Basescan
+  - x402 endpoint pricing reference
+- Revenue link added to navigation on all hub pages
+
 ---
 
 ## 🚧 In Progress
@@ -109,7 +121,6 @@ This document summarises every completed phase, current blockers, and the priori
 | 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟢 Low | Nginx rate limiting on free endpoints | Security hardening |
 | 🟢 Low | Sentry / PM2 Plus monitoring | Ops visibility |
-| 🟢 Low | Revenue dashboard UI | UX improvement |
 | 🟢 Low | Add PM2 entry for `python -m ml.server` | Keep ML server alive in production |
 | 🟢 Low | Anchor handoff chain hashes to Base as calldata | Immutable audit trail |
 | 🟢 Low | `$DEVIO` token payment integration | Long-term tokenomics |
@@ -141,6 +152,8 @@ This document summarises every completed phase, current blockers, and the priori
 | `devio-x402-server/lib/multi-agent/state-store.js` | Task CRUD helpers |
 | `devio-x402-server/lib/multi-agent/webhook.js` | Webhook notifications to agents |
 | `app/tasks/page.tsx` | Task board UI (/tasks) |
+| `app/revenue/page.tsx` | Revenue Dashboard UI (/revenue) |
+| `app/api/revenue/route.ts` | Next.js proxy — GET /api/revenue |
 | `app/api/tasks/route.ts` | Next.js proxy — POST /api/tasks |
 | `app/api/tasks/count/route.ts` | Next.js proxy — GET /api/tasks/count |
 | `ml/server.py` | Flask ML model inference server |
@@ -165,6 +178,7 @@ This document summarises every completed phase, current blockers, and the priori
 | https://d0xeddev.com/intel | Premium Intel Hub |
 | https://d0xeddev.com/trading | Trading engine dashboard |
 | https://d0xeddev.com/tasks | Task board UI |
+| https://d0xeddev.com/revenue | Revenue Dashboard |
 | https://d0xeddev.com/api | API Documentation |
 | https://api.d0xeddev.com | API server (Express on VPS) |
 | https://api.d0xeddev.com/health | Health check |
@@ -172,6 +186,7 @@ This document summarises every completed phase, current blockers, and the priori
 | https://api.d0xeddev.com/api/trading/stats | Trading stats (free) |
 | https://api.d0xeddev.com/api/tasks/count | Task counts by status (free) |
 | https://api.d0xeddev.com/api/tasks | Task list (x402 — 0.02 USDC) |
+| https://api.d0xeddev.com/api/revenue | Revenue dashboard (free) |
 
 ---
 

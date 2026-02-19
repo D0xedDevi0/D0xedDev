@@ -58,6 +58,32 @@ jobs:
           console.log('✅ All Phase 6 page and proxy files verified.');
         "
 
+      - name: Verify Phase 7 revenue files exist
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // Revenue dashboard page
+          const revenue = readFileSync('app/revenue/page.tsx', 'utf-8');
+          if (!revenue.includes('RevenuePage')) throw new Error('RevenuePage not found in app/revenue/page.tsx');
+          if (!revenue.includes('/api/revenue')) throw new Error('/api/revenue fetch not found in revenue page');
+
+          // Revenue proxy route
+          const revenueRoute = readFileSync('app/api/revenue/route.ts', 'utf-8');
+          if (!revenueRoute.includes('GET')) throw new Error('GET handler not found in app/api/revenue/route.ts');
+
+          // Revenue endpoint in server
+          const server = readFileSync('devio-x402-server/index.js', 'utf-8');
+          if (!server.includes('/api/revenue')) throw new Error('/api/revenue not found in devio-x402-server/index.js');
+          if (!server.includes('revenueCache')) throw new Error('revenueCache not found in devio-x402-server/index.js');
+          if (!server.includes('JsonRpcProvider')) throw new Error('JsonRpcProvider not found in devio-x402-server/index.js');
+
+          // Nav link in home page
+          const home = readFileSync('app/page.tsx', 'utf-8');
+          if (!home.includes('/revenue')) throw new Error('/revenue nav link not found in app/page.tsx');
+
+          console.log('✅ All Phase 7 revenue files verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
@@ -105,6 +131,9 @@ jobs:
             process.exit(1);
           }
           if (!src.includes('/api/trading/positions')) {
+            process.exit(1);
+          }
+          if (!src.includes('/api/revenue')) {
             process.exit(1);
           }
           console.log('✅ index.js contains expected route patterns.');

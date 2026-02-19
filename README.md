@@ -323,6 +323,7 @@ Full guides:
 | **Phase 4** | Agent Registry + Multi-Agent Collaboration | ✅ Completed |
 | **Phase 5** | ML Scam Score API + Agent Intel Endpoints | ✅ Completed |
 | **Phase 6** | Frontend Pages — Agent Directory, Intel Hub & API Docs | ✅ Completed |
+| **Phase 7** | Revenue Dashboard — Live x402 payment tracking UI | ✅ Completed |
 
 ### Phase Details
 
@@ -394,9 +395,18 @@ Full guides:
 
 </details>
 
----
+<details>
+<summary><strong>✅ Phase 7 — Revenue Dashboard</strong></summary>
 
-## 📂 Project Structure
+- `GET /api/revenue` free endpoint in Express server — queries USDC Transfer events on Base Mainnet via Alchemy and returns wallet balance + recent payment history
+- `/revenue` frontend page — live revenue stats (wallet balance, recent USDC payments, endpoint pricing reference)
+- `app/api/revenue/route.ts` — Next.js proxy for the revenue endpoint (CORS-free)
+- In-memory 60-second cache on the revenue endpoint to avoid Alchemy rate limits
+- Revenue link added to navigation on all hub pages
+
+</details>
+
+---
 
 ```
 D0XEDDEV/
@@ -408,10 +418,12 @@ D0XEDDEV/
 │   ├── intel/page.tsx           # Premium Intel Hub (/intel)
 │   ├── trading/page.tsx         # Trading dashboard (/trading)
 │   ├── tasks/page.tsx           # Task board (/tasks)
+│   ├── revenue/page.tsx         # Revenue dashboard (/revenue)
 │   └── api/
 │       ├── page.tsx             # API documentation (/api)
 │       ├── agents/              # Next.js proxies — GET/POST /api/agents
 │       ├── trading/stats/       # Next.js proxy — GET /api/trading/stats
+│       ├── revenue/             # Next.js proxy — GET /api/revenue
 │       └── tasks/               # Next.js proxies — POST/GET /api/tasks
 ├── devio-x402-server/           # Express API server + Agent Registry
 │   ├── index.js                 # Server entrypoint
@@ -508,6 +520,7 @@ MIT License — Built on Base, for the Based.
 - ✅ **Phase 4** — Agent Registry (Postgres/Prisma) + Multi-Agent Collaboration (task routing, handoff, webhooks)
 - ✅ **Phase 5** — ML Scam Score API (`POST /api/scam-score`) + ML Flask server (`ml/server.py`)
 - ✅ **Phase 6** — Frontend pages: `/agents` (Agent Directory), `/intel` (Premium Intel Hub), `/api` (API Docs)
+- ✅ **Phase 7** — Revenue Dashboard: `GET /api/revenue` endpoint + `/revenue` UI page showing live wallet balance and USDC payment history
 
 ### In Progress
 
@@ -519,8 +532,6 @@ MIT License — Built on Base, for the Based.
 2. Wire `/trading` and `/tasks` premium sections to live x402 data via wallet-connected payments
 3. Grow ML training dataset with `tradeHistory` from the trading engine
 4. Add Nginx rate limiting and monitoring (Sentry / PM2 Plus)
-
----
 
 <div align="center">
 
