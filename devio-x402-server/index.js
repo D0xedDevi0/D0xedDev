@@ -16,6 +16,7 @@ import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
 import { generateJwt } from '@coinbase/cdp-sdk/auth';
+import prisma from './lib/prisma.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 config({ path: resolve(__dirname, "../.env") });
@@ -171,6 +172,18 @@ app.use(
         description: 'D0xedDev Trading Engine - Recent Scanner Signals',
         mimeType: 'application/json',
       },
+      'GET /api/agents/:id': {
+        accepts: [
+          {
+            scheme: 'exact',
+            price: '$0.01',
+            network: NETWORK,
+            payTo,
+          },
+        ],
+        description: 'D0xedDev Agent Registry - Full Agent Details',
+        mimeType: 'application/json',
+      },
     },
     server,
   ),
@@ -260,6 +273,110 @@ app.get('/api/trading/signals', async (req, res) => {
   }
 });
 
+// --- Agent Registry Endpoints ---
+
+// GET /api/agents — public list with optional filtering by capability/status
+app.get('/api/agents', async (req, res) => {
+  try {
+    const { capability, status } = req.query;
+    const where = {};
+    if (status) {
+      if (status !== 'active' && status !== 'inactive') {
+        return res.status(400).json({ status: 'error', message: 'Invalid status value. Must be "active" or "inactive".' });
+      }
+      where.status = status;
+    }
+    if (capability) {
+      where.capabilities = { has: capability };
+    }
+    const agents = await prisma.agent.findMany({ where, orderBy: { created_at: 'desc' } });
+    res.json({ status: 'success', data: agents });
+  } catch (err) {
+    console.error('GET /api/agents error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch agents.' });
+  }
+});
+
+// GET /api/agents/:id — x402-gated full details
+app.get('/api/agents/:id', async (req, res) => {
+  try {
+    const agent = await prisma.agent.findUnique({ where: { id: req.params.id } });
+    if (!agent) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+    res.json({ status: 'success', message: '🎉 Payment verified! Full agent details unlocked.', data: agent });
+  } catch (err) {
+    console.error('GET /api/agents/:id error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch agent.' });
+  }
+});
+
+// POST /api/agents — create a new agent
+app.post('/api/agents', async (req, res) => {
+  try {
+    const { name, wallet, description, capabilities, endpoint_url, pricing_usdc, status, version } = req.body;
+    if (!name || typeof name !== 'string' || name.trim() === '') {
+      return res.status(400).json({ status: 'error', message: '"name" is required.' });
+    }
+    if (!wallet || typeof wallet !== 'string' || wallet.trim() === '') {
+      return res.status(400).json({ status: 'error', message: '"wallet" is required.' });
+    }
+    if (status && status !== 'active' && status !== 'inactive') {
+      return res.status(400).json({ status: 'error', message: 'Invalid status value. Must be "active" or "inactive".' });
+    }
+    if (capabilities !== undefined && !Array.isArray(capabilities)) {
+      return res.status(400).json({ status: 'error', message: '"capabilities" must be an array of strings.' });
+    }
+    const agent = await prisma.agent.create({
+      data: {
+        name: name.trim(),
+        wallet: wallet.trim(),
+        description: description ?? null,
+        capabilities: Array.isArray(capabilities) ? capabilities : [],
+        endpoint_url: endpoint_url ?? null,
+        pricing_usdc: pricing_usdc != null ? Number(pricing_usdc) : null,
+        status: status ?? 'active',
+        version: version ?? '1.0.0',
+      },
+    });
+    res.status(201).json({ status: 'success', data: agent });
+  } catch (err) {
+    console.error('POST /api/agents error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to create agent.' });
+  }
+});
+
+// PATCH /api/agents/:id — update an existing agent
+app.patch('/api/agents/:id', async (req, res) => {
+  try {
+    const { name, wallet, description, capabilities, endpoint_url, pricing_usdc, status, version } = req.body;
+    if (status !== undefined && status !== 'active' && status !== 'inactive') {
+      return res.status(400).json({ status: 'error', message: 'Invalid status value. Must be "active" or "inactive".' });
+    }
+    if (capabilities !== undefined && !Array.isArray(capabilities)) {
+      return res.status(400).json({ status: 'error', message: '"capabilities" must be an array of strings.' });
+    }
+    const data = {};
+    if (name !== undefined) data.name = name;
+    if (wallet !== undefined) data.wallet = wallet;
+    if (description !== undefined) data.description = description;
+    if (capabilities !== undefined) data.capabilities = capabilities;
+    if (endpoint_url !== undefined) data.endpoint_url = endpoint_url;
+    if (pricing_usdc !== undefined) data.pricing_usdc = Number(pricing_usdc);
+    if (status !== undefined) data.status = status;
+    if (version !== undefined) data.version = version;
+
+    const agent = await prisma.agent.update({ where: { id: req.params.id }, data });
+    res.json({ status: 'success', data: agent });
+  } catch (err) {
+    if (err.code === 'P2025') {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+    console.error('PATCH /api/agents/:id error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to update agent.' });
+  }
+});
+
 // --- Free Endpoints ---
 
 app.get('/', (req, res) => {
@@ -276,6 +393,10 @@ app.get('/', (req, res) => {
       'GET /api/agent-intel': '0.05 USDC - Deep chain analysis',
       'GET /api/trading/positions': '0.02 USDC - Open positions & stats',
       'GET /api/trading/signals': '0.01 USDC - Recent scanner signals',
+      'GET /api/agents': 'Free - List agents (filter by capability/status)',
+      'GET /api/agents/:id': '0.01 USDC - Full agent details',
+      'POST /api/agents': 'Free - Register new agent',
+      'PATCH /api/agents/:id': 'Free - Update agent',
       'GET /health': 'Free - Health check',
     },
   });
@@ -301,6 +422,10 @@ ${authLine}
 💰 GET /api/agent-intel          → 0.05 USDC
 💰 GET /api/trading/positions    → 0.02 USDC
 💰 GET /api/trading/signals      → 0.01 USDC
+💰 GET /api/agents/:id           → 0.01 USDC
+🆓 GET /api/agents               → Agent list
+🆓 POST /api/agents              → Register agent
+🆓 PATCH /api/agents/:id         → Update agent
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
 ══════════════════════════════════════════════
