@@ -103,7 +103,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 - **Status:** **IN PROGRESS** 🟡
 - **Tasks:**
   - ✅ Wire registry endpoints into Next.js app
-  - ⚪ Expose public vs paid data tiers
-  - ⚪ Add auth/permission checks for edits
+  - ✅ Expose public vs paid data tiers
+  - ✅ Add auth/permission checks for edits
   - ⚪ Add tests for registry API + collaboration flows
   - ⚪ Deploy & monitor
