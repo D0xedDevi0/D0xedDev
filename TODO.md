@@ -8,12 +8,13 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 1. 🥇 Establish Core Application Framework
 - **Goal:** Scaffold a new, full-stack onchain application using a clean, manual setup.
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED**
 - **Sub-Tasks:**
     - ✅ Create minimal, version-compatible `package.json`.
     - ✅ Run `npm install` to create `node_modules` and `package-lock.json`.
     - ✅ Create `tsconfig.json` to configure TypeScript.
     - ✅ Create basic Next.js file structure (`pages/index.tsx`).
+    - ✅ Next.js app fully deployed and running on Vercel at [d0xeddev.com](https://d0xeddev.com).
 
 ## 1a. 🔧 Resolve Alchemy API Authentication
 - **Goal:** Restore onchain monitoring capabilities.
@@ -64,19 +65,19 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 - **Goal:** Ship a registry + collaboration layer so agents can register, discover, and coordinate.
 - **Status:** **IN PROGRESS** 🟡
 - **Registry (Data + API):**
-  - ⚪ Define agent schema (id, name, wallet, capabilities, endpoints, pricing, status, version)
-  - ⚪ Decide storage (DB vs on-chain pointers) + migration plan
-  - ⚪ Build CRUD API endpoints + validation
-  - ⚪ Add x402 payment gating for premium registry operations
-  - ⚪ Add audit logging + rate limits
+  - ✅ Define agent schema (id, name, wallet, capabilities, endpoints, pricing, status, version) — Prisma model (PR #5)
+  - ✅ Decide storage: PostgreSQL + Prisma ORM (PR #5)
+  - ✅ Build CRUD API endpoints + validation (`GET/POST/PATCH /api/agents`) (PR #7)
+  - ✅ Add x402 payment gating on `GET /api/agents/:id` (0.01 USDC) (PR #8)
+  - ✅ Add audit logging + rate limits (PR #8)
 - **Registry (UI):**
   - ✅ Agent list + search/filter (Phase 7 UI done)
   - ✅ Agent detail page + capability badges
   - ✅ Registration form + verification flow
 - **Multi-Agent Collaboration:**
-  - ⚪ Task routing rules (capability → agent)
-  - ⚪ Message schema + handoff protocol
-  - ⚪ Collaboration state store + traceability
+  - ✅ Task routing rules (capability → agent) — `router.js` (PR #7)
+  - ✅ Message schema + handoff protocol — `schema.js` (PR #7)
+  - ✅ Collaboration state store + traceability — `state-store.js` (PR #7)
   - ⚪ Admin tooling for monitoring multi-agent runs
 
 ## 7a. 🎨 Phase 4 Visual Overhaul — UE5 / D0xedDev.com Hub Theme
@@ -99,9 +100,9 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 8. 🔌 Phase 4 Integration + Hardening
 - **Goal:** Wire registry + collaboration into existing hub + APIs.
-- **Status:** **NOT STARTED** ⚪
+- **Status:** **IN PROGRESS** 🟡
 - **Tasks:**
-  - ⚪ Wire registry endpoints into Next.js app
+  - ✅ Wire registry endpoints into Next.js app
   - ⚪ Expose public vs paid data tiers
   - ⚪ Add auth/permission checks for edits
   - ⚪ Add tests for registry API + collaboration flows
