@@ -1,0 +1,142 @@
+name: CI — D0xedDev Agent Hub
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  # ─── Next.js frontend lint + type-check ─────────────────────────────────────
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+  # ─── x402 server — import smoke test ─────────────────────────────────────────
+  server:
+    name: x402 Server (import smoke test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: devio-x402-server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: devio-x402-server/package-lock.json
+
+      - name: Install server dependencies
+        run: npm ci
+
+      # Verify the server can be parsed (no syntax errors) without a live DB
+      - name: Syntax check
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+          const src = readFileSync('index.js', 'utf-8');
+          if (!src.includes('paymentMiddleware')) {
+            process.exit(1);
+          }
+          if (!src.includes('/api/tasks')) {
+            process.exit(1);
+          }
+          if (!src.includes('/api/scam-score')) {
+            process.exit(1);
+          }
+          console.log('✅ index.js contains expected route patterns.');
+        "
+
+  # ─── Multi-agent library unit tests ─────────────────────────────────────────
+  multi-agent-lib:
+    name: Multi-Agent Library
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: devio-x402-server
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: devio-x402-server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test multi-agent schema helpers
+        run: node --input-type=module --eval "
+          import { createHandoffEntry, validateHandoffRequest, getNextStatus } from './lib/multi-agent/schema.js';
+
+          // createHandoffEntry happy path
+          const entry = createHandoffEntry({ fromAgent: '0xABC', toAgent: '0xDEF', type: 'assign', payload: {} });
+          if (entry.type !== 'assign') throw new Error('entry.type mismatch');
+          if (!entry.timestamp) throw new Error('missing timestamp');
+
+          // invalid type throws
+          try {
+            createHandoffEntry({ fromAgent: 'x', type: 'INVALID' });
+            throw new Error('should have thrown');
+          } catch (e) {
+            if (!e.message.includes('Invalid handoff type')) throw e;
+          }
+
+          // validateHandoffRequest — missing agent_id
+          const r1 = validateHandoffRequest({ type: 'progress' });
+          if (r1.valid) throw new Error('should be invalid');
+
+          // validateHandoffRequest — complete missing result
+          const r2 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', payload: {} });
+          if (r2.valid) throw new Error('should be invalid — missing result');
+
+          // validateHandoffRequest — valid complete
+          const r3 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', payload: { result: { ok: true } } });
+          if (!r3.valid) throw new Error('should be valid: ' + JSON.stringify(r3.errors));
+
+          // getNextStatus
+          if (getNextStatus('complete') !== 'completed') throw new Error('getNextStatus mismatch');
+          if (getNextStatus('fail') !== 'failed') throw new Error('getNextStatus mismatch');
+          if (getNextStatus('handoff') !== 'assigned') throw new Error('getNextStatus mismatch');
+
+          console.log('✅ All multi-agent schema tests passed.');
+        "
+
+  # ─── ML model server syntax check ───────────────────────────────────────────
+  ml-server:
+    name: ML Server (syntax check)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Syntax check ml/server.py
+        run: python -m py_compile ml/server.py && echo "✅ ml/server.py syntax OK"

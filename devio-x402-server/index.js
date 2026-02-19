@@ -17,6 +17,9 @@ import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
 import { generateJwt } from '@coinbase/cdp-sdk/auth';
 import prisma from './lib/prisma.js';
+import { routeTask } from './lib/multi-agent/router.js';
+import { validateHandoffRequest } from './lib/multi-agent/schema.js';
+import { createTask, applyHandoff } from './lib/multi-agent/state-store.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 config({ path: resolve(__dirname, "../.env") });
@@ -182,6 +185,42 @@ app.use(
           },
         ],
         description: 'D0xedDev Agent Registry - Full Agent Details',
+        mimeType: 'application/json',
+      },
+      'GET /api/tasks': {
+        accepts: [
+          {
+            scheme: 'exact',
+            price: '$0.02',
+            network: NETWORK,
+            payTo,
+          },
+        ],
+        description: 'D0xedDev Multi-Agent Hub - Task List',
+        mimeType: 'application/json',
+      },
+      'GET /api/tasks/:id': {
+        accepts: [
+          {
+            scheme: 'exact',
+            price: '$0.01',
+            network: NETWORK,
+            payTo,
+          },
+        ],
+        description: 'D0xedDev Multi-Agent Hub - Task Detail & Handoff Chain',
+        mimeType: 'application/json',
+      },
+      'POST /api/scam-score': {
+        accepts: [
+          {
+            scheme: 'exact',
+            price: '$0.01',
+            network: NETWORK,
+            payTo,
+          },
+        ],
+        description: 'D0xedDev ML Scam Detector - Token Scam Score',
         mimeType: 'application/json',
       },
     },
@@ -377,6 +416,182 @@ app.patch('/api/agents/:id', async (req, res) => {
   }
 });
 
+// --- Multi-Agent Collaboration Endpoints ---
+
+// POST /api/tasks — submit a task; auto-routes to the most capable available agent
+app.post('/api/tasks', async (req, res) => {
+  try {
+    const { title, description, capability_required, requester_wallet } = req.body;
+    if (!title || typeof title !== 'string' || title.trim() === '') {
+      return res.status(400).json({ status: 'error', message: '"title" is required.' });
+    }
+    if (!capability_required || typeof capability_required !== 'string' || capability_required.trim() === '') {
+      return res.status(400).json({ status: 'error', message: '"capability_required" is required.' });
+    }
+    if (!requester_wallet || typeof requester_wallet !== 'string' || requester_wallet.trim() === '') {
+      return res.status(400).json({ status: 'error', message: '"requester_wallet" is required.' });
+    }
+
+    // Auto-route to the best available agent
+    const agent = await routeTask(capability_required.trim());
+
+    const task = await createTask({
+      title: title.trim(),
+      description: description ?? null,
+      capabilityRequired: capability_required.trim(),
+      requesterWallet: requester_wallet.trim(),
+      assignedAgentId: agent ? agent.id : null,
+    });
+
+    const message = agent
+      ? `✅ Task created and auto-routed to agent "${agent.name}".`
+      : '⏳ Task queued — no capable agent available right now. It will be assigned when one registers.';
+
+    res.status(201).json({ status: 'success', message, data: task });
+  } catch (err) {
+    console.error('POST /api/tasks error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to create task.' });
+  }
+});
+
+// GET /api/tasks — x402-gated list of all tasks with optional filters
+app.get('/api/tasks', async (req, res) => {
+  try {
+    const { status, capability, agent_id } = req.query;
+    const where = {};
+    const validStatuses = ['pending', 'assigned', 'in_progress', 'completed', 'failed'];
+    if (status) {
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ status: 'error', message: `Invalid status. Must be one of: ${validStatuses.join(', ')}.` });
+      }
+      where.status = status;
+    }
+    if (capability) where.capability_required = capability;
+    if (agent_id) where.assigned_agent_id = agent_id;
+
+    const tasks = await prisma.task.findMany({
+      where,
+      include: { assigned_agent: true },
+      orderBy: { created_at: 'desc' },
+      take: 50,
+    });
+
+    res.json({ status: 'success', data: tasks });
+  } catch (err) {
+    console.error('GET /api/tasks error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch tasks.' });
+  }
+});
+
+// GET /api/tasks/:id — x402-gated full task detail with handoff chain
+app.get('/api/tasks/:id', async (req, res) => {
+  try {
+    const task = await prisma.task.findUnique({
+      where: { id: req.params.id },
+      include: { assigned_agent: true },
+    });
+    if (!task) {
+      return res.status(404).json({ status: 'error', message: 'Task not found.' });
+    }
+    res.json({
+      status: 'success',
+      message: '🎉 Payment verified! Full task detail & handoff chain unlocked.',
+      data: task,
+    });
+  } catch (err) {
+    console.error('GET /api/tasks/:id error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch task.' });
+  }
+});
+
+// PATCH /api/tasks/:id/handoff — agent reports progress, completes, fails, or hands off
+app.patch('/api/tasks/:id/handoff', async (req, res) => {
+  try {
+    const { valid, errors } = validateHandoffRequest(req.body);
+    if (!valid) {
+      return res.status(400).json({ status: 'error', message: errors.join(' ') });
+    }
+
+    const { type, agent_id, payload } = req.body;
+
+    // If it's a handoff, verify the target agent exists
+    if (type === 'handoff') {
+      const targetAgent = await prisma.agent.findUnique({ where: { id: payload.to_agent_id } });
+      if (!targetAgent) {
+        return res.status(404).json({ status: 'error', message: 'Target agent for handoff not found.' });
+      }
+    }
+
+    const task = await applyHandoff(req.params.id, { type, agentId: agent_id, payload: payload ?? {} });
+    if (!task) {
+      return res.status(404).json({ status: 'error', message: 'Task not found.' });
+    }
+
+    res.json({ status: 'success', data: task });
+  } catch (err) {
+    console.error('PATCH /api/tasks/:id/handoff error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to apply handoff.' });
+  }
+});
+
+// --- ML Scam Score Endpoint ---
+
+// POST /api/scam-score — x402-gated token scam score via ML model server
+app.post('/api/scam-score', async (req, res) => {
+  if (!checkRateLimit(req.ip)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+
+  const tokenData = req.body;
+  if (!tokenData || typeof tokenData !== 'object' || Object.keys(tokenData).length === 0) {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Request body must be a JSON object of token features. See docs/MULTI_AGENT.md for the full feature schema.',
+    });
+  }
+
+  const mlServerUrl = process.env.ML_MODEL_SERVER_URL;
+  if (!mlServerUrl) {
+    return res.status(503).json({
+      status: 'error',
+      message: 'ML model server not configured. Set ML_MODEL_SERVER_URL in your .env and start the server with: python -m ml.server',
+    });
+  }
+
+  try {
+    const mlRes = await fetch(`${mlServerUrl}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(tokenData),
+      signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!mlRes.ok) {
+      const errBody = await mlRes.json().catch(() => ({}));
+      return res.status(mlRes.status).json({
+        status: 'error',
+        message: errBody.error ?? 'ML model server returned an error.',
+      });
+    }
+
+    const result = await mlRes.json();
+    res.json({
+      status: 'success',
+      message: '🧠 Payment verified! Scam score unlocked.',
+      data: {
+        timestamp: new Date().toISOString(),
+        ...result,
+      },
+    });
+  } catch (err) {
+    console.error('POST /api/scam-score error:', err.message);
+    res.status(503).json({
+      status: 'error',
+      message: 'Could not reach ML model server. Ensure it is running: python -m ml.server',
+    });
+  }
+});
+
 // --- Free Endpoints ---
 
 app.get('/', (req, res) => {
@@ -397,6 +612,11 @@ app.get('/', (req, res) => {
       'GET /api/agents/:id': '0.01 USDC - Full agent details',
       'POST /api/agents': 'Free - Register new agent',
       'PATCH /api/agents/:id': 'Free - Update agent',
+      'POST /api/tasks': 'Free - Submit a new collaboration task',
+      'GET /api/tasks': '0.02 USDC - List all tasks',
+      'GET /api/tasks/:id': '0.01 USDC - Task detail & handoff chain',
+      'PATCH /api/tasks/:id/handoff': 'Free - Agent handoff update',
+      'POST /api/scam-score': '0.01 USDC - ML scam score for a token',
       'GET /health': 'Free - Health check',
     },
   });
@@ -423,9 +643,14 @@ ${authLine}
 💰 GET /api/trading/positions    → 0.02 USDC
 💰 GET /api/trading/signals      → 0.01 USDC
 💰 GET /api/agents/:id           → 0.01 USDC
+💰 GET /api/tasks                → 0.02 USDC
+💰 GET /api/tasks/:id            → 0.01 USDC
+💰 POST /api/scam-score          → 0.01 USDC
 🆓 GET /api/agents               → Agent list
 🆓 POST /api/agents              → Register agent
 🆓 PATCH /api/agents/:id         → Update agent
+🆓 POST /api/tasks               → Submit task (auto-routes)
+🆓 PATCH /api/tasks/:id/handoff  → Agent handoff
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
 ══════════════════════════════════════════════
