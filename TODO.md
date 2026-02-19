@@ -50,3 +50,41 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Deployment documentation (`docs/X402_DEPLOYMENT.md`)
   - ✅ Working on Base Sepolia testnet
 - **Known Limitation:** Base Mainnet blocked due to CDP facilitator auth issue (testnet functional)
+
+## 6. 🧪 Phase 3 ML Scam Prediction Model
+- **Goal:** Train and integrate an ML model that scores tokens for scam likelihood.
+- **Status:** **✅ COMPLETED**
+- **Delivered:**
+  - ✅ Python ML workspace under `ml/`
+  - ✅ Baseline pipeline (data loading, feature building, training)
+  - ✅ Inference CLI for local scoring
+  - ✅ Sample dataset for end-to-end run
+
+## 7. 🧩 Phase 4 Agent Hub Registry + Multi-Agent Collaboration (Next Build Phase)
+- **Goal:** Ship a registry + collaboration layer so agents can register, discover, and coordinate.
+- **Status:** **IN PROGRESS** 🟡
+- **Registry (Data + API):**
+  - ⚪ Define agent schema (id, name, wallet, capabilities, endpoints, pricing, status, version)
+  - ⚪ Decide storage (DB vs on-chain pointers) + migration plan
+  - ⚪ Build CRUD API endpoints + validation
+  - ⚪ Add x402 payment gating for premium registry operations
+  - ⚪ Add audit logging + rate limits
+- **Registry (UI):**
+  - ⚪ Agent list + search/filter
+  - ⚪ Agent detail page + capability badges
+  - ⚪ Registration form + verification flow
+- **Multi-Agent Collaboration:**
+  - ⚪ Task routing rules (capability → agent)
+  - ⚪ Message schema + handoff protocol
+  - ⚪ Collaboration state store + traceability
+  - ⚪ Admin tooling for monitoring multi-agent runs
+
+## 8. 🔌 Phase 4 Integration + Hardening
+- **Goal:** Wire registry + collaboration into existing hub + APIs.
+- **Status:** **NOT STARTED** ⚪
+- **Tasks:**
+  - ⚪ Wire registry endpoints into Next.js app
+  - ⚪ Expose public vs paid data tiers
+  - ⚪ Add auth/permission checks for edits
+  - ⚪ Add tests for registry API + collaboration flows
+  - ⚪ Deploy & monitor
