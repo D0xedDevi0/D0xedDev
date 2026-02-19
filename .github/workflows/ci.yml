@@ -32,6 +32,32 @@ jobs:
       - name: Type-check
         run: npx tsc --noEmit
 
+      - name: Verify Phase 6 page files exist
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // Agent Directory page
+          const agents = readFileSync('app/agents/page.tsx', 'utf-8');
+          if (!agents.includes('AgentsPage')) throw new Error('AgentsPage not found in app/agents/page.tsx');
+          if (!agents.includes('/api/agents')) throw new Error('/api/agents fetch not found in agents page');
+
+          // Agent Directory proxy route
+          const agentsRoute = readFileSync('app/api/agents/route.ts', 'utf-8');
+          if (!agentsRoute.includes('GET')) throw new Error('GET handler not found in app/api/agents/route.ts');
+          if (!agentsRoute.includes('POST')) throw new Error('POST handler not found in app/api/agents/route.ts');
+
+          // Intel Hub page
+          const intel = readFileSync('app/intel/page.tsx', 'utf-8');
+          if (!intel.includes('IntelPage')) throw new Error('IntelPage not found in app/intel/page.tsx');
+
+          // API docs page
+          const apiPage = readFileSync('app/api/page.tsx', 'utf-8');
+          if (!apiPage.includes('ApiDocsPage')) throw new Error('ApiDocsPage not found in app/api/page.tsx');
+          if (!apiPage.includes('/api/agents')) throw new Error('/api/agents not listed in API docs page');
+
+          console.log('✅ All Phase 6 page and proxy files verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)

@@ -59,6 +59,18 @@ This document summarises every completed phase, current blockers, and the priori
 - Prisma migrations: `devio-x402-server/prisma/migrations/`
 - Setup docs: `docs/REGISTRY.md`
 
+### Phase 5 — ML Scam Score API + Agent Intel (completed ✅)
+- Flask HTTP server at `ml/server.py` — start with `python -m ml.server`
+- `POST /api/scam-score` x402-gated endpoint (0.01 USDC) — forwards token features to the ML server
+- ML inference returns scam probability, risk classification, and feature breakdown
+- `ML_MODEL_SERVER_URL` env var wires the x402 server to the Flask ML server
+
+### Phase 6 — Frontend Pages: Agent Directory, Intel Hub & API Docs (completed ✅)
+- **`/agents`** (`app/agents/page.tsx`) — Agent Directory: live list from the registry, capability filter, full registration form, x402 CTA for full agent details
+- **`/intel`** (`app/intel/page.tsx`) — Premium Intel Hub: x402 endpoint CTAs for hub-data + agent-intel + scam-score, ML scam check breakdown, x402 protocol explainer
+- **`/api`** (`app/api/page.tsx`) — API Documentation: full endpoint reference table, quick-start code snippets, links to all doc guides
+- **`app/api/agents/route.ts`** — Next.js proxy (GET + POST) for the agent registry, eliminating CORS for browser clients
+
 ### Phase 4 — Multi-Agent Collaboration Layer (merged ✅)
 - **Task model** added to Prisma schema with migration `20260219000000_add_task_collaboration`
 - **Task routing** (`lib/multi-agent/router.js`) — maps `capability_required` to the best available active agent (load-balanced by open task count)
@@ -115,6 +127,10 @@ This document summarises every completed phase, current blockers, and the priori
 | `skills/trading-engine/scripts/trading-engine.ts` | Orchestrator |
 | `skills/trading-engine/data/positions.json` | Open/closed positions store |
 | `skills/trading-engine/data/signals-log.json` | Last 100 scanner signals |
+| `app/agents/page.tsx` | Agent Directory UI (/agents) |
+| `app/intel/page.tsx` | Premium Intel Hub UI (/intel) |
+| `app/api/page.tsx` | API Documentation page (/api) |
+| `app/api/agents/route.ts` | Next.js proxy — GET + POST /api/agents |
 | `app/trading/page.tsx` | Trading dashboard UI (/trading) |
 | `app/api/trading/stats/route.ts` | Next.js proxy — GET /api/trading/stats |
 | `devio-x402-server/index.js` | API server entrypoint |
@@ -145,8 +161,11 @@ This document summarises every completed phase, current blockers, and the priori
 | URL | Purpose |
 |---|---|
 | https://d0xeddev.com | Frontend (Next.js on Vercel) |
+| https://d0xeddev.com/agents | Agent Directory |
+| https://d0xeddev.com/intel | Premium Intel Hub |
 | https://d0xeddev.com/trading | Trading engine dashboard |
 | https://d0xeddev.com/tasks | Task board UI |
+| https://d0xeddev.com/api | API Documentation |
 | https://api.d0xeddev.com | API server (Express on VPS) |
 | https://api.d0xeddev.com/health | Health check |
 | https://api.d0xeddev.com/api/agents | Agent Registry (public) |

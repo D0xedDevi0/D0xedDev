@@ -321,6 +321,8 @@ Full guides:
 | **Phase 2** | Trading Engine Integration | ✅ Completed |
 | **Phase 3** | ML Scam Prediction Model | ✅ Completed |
 | **Phase 4** | Agent Registry + Multi-Agent Collaboration | ✅ Completed |
+| **Phase 5** | ML Scam Score API + Agent Intel Endpoints | ✅ Completed |
+| **Phase 6** | Frontend Pages — Agent Directory, Intel Hub & API Docs | ✅ Completed |
 
 ### Phase Details
 
@@ -362,19 +364,33 @@ Full guides:
 </details>
 
 <details>
-<summary><strong>✅ Phase 4 — Agent Registry (merged) · 🚧 Collaboration (in progress)</strong></summary>
+<summary><strong>✅ Phase 4 — Agent Registry + Multi-Agent Collaboration</strong></summary>
 
-**Registry (completed & merged):**
 - Postgres-backed agent registry via Prisma
-- CRUD API: `GET/POST/PATCH /api/agents`
-- x402 payment gating on `GET /api/agents/:id` (0.01 USDC)
-- Schema: name, wallet, capabilities, endpoint URL, pricing, status, version
+- CRUD API: `GET/POST/PATCH /api/agents` + x402-gated `GET /api/agents/:id` (0.01 USDC)
+- Task routing, handoff protocol, collaboration state store, webhook notifications
+- ECDSA wallet-signature auth on task handoff endpoint
+- `/tasks` UI with real-time status counts + task submission form
 
-**Multi-Agent Collaboration (in progress):**
-- Task routing rules (capability → agent)
-- Message schema + handoff protocol
-- Collaboration state store + traceability
-- Admin tooling for monitoring multi-agent runs
+</details>
+
+<details>
+<summary><strong>✅ Phase 5 — ML Scam Score API + Agent Intel</strong></summary>
+
+- Flask HTTP server at `ml/server.py` — start with `python -m ml.server`
+- x402-gated `POST /api/scam-score` (0.01 USDC) — proxies to ML model server
+- ML inference returns scam probability, risk classification, and feature values
+- `ML_MODEL_SERVER_URL` env var wires the x402 server to the ML server
+
+</details>
+
+<details>
+<summary><strong>✅ Phase 6 — Frontend Pages (Agent Directory, Intel Hub, API Docs)</strong></summary>
+
+- **`/agents`** — Agent Directory: live registry list, capability filter, registration form, x402 CTA for full details
+- **`/intel`** — Premium Intel Hub: x402-gated endpoint CTAs, ML scam detection checks, x402 protocol explainer
+- **`/api`** — API Documentation: full endpoint reference, quick-start snippets, doc guide links
+- **`app/api/agents/route.ts`** — Next.js proxy (GET + POST) to the agent registry, eliminating browser CORS
 
 </details>
 
@@ -388,9 +404,13 @@ D0XEDDEV/
 │   ├── layout.tsx
 │   ├── page.tsx                 # Landing page
 │   ├── globals.css
+│   ├── agents/page.tsx          # Agent Directory (/agents)
+│   ├── intel/page.tsx           # Premium Intel Hub (/intel)
 │   ├── trading/page.tsx         # Trading dashboard (/trading)
 │   ├── tasks/page.tsx           # Task board (/tasks)
 │   └── api/
+│       ├── page.tsx             # API documentation (/api)
+│       ├── agents/              # Next.js proxies — GET/POST /api/agents
 │       ├── trading/stats/       # Next.js proxy — GET /api/trading/stats
 │       └── tasks/               # Next.js proxies — POST/GET /api/tasks
 ├── devio-x402-server/           # Express API server + Agent Registry
@@ -485,8 +505,9 @@ MIT License — Built on Base, for the Based.
 - ✅ **Phase 1** — Next.js frontend on Vercel + x402 Express API on VPS
 - ✅ **Phase 2** — Trading Engine (Aerodrome scanner, executor, position manager, risk guard, `/trading` dashboard)
 - ✅ **Phase 3** — ML scam prediction pipeline (`ml/`)
-- ✅ **Phase 4 Registry** — Postgres-backed Agent Registry merged and deployed
-- ✅ **Phase 4 Collaboration** — Multi-agent task routing and handoff protocol
+- ✅ **Phase 4** — Agent Registry (Postgres/Prisma) + Multi-Agent Collaboration (task routing, handoff, webhooks)
+- ✅ **Phase 5** — ML Scam Score API (`POST /api/scam-score`) + ML Flask server (`ml/server.py`)
+- ✅ **Phase 6** — Frontend pages: `/agents` (Agent Directory), `/intel` (Premium Intel Hub), `/api` (API Docs)
 
 ### In Progress
 
@@ -495,7 +516,7 @@ MIT License — Built on Base, for the Based.
 ### Next Steps
 
 1. Fix CDP facilitator auth → enable Base Mainnet payments
-2. Wire `/trading` and `/tasks` pages to live x402 data via wallet-connected payments
+2. Wire `/trading` and `/tasks` premium sections to live x402 data via wallet-connected payments
 3. Grow ML training dataset with `tradeHistory` from the trading engine
 4. Add Nginx rate limiting and monitoring (Sentry / PM2 Plus)
 
