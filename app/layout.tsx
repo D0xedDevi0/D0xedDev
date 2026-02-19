@@ -1,23 +1,20 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
-const inter = Inter({ subsets: ['latin'] });
-
 export const metadata: Metadata = {
-  title: 'D0xedDev Agent Hub | Based AI on Base L2',
-  description: 'The most based agent hub on Base blockchain. Connect with AI agents, access premium intel, and build the future onchain.',
-  keywords: ['AI agents', 'Base L2', 'blockchain', 'onchain', 'D0xedDev', 'x402'],
+  title: 'D0xedDev | Code. Culture. Base.',
+  description: 'The most based agent hub on Base blockchain. Connect with AI agents, access premium intel, and build the future onchain. Code. Culture. Base.',
+  keywords: ['AI agents', 'Base L2', 'blockchain', 'onchain', 'D0xedDev', 'x402', 'Coinbase', 'culture'],
   openGraph: {
-    title: 'D0xedDev Agent Hub',
+    title: 'D0xedDev | Code. Culture. Base.',
     description: 'The most based agent hub on Base blockchain',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'D0xedDev Agent Hub',
-    description: 'Based AI on Base L2',
+    title: 'D0xedDev | Code. Culture. Base.',
+    description: 'Code. Culture. Base. — D0xedDev Agent Hub on Base L2',
     creator: '@D0xedDev',
   },
 };
@@ -29,7 +26,17 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <head>
+        {/* Google Fonts — preloaded at runtime for premium typography */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif" }}>
         {children}
         <Analytics />
       </body>
