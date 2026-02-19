@@ -1,0 +1,33 @@
+// Prisma schema for D0xedDev Agent Registry
+// Database: PostgreSQL
+// See docs/REGISTRY.md for setup instructions
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AgentStatus {
+  active
+  inactive
+}
+
+model Agent {
+  id           String      @id @default(uuid())
+  name         String
+  wallet       String
+  description  String?
+  capabilities String[]
+  endpoint_url String?
+  pricing_usdc Float?
+  status       AgentStatus @default(active)
+  version      String      @default("1.0.0")
+  created_at   DateTime    @default(now())
+  updated_at   DateTime    @updatedAt
+
+  @@map("agents")
+}
