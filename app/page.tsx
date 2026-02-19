@@ -26,6 +26,9 @@ export default function Home() {
               <Link href="/agents" className="text-gray-300 hover:text-base-blue transition">
                 Agents
               </Link>
+              <Link href="/tasks" className="text-gray-300 hover:text-base-blue transition">
+                Tasks
+              </Link>
               <Link href="/intel" className="text-gray-300 hover:text-base-blue transition">
                 Intel
               </Link>

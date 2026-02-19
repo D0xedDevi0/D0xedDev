@@ -12,6 +12,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { existsSync, readFileSync } from 'fs';
 import { readFile } from 'fs/promises';
+import { verifyMessage } from 'ethers';
 import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
@@ -20,6 +21,7 @@ import prisma from './lib/prisma.js';
 import { routeTask } from './lib/multi-agent/router.js';
 import { validateHandoffRequest } from './lib/multi-agent/schema.js';
 import { createTask, applyHandoff } from './lib/multi-agent/state-store.js';
+import { notifyAgent } from './lib/multi-agent/webhook.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 config({ path: resolve(__dirname, "../.env") });
@@ -123,6 +125,33 @@ function checkRateLimit(ip, maxRequests = 20, windowMs = 60000) {
 
 // --- Apply x402 Payment Middleware ---
 app.use(express.json());
+
+// --- Free: task count summary (registered before payment middleware to bypass gating) ---
+app.get('/api/tasks/count', async (req, res) => {
+  try {
+    const [pending, assigned, in_progress, completed, failed] = await Promise.all([
+      prisma.task.count({ where: { status: 'pending' } }),
+      prisma.task.count({ where: { status: 'assigned' } }),
+      prisma.task.count({ where: { status: 'in_progress' } }),
+      prisma.task.count({ where: { status: 'completed' } }),
+      prisma.task.count({ where: { status: 'failed' } }),
+    ]);
+    res.json({
+      status: 'success',
+      data: {
+        pending,
+        assigned,
+        in_progress,
+        completed,
+        failed,
+        total: pending + assigned + in_progress + completed + failed,
+      },
+    });
+  } catch (err) {
+    console.error('GET /api/tasks/count error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch task counts.' });
+  }
+});
 
 app.use(
   paymentMiddleware(
@@ -447,6 +476,11 @@ app.post('/api/tasks', async (req, res) => {
       ? `✅ Task created and auto-routed to agent "${agent.name}".`
       : '⏳ Task queued — no capable agent available right now. It will be assigned when one registers.';
 
+    // Notify the assigned agent via webhook (fire-and-forget)
+    if (agent && task.assigned_agent) {
+      notifyAgent(task.assigned_agent, task, 'task_assigned').catch(() => {});
+    }
+
     res.status(201).json({ status: 'success', message, data: task });
   } catch (err) {
     console.error('POST /api/tasks error:', err.message);
@@ -454,10 +488,14 @@ app.post('/api/tasks', async (req, res) => {
   }
 });
 
-// GET /api/tasks — x402-gated list of all tasks with optional filters
+// GET /api/tasks — x402-gated list of all tasks with optional filters and pagination
 app.get('/api/tasks', async (req, res) => {
   try {
     const { status, capability, agent_id } = req.query;
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
+    const skip = (page - 1) * limit;
+
     const where = {};
     const validStatuses = ['pending', 'assigned', 'in_progress', 'completed', 'failed'];
     if (status) {
@@ -469,14 +507,22 @@ app.get('/api/tasks', async (req, res) => {
     if (capability) where.capability_required = capability;
     if (agent_id) where.assigned_agent_id = agent_id;
 
-    const tasks = await prisma.task.findMany({
-      where,
-      include: { assigned_agent: true },
-      orderBy: { created_at: 'desc' },
-      take: 50,
-    });
+    const [tasks, total] = await Promise.all([
+      prisma.task.findMany({
+        where,
+        include: { assigned_agent: true },
+        orderBy: { created_at: 'desc' },
+        skip,
+        take: limit,
+      }),
+      prisma.task.count({ where }),
+    ]);
 
-    res.json({ status: 'success', data: tasks });
+    res.json({
+      status: 'success',
+      data: tasks,
+      pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+    });
   } catch (err) {
     console.error('GET /api/tasks error:', err.message);
     res.status(500).json({ status: 'error', message: 'Failed to fetch tasks.' });
@@ -505,14 +551,61 @@ app.get('/api/tasks/:id', async (req, res) => {
 });
 
 // PATCH /api/tasks/:id/handoff — agent reports progress, completes, fails, or hands off
+// Requires a wallet signature from the assigned agent to prevent unauthorised updates.
+//
+// The agent must sign the canonical message:
+//   `devio:handoff:<taskId>:<timestampSec>`
+// and include the resulting hex signature + the Unix timestamp in the request body.
 app.patch('/api/tasks/:id/handoff', async (req, res) => {
+  if (!checkRateLimit(req.ip, 30, 60000)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
   try {
     const { valid, errors } = validateHandoffRequest(req.body);
     if (!valid) {
       return res.status(400).json({ status: 'error', message: errors.join(' ') });
     }
 
-    const { type, agent_id, payload } = req.body;
+    const { type, agent_id, payload, signature, timestamp } = req.body;
+
+    // Freshness check: reject timestamps outside a ±5-minute window to block replay attacks
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - timestamp) > 300) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Timestamp out of allowed window (±5 min). Ensure your system clock is synced.',
+      });
+    }
+
+    // Fetch the task to verify the assigned agent
+    const taskCheck = await prisma.task.findUnique({
+      where: { id: req.params.id },
+      include: { assigned_agent: true },
+    });
+    if (!taskCheck) {
+      return res.status(404).json({ status: 'error', message: 'Task not found.' });
+    }
+    if (!taskCheck.assigned_agent) {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Task has no assigned agent. Cannot apply handoff.',
+      });
+    }
+
+    // Verify ECDSA signature: recover the signer and compare to assigned agent's wallet
+    const expectedMessage = `devio:handoff:${req.params.id}:${timestamp}`;
+    let recoveredAddress;
+    try {
+      recoveredAddress = verifyMessage(expectedMessage, signature);
+    } catch {
+      return res.status(401).json({ status: 'error', message: 'Invalid signature.' });
+    }
+    if (recoveredAddress.toLowerCase() !== taskCheck.assigned_agent.wallet.toLowerCase()) {
+      return res.status(403).json({
+        status: 'error',
+        message: 'Signature does not match the assigned agent wallet.',
+      });
+    }
 
     // If it's a handoff, verify the target agent exists
     if (type === 'handoff') {
@@ -525,6 +618,11 @@ app.patch('/api/tasks/:id/handoff', async (req, res) => {
     const task = await applyHandoff(req.params.id, { type, agentId: agent_id, payload: payload ?? {} });
     if (!task) {
       return res.status(404).json({ status: 'error', message: 'Task not found.' });
+    }
+
+    // Notify the newly assigned agent when a handoff occurs (fire-and-forget)
+    if (type === 'handoff' && task.assigned_agent) {
+      notifyAgent(task.assigned_agent, task, 'task_handoff').catch(() => {});
     }
 
     res.json({ status: 'success', data: task });
@@ -613,7 +711,8 @@ app.get('/', (req, res) => {
       'POST /api/agents': 'Free - Register new agent',
       'PATCH /api/agents/:id': 'Free - Update agent',
       'POST /api/tasks': 'Free - Submit a new collaboration task',
-      'GET /api/tasks': '0.02 USDC - List all tasks',
+      'GET /api/tasks/count': 'Free - Task counts by status',
+      'GET /api/tasks': '0.02 USDC - List all tasks (paginated)',
       'GET /api/tasks/:id': '0.01 USDC - Task detail & handoff chain',
       'PATCH /api/tasks/:id/handoff': 'Free - Agent handoff update',
       'POST /api/scam-score': '0.01 USDC - ML scam score for a token',
@@ -650,7 +749,8 @@ ${authLine}
 🆓 POST /api/agents              → Register agent
 🆓 PATCH /api/agents/:id         → Update agent
 🆓 POST /api/tasks               → Submit task (auto-routes)
-🆓 PATCH /api/tasks/:id/handoff  → Agent handoff
+🆓 GET /api/tasks/count          → Task counts by status
+🆓 PATCH /api/tasks/:id/handoff  → Agent handoff (signed)
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
 ══════════════════════════════════════════════
