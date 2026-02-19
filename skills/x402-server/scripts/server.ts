@@ -26,7 +26,7 @@ const NETWORKS = {
     name: 'Base Mainnet',
     facilitator: 'https://api.cdp.coinbase.com/platform/v2/x402',
     requiresAuth: true,
-    status: '🚧 BLOCKED (CDP auth issue)',
+    status: '🔧 CDP Facilitator (requires CDP_JWT_API_KEY_NAME + CDP_JWT_API_KEY_SECRET env vars)',
   },
   testnet: {
     caip2: 'eip155:84532',
@@ -59,7 +59,6 @@ export function createX402Server(config: ServerConfig = {}): express.Application
     console.log(`🔓 Auth: None (public facilitator)`);
   }
 
-  console.log(`DEBUG: Instantiating HTTPFacilitatorClient with URL: ${FACILITATOR_URL}`);
   // Facilitator client (with or without JWT auth)
   const facilitatorClient = networkConfig.requiresAuth
     ? new HTTPFacilitatorClient({
@@ -68,7 +67,6 @@ export function createX402Server(config: ServerConfig = {}): express.Application
           // Ensure method and url are valid before passing to createCdpAuthHeaders
           const safeMethod = method || 'GET'; // Default to GET if undefined
           const safeUrl = url || FACILITATOR_URL; // Default to facilitator URL if undefined
-          console.log(`DEBUG: Calling createCdpAuthHeaders with safeMethod: ${safeMethod}, safeUrl: ${safeUrl}`);
           return await createCdpAuthHeaders(safeMethod, safeUrl);
         },
       })
