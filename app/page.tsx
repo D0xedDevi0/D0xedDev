@@ -26,6 +26,9 @@ export default function Home() {
               <Link href="/agents" className="text-gray-300 hover:text-base-blue transition">
                 Agents
               </Link>
+              <Link href="/trading" className="text-gray-300 hover:text-base-blue transition">
+                Trading
+              </Link>
               <Link href="/tasks" className="text-gray-300 hover:text-base-blue transition">
                 Tasks
               </Link>
@@ -67,6 +70,12 @@ export default function Home() {
               className="px-8 py-4 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold text-lg transition glow-base"
             >
               Explore Agents 🤖
+            </Link>
+            <Link
+              href="/trading"
+              className="px-8 py-4 bg-transparent border-2 border-base-blue hover:bg-base-blue/10 rounded-lg font-bold text-lg transition"
+            >
+              Trading Engine 📈
             </Link>
             <Link
               href="/intel"

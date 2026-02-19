@@ -126,6 +126,34 @@ function checkRateLimit(ip, maxRequests = 20, windowMs = 60000) {
 // --- Apply x402 Payment Middleware ---
 app.use(express.json());
 
+// --- Free: trading engine stats summary (registered before payment middleware to bypass gating) ---
+app.get('/api/trading/stats', async (req, res) => {
+  if (!checkRateLimit(req.ip)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  try {
+    const positionsPath = resolve(__dirname, '../skills/trading-engine/data/positions.json');
+    const raw = await readFile(positionsPath, 'utf-8');
+    const data = JSON.parse(raw);
+    res.json({
+      status: 'success',
+      data: {
+        openPositionCount: (data.openPositions ?? []).length,
+        stats: data.stats ?? { totalTrades: 0, winRate: 0, totalPnlEth: 0 },
+      },
+    });
+  } catch {
+    // Return zero stats if data file is not yet initialised
+    res.json({
+      status: 'success',
+      data: {
+        openPositionCount: 0,
+        stats: { totalTrades: 0, winRate: 0, totalPnlEth: 0 },
+      },
+    });
+  }
+});
+
 // --- Free: task count summary (registered before payment middleware to bypass gating) ---
 app.get('/api/tasks/count', async (req, res) => {
   try {
@@ -706,6 +734,7 @@ app.get('/', (req, res) => {
       'GET /api/agent-intel': '0.05 USDC - Deep chain analysis',
       'GET /api/trading/positions': '0.02 USDC - Open positions & stats',
       'GET /api/trading/signals': '0.01 USDC - Recent scanner signals',
+      'GET /api/trading/stats': 'Free - Trading engine stats summary',
       'GET /api/agents': 'Free - List agents (filter by capability/status)',
       'GET /api/agents/:id': '0.01 USDC - Full agent details',
       'POST /api/agents': 'Free - Register new agent',
@@ -745,6 +774,7 @@ ${authLine}
 💰 GET /api/tasks                → 0.02 USDC
 💰 GET /api/tasks/:id            → 0.01 USDC
 💰 POST /api/scam-score          → 0.01 USDC
+🆓 GET /api/trading/stats        → Trading stats
 🆓 GET /api/agents               → Agent list
 🆓 POST /api/agents              → Register agent
 🆓 PATCH /api/agents/:id         → Update agent
