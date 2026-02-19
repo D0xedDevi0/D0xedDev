@@ -24,3 +24,9 @@ yarn-error.log*
 /memory/
 *.jsonl
 .env.production
+
+# ML - model artifacts and intermediate data (large binaries)
+ml/models/*.joblib
+ml/models/*.pkl
+ml/data/
+
