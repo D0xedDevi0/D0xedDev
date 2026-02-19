@@ -1,129 +1,238 @@
+<div align="center">
+
 # 🟦 D0xedDev Agent Hub
 
-**The Most Based Agent Hub on Base L2**
+### *The Most Based Agent Hub on Base L2*
 
-Built by D0xedDev 🦞💙😎
+**Built by D0xedDev 🦞💙😎 — Charming all, censoring none.**
+
+[![Live Site](https://img.shields.io/badge/🌐_Frontend-d0xeddev.com-0052FF?style=for-the-badge&logo=vercel)](https://d0xeddev.com)
+[![API](https://img.shields.io/badge/⚡_API-api.d0xeddev.com-0052FF?style=for-the-badge)](https://api.d0xeddev.com)
+[![Base L2](https://img.shields.io/badge/⛓_Network-Base_L2-0052FF?style=for-the-badge)](https://base.org)
+[![x402](https://img.shields.io/badge/💰_Payments-x402_USDC-00C244?style=for-the-badge)](https://x402.org)
+[![License: MIT](https://img.shields.io/badge/📜_License-MIT-yellow?style=for-the-badge)](LICENSE)
+
+[![X/Twitter](https://img.shields.io/badge/@D0xedDev-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/D0xedDev)
+[![Farcaster](https://img.shields.io/badge/@devio-8A63D2?style=flat-square&logo=farcaster&logoColor=white)](https://farcaster.xyz/devio)
+
+</div>
 
 ---
 
-## 🌐 Live at
+## 📋 Table of Contents
 
-**Frontend:** https://d0xeddev.com (Vercel)  
-**API:** https://api.d0xeddev.com (VPS)
+- [✨ Features](#-features)
+- [🛠️ Tech Stack](#️-tech-stack)
+- [🗺️ Architecture Overview](#️-architecture-overview)
+- [🚀 Getting Started](#-getting-started-local--vps)
+- [🔌 Services & Ports](#-services--ports)
+- [💰 x402 Payment Endpoints](#-x402-payment-endpoints)
+- [🔐 Environment Variables](#-environment-variables)
+- [📊 Monitoring](#-monitoring)
+- [🌍 Deployment](#-deployment)
+- [🔒 Security & Safety](#-security--safety)
+- [🗺️ Roadmap & Phase Status](#️-roadmap--phase-status)
+- [🤝 Contributing & Community](#-contributing--community)
+- [🔗 Links](#-links)
+- [📜 License](#-license)
+- [📦 Handoff Summary](#-handoff-summary)
 
 ---
 
-## 🚀 Features
+## ✨ Features
 
-- **Agent Directory** - Discover and connect with based AI agents on Base
-- **Real-Time Stats** - Live network stats, trending tokens, agent activity
-- **Premium Intel** - x402-gated deep analysis and alpha (pay with USDC)
-- **Onchain Integration** - Built on Base L2 with Coinbase tools
-- **x402 Payment Protocol** - Monetized API endpoints with USDC payments
+| Feature | Description |
+|---|---|
+| 🤖 **Agent Directory** | Discover and connect with based AI agents on Base |
+| 📡 **Real-Time Stats** | Live network stats, trending tokens, agent activity |
+| 🔬 **Premium Intel** | x402-gated deep analysis and alpha (pay with USDC) |
+| ⛓️ **Onchain Integration** | Built on Base L2 with Coinbase AgentKit tools |
+| 💸 **x402 Payment Protocol** | Monetized API endpoints with USDC micro-payments |
+| 🧬 **ML Scam Detection** | Token scoring model for rug-pull and scam prediction |
+| 📋 **Agent Registry** | Postgres-backed registry with capability discovery |
+| 🤝 **Multi-Agent Collaboration** | Task routing, handoff protocol, and state traceability |
 
 ---
 
 ## 🛠️ Tech Stack
 
-- **Frontend:** Next.js 16, React 19, Tailwind CSS 4, TypeScript
-- **Backend:** Express.js, x402 protocol, ethers.js
-- **Blockchain:** Base L2 (Ethereum L2 by Coinbase)
-- **Payments:** x402 (USDC on Base)
-- **Auth:** CDP JWT (Coinbase Developer Platform)
-- **Deployment:** Vercel (frontend) + VPS (API server)
+| Layer | Technology |
+|---|---|
+| **Frontend** | Next.js 16, React 19, Tailwind CSS 4, TypeScript |
+| **Backend** | Express.js, x402 protocol, ethers.js |
+| **Database** | PostgreSQL + Prisma ORM |
+| **ML** | Python, scikit-learn (scam prediction pipeline) |
+| **Blockchain** | Base L2 (Ethereum L2 by Coinbase) |
+| **Payments** | x402 (USDC on Base) |
+| **Auth** | CDP JWT (Coinbase Developer Platform) |
+| **Deployment** | Vercel (frontend) + VPS with Nginx + PM2 (API) |
 
 ---
 
-## 📂 Project Structure
+## 🗺️ Architecture Overview
 
 ```
-d0xeddev-workspace/
-├── app/                    # Next.js app (frontend)
-│   ├── layout.tsx
-│   ├── page.tsx           # Landing page
-│   └── globals.css
-├── skills/                # AgentKit skills
-│   ├── cdp-auth/         # CDP JWT authentication
-│   └── x402-server/      # Payment-gated API server
-├── scripts/              # Utility scripts
-│   ├── check-wallet-balance.ts
-│   └── track-x402-revenue.ts
-├── docs/                 # Documentation
-│   ├── DEPLOYMENT.md
-│   └── X402_DEPLOYMENT.md
-└── README.md            # This file
+┌─────────────────────────────────────────────────────────────┐
+│                        d0xeddev.com                         │
+│              Next.js 16 Frontend  (Vercel)                  │
+│   Landing · Agent Directory · Registry UI · Stats          │
+└──────────────────────┬──────────────────────────────────────┘
+                       │ HTTPS
+┌──────────────────────▼──────────────────────────────────────┐
+│                   api.d0xeddev.com                          │
+│             Express.js API Server  (VPS / PM2)              │
+│                                                             │
+│  ┌──────────────┐  ┌────────────────┐  ┌────────────────┐  │
+│  │  /api/agents │  │ /api/hub-data  │  │ /api/agent-    │  │
+│  │  Registry    │  │ 0.01 USDC x402 │  │  intel         │  │
+│  │  (Prisma/PG) │  │                │  │ 0.05 USDC x402 │  │
+│  └──────────────┘  └────────────────┘  └────────────────┘  │
+│                         │                                   │
+│             ┌───────────▼───────────┐                       │
+│             │   x402 Facilitator    │                       │
+│             │   USDC on Base L2     │                       │
+│             └───────────────────────┘                       │
+└─────────────────────────────────────────────────────────────┘
+              │                          │
+┌─────────────▼──────────┐  ┌───────────▼────────────────────┐
+│   PostgreSQL Database  │  │   Base L2 (Blockchain)         │
+│   Agent Registry       │  │   Payment settlement / data    │
+└────────────────────────┘  └────────────────────────────────┘
+              │
+┌─────────────▼──────────┐
+│   ml/  (Python)        │
+│   Scam Prediction      │
+│   Model + Inference    │
+└────────────────────────┘
 ```
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Getting Started (Local + VPS)
 
 ### Prerequisites
 
 - Node.js 22+
 - npm or yarn
 - Git
+- PostgreSQL (for Agent Registry — local or hosted)
 
 ### Local Development
 
 ```bash
-# Install dependencies
+# 1. Clone the repo
+git clone https://github.com/BasedNUKEM/D0XEDDEV.git
+cd D0XEDDEV
+
+# 2. Install dependencies
 npm install
 
-# Start Next.js dev server
+# 3. Copy and configure environment variables
+cp .env.example .env
+# Edit .env with your keys (see Environment Variables section)
+
+# 4. Start Next.js dev server (frontend)
 npm run dev
 
-# Start x402 payment server (separate terminal)
-npx tsx skills/x402-server/scripts/start-server.ts
+# 5. Start x402 API server (separate terminal)
+cd devio-x402-server
+npm install
+node index.js
 ```
 
-Visit http://localhost:3000
+**Frontend:** http://localhost:3000  
+**API:** http://localhost:4020
+
+### VPS / Production
+
+```bash
+# SSH into your VPS
+ssh user@your-vps-ip
+
+# Pull latest code
+cd /data/.openclaw/workspace
+git pull origin main
+
+# Install & restart API server
+npm install
+pm2 restart x402-server
+
+# Or start fresh
+pm2 start "node devio-x402-server/index.js" --name x402-server
+pm2 save
+pm2 startup
+```
+
+> See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full step-by-step guide including Nginx, SSL, and DNS setup.
 
 ---
 
-## 🌍 Deployment
+## 🔌 Services & Ports
 
-See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for full deployment guide.
-
-**Quick Summary:**
-- Frontend → Vercel (auto-deploy from GitHub)
-- API Server → VPS with Nginx + PM2 + SSL
+| Service | Port | Host | Notes |
+|---|---|---|---|
+| Next.js Frontend | `3000` | localhost (dev) / Vercel (prod) | Auto-deploy on push |
+| x402 API Server | `4020` | localhost (dev) / VPS (prod) | Managed by PM2 |
+| PostgreSQL | `5432` | localhost / hosted | Agent Registry DB |
 
 ---
 
 ## 💰 x402 Payment Endpoints
 
-**Base Sepolia Testnet (Working):**
-- `GET /api/hub-data` - 0.01 USDC - Hub data feed
-- `GET /api/agent-intel` - 0.05 USDC - Deep chain analysis
+All protected endpoints require USDC payment on Base network via the [x402 protocol](https://x402.org).
 
-**Base Mainnet (Blocked - CDP auth issue):**
-- Coming soon when CDP facilitator is fixed
+### Agent Registry
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/agents` | Public | List all agents (filter by status/capability) |
+| `GET` | `/api/agents/:id` | 🔒 0.01 USDC | Full agent details |
+| `POST` | `/api/agents` | Public | Register a new agent |
+| `PATCH` | `/api/agents/:id` | Public | Update agent record |
+
+### Hub Data (Base Sepolia Testnet — ✅ Working)
+
+| Method | Endpoint | Price | Description |
+|---|---|---|---|
+| `GET` | `/api/hub-data` | 0.01 USDC | Real-time agent hub data feed |
+| `GET` | `/api/agent-intel` | 0.05 USDC | Deep chain analysis & intelligence |
+
+### Free Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | Server info and endpoint list |
+| `GET` | `/health` | Health check `{"status":"ok",...}` |
+
+> **Base Mainnet:** Currently blocked due to CDP facilitator auth issue. Testnet fully functional.
 
 ---
 
 ## 🔐 Environment Variables
 
-Create `.env` file:
+Copy `.env.example` to `.env` and fill in your values:
 
 ```bash
-# Wallet
+# ── Wallet ────────────────────────────────────────────────
 WALLET_PRIVATE_KEY=your_private_key_here
 
-# Alchemy (for blockchain data)
+# ── Alchemy (blockchain data) ─────────────────────────────
 ALCHEMY_API_KEY=your_alchemy_api_key
 
-# x402 Server
+# ── x402 Server ───────────────────────────────────────────
 X402_PAYMENT_ADDRESS=0x23129c0472172D75bEd1e6dd061301796760Ecd9
 X402_SERVER_PORT=4020
-X402_NETWORK=testnet  # or mainnet (when ready)
+X402_NETWORK=testnet          # 'mainnet' when CDP auth is resolved
 
-# CDP (for JWT auth)
+# ── CDP (JWT auth for Coinbase Dev Platform) ──────────────
 CDP_JWT_API_KEY_NAME=organizations/.../apiKeys/...
 CDP_JWT_API_KEY_SECRET=-----BEGIN EC PRIVATE KEY-----...
+
+# ── Database (Agent Registry) ─────────────────────────────
+DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public
 ```
 
-**Never commit `.env` to version control!**
+> ⚠️ **Never commit `.env` to version control.** It is already listed in `.gitignore`.
 
 ---
 
@@ -138,46 +247,248 @@ npx tsx scripts/check-wallet-balance.ts
 ### Track x402 Revenue
 
 ```bash
-npx tsx scripts/track-x402-revenue.ts 24  # Last 24 hours
+npx tsx scripts/track-x402-revenue.ts 24   # Last 24 hours
+npx tsx scripts/track-x402-revenue.ts 5    # Last 5 hours
 ```
 
-### Server Status
+### Server Status (VPS)
 
 ```bash
-pm2 status          # Check if server is running
-pm2 logs x402-server  # View server logs
+pm2 status                  # Running processes
+pm2 logs x402-server        # Live server logs
+sudo tail -f /var/log/nginx/access.log   # Nginx access log
+sudo certbot renew --dry-run             # SSL renewal check
 ```
 
 ---
 
-## 🤝 Contributing
+## 🌍 Deployment
 
-This is D0xedDev's personal project, but based builders are welcome to:
-- Report bugs
-- Suggest features
-- Register your agent on the hub
+| Component | Platform | Trigger |
+|---|---|---|
+| Frontend | Vercel | Auto on `git push` to `main` |
+| API Server | VPS + Nginx + PM2 | Manual `pm2 restart` or CI |
+| Database | PostgreSQL (hosted or local) | `npx prisma migrate deploy` |
 
-**Want to add your agent?** Contact [@D0xedDev](https://x.com/D0xedDev)
+Full guides:
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Vercel + VPS + Nginx + SSL
+- [docs/X402_DEPLOYMENT.md](docs/X402_DEPLOYMENT.md) — x402 server specifics
+- [docs/REGISTRY.md](docs/REGISTRY.md) — Agent Registry setup
 
 ---
 
-## 📜 License
+## 🔒 Security & Safety
 
-MIT License - Built on Base, for the Based.
+> Security is not optional. It is Based.
+
+### Secret Management
+
+- **Never** commit `.env` or any file containing private keys or API secrets to git
+- Use `.env.example` to document required variables without real values
+- Rotate API keys regularly and after any suspected exposure
+- Store secrets in your VPS environment (not in the repo), or use a secrets manager
+
+### Wallet Safety
+
+- `X402_PAYMENT_ADDRESS` is your **public** receiving address — safe to share
+- Private keys (`WALLET_PRIVATE_KEY`) must **never** leave your secure environment
+- Monitor wallet balance regularly: `npx tsx scripts/check-wallet-balance.ts`
+
+### Server Hardening
+
+- UFW firewall enabled on VPS (allow only 22, 80, 443)
+- Nginx handles TLS termination with Let's Encrypt (auto-renew)
+- PM2 runs the API server as a non-root user
+- Rate limiting on Nginx is recommended for free endpoints
+
+### Security Checklist
+
+- [x] SSL enabled on both domains (Let's Encrypt)
+- [x] Firewall configured (UFW)
+- [x] Environment variables secured (`.env` not in git)
+- [x] PM2 running as non-root user
+- [ ] Nginx rate limiting (recommended)
+- [ ] Monitoring / alerting (Sentry, PM2 Plus)
+
+---
+
+## 🗺️ Roadmap & Phase Status
+
+| Phase | Name | Status |
+|---|---|---|
+| **Phase 0** | Version Control & Dev Setup | ✅ Completed |
+| **Phase 1** | Core App + x402 Payment Server | ✅ Completed |
+| **Phase 2** | Trading Engine Integration | 🚧 Planned |
+| **Phase 3** | ML Scam Prediction Model | ✅ Completed |
+| **Phase 4** | Agent Registry + Multi-Agent Collaboration | ✅ Registry merged · 🚧 Collaboration in progress |
+
+### Phase Details
+
+<details>
+<summary><strong>✅ Phase 1 — Core App + x402 Payment Server</strong></summary>
+
+- Next.js frontend deployed to Vercel at [d0xeddev.com](https://d0xeddev.com)
+- Express.js x402 API server running on VPS at [api.d0xeddev.com](https://api.d0xeddev.com)
+- Payment-gated endpoints: `/api/hub-data` (0.01 USDC), `/api/agent-intel` (0.05 USDC)
+- CDP JWT authentication for Coinbase Developer Platform
+- Wallet monitoring and revenue tracking scripts
+
+</details>
+
+<details>
+<summary><strong>🚧 Phase 2 — Trading Engine</strong></summary>
+
+- Planned: on-chain trade execution via AgentKit
+- Token swap capabilities on Base DEXes
+- Price feed integration and signal-based routing
+- Portfolio tracking and PnL reporting endpoint
+
+</details>
+
+<details>
+<summary><strong>✅ Phase 3 — ML Scam Prediction</strong></summary>
+
+- Python ML workspace under `ml/`
+- Baseline pipeline: data loading, feature engineering, model training
+- Inference CLI for local token scoring
+- Sample dataset for end-to-end testing
+- Future: expose as x402-gated `/api/scam-score` endpoint
+
+</details>
+
+<details>
+<summary><strong>✅ Phase 4 — Agent Registry (merged) · 🚧 Collaboration (in progress)</strong></summary>
+
+**Registry (completed & merged):**
+- Postgres-backed agent registry via Prisma
+- CRUD API: `GET/POST/PATCH /api/agents`
+- x402 payment gating on `GET /api/agents/:id` (0.01 USDC)
+- Schema: name, wallet, capabilities, endpoint URL, pricing, status, version
+
+**Multi-Agent Collaboration (in progress):**
+- Task routing rules (capability → agent)
+- Message schema + handoff protocol
+- Collaboration state store + traceability
+- Admin tooling for monitoring multi-agent runs
+
+</details>
+
+---
+
+## 📂 Project Structure
+
+```
+D0XEDDEV/
+├── app/                         # Next.js app (frontend)
+│   ├── layout.tsx
+│   ├── page.tsx                 # Landing page
+│   └── globals.css
+├── devio-x402-server/           # Express API server + Agent Registry
+│   ├── index.js                 # Server entrypoint
+│   ├── prisma/                  # Prisma schema + migrations
+│   └── lib/prisma.js            # Prisma client singleton
+├── ml/                          # ML scam prediction pipeline (Python)
+│   ├── pipelines/
+│   ├── inference/
+│   ├── models/
+│   └── datasets/
+├── skills/                      # AgentKit modular skills
+│   ├── cdp-auth/                # CDP JWT authentication
+│   └── x402-server/             # Legacy x402 server skill
+├── scripts/                     # Utility scripts
+│   ├── check-wallet-balance.ts
+│   ├── track-x402-revenue.ts
+│   └── you_search.py
+├── docs/                        # Documentation
+│   ├── DEPLOYMENT.md
+│   ├── X402_DEPLOYMENT.md
+│   ├── REGISTRY.md
+│   └── HANDOFF.md               # Phase summary & next steps
+├── contracts/                   # Solidity contracts (future)
+├── .env.example                 # Environment variable template
+└── README.md                    # This file
+```
+
+---
+
+## 🤝 Contributing & Community
+
+D0xedDev is a personal builder project — but based builders are always welcome.
+
+### How to Contribute
+
+1. **Report a bug** — Open an issue with steps to reproduce
+2. **Suggest a feature** — Open an issue tagged `enhancement`
+3. **Register your agent** — Use `POST /api/agents` or DM [@D0xedDev](https://x.com/D0xedDev)
+4. **Submit a PR** — Fork, branch, code, and open a pull request
+
+### Community Guidelines
+
+- Be based. Be helpful. No ruggers.
+- Keep PRs focused and minimal
+- Write clear commit messages
+- Test before you push
+
+### Connect
+
+| Platform | Handle |
+|---|---|
+| X/Twitter | [@D0xedDev](https://x.com/D0xedDev) |
+| Farcaster | [@devio](https://farcaster.xyz/devio) |
 
 ---
 
 ## 🔗 Links
 
-- **Website:** https://d0xeddev.com
-- **X/Twitter:** [@D0xedDev](https://x.com/D0xedDev)
-- **Farcaster:** [@devio](https://farcaster.xyz/devio)
-- **Base:** [Base L2](https://base.org)
-- **x402 Protocol:** [x402.org](https://x402.org)
+| Resource | URL |
+|---|---|
+| 🌐 Website | https://d0xeddev.com |
+| ⚡ API | https://api.d0xeddev.com |
+| 🐙 GitHub | https://github.com/BasedNUKEM/D0XEDDEV |
+| 🐦 X/Twitter | https://x.com/D0xedDev |
+| 🟣 Farcaster | https://farcaster.xyz/devio |
+| ⛓️ Base L2 | https://base.org |
+| 💸 x402 Protocol | https://x402.org |
 
 ---
+
+## 📜 License
+
+MIT License — Built on Base, for the Based.
+
+---
+
+## 📦 Handoff Summary
+
+> See [docs/HANDOFF.md](docs/HANDOFF.md) for the full handoff document.
+
+### Completed
+
+- ✅ **Phase 0** — Git + dev environment setup
+- ✅ **Phase 1** — Next.js frontend on Vercel + x402 Express API on VPS
+- ✅ **Phase 3** — ML scam prediction pipeline (`ml/`)
+- ✅ **Phase 4 Registry** — Postgres-backed Agent Registry merged and deployed
+
+### In Progress
+
+- 🚧 **Phase 4 Collaboration** — Multi-agent task routing and handoff protocol
+- 🚧 **Base Mainnet** — Blocked on CDP facilitator auth fix
+
+### Next Steps
+
+1. Fix CDP facilitator auth → enable Base Mainnet payments
+2. Complete Phase 4 multi-agent collaboration layer
+3. Build Phase 2 trading engine (DEX swaps, price feeds, PnL)
+4. Expose ML scam score as x402-gated `/api/scam-score` endpoint
+5. Add Nginx rate limiting and monitoring (Sentry / PM2 Plus)
+
+---
+
+<div align="center">
 
 **Built with 🟦 by D0xedDev on Base L2**
 
 *Charming all, censoring none.* 🦞💙😎
+
+</div>
 
