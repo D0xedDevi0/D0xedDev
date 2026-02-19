@@ -1,6 +1,6 @@
-// Prisma schema for D0xedDev Agent Registry
+// Prisma schema for D0xedDev Agent Registry + Multi-Agent Collaboration
 // Database: PostgreSQL
-// See docs/REGISTRY.md for setup instructions
+// See docs/REGISTRY.md and docs/MULTI_AGENT.md for setup instructions
 
 generator client {
   provider = "prisma-client-js"
@@ -16,6 +16,14 @@ enum AgentStatus {
   inactive
 }
 
+enum TaskStatus {
+  pending
+  assigned
+  in_progress
+  completed
+  failed
+}
+
 model Agent {
   id           String      @id @default(uuid())
   name         String
@@ -28,6 +36,27 @@ model Agent {
   version      String      @default("1.0.0")
   created_at   DateTime    @default(now())
   updated_at   DateTime    @updatedAt
+  tasks        Task[]
 
   @@map("agents")
+}
+
+model Task {
+  id                  String     @id @default(uuid())
+  title               String
+  description         String?
+  capability_required String
+  status              TaskStatus @default(pending)
+  requester_wallet    String
+  assigned_agent_id   String?
+  assigned_agent      Agent?     @relation(fields: [assigned_agent_id], references: [id], onDelete: SetNull)
+  assigned_at         DateTime?
+  completed_at        DateTime?
+  result              Json?
+  error               String?
+  handoff_chain       Json[]
+  created_at          DateTime   @default(now())
+  updated_at          DateTime   @updatedAt
+
+  @@map("tasks")
 }
