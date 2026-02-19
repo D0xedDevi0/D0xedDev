@@ -2,40 +2,119 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── Tailwind v4 custom theme tokens ──────────────────────────────── */
+@theme {
+  --color-base-blue: #0052FF;
+  --color-base-blue-dark: #0041CC;
+  --color-base-blue-light: #3374FF;
+  --color-base-blue-electric: #0000ff;
+  --color-base-blue-neon: #0033ff;
+  --color-devio-primary: #0052FF;
+  --color-devio-secondary: #00D4FF;
+  --color-devio-accent: #FF3B57;
+  --color-devio-electric: #0000ff;
+
+  --background-image-gradient-base: linear-gradient(135deg, #0052FF 0%, #00D4FF 100%);
+  --background-image-gradient-electric: linear-gradient(135deg, #0000ff 0%, #0052FF 50%, #00D4FF 100%);
+
+  --animate-slide-up: slideUp 0.5s ease-out;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-glow-pulse: glowPulse 3s ease-in-out infinite;
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes slideUp {
+    0% { transform: translateY(20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-12px); }
+  }
+  @keyframes glowPulse {
+    0%, 100% { box-shadow: 0 0 20px rgba(0, 0, 255, 0.4), 0 0 40px rgba(0, 82, 255, 0.2); }
+    50% { box-shadow: 0 0 40px rgba(0, 0, 255, 0.8), 0 0 80px rgba(0, 82, 255, 0.4); }
+  }
+}
+
+/* ── CSS custom properties ─────────────────────────────────────────── */
 :root {
   --base-blue: #0052FF;
   --base-blue-dark: #0041CC;
   --base-blue-light: #3374FF;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+  --electric-blue: #0000ff;
+  --neon-blue: #0033ff;
+  --cyan-blue: #00D4FF;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  color: #ffffff;
+  background: #000000;
 }
 
+/* ── UE5 animated grid ─────────────────────────────────────────────── */
+.ue5-grid {
+  background-image:
+    linear-gradient(rgba(0, 0, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 255, 0.06) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridScroll 20s linear infinite;
+}
+
+@keyframes gridScroll {
+  0%   { background-position: 0 0; }
+  100% { background-position: 60px 60px; }
+}
+
+/* ── Scanline overlay ──────────────────────────────────────────────── */
+.scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 255, 0.015) 2px,
+    rgba(0, 0, 255, 0.015) 4px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ── Gradient text ─────────────────────────────────────────────────── */
+.gradient-text-ue5 {
+  background: linear-gradient(135deg, #0000ff 0%, #0052FF 45%, #00D4FF 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #0052FF;
+}
+
+/* ── Glow utilities ────────────────────────────────────────────────── */
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
-  
+  .text-balance { text-wrap: balance; }
+
   .glow-base {
     box-shadow: 0 0 20px rgba(0, 82, 255, 0.5);
   }
-  
   .glow-base-strong {
     box-shadow: 0 0 40px rgba(0, 82, 255, 0.8);
+  }
+  .glow-electric {
+    box-shadow: 0 0 20px rgba(0, 0, 255, 0.6), 0 0 40px rgba(0, 0, 255, 0.3);
+  }
+  .glow-electric-strong {
+    box-shadow: 0 0 30px rgba(0, 0, 255, 0.9), 0 0 60px rgba(0, 0, 255, 0.5), 0 0 100px rgba(0, 82, 255, 0.3);
+  }
+  .text-neon-blue {
+    color: #0033ff;
+    text-shadow: 0 0 7px rgba(0,51,255,0.8), 0 0 21px rgba(0,51,255,0.4);
+  }
+  .ring-electric {
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 255, 0.4),
+      0 0 0 3px rgba(0, 0, 255, 0.1),
+      0 0 20px rgba(0, 0, 255, 0.2);
   }
 }
