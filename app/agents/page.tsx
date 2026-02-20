@@ -130,6 +130,9 @@ export default function AgentsPage() {
               <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
                 Revenue
               </Link>
+              <Link href="/admin" className="text-gray-300 hover:text-base-blue transition">
+                Admin
+              </Link>
               <Link href="/api" className="text-gray-300 hover:text-base-blue transition">
                 API
               </Link>

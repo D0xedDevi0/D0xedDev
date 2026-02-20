@@ -53,6 +53,7 @@ function NavBar() {
               { href: '/tasks', label: 'Tasks' },
               { href: '/intel', label: 'Intel' },
               { href: '/revenue', label: 'Revenue' },
+              { href: '/admin', label: 'Admin' },
               { href: '/api', label: 'API' },
             ].map(({ href, label }) => (
               <Link key={href} href={href} style={{ color: 'rgba(255,255,255,0.6)', fontSize: 14, textDecoration: 'none', fontWeight: 500 }}
