@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@coinbase/cdp-sdk": "^1.44.1",
+    "@sentry/nextjs": "^10.39.0",
     "@vercel/analytics": "^1.6.1",
     "@x402/core": "^2.3.1",
     "@x402/evm": "^2.3.1",
