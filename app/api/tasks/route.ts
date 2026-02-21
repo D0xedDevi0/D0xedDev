@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { proxyX402Get } from '@/app/api/lib/x402-proxy';
 
-// Proxy task-submission requests to the x402 server (POST /api/tasks is free).
+// GET /api/tasks — 0.02 USDC premium endpoint (paginated task list with filters)
+export async function GET(req: NextRequest) {
+  return proxyX402Get('/api/tasks', req);
+}
+
+// POST /api/tasks — free task submission
 export async function POST(req: NextRequest) {
   const apiBase = process.env.NEXT_PUBLIC_X402_SERVER_URL || 'https://api.d0xeddev.com';
   try {
