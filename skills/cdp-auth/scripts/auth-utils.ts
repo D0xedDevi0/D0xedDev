@@ -29,6 +29,19 @@ export interface JwtOptions {
 }
 
 /**
+ * Normalize a PEM private key by replacing literal \n escape sequences with
+ * actual newline characters. This is a common issue when setting environment
+ * variables in .env files or CI secrets where newlines are escaped.
+ * Always applies the replacement to handle mixed or partially-escaped keys.
+ */
+function normalizePemKey(key: string): string {
+  // Always replace literal \n (backslash + n) with actual newlines.
+  // This is safe even if the key already contains real newlines, because
+  // a properly formatted PEM key will never contain a literal backslash-n sequence.
+  return key.replace(/\\n/g, '\n');
+}
+
+/**
  * Load CDP API Key from JSON file or environment variables
  * Priority: Environment variables > CDP_API_KEY.json
  * 
@@ -44,7 +57,8 @@ export async function loadCdpKey(): Promise<CdpKeyData> {
     // DO NOT LOG CDP_JWT_API_KEY_SECRET - it's sensitive!
     return {
       name: process.env.CDP_JWT_API_KEY_NAME,
-      privateKey: process.env.CDP_JWT_API_KEY_SECRET,
+      // Normalize PEM key: env vars often have literal \n instead of real newlines
+      privateKey: normalizePemKey(process.env.CDP_JWT_API_KEY_SECRET),
     };
   }
 
@@ -59,7 +73,8 @@ export async function loadCdpKey(): Promise<CdpKeyData> {
     
     return {
       name: keyData.name,
-      privateKey: keyData.privateKey,
+      // Normalize PEM key from JSON (may also have escaped newlines)
+      privateKey: normalizePemKey(keyData.privateKey),
     };
   } catch (error: any) {
     throw new Error(
@@ -86,6 +101,23 @@ export async function generateCdpJwt(options: JwtOptions): Promise<string> {
 
   // Load CDP API key
   const keyData = await loadCdpKey();
+
+  // Validate key format before attempting generation
+  const keyNameOk = keyData.name && keyData.name.length > 0;
+  const keySecretOk = keyData.privateKey && (
+    keyData.privateKey.includes('-----BEGIN EC PRIVATE KEY-----') ||
+    keyData.privateKey.includes('-----BEGIN PRIVATE KEY-----')
+  );
+  if (!keyNameOk) {
+    throw new Error('CDP API key name is empty. Check CDP_JWT_API_KEY_NAME.');
+  }
+  if (!keySecretOk) {
+    throw new Error(
+      'CDP API key secret does not look like a valid PEM key (missing BEGIN header). ' +
+      'Ensure CDP_JWT_API_KEY_SECRET contains a full PEM-formatted EC private key. ' +
+      'If set in a .env file, newlines must be literal newlines or escaped as \\n.'
+    );
+  }
 
   try {
     const token = await generateJwt({

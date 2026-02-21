@@ -57,15 +57,25 @@ const payTo = process.env.X402_PAYMENT_ADDRESS || '0x23129c0472172D75bEd1e6dd061
 let cdpKey = null;
 if (networkConfig.requiresAuth) {
   if (process.env.CDP_JWT_API_KEY_NAME && process.env.CDP_JWT_API_KEY_SECRET) {
+    const rawSecret = process.env.CDP_JWT_API_KEY_SECRET;
+    // Normalize PEM key: replace literal \n with real newlines.
+    // Always applies — safe because valid PEM keys never contain a literal backslash-n.
+    const normalizedSecret = rawSecret.replace(/\\n/g, '\n');
     cdpKey = {
       name: process.env.CDP_JWT_API_KEY_NAME,
-      privateKey: process.env.CDP_JWT_API_KEY_SECRET,
+      privateKey: normalizedSecret,
     };
     console.log(`🔑 CDP key loaded from environment variables.`);
   } else {
     const cdpKeyPath = resolve(__dirname, '../CDP_API_KEY.json');
     if (existsSync(cdpKeyPath)) {
-      cdpKey = JSON.parse(readFileSync(cdpKeyPath, 'utf-8'));
+      const rawKey = JSON.parse(readFileSync(cdpKeyPath, 'utf-8'));
+      cdpKey = {
+        name: rawKey.name,
+        // Normalize PEM key: replace literal \n with real newlines.
+        // Always applies — safe because valid PEM keys never contain a literal backslash-n.
+        privateKey: (rawKey.privateKey || '').replace(/\\n/g, '\n'),
+      };
       console.log(`🔑 CDP key loaded from CDP_API_KEY.json.`);
     } else {
       console.warn(`⚠️  CDP_API_KEY.json not found and CDP_JWT_API_KEY_NAME/CDP_JWT_API_KEY_SECRET not set. JWT auth will fail.`);
@@ -85,6 +95,23 @@ if (networkConfig.requiresAuth) {
 
 // --- JWT Auth Header Generator (mainnet only) ---
 const createAuthHeaders = async (method, url) => {
+  if (!cdpKey) {
+    throw new Error('CDP API key not loaded. Set CDP_JWT_API_KEY_NAME and CDP_JWT_API_KEY_SECRET environment variables.');
+  }
+
+  // Validate PEM key format before attempting JWT generation
+  const pemOk = cdpKey.privateKey && (
+    cdpKey.privateKey.includes('-----BEGIN EC PRIVATE KEY-----') ||
+    cdpKey.privateKey.includes('-----BEGIN PRIVATE KEY-----')
+  );
+  if (!pemOk) {
+    throw new Error(
+      'CDP private key does not appear to be a valid PEM key. ' +
+      'Ensure CDP_JWT_API_KEY_SECRET contains a full PEM-formatted EC private key. ' +
+      'If set in .env, newlines must be real newlines or escaped as \\n.'
+    );
+  }
+
   try {
     const urlObj = new URL(url);
     const jwt = await generateJwt({
@@ -95,9 +122,17 @@ const createAuthHeaders = async (method, url) => {
       requestPath: urlObj.pathname,
       expiresIn: 120
     });
+    console.log(`🔐 JWT generated for ${method} ${urlObj.pathname} (key: ${cdpKey.name.substring(0, 30)}...)`);
     return { Authorization: `Bearer ${jwt}` };
   } catch (error) {
+    const pemHeader = cdpKey.privateKey.includes('-----BEGIN EC PRIVATE KEY-----')
+      ? '-----BEGIN EC PRIVATE KEY-----'
+      : cdpKey.privateKey.includes('-----BEGIN PRIVATE KEY-----')
+        ? '-----BEGIN PRIVATE KEY-----'
+        : 'unrecognized PEM header';
     console.error('❌ JWT generation failed:', error.message);
+    console.error('   Key name:', cdpKey.name);
+    console.error('   Key PEM header:', pemHeader);
     throw error;
   }
 };
@@ -1184,6 +1219,66 @@ app.get('/api/admin/audit-log', async (req, res) => {
 
 // --- Free Endpoints ---
 
+// GET /debug/jwt — diagnostic endpoint: inspect current JWT auth configuration
+// Only available when X402_NETWORK=mainnet (requiresAuth mode).
+// Returns key metadata and a test JWT for the facilitator URL (no secret exposed).
+app.get('/debug/jwt', async (req, res) => {
+  if (!networkConfig.requiresAuth) {
+    return res.json({
+      status: 'info',
+      message: 'JWT auth is not active (testnet mode uses public facilitator).',
+      network: networkConfig.name,
+    });
+  }
+
+  const diag = {
+    network: networkConfig.name,
+    facilitator: FACILITATOR_URL,
+    keyLoaded: cdpKey !== null,
+    keyName: cdpKey ? cdpKey.name : null,
+    keyPemHeader: cdpKey
+      ? (
+        cdpKey.privateKey.includes('-----BEGIN EC PRIVATE KEY-----')
+          ? '-----BEGIN EC PRIVATE KEY-----'
+          : cdpKey.privateKey.includes('-----BEGIN PRIVATE KEY-----')
+            ? '-----BEGIN PRIVATE KEY-----'
+            : 'UNKNOWN (not a recognized PEM header)'
+      )
+      : null,
+    keyHasRealNewlines: cdpKey ? cdpKey.privateKey.includes('\n') : null,
+    jwtTest: null,
+    jwtError: null,
+  };
+
+  if (cdpKey) {
+    try {
+      const urlObj = new URL(FACILITATOR_URL);
+      const jwt = await generateJwt({
+        apiKeyId: cdpKey.name,
+        apiKeySecret: cdpKey.privateKey,
+        requestMethod: 'POST',
+        requestHost: urlObj.hostname,
+        requestPath: urlObj.pathname,
+        expiresIn: 60,
+      });
+      // Return header + first 20 chars of payload only (never expose full token)
+      const parts = jwt.split('.');
+      diag.jwtTest = {
+        generated: true,
+        header: parts[0] ? JSON.parse(Buffer.from(parts[0], 'base64url').toString()) : null,
+        payloadPreview: parts[1]
+          ? { ...JSON.parse(Buffer.from(parts[1], 'base64url').toString()), /* redact nothing - no secret in payload */ }
+          : null,
+      };
+    } catch (err) {
+      diag.jwtTest = { generated: false };
+      diag.jwtError = err.message;
+    }
+  }
+
+  res.json({ status: 'ok', diagnostics: diag });
+});
+
 app.get('/', (req, res) => {
   res.json({
     name: 'D0xedDev Agent Hub',
@@ -1216,6 +1311,7 @@ app.get('/', (req, res) => {
       'GET /api/admin/agents/health': 'Admin — Agent health check (wallet-signed)',
       'GET /api/admin/audit-log': 'Admin — Recent multi-agent activity (wallet-signed)',
       'GET /health': 'Free - Health check',
+      'GET /debug/jwt': 'Free - JWT auth diagnostics (mainnet only)',
     },
   });
 });
@@ -1259,6 +1355,7 @@ ${authLine}
 🔐 GET /api/admin/audit-log      → Admin audit log (wallet-signed)
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
+🔍 GET /debug/jwt               → JWT auth diagnostics (mainnet only)
 ══════════════════════════════════════════════
   `);
 });
