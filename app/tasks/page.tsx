@@ -1,7 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import WalletConnect from '@/app/components/WalletConnect';
+import PaymentModal from '@/app/components/PaymentModal';
+import { useWallet } from '@/app/components/WalletProvider';
+import {
+  decodePaymentRequired,
+  getProofFromCache,
+  cacheProof,
+} from '@/app/lib/x402-client';
+import type { X402PaymentRequired, SectionStatus } from '@/lib/x402-types';
 
 interface TaskCounts {
   pending: number;
@@ -47,6 +56,12 @@ export default function TasksPage() {
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState<{ ok: boolean; message: string } | null>(null);
 
+  // Premium section state
+  const { address } = useWallet();
+  const [tasksData, setTasksData] = useState<object | null>(null);
+  const [tasksStatus, setTasksStatus] = useState<SectionStatus>('idle');
+  const [activePayment, setActivePayment] = useState<X402PaymentRequired | null>(null);
+
   const fetchCounts = () =>
     fetch('/api/tasks/count')
       .then((r) => r.json())
@@ -58,6 +73,44 @@ export default function TasksPage() {
   useEffect(() => {
     fetchCounts().finally(() => setLoading(false));
   }, []);
+
+  const fetchTaskList = useCallback(
+    async (extraHeaders?: Record<string, string>) => {
+      if (!address) return;
+      setTasksStatus('loading');
+
+      const headers: Record<string, string> = {};
+      const cachedProof = getProofFromCache('/api/tasks', address);
+      if (cachedProof) Object.assign(headers, cachedProof);
+      if (extraHeaders) Object.assign(headers, extraHeaders);
+
+      try {
+        const res = await fetch('/api/tasks', { headers });
+        if (res.status === 402) {
+          const headerVal = res.headers.get('payment-required');
+          if (headerVal) setActivePayment(decodePaymentRequired(headerVal));
+          setTasksStatus('idle');
+          return;
+        }
+        if (!res.ok) { setTasksStatus('error'); return; }
+        const data = await res.json();
+        setTasksData(data);
+        setTasksStatus('loaded');
+      } catch {
+        setTasksStatus('error');
+      }
+    },
+    [address],
+  );
+
+  const handleTaskPaymentSuccess = useCallback(
+    async (paymentHeaders: Record<string, string>) => {
+      if (address) cacheProof('/api/tasks', address, paymentHeaders);
+      setActivePayment(null);
+      await fetchTaskList(paymentHeaders);
+    },
+    [address, fetchTaskList],
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,9 +171,7 @@ export default function TasksPage() {
               <Link href="/api" className="text-gray-300 hover:text-base-blue transition">
                 API
               </Link>
-              <button className="px-4 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg font-semibold transition glow-base">
-                Connect Wallet
-              </button>
+              <WalletConnect />
             </div>
           </div>
         </div>
@@ -256,30 +307,79 @@ export default function TasksPage() {
       {/* Premium Task List */}
       <section className="pb-20 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-10 text-center">
-            <p className="text-5xl mb-4">🔒</p>
-            <h3 className="text-2xl font-bold mb-3">Full Task List + Handoff Chains</h3>
-            <p className="text-gray-400 mb-6 max-w-xl mx-auto">
-              View all tasks with agent assignments, handoff audit trails, and results.
-              Powered by the x402 micro-payment protocol.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <div className="px-6 py-3 bg-base-blue/10 border border-base-blue/30 rounded-lg text-left">
-                <p className="text-xs text-gray-400 mb-1">List all tasks</p>
-                <p className="text-base-blue font-semibold">
-                  GET /api/tasks · <span className="font-bold">0.02 USDC</span>
+          <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
+            <div className="flex justify-between items-center mb-6">
+              <div>
+                <h3 className="text-2xl font-bold">📋 Full Task List + Handoff Chains</h3>
+                <p className="text-gray-400 text-sm mt-1">
+                  All tasks with agent assignments, handoff audit trails, and results.
                 </p>
               </div>
-              <div className="px-6 py-3 bg-base-blue/10 border border-base-blue/30 rounded-lg text-left">
-                <p className="text-xs text-gray-400 mb-1">Task detail + handoff chain</p>
-                <p className="text-base-blue font-semibold">
-                  GET /api/tasks/:id · <span className="font-bold">0.01 USDC</span>
-                </p>
-              </div>
+              <span className="px-3 py-1 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue font-semibold">
+                0.02 USDC
+              </span>
             </div>
+
+            {tasksStatus === 'idle' && !tasksData && (
+              <div className="text-center py-8">
+                {!address ? (
+                  <>
+                    <p className="text-5xl mb-4">🔒</p>
+                    <p className="text-gray-400 mb-4">Connect your wallet to unlock this data.</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-5xl mb-4">🔒</p>
+                    <p className="text-gray-400 mb-4">
+                      View all tasks with agent assignments, handoff audit trails, and results.
+                    </p>
+                    <button
+                      onClick={() => fetchTaskList()}
+                      className="px-6 py-3 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold transition glow-base"
+                    >
+                      Pay 0.02 USDC to Unlock
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {tasksStatus === 'loading' && (
+              <div className="text-center py-8 text-base-blue">
+                <div className="text-4xl mb-3 animate-spin">⏳</div>
+                <p>Loading tasks…</p>
+              </div>
+            )}
+
+            {tasksStatus === 'error' && (
+              <div className="text-center py-8 text-red-400">
+                <p>⚠️ Failed to load tasks. Please try again.</p>
+                <button
+                  onClick={() => fetchTaskList()}
+                  className="mt-3 px-4 py-2 bg-red-500/10 border border-red-500/30 rounded-lg text-sm hover:bg-red-500/20 transition"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {tasksStatus === 'loaded' && tasksData && (
+              <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
+                {JSON.stringify(tasksData, null, 2)}
+              </pre>
+            )}
           </div>
         </div>
       </section>
+
+      {/* Payment modal */}
+      {activePayment && (
+        <PaymentModal
+          paymentRequired={activePayment}
+          onSuccess={handleTaskPaymentSuccess}
+          onCancel={() => setActivePayment(null)}
+        />
+      )}
 
       {/* Footer */}
       <footer className="py-12 px-4 border-t border-base-blue/20">
