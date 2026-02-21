@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Analytics } from '@vercel/analytics/next';
 import { WalletProvider } from './components/WalletProvider';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -38,9 +39,11 @@ export default function RootLayout({
         />
       </head>
       <body style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif" }}>
-        <WalletProvider>
-          {children}
-        </WalletProvider>
+        <ErrorBoundary>
+          <WalletProvider>
+            {children}
+          </WalletProvider>
+        </ErrorBoundary>
         <Analytics />
       </body>
     </html>
