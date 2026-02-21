@@ -227,7 +227,7 @@ pm2 restart x402-server
 
 - [x] SSL enabled on both domains (Let's Encrypt)
 - [x] Firewall configured (UFW)
-- [ ] Rate limiting on Nginx (optional)
+- [x] Rate limiting on Nginx (see [`docs/RATE_LIMITING.md`](RATE_LIMITING.md) and `nginx/` directory)
 - [x] Environment variables secured (.env not in git)
 - [x] PM2 running as non-root user
 - [ ] Monitoring set up (optional: PM2 Plus, Sentry)
