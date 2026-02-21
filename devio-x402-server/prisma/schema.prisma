@@ -55,6 +55,12 @@ model Task {
   result              Json?
   error               String?
   handoff_chain       Json[]
+  /// Transaction hash of the Base L2 anchor tx (set after anchoring)
+  chain_anchor_tx     String?
+  /// Merkle root anchored on-chain. For batch anchors this is the root of all tasks in the batch.
+  chain_anchor_hash   String?
+  /// Block number of the anchor transaction
+  chain_anchor_block  Int?
   created_at          DateTime   @default(now())
   updated_at          DateTime   @updatedAt
 
