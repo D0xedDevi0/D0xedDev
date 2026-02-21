@@ -110,14 +110,23 @@ ssh your-username@your-vps-ip
 npm install -g pm2
 ```
 
-#### 3. Start x402 Server with PM2
+#### 3. Start All Services with PM2 Ecosystem File
 
 ```bash
 cd /data/.openclaw/workspace
-pm2 start "npx tsx skills/x402-server/scripts/start-server.ts" --name x402-server
+pm2 start ecosystem.config.js
 pm2 save
 pm2 startup  # Enable auto-restart on reboot
 ```
+
+This starts both the **x402-server** (Node.js) and the **ml-server** (Python) with
+auto-restart, resource limits, and unified logging. See
+[`docs/PM2_ECOSYSTEM.md`](PM2_ECOSYSTEM.md) for the full operations guide.
+
+> **Legacy (single process only):**
+> ```bash
+> pm2 start "npx tsx skills/x402-server/scripts/start-server.ts" --name x402-server
+> ```
 
 #### 4. Configure Nginx Reverse Proxy
 
@@ -218,7 +227,8 @@ Vercel will rebuild and deploy automatically.
 ```bash
 cd /data/.openclaw/workspace
 git pull origin main
-pm2 restart x402-server
+npm install
+pm2 reload ecosystem.config.js --env production
 ```
 
 ---
@@ -236,14 +246,18 @@ pm2 restart x402-server
 
 ## 📊 Monitoring
 
-### Check x402 Server Status
+### Check All Services Status
 
 ```bash
 pm2 status
 pm2 logs x402-server
+pm2 logs ml-server
 ```
 
-### Check Nginx Logs
+See [`docs/PM2_ECOSYSTEM.md`](PM2_ECOSYSTEM.md) for the full PM2 operations guide,
+including log file locations, health checks, and scaling instructions.
+
+### Check x402 Server Status (legacy)
 
 ```bash
 sudo tail -f /var/log/nginx/access.log

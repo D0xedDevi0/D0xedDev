@@ -27,9 +27,9 @@ Retrain with trading history:
     python -m ml.pipelines.retrain
 """
 
-import json
 import os
 import pathlib
+import signal
 import sys
 
 import numpy as np
@@ -60,6 +60,25 @@ _SCAM_THRESHOLD = float(os.environ.get("SCAM_THRESHOLD", "0.5"))
 
 app = Flask(__name__)
 
+# ---------------------------------------------------------------------------
+# Graceful shutdown — PM2 sends SIGTERM on ``pm2 stop`` / ``pm2 reload``.
+# The flag causes new requests to return 503 so the load-balancer can stop
+# routing to this worker, then the process exits cleanly.
+# ---------------------------------------------------------------------------
+_is_shutting_down = False
+
+
+def _handle_shutdown(sig, frame):  # pragma: no cover
+    """Handle SIGTERM / SIGINT for graceful shutdown under PM2."""
+    global _is_shutting_down
+    _is_shutting_down = True
+    print("[ml.server] Received signal %d — shutting down gracefully..." % sig, flush=True)
+    sys.exit(0)
+
+
+signal.signal(signal.SIGTERM, _handle_shutdown)
+signal.signal(signal.SIGINT, _handle_shutdown)
+
 
 def _load_retrain_model():
     """Load the latest retrained model + scaler produced by retrain.py.
@@ -83,9 +102,12 @@ app.retrain_model, app.retrain_scaler = _load_retrain_model()
 @app.route("/health")
 def health():
     """Liveness probe — also reports whether the model artifact is present."""
+    if _is_shutting_down:
+        return jsonify({"status": "shutting_down", "service": "ml-inference"}), 503
     return jsonify(
         {
             "status": "ok",
+            "service": "ml-inference",
             "model_ready": MODEL_PATH.exists(),
             "model_path": str(MODEL_PATH),
         }
@@ -129,6 +151,9 @@ def predict():
     data = request.get_json(silent=True)
     if not data or not isinstance(data, dict):
         return jsonify({"error": "Request body must be a non-empty JSON object of token features."}), 400
+
+    if _is_shutting_down:
+        return jsonify({"error": "Server is shutting down, please retry."}), 503
 
     if not MODEL_PATH.exists():
         return jsonify(

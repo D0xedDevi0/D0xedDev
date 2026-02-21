@@ -17,6 +17,7 @@ import { paymentMiddleware, x402ResourceServer } from '@x402/express';
 import { ExactEvmScheme } from '@x402/evm/exact/server';
 import { HTTPFacilitatorClient } from '@x402/core/server';
 import { generateJwt } from '@coinbase/cdp-sdk/auth';
+import * as Sentry from '@sentry/node';
 import prisma from './lib/prisma.js';
 import { routeTask } from './lib/multi-agent/router.js';
 import { validateHandoffRequest } from './lib/multi-agent/schema.js';
@@ -25,6 +26,17 @@ import { notifyAgent } from './lib/multi-agent/webhook.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 config({ path: resolve(__dirname, "../.env") });
+
+// --- Sentry Error Tracking ---
+Sentry.init({
+  dsn: process.env.SENTRY_DSN_BACKEND,
+  environment: process.env.NODE_ENV || 'production',
+  tracesSampleRate: 0.1,
+  release: process.env.GIT_COMMIT_SHA || 'unknown',
+  integrations: [
+    Sentry.expressIntegration(),
+  ],
+});
 
 const app = express();
 const PORT = process.env.X402_SERVER_PORT || 4020;
@@ -178,6 +190,17 @@ function checkRateLimit(ip, maxRequests = 20, windowMs = 60000) {
 
 // --- Apply x402 Payment Middleware ---
 app.use(express.json());
+
+// Set Sentry user context from wallet address when available
+app.use((req, _res, next) => {
+  const wallet = req.body?.wallet || req.query?.wallet;
+  if (wallet) {
+    Sentry.setUser({ id: wallet });
+  } else {
+    Sentry.setUser({ id: 'anonymous' });
+  }
+  next();
+});
 
 // --- Free: trading engine stats summary (registered before payment middleware to bypass gating) ---
 app.get('/api/trading/stats', async (req, res) => {
@@ -1319,6 +1342,9 @@ app.get('/', (req, res) => {
 app.get('/health', (req, res) => {
   res.json({ status: 'ok', uptime: process.uptime(), network: networkConfig.name });
 });
+
+// Sentry error handler must be registered after all routes and before the server starts
+Sentry.setupExpressErrorHandler(app);
 
 // --- Start ---
 const authLine = networkConfig.requiresAuth
