@@ -1,0 +1,84 @@
+/**
+ * ecosystem.config.js
+ * -------------------
+ * PM2 Ecosystem File — D0xedDev Agent Hub
+ *
+ * Manages two processes:
+ *   1. x402-server  — Express / x402 payment API  (Node.js)
+ *   2. ml-server    — Flask ML inference server    (Python 3)
+ *
+ * Usage
+ * -----
+ *   pm2 start ecosystem.config.js            # start all
+ *   pm2 reload ecosystem.config.js           # graceful reload (zero-downtime for Node)
+ *   pm2 stop ecosystem.config.js             # stop all
+ *   pm2 status                               # view running processes
+ *   pm2 logs                                 # tail all logs
+ *   pm2 save && pm2 startup                  # persist across reboots
+ *
+ * Deploy
+ * ------
+ *   pm2 deploy ecosystem.config.js production
+ *
+ * See docs/PM2_ECOSYSTEM.md for the full scaling and operations guide.
+ */
+
+module.exports = {
+  apps: [
+    // ========== Express / x402 API Server ==========
+    {
+      name: 'x402-server',
+      script: 'devio-x402-server/index.js',
+      instances: 1,
+      exec_mode: 'cluster',
+      env: {
+        NODE_ENV: 'production',
+      },
+      max_memory_restart: '500M',
+      error_file: '/var/log/pm2/x402-server-error.log',
+      out_file: '/var/log/pm2/x402-server-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      watch: false,
+      ignore_watch: ['node_modules', 'data', '.git'],
+      max_restarts: 5,
+      min_uptime: '10s',
+      merge_logs: true,
+    },
+
+    // ========== ML Inference Server ==========
+    {
+      name: 'ml-server',
+      script: 'ml/server.py',
+      interpreter: 'python3',
+      instances: 1, // Increase to 2-3 for load balancing — each worker loads the model independently (~400 MB RAM each); see docs/PM2_ECOSYSTEM.md
+      exec_mode: 'fork',
+      env: {
+        FLASK_ENV: 'production',
+        PYTHONUNBUFFERED: 1, // Ensure logs are not buffered
+      },
+      max_memory_restart: '800M',
+      error_file: '/var/log/pm2/ml-server-error.log',
+      out_file: '/var/log/pm2/ml-server-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      watch: false,
+      ignore_watch: ['node_modules', '__pycache__', '.git', 'ml/models'],
+      max_restarts: 10,
+      min_uptime: '15s', // Give Python time to load model on start
+      merge_logs: true,
+      autorestart: true,
+      listen_timeout: 3000,
+    },
+  ],
+
+  // ========== Deployment Settings ==========
+  deploy: {
+    production: {
+      user: 'ubuntu',
+      host: 'api.d0xeddev.com',
+      ref: 'origin/main',
+      repo: 'https://github.com/BasedNUKEM/D0XEDDEV.git',
+      path: '/data/.openclaw/workspace',
+      'post-deploy': 'npm install && pm2 reload ecosystem.config.js --env production',
+    },
+  },
+};
