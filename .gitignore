@@ -29,6 +29,8 @@ yarn-error.log*
 ml/models/*.joblib
 ml/models/*.pkl
 ml/data/
+# Generated training data from trading engine (auto-generated, not committed)
+ml/datasets/generated_training_data.csv
 
 # Python cache
 __pycache__/

@@ -16,17 +16,23 @@ Usage
 
 Endpoints
 ---------
-    GET  /health   — liveness + model-ready flag
-    POST /predict  — score a single token record
+    GET  /health          — liveness + model-ready flag
+    POST /predict         — score a single token record (baseline model)
+    POST /api/scam-score  — score a token with the retrained model (trading-engine features)
 
-Train the model first if it has not been trained yet:
+Train the baseline model first if it has not been trained yet:
     python -m ml.pipelines.train
+
+Retrain with trading history:
+    python -m ml.pipelines.retrain
 """
 
 import os
 import pathlib
 import signal
 import sys
+
+import numpy as np
 
 try:
     from flask import Flask, jsonify, request
@@ -40,6 +46,17 @@ except ImportError:
     sys.exit(1)
 
 MODEL_PATH = pathlib.Path(__file__).resolve().parent / "models" / "model.joblib"
+_MODELS_DIR = pathlib.Path(__file__).resolve().parent / "models"
+
+# Retrain-pipeline model paths (produced by ml/pipelines/retrain.py)
+RETRAIN_MODEL_PATH = _MODELS_DIR / "scam_model_latest.pkl"
+RETRAIN_SCALER_PATH = _MODELS_DIR / "scaler_latest.pkl"
+
+# Features expected by the retrained model (must match retrain.py)
+_RETRAIN_FEATURES = ["pool_age_blocks", "initial_liquidity", "volume_1h", "safety_score"]
+
+# Scam classification threshold — tokens with scam_probability above this are flagged
+_SCAM_THRESHOLD = float(os.environ.get("SCAM_THRESHOLD", "0.5"))
 
 app = Flask(__name__)
 
@@ -61,6 +78,25 @@ def _handle_shutdown(sig, frame):  # pragma: no cover
 
 signal.signal(signal.SIGTERM, _handle_shutdown)
 signal.signal(signal.SIGINT, _handle_shutdown)
+
+
+def _load_retrain_model():
+    """Load the latest retrained model + scaler produced by retrain.py.
+
+    Returns (model, scaler) or (None, None) if the artifacts are not yet available.
+    """
+    if RETRAIN_MODEL_PATH.exists() and RETRAIN_SCALER_PATH.exists():
+        import joblib  # noqa: PLC0415 – intentional lazy import
+
+        model = joblib.load(RETRAIN_MODEL_PATH)
+        scaler = joblib.load(RETRAIN_SCALER_PATH)
+        print(f"[ml.server] Retrain model loaded from {RETRAIN_MODEL_PATH}")
+        return model, scaler
+    return None, None
+
+
+# Attempt to load the retrained model at startup (may not exist on first run)
+app.retrain_model, app.retrain_scaler = _load_retrain_model()
 
 
 @app.route("/health")
@@ -146,13 +182,80 @@ def predict():
         return jsonify({"error": str(exc)}), 500
 
 
+@app.route("/api/scam-score", methods=["POST"])
+def scam_score():
+    """Score a token using the latest retrained model from the trading-history pipeline.
+
+    Request body (JSON):
+        {
+          "token_address": "0x...",
+          "pool_age_blocks": 5000,
+          "initial_liquidity": 50000,
+          "volume_1h": 1200,
+          "safety_score": 0.8
+        }
+
+    Response (JSON):
+        {
+          "token_address": "0x...",
+          "scam_probability": 0.72,
+          "classification": "SCAM",
+          "confidence": 0.72
+        }
+
+    Errors:
+        400 — missing or unparseable body
+        503 — retrained model not available (run: python -m ml.pipelines.retrain)
+    """
+    data = request.get_json(silent=True)
+    if not data or not isinstance(data, dict):
+        return jsonify({"error": "Request body must be a non-empty JSON object of token features."}), 400
+
+    # Reload retrained model if it wasn't available at startup but now exists
+    if app.retrain_model is None:
+        app.retrain_model, app.retrain_scaler = _load_retrain_model()
+
+    if app.retrain_model is None:
+        return jsonify(
+            {
+                "error": (
+                    "Retrained model not found. "
+                    "Run the retrain pipeline first: python -m ml.pipelines.retrain"
+                )
+            }
+        ), 503
+
+    try:
+        features = np.array(
+            [[data.get(f, 0.0) for f in _RETRAIN_FEATURES]],
+            dtype=float,
+        )
+        features_scaled = app.retrain_scaler.transform(features)
+        probabilities = app.retrain_model.predict_proba(features_scaled)[0]
+        scam_prob = float(probabilities[1])
+        classification = "SCAM" if scam_prob >= _SCAM_THRESHOLD else "LEGITIMATE"
+        return jsonify(
+            {
+                "token_address": data.get("token_address", ""),
+                "scam_probability": round(scam_prob, 4),
+                "classification": classification,
+                "confidence": round(float(max(probabilities)), 4),
+            }
+        )
+    except Exception as exc:  # noqa: BLE001
+        app.logger.error("scam-score prediction failed: %s", exc)
+        return jsonify({"error": str(exc)}), 500
+
+
 def main() -> None:
     port = int(os.environ.get("ML_MODEL_SERVER_PORT", 5001))
     model_status = "✅ READY" if MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.train)"
+    retrain_status = "✅ READY" if RETRAIN_MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.retrain)"
     print(f"🧠 D0xedDev ML Model Server")
     print(f"   Port  : {port}")
     print(f"   Model : {model_status}")
-    print(f"   Endpoints: GET /health  |  POST /predict")
+    print(f"   Retrain model: {retrain_status}")
+    print(f"   Endpoints: GET /health  |  POST /predict  |  POST /api/scam-score")
     app.run(host="0.0.0.0", port=port)
 
 
