@@ -10,7 +10,7 @@ The x402 server provides payment-gated API endpoints on Base blockchain, allowin
 
 **Current Status:**
 - ✅ Base Sepolia (testnet): **WORKING**
-- 🚧 Base Mainnet: **BLOCKED** (CDP facilitator auth issue)
+- ✅ Base Mainnet: **WORKING** (requires CDP JWT credentials)
 
 ---
 
@@ -32,7 +32,7 @@ X402_PAYMENT_ADDRESS=0x23129c0472172D75bEd1e6dd061301796760Ecd9
 
 # Server configuration
 X402_SERVER_PORT=4020
-X402_NETWORK=testnet  # or 'mainnet' (blocked)
+X402_NETWORK=testnet  # or 'mainnet' (requires CDP credentials)
 
 # Alchemy API (for wallet balance checks)
 ALCHEMY_API_KEY=your_alchemy_api_key_here
@@ -45,6 +45,81 @@ npx tsx skills/x402-server/scripts/start-server.ts
 ```
 
 The server will start on port 4020 (or your configured port).
+
+---
+
+## Mainnet Setup (Base Mainnet with CDP Auth)
+
+Base Mainnet uses the Coinbase CDP facilitator, which requires JWT authentication.
+
+### 1. Get CDP API Credentials
+
+1. Visit [portal.cdp.coinbase.com](https://portal.cdp.coinbase.com)
+2. Create or select a project
+3. Generate an API key under **API Keys**
+4. Download the `CDP_API_KEY.json` file **or** copy the key name and private key
+
+### 2. Configure CDP Credentials
+
+**Option A: Environment variables (recommended for production)**
+
+```bash
+# Format: organizations/{org_id}/apiKeys/{key_id}
+CDP_JWT_API_KEY_NAME=organizations/YOUR_ORG_ID/apiKeys/YOUR_KEY_ID
+
+# Full EC private key — use literal \n for newlines in .env files
+CDP_JWT_API_KEY_SECRET=-----BEGIN EC PRIVATE KEY-----\nYOUR_BASE64_KEY_DATA\n-----END EC PRIVATE KEY-----\n
+```
+
+> **Important:** In `.env` files, EC private key newlines must be represented as literal `\n`
+> (backslash + n). The server automatically converts them to real newlines at startup.
+
+**Option B: JSON file (recommended for local dev)**
+
+Place `CDP_API_KEY.json` in the project root:
+
+```json
+{
+  "name": "organizations/YOUR_ORG_ID/apiKeys/YOUR_KEY_ID",
+  "privateKey": "-----BEGIN EC PRIVATE KEY-----\nYOUR_BASE64_KEY_DATA\n-----END EC PRIVATE KEY-----\n"
+}
+```
+
+### 3. Enable Mainnet Mode
+
+```bash
+X402_NETWORK=mainnet
+```
+
+### 4. Validate Setup Before Deployment
+
+Run the CDP facilitator connectivity test to confirm everything is configured correctly:
+
+```bash
+tsx scripts/test-cdp-facilitator.ts
+```
+
+This script will:
+- Load and validate your CDP credentials
+- Generate a test JWT and show its claims
+- Send a test request to the CDP facilitator
+- Report any 401/auth errors with specific troubleshooting guidance
+
+Example output on success:
+```
+STEP 2: Generate CDP JWT
+  ✅ JWT generated successfully
+  Header: {"alg":"ES256","kid":"organizations/...","typ":"JWT"}
+  Payload (iss): ...
+  Payload (exp): 2026-...
+
+STEP 3: Test facilitator connectivity
+  HTTP 400 (245ms)
+  ✅ Facilitator reachable and authenticated (400 = auth OK, probe body invalid — expected)
+```
+
+A `400` response from the facilitator means authentication succeeded — the probe body
+is intentionally minimal and not a valid x402 request.
 
 ---
 
@@ -63,7 +138,8 @@ The server will start on port 4020 (or your configured port).
 ### Free
 
 **GET /** - Server info and endpoint list  
-**GET /health** - Health check
+**GET /health** - Health check  
+**GET /debug/jwt** - JWT auth diagnostics (mainnet mode only)
 
 ---
 
@@ -125,14 +201,19 @@ Scans blockchain for USDC transfers to your wallet and estimates which endpoint 
 
 4. **Configure .env**
    - Set `X402_PAYMENT_ADDRESS` to your wallet
-   - Set `X402_NETWORK=testnet` (mainnet blocked)
+   - Set `X402_NETWORK=mainnet` (or `testnet`)
    - Add `ALCHEMY_API_KEY`
-   - Optionally add `CDP_JWT_*` keys for mainnet (when unblocked)
+   - Add `CDP_JWT_API_KEY_NAME` and `CDP_JWT_API_KEY_SECRET` for mainnet
 
-5. **Run with PM2** (process manager)
+5. **Validate CDP setup** (mainnet only)
+   ```bash
+   tsx scripts/test-cdp-facilitator.ts
+   ```
+
+6. **Run with PM2** (process manager)
    ```bash
    npm install -g pm2
-   pm2 start "npx tsx skills/x402-server/scripts/start-server.ts" --name x402-server
+   pm2 start "npx tsx devio-x402-server/index.js" --name x402-server
    pm2 save
    pm2 startup  # Enable auto-start on reboot
    ```
@@ -172,11 +253,28 @@ Docker support coming soon!
 - Verify dependencies: `npm install`
 - Check port availability: `lsof -i :4020`
 
-### Mainnet not working
+### Mainnet 401 Unauthorized
 
-- Base Mainnet is currently **blocked** due to CDP facilitator auth issues
-- Use Base Sepolia testnet instead
-- Mainnet support will be added when CDP auth is resolved
+Run the diagnostic script first:
+```bash
+tsx scripts/test-cdp-facilitator.ts
+```
+
+Common causes and fixes:
+
+1. **Key format issue** — Private key newlines not properly escaped in `.env`:
+   - Private key must use literal `\n` (backslash-n) in `.env` files
+   - Example: `CDP_JWT_API_KEY_SECRET=-----BEGIN EC PRIVATE KEY-----\nABC...XYZ\n-----END EC PRIVATE KEY-----\n`
+
+2. **Wrong key name format** — `CDP_JWT_API_KEY_NAME` must be the full path:
+   - Correct: `organizations/{org_id}/apiKeys/{key_id}`
+   - Wrong: just the key ID, just the org ID, or a UUID alone
+
+3. **Key permissions** — Check the CDP portal to ensure the key has x402 facilitator access enabled
+
+4. **Clock skew** — JWT `nbf`/`exp` claims are checked; ensure server clock is accurate
+
+5. **View JWT diagnostics** at `/debug/jwt` endpoint while the server is running
 
 ### Revenue not showing
 
@@ -201,7 +299,6 @@ To withdraw accumulated USDC:
 
 ## Next Steps
 
-- 🚧 Fix Base Mainnet CDP facilitator auth
 - 📊 Build revenue dashboard UI
 - 🤖 Add more premium endpoints
 - 💰 Integrate `$DEVIO` token for payments

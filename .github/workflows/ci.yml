@@ -136,6 +136,9 @@ jobs:
           if (!src.includes('/api/revenue')) {
             process.exit(1);
           }
+          if (!src.includes('/debug/jwt')) {
+            process.exit(1);
+          }
           console.log('✅ index.js contains expected route patterns.');
         "
 
