@@ -95,8 +95,8 @@ export default function TradingPage() {
       setStatus('loading');
 
       const headers: Record<string, string> = {};
-      const cached = getProofFromCache(endpoint, address);
-      if (cached) Object.assign(headers, cached);
+      const cachedProof = getProofFromCache(endpoint, address);
+      if (cachedProof) Object.assign(headers, cachedProof);
       if (extraHeaders) Object.assign(headers, extraHeaders);
 
       try {

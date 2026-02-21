@@ -116,16 +116,22 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     const eth = window.ethereum;
 
     const handleAccountsChanged = (...args: unknown[]) => {
-      const accs = args[0] as string[];
+      const accs = args[0];
+      if (!Array.isArray(accs)) return;
       if (!accs.length) {
         disconnect();
       } else {
-        setAddress(accs[0]);
-        if (chainId) fetchUsdcBalance(accs[0], chainId);
+        const addr = accs[0];
+        if (typeof addr !== 'string') return;
+        setAddress(addr);
+        if (chainId) fetchUsdcBalance(addr, chainId);
       }
     };
     const handleChainChanged = (...args: unknown[]) => {
-      const newId = parseInt(args[0] as string, 16);
+      const chainIdHex = args[0];
+      if (typeof chainIdHex !== 'string') return;
+      const newId = parseInt(chainIdHex, 16);
+      if (isNaN(newId)) return;
       setChainId(newId);
       if (address) fetchUsdcBalance(address, newId);
     };

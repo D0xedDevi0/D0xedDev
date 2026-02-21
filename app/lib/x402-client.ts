@@ -84,15 +84,13 @@ export async function createEvmSigner(): Promise<ClientEvmSigner | null> {
   return {
     address: ethersSigner.address as `0x${string}`,
     signTypedData: async ({ domain, types, message }) => {
-      // ethers.js v6 infers primaryType from the types structure
-      // Remove EIP712Domain if present (ethers v6 doesn't want it)
-      const { EIP712Domain: _d, ...filteredTypes } = types as Record<
-        string,
-        { name: string; type: string }[]
-      >;
+      // ethers.js v6 infers primaryType from the types structure.
+      // Remove EIP712Domain if present (ethers v6 doesn't want it in the types map).
+      const typesRecord = types as Record<string, unknown>;
+      const { EIP712Domain: _d, ...filteredTypes } = typesRecord;
       return (await ethersSigner.signTypedData(
         domain as Parameters<typeof ethersSigner.signTypedData>[0],
-        filteredTypes,
+        filteredTypes as Parameters<typeof ethersSigner.signTypedData>[1],
         message,
       )) as `0x${string}`;
     },

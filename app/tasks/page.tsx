@@ -80,8 +80,8 @@ export default function TasksPage() {
       setTasksStatus('loading');
 
       const headers: Record<string, string> = {};
-      const cached = getProofFromCache('/api/tasks', address);
-      if (cached) Object.assign(headers, cached);
+      const cachedProof = getProofFromCache('/api/tasks', address);
+      if (cachedProof) Object.assign(headers, cachedProof);
       if (extraHeaders) Object.assign(headers, extraHeaders);
 
       try {

@@ -42,7 +42,9 @@ export async function proxyX402Get(
     // x402-client can decode the payment requirements.
     const paymentRequired = upstreamRes.headers.get('payment-required');
     let body: unknown;
-    try { body = await upstreamRes.json(); } catch { body = {}; }
+    try { body = await upstreamRes.json(); } catch {
+      body = { status: 'error', message: 'Payment required.' };
+    }
 
     const nextRes = NextResponse.json(body, { status: 402 });
     if (paymentRequired) nextRes.headers.set('payment-required', paymentRequired);

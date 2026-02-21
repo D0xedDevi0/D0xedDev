@@ -24,7 +24,13 @@ export default function PaymentModal({ paymentRequired, onSuccess, onCancel }: P
   // Find EVM-compatible requirements for display
   const requirements = paymentRequired.accepts.find((r) => r.network.startsWith('eip155:'));
   const amountRaw = requirements ? getPaymentAmount(requirements) : '0';
-  const amountUsdc = parseFloat(formatUnits(BigInt(amountRaw), 6)).toFixed(4);
+  let amountUsdc = '0.0000';
+  try {
+    amountUsdc = parseFloat(formatUnits(BigInt(amountRaw), 6)).toFixed(4);
+  } catch {
+    // amountRaw is not a valid numeric string — fall back to display raw value
+    amountUsdc = amountRaw;
+  }
   const networkName = requirements
     ? (CHAIN_NAMES[CAIP2_TO_CHAIN_ID[requirements.network] ?? 0] ?? requirements.network)
     : '—';
