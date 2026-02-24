@@ -7,9 +7,53 @@
 import { JsonRpcProvider, Contract } from 'ethers';
 
 const UNISWAP_V3_POOL_ADDRESS = process.env.UNISWAP_V3_POOL_ADDRESS;
+const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USDC on Base Mainnet
+const DECIMALS_ADJUSTMENT = 10 ** 12; // 10^(18-6): DEVIO has 18 decimals, USDC has 6
 
 // Cache price (update every 1 hour)
 let cachedPrice = null;
+
+/**
+ * Read the live DEVIO price (in USD/USDC) directly from the Uniswap V3 pool.
+ * Implements the UniswapV3Oracle pattern from uniswap-oracle.ts.
+ * @param {string} poolAddress
+ * @param {string} rpcUrl
+ * @returns {Promise<number>} Price of 1 DEVIO in USDC
+ */
+async function readPriceFromPool(poolAddress, rpcUrl) {
+  const provider = new JsonRpcProvider(rpcUrl);
+  const pool = new Contract(
+    poolAddress,
+    [
+      'function slot0() public view returns (uint160 sqrtPriceX96, int24, uint16, uint16, uint16, uint8, bool)',
+      'function token0() public view returns (address)',
+    ],
+    provider,
+  );
+
+  const [token0, sqrtData] = await Promise.all([pool.token0(), pool.slot0()]);
+  const sqrtPriceX96 = sqrtData[0];
+
+  // sqrtPriceX96 = sqrt(price_raw) * 2^96, where price_raw = token1/token0 in raw amounts.
+  // Use BigInt arithmetic to preserve precision (sqrtPriceX96 can exceed Number.MAX_SAFE_INTEGER).
+  // price_raw = (sqrtPriceX96)^2 / 2^192
+  const PRECISION = 10n ** 18n; // fixed-point scale for intermediate BigInt arithmetic
+  const sqrtBig = BigInt(sqrtPriceX96);
+  const priceRawScaled = (sqrtBig * sqrtBig * PRECISION) >> 192n; // price_raw * PRECISION
+  let price = Number(priceRawScaled) / Number(PRECISION);
+
+  // Uniswap V3 slot0 encodes token1/token0 (in raw token units).
+  // DEVIO has 18 decimals, USDC has 6 → adjust by 10^(18-6) = 10^12 to get USDC-per-DEVIO.
+  if (token0.toLowerCase() === USDC_ADDRESS.toLowerCase()) {
+    // token0 = USDC, token1 = DEVIO → price_raw = DEVIO/USDC (raw) → invert and adjust decimals
+    price = 1 / (price * DECIMALS_ADJUSTMENT);
+  } else {
+    // token0 = DEVIO, token1 = USDC → price_raw = USDC/DEVIO (raw) → adjust decimals
+    price = price / DECIMALS_ADJUSTMENT;
+  }
+
+  return price;
+}
 
 /**
  * Get current $DEVIO price in USD from Uniswap V3 pool.
@@ -27,16 +71,7 @@ export async function getDEVIOPrice() {
   // Method 1: Read from Uniswap V3 pool directly
   if (UNISWAP_V3_POOL_ADDRESS && process.env.BASE_RPC_URL) {
     try {
-      const provider = new JsonRpcProvider(process.env.BASE_RPC_URL);
-      const pool = new Contract(
-        UNISWAP_V3_POOL_ADDRESS,
-        ['function slot0() public view returns (uint160 sqrtPriceX96, int24, uint16, uint16, uint16, uint8, bool)'],
-        provider,
-      );
-
-      const [sqrtPriceX96] = await pool.slot0();
-      // sqrtPriceX96 encodes sqrt(price) * 2^96; price = (sqrtPriceX96 / 2^96)^2
-      const price = (Number(sqrtPriceX96) / 2 ** 96) ** 2;
+      const price = await readPriceFromPool(UNISWAP_V3_POOL_ADDRESS, process.env.BASE_RPC_URL);
 
       cachedPrice = { devio_usd: price, timestamp: now };
       return price;
