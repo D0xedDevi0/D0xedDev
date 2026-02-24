@@ -324,6 +324,8 @@ Full guides:
 | **Phase 5** | ML Scam Score API + Agent Intel Endpoints | ✅ Completed |
 | **Phase 6** | Frontend Pages — Agent Directory, Intel Hub & API Docs | ✅ Completed |
 | **Phase 7** | Revenue Dashboard — Live x402 payment tracking UI | ✅ Completed |
+| **Phase 8.5** | Handoff Chain Anchoring — Onchain agent state traceability | ✅ Completed |
+| **Phase 9.1** | $DEVIO ERC-20 Token — Fair-launch governance token on Base L2 | ✅ Completed |
 
 ### Phase Details
 
@@ -406,6 +408,19 @@ Full guides:
 
 </details>
 
+<details>
+<summary><strong>✅ Phase 9.1 — $DEVIO ERC-20 Token</strong></summary>
+
+- `contracts/DEVIO.sol` — Fixed-supply (1B) ERC-20 with burnable, governance votes (ERC20Votes), gasless approvals (ERC20Permit), and linear vesting
+- `scripts/deploy-devio.js` — Hardhat deployment script for Base Mainnet / Base Sepolia
+- `docs/TOKENOMICS.md` — Full tokenomics specification and distribution plan
+- Vesting schedules: team (4-year), core devs (4-year, 1-year cliff), advisors (2-year), seed investors (1-year cliff, 2-year vesting)
+- Treasury (300M) ready for Uniswap V3 liquidity pool creation (Phase 9.2)
+- Community rewards pool (400M) reserved for agent earnings, staking, and referrals
+- Emergency pause mechanism; ownership transferable to DAO Governor (Phase 10)
+
+</details>
+
 ---
 
 ```
@@ -452,8 +467,12 @@ D0XEDDEV/
 │   ├── X402_DEPLOYMENT.md
 │   ├── REGISTRY.md
 │   ├── MULTI_AGENT.md
+│   ├── TOKENOMICS.md            # $DEVIO token economics (Phase 9.1)
 │   └── HANDOFF.md               # Phase summary & next steps
-├── contracts/                   # Solidity contracts (future)
+├── contracts/                   # Solidity contracts
+│   ├── DEVIO.sol                # $DEVIO ERC-20 token (Phase 9.1)
+│   ├── HandoffAnchor.sol        # Handoff chain anchor (Phase 8.5)
+│   └── devio/                   # Token factory + supporting contracts
 ├── .env.example                 # Environment variable template
 └── README.md                    # This file
 ```
@@ -521,6 +540,8 @@ MIT License — Built on Base, for the Based.
 - ✅ **Phase 5** — ML Scam Score API (`POST /api/scam-score`) + ML Flask server (`ml/server.py`)
 - ✅ **Phase 6** — Frontend pages: `/agents` (Agent Directory), `/intel` (Premium Intel Hub), `/api` (API Docs)
 - ✅ **Phase 7** — Revenue Dashboard: `GET /api/revenue` endpoint + `/revenue` UI page showing live wallet balance and USDC payment history
+- ✅ **Phase 8.5** — Handoff Chain Anchoring: `HandoffAnchor.sol` deployed on Base Mainnet for onchain agent state traceability
+- ✅ **Phase 9.1** — $DEVIO Token: `contracts/DEVIO.sol` (1B fixed supply, ERC20Votes, burnable, vesting, pausable) + deployment script + tokenomics docs
 
 ### In Progress
 

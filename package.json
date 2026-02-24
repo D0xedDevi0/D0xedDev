@@ -6,7 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "contracts:compile": "cd devio-contracts && npx hardhat compile",
+    "contracts:deploy:devio": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base",
+    "contracts:deploy:devio:testnet": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base-sepolia",
+    "contracts:deploy:anchor": "cd devio-contracts && npx hardhat run ../scripts/deploy-anchor.js --network base"
   },
   "dependencies": {
     "@coinbase/cdp-sdk": "^1.44.1",
