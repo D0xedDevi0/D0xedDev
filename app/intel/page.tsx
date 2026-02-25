@@ -91,6 +91,9 @@ export default function IntelPage() {
               <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
                 Revenue
               </Link>
+              <Link href="/token" className="text-gray-300 hover:text-base-blue transition">
+                Token
+              </Link>
               <Link href="/admin" className="text-gray-300 hover:text-base-blue transition">
                 Admin
               </Link>

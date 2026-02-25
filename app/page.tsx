@@ -53,6 +53,7 @@ function NavBar() {
               { href: '/tasks', label: 'Tasks' },
               { href: '/intel', label: 'Intel' },
               { href: '/revenue', label: 'Revenue' },
+              { href: '/token', label: 'Token' },
               { href: '/admin', label: 'Admin' },
               { href: '/api', label: 'API' },
             ].map(({ href, label }) => (
