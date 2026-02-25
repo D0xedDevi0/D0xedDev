@@ -211,6 +211,7 @@ export default function AdminPage() {
               <Link href="/tasks" className="text-gray-300 hover:text-base-blue transition">Tasks</Link>
               <Link href="/intel" className="text-gray-300 hover:text-base-blue transition">Intel</Link>
               <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">Revenue</Link>
+              <Link href="/token" className="text-gray-300 hover:text-base-blue transition">Token</Link>
               <Link href="/admin" className="text-base-blue font-semibold">Admin</Link>
               <Link href="/api" className="text-gray-300 hover:text-base-blue transition">API</Link>
             </div>
