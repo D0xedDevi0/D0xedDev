@@ -39,6 +39,7 @@
     "node_modules",
     "skills/**/*",
     "scripts/**/*",
-    "docs/**/*"
+    "docs/**/*",
+    "devio-x402-server/**/*"
   ]
 }

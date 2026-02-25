@@ -112,14 +112,48 @@ After deployment, set `DEVIO_TOKEN_ADDRESS` in your `.env`.
 
 ---
 
+## Uniswap V3 Liquidity Pool
+
+The initial liquidity is provided via a Uniswap V3 DEVIO/USDC pool on Base Mainnet.
+
+| Property          | Value                                      |
+|-------------------|--------------------------------------------|
+| **Token Pair**    | DEVIO / USDC                               |
+| **Network**       | Base Mainnet (Chain ID: 8453)              |
+| **Fee Tier**      | 0.3% (`UNISWAP_V3_POOL_FEE=3000`)         |
+| **Initial DEVIO** | 100,000,000 (100M)                         |
+| **Initial USDC**  | 40,000 (40K)                               |
+| **Initial Price** | $0.0004 per DEVIO                          |
+| **Initial TVL**   | ~$40K                                      |
+| **Position Type** | Full-range (tick −887220 → +887220)        |
+
+### Deployment
+
+```bash
+# Ensure DEVIO_TOKEN_ADDRESS is set and deployer wallet holds 100M DEVIO + 40K USDC
+npx hardhat run scripts/deploy-uniswap-pool.js --network base
+```
+
+After deployment, set `UNISWAP_V3_POOL_ADDRESS` in your `.env`.
+
+### Price Oracle
+
+The server reads the live DEVIO price directly from the pool's `slot0()` (sqrtPriceX96).
+See `devio-x402-server/lib/uniswap-oracle.ts` for the TypeScript oracle class and
+`devio-x402-server/lib/token-pricing.js` for the runtime implementation with CoinGecko
+and hardcoded fallbacks.
+
+---
+
 ## Roadmap
 
 | Phase | Milestone |
 |-------|-----------|
-| **9.1** | $DEVIO token deployed on Base Mainnet ← *current* |
-| **9.2** | Uniswap V3 liquidity pool creation (100M DEVIO / 40K USDC) |
-| **9.3** | x402 revenue buyback-and-burn automation |
-| **9.4** | Staking contract (150M rewards, 2-year distribution) |
+| **9.1** | $DEVIO token deployed on Base Mainnet |
+| **9.2** | Dual-token x402 payments (USDC + $DEVIO) |
+| **9.3** | Uniswap V3 liquidity pool deployed (100M DEVIO / 40K USDC) ← *current* |
+| **9.4** | x402 revenue buyback-and-burn automation |
+| **9.5** | Staking contract (150M rewards, 2-year distribution) |
 | **10**  | DAO governance launch — ownership transferred to Governor contract |
 
 ---
