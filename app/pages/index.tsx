@@ -1,0 +1,1 @@
+<!DOCTYPE html>\n<html lang="en">\n<head>\n    <meta charset="UTF-8">\n    <meta name="viewport" content="width=device-width, initial-scale=1.0">\n    <meta name="base:app_id" content="69a22d913733cbf264facb98">\n    <title>Verification</title>\n</head>\n<body>\n    <h1>Welcome to the D0xedDev Verification Page</h1>\n</body>\n</html>\n
