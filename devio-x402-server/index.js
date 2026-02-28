@@ -21,6 +21,7 @@ import * as Sentry from '@sentry/node';
 import prisma from './lib/prisma.js';
 import { getDEVIOPrice, calculateDEVIOAmount } from './lib/token-pricing.js';
 import { verifyUSDCTransfer, verifyDEVIOTransfer } from './lib/token-payment.js';
+import { recordPaymentAndPayout, getAgentEarnings } from './lib/agent-payout.js';
 import { routeTask } from './lib/multi-agent/router.js';
 import { validateHandoffRequest } from './lib/multi-agent/schema.js';
 import { createTask, applyHandoff } from './lib/multi-agent/state-store.js';
@@ -430,6 +431,29 @@ app.post('/api/pay', async (req, res) => {
       return res.status(402).json({ status: 'error', message: 'Payment verification failed.' });
     }
 
+    // Agent revenue sharing: find an active agent handling this endpoint and pay 5% commission
+    try {
+      const endpointBase = endpoint.replace(/\/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/, '/:id'); // normalise UUIDs
+      const activeAgent = await prisma.agent.findFirst({
+        where: { status: 'active' },
+        orderBy: { created_at: 'desc' },
+        select: { id: true },
+      });
+      if (activeAgent) {
+        await recordPaymentAndPayout({
+          paymentAmount: pricing.usdc,
+          paymentToken: token,
+          paymentHash: txHash,
+          agentId: activeAgent.id,
+          endpoint: endpointBase,
+          payer: fromAddress,
+        });
+      }
+    } catch (payoutErr) {
+      // Payout errors must never block the payment response
+      console.error('⚠️  Agent payout error (non-fatal):', payoutErr.message);
+    }
+
     const now = Date.now();
     const proof = {
       endpoint,
@@ -677,10 +701,47 @@ app.get('/api/agents/:id', async (req, res) => {
     if (!agent) {
       return res.status(404).json({ status: 'error', message: 'Agent not found.' });
     }
+
+    // Revenue sharing: agent earns 5% of the 0.01 USDC x402 payment for their profile
+    try {
+      const paymentHeader = req.headers['x-payment'];
+      const paymentRef = paymentHeader
+        ? Buffer.from(paymentHeader, 'base64').slice(0, 32).toString('hex')
+        : `x402-${req.params.id}-${Date.now()}`;
+      // Validate payer: accept only a header that looks like an EVM address
+      const rawPayer = req.headers['x-payment-payer'];
+      const payer = rawPayer && /^0x[0-9a-fA-F]{40}$/.test(rawPayer) ? rawPayer : 'unknown';
+      await recordPaymentAndPayout({
+        paymentAmount: 0.01,
+        paymentToken: 'USDC',
+        paymentHash: paymentRef,
+        agentId: agent.id,
+        endpoint: '/api/agents/:id',
+        payer,
+      });
+    } catch (payoutErr) {
+      // Payout errors must never block the API response
+      console.error('⚠️  Agent payout error (non-fatal):', payoutErr.message);
+    }
+
     res.json({ status: 'success', message: '🎉 Payment verified! Full agent details unlocked.', data: agent });
   } catch (err) {
     console.error('GET /api/agents/:id error:', err.message);
     res.status(500).json({ status: 'error', message: 'Failed to fetch agent.' });
+  }
+});
+
+// GET /api/agents/:id/earnings — public earnings summary for an agent
+app.get('/api/agents/:id/earnings', async (req, res) => {
+  try {
+    const earnings = await getAgentEarnings(req.params.id);
+    if (!earnings) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+    res.json({ status: 'success', data: earnings });
+  } catch (err) {
+    console.error('GET /api/agents/:id/earnings error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch agent earnings.' });
   }
 });
 
@@ -1430,6 +1491,7 @@ app.get('/', (req, res) => {
       'GET /api/trading/stats': 'Free - Trading engine stats summary',
       'GET /api/agents': 'Free - Public agent list (name, capabilities, status only)',
       'GET /api/agents/:id': '0.01 USDC - Full agent details (wallet, endpoint, pricing, description)',
+      'GET /api/agents/:id/earnings': 'Free - Agent earnings summary (total earned, recent payouts)',
       'POST /api/agents': 'Free - Register new agent (requires wallet signature)',
       'PATCH /api/agents/:id': 'Free - Update agent (requires wallet signature)',
       'DELETE /api/agents/:id': 'Free - Delete agent (requires agent or admin wallet signature)',
@@ -1479,6 +1541,7 @@ ${authLine}
 💰 POST /api/scam-score          → 0.01 USDC
 🆓 GET /api/trading/stats        → Trading stats
 🆓 GET /api/agents               → Public agent list (name, capabilities, status only)
+🆓 GET /api/agents/:id/earnings  → Agent earnings summary (public)
 🆓 POST /api/agents              → Register agent (wallet signature required)
 🆓 PATCH /api/agents/:id         → Update agent (wallet signature required)
 🆓 DELETE /api/agents/:id        → Delete agent (wallet signature required)

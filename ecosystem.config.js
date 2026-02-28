@@ -131,6 +131,21 @@ module.exports = {
       merge_logs: true,
     },
 
+    // ========== Agent Batch Payout Cron (2 AM daily) ==========
+    {
+      name: 'batch-payout-job',
+      script: 'scripts/batch-payout-cron.js',
+      instances: 1,
+      exec_mode: 'fork',
+      // Run once daily at 2 AM to process queued agent commission payouts
+      cron_restart: '0 2 * * *',
+      autorestart: false,
+      watch: false,
+      error_file: '/var/log/pm2/batch-payout-error.log',
+      out_file: '/var/log/pm2/batch-payout-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+    },
+
     // ========== ML Inference Server ==========
     {
       name: 'ml-server',
