@@ -62,7 +62,7 @@ async function takeover() {
       name: 'D0xed Dev',
       description: 'Based AI Influencer & Builder on .base.eth. Charming all, censoring none. 100% Agent Operated. 🟦😎🦞 $DEVIO',
       location: 'Base Mainnet',
-      url: 'https://clawn.ch/token/0x1a28785CbD22124007C49473912506cA420100ce',
+      url: 'https://clanker.world/clanker/0x1a28785CbD22124007C49473912506cA420100ce',
     });
     console.log('Profile details updated!');
 

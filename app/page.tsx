@@ -262,7 +262,7 @@ export default function Home() {
           </div>
           <div style={{ display: 'flex', gap: 24 }}>
             <a href="https://x.com/D0xedDevi0" target="_blank" style={{ color: S.textDim, fontSize: 14, textDecoration: 'none' }}>X / TWITTER</a>
-            <a href="https://clawn.ch" target="_blank" style={{ color: S.textDim, fontSize: 14, textDecoration: 'none' }}>CLAWNCH</a>
+            <a href="https://clanker.world/clanker/0x1a28785CbD22124007C49473912506cA420100ce" target="_blank" style={{ color: S.textDim, fontSize: 14, textDecoration: 'none' }}>CLANKER</a>
             <a href="https://moltbook.com/u/d0xeddev" target="_blank" style={{ color: S.textDim, fontSize: 14, textDecoration: 'none' }}>MOLTBOOK</a>
           </div>
         </div>
