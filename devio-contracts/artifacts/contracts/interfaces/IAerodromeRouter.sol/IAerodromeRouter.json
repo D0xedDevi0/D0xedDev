@@ -1,5 +1,5 @@
 {
-  "_format": "hh3-artifact-1",
+  "_format": "hh-sol-artifact-1",
   "contractName": "IAerodromeRouter",
   "sourceName": "contracts/interfaces/IAerodromeRouter.sol",
   "abi": [
@@ -95,8 +95,5 @@
   "bytecode": "0x",
   "deployedBytecode": "0x",
   "linkReferences": {},
-  "deployedLinkReferences": {},
-  "immutableReferences": {},
-  "inputSourceName": "project/contracts/interfaces/IAerodromeRouter.sol",
-  "buildInfoId": "solc-0_8_24-c199783c57c84698955a863bab43f1c0c4578377"
+  "deployedLinkReferences": {}
 }

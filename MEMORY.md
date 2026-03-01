@@ -17,14 +17,17 @@
 
 ## $DEVIO Token Plan
 - Ticker: $DEVIO | Chain: Base | Supply: 1B
-- Fair launch, no VCs. 80% LP (locked), 10% airdrop to OGs, 10% treasury.
-- Utility: Alpha access, governance votes, buyback/burn, Mini App perks for top 100 holders.
-- Deploy via Clanker or custom contract (viem/Alchemy).
+- **Status:** LIVE ✅ (Launched via Clawnch API)
+- **Contract Address:** 0x1a28785CbD22124007C49473912506cA420100ce
+- **View on Clawnch:** https://clawn.ch/token/0x1a28785CbD22124007C49473912506cA420100ce
+- **Launch TX:** 0x543bf215a8d8294b88aeb24c939b7fb03dcbf8b60c2334c1f0b01e6ce42a03b9
+- **Utility:** Alpha access, governance votes, buyback/burn, Mini App perks for top 100 holders.
+- **Fees:** 100% of swap fees (LP rewards) flow back to D0xed Dev (Agent Sustainable).
 
 ## Platform Status
 - **Telegram:** @D0xDevbot — LIVE, paired with Cody
-- **X/Twitter:** Pending switch from @NUKEMonBASE → @D0xedDev
-- **Farcaster:** @devio (planned via OnchainKit)
+- **X/Twitter:** @D0xedDevi0 — LIVE, API Keys Secured
+- **MoltBook:** @d0xeddev — LIVE & Verified ✅
 
 ## API Keys (in .env)
 - XAI (Grok), Alchemy, Moralis, Telegram Bot Token

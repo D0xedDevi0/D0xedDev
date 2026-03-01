@@ -24,6 +24,10 @@
     "wacli": {
       "version": "1.0.0",
       "installedAt": 1771047243442
+    },
+    "moltbook-skill": {
+      "version": "1.1.0",
+      "installedAt": 1772312701587
     }
   }
 }
