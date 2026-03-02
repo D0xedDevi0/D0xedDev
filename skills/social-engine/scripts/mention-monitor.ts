@@ -1,0 +1,153 @@
+/**
+ * Social Engine — Mention Monitor
+ * Watches for @mentions and generates/posts auto-replies using the D0xedDev persona.
+ *
+ * Run continuously or call pollMentions() on a schedule.
+ */
+
+import { readFile, writeFile } from 'fs/promises';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { searchMentions, replyToTweet, Tweet } from './twitter-client.js';
+import { generateReply } from './content-generator.js';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
+
+// ─── State file helpers ───────────────────────────────────────────────────────
+
+interface EngagementEntry {
+  tweetId: string;
+  type: 'reply' | 'like' | 'retweet';
+  targetTweetId: string;
+  replyText?: string;
+  timestamp: string;
+}
+
+async function loadEngagementLog(): Promise<EngagementEntry[]> {
+  try {
+    const raw = await readFile(ENGAGEMENT_LOG_PATH, 'utf-8');
+    return JSON.parse(raw);
+  } catch {
+    return [];
+  }
+}
+
+async function appendEngagementLog(entry: EngagementEntry): Promise<void> {
+  const log = await loadEngagementLog();
+  log.push(entry);
+  // Keep last 500 entries
+  const trimmed = log.slice(-500);
+  await writeFile(ENGAGEMENT_LOG_PATH, JSON.stringify(trimmed, null, 2));
+}
+
+// Track the last mention ID seen so we don't re-process
+let lastSeenMentionId: string | undefined;
+
+// Track already-replied tweet IDs — seeded from engagement log on first poll
+// to avoid re-replies after process restart.
+const repliedIds = new Set<string>();
+let repliedIdsLoaded = false;
+
+async function ensureRepliedIdsLoaded(): Promise<void> {
+  if (repliedIdsLoaded) return;
+  repliedIdsLoaded = true;
+  const log = await loadEngagementLog();
+  for (const entry of log) {
+    if (entry.type === 'reply') {
+      repliedIds.add(entry.targetTweetId);
+    }
+  }
+}
+
+// ─── Poll logic ───────────────────────────────────────────────────────────────
+
+/**
+ * Poll for new @mentions and auto-reply to each one.
+ * Call this periodically (e.g., every 5 minutes via the scheduler).
+ */
+export async function pollMentions(): Promise<void> {
+  await ensureRepliedIdsLoaded();
+  let mentions: Tweet[];
+  try {
+    mentions = await searchMentions(lastSeenMentionId);
+  } catch (err) {
+    console.error('[mention-monitor] Failed to fetch mentions:', (err as Error).message);
+    return;
+  }
+
+  if (mentions.length === 0) {
+    console.log('[mention-monitor] No new mentions.');
+    return;
+  }
+
+  console.log(`[mention-monitor] Found ${mentions.length} new mention(s).`);
+
+  for (const mention of mentions) {
+    if (repliedIds.has(mention.id)) continue;
+
+    let replyText: string | null = null;
+    try {
+      replyText = await generateReply(mention.text);
+    } catch (err) {
+      console.error(
+        `[mention-monitor] Failed to generate reply for ${mention.id}:`,
+        (err as Error).message,
+      );
+      continue;
+    }
+
+    if (!replyText) {
+      console.warn(`[mention-monitor] Content safety blocked reply to ${mention.id}`);
+      continue;
+    }
+
+    let result;
+    try {
+      result = await replyToTweet(mention.id, replyText);
+    } catch (err) {
+      console.error(
+        `[mention-monitor] Failed to post reply to ${mention.id}:`,
+        (err as Error).message,
+      );
+      continue;
+    }
+
+    repliedIds.add(mention.id);
+
+    await appendEngagementLog({
+      tweetId: result.id,
+      type: 'reply',
+      targetTweetId: mention.id,
+      replyText,
+      timestamp: new Date().toISOString(),
+    });
+
+    console.log(`[mention-monitor] Replied to ${mention.id}: "${replyText}"`);
+  }
+
+  // Advance cursor to the most recent mention
+  if (mentions.length > 0) {
+    lastSeenMentionId = mentions[0].id;
+  }
+}
+
+/**
+ * Start continuous mention monitoring with a given poll interval.
+ * @param intervalMs - Polling interval in milliseconds (default: 5 minutes)
+ */
+export function startMentionMonitor(intervalMs = 5 * 60 * 1000): NodeJS.Timeout {
+  console.log(
+    `[mention-monitor] Starting — polling every ${Math.round(intervalMs / 1000)}s`,
+  );
+
+  // Initial poll
+  pollMentions().catch(console.error);
+
+  const timer = setInterval(() => {
+    pollMentions().catch(console.error);
+  }, intervalMs);
+
+  if (timer.unref) timer.unref();
+  return timer;
+}
