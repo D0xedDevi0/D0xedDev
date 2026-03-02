@@ -39,10 +39,17 @@ interface WalletContextType {
   chainId: number | null;
   chainName: string | null;
   usdcBalance: string | null;
+  isConnected: boolean;
   isConnecting: boolean;
   connect: () => Promise<void>;
   disconnect: () => void;
   getSigner: () => Promise<JsonRpcSigner | null>;
+  signMessage: (message: string) => Promise<string>;
+  sendTransaction: (tx: {
+    to: string;
+    value?: bigint;
+    data?: string;
+  }) => Promise<string>;
 }
 
 // ── Context ────────────────────────────────────────────────────────────────
@@ -52,10 +59,17 @@ export const WalletContext = createContext<WalletContextType>({
   chainId: null,
   chainName: null,
   usdcBalance: null,
+  isConnected: false,
   isConnecting: false,
   connect: async () => {},
   disconnect: () => {},
   getSigner: async () => null,
+  signMessage: async () => {
+    throw new Error("WalletProvider not mounted.");
+  },
+  sendTransaction: async () => {
+    throw new Error("WalletProvider not mounted.");
+  },
 });
 
 // ── Provider ───────────────────────────────────────────────────────────────
@@ -68,6 +82,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const chainName =
     chainId !== null ? (CHAIN_NAMES[chainId] ?? `Chain ${chainId}`) : null;
+
+  const isConnected = address !== null;
 
   const fetchUsdcBalance = useCallback(async (addr: string, cId: number) => {
     const usdcAddress = USDC_ADDRESSES[cId];
@@ -122,6 +138,33 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, [address]);
 
+  const signMessage = useCallback(
+    async (message: string): Promise<string> => {
+      if (typeof window === "undefined" || !window.ethereum || !address)
+        throw new Error("Wallet not connected.");
+      const provider = new BrowserProvider(window.ethereum);
+      const signer = await provider.getSigner();
+      return await signer.signMessage(message);
+    },
+    [address],
+  );
+
+  const sendTransaction = useCallback(
+    async (tx: {
+      to: string;
+      value?: bigint;
+      data?: string;
+    }): Promise<string> => {
+      if (typeof window === "undefined" || !window.ethereum || !address)
+        throw new Error("Wallet not connected.");
+      const provider = new BrowserProvider(window.ethereum);
+      const signer = await provider.getSigner();
+      const txResponse = await signer.sendTransaction(tx);
+      return txResponse.hash;
+    },
+    [address],
+  );
+
   // Listen for wallet account / chain changes
   useEffect(() => {
     if (typeof window === "undefined" || !window.ethereum) return;
@@ -163,10 +206,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         chainId,
         chainName,
         usdcBalance,
+        isConnected,
         isConnecting,
         connect,
         disconnect,
         getSigner,
+        signMessage,
+        sendTransaction,
       }}
     >
       {children}
