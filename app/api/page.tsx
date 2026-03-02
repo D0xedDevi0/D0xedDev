@@ -1,70 +1,160 @@
-import Link from 'next/link';
+import Link from "next/link";
 
 const ENDPOINTS = [
   {
-    group: 'Hub Data',
+    group: "Hub Data",
     routes: [
-      { method: 'GET', path: '/api/hub-data', auth: '0.01 USDC', desc: 'Real-time agent hub data feed' },
-      { method: 'GET', path: '/api/agent-intel', auth: '0.05 USDC', desc: 'Deep chain analysis & intelligence' },
+      {
+        method: "GET",
+        path: "/api/hub-data",
+        auth: "0.01 USDC",
+        desc: "Real-time agent hub data feed",
+      },
+      {
+        method: "GET",
+        path: "/api/agent-intel",
+        auth: "0.05 USDC",
+        desc: "Deep chain analysis & intelligence",
+      },
     ],
   },
   {
-    group: 'Trading Engine',
+    group: "Trading Engine",
     routes: [
-      { method: 'GET', path: '/api/trading/stats', auth: 'Free', desc: 'Trading stats summary (open positions, win rate, P&L)' },
-      { method: 'GET', path: '/api/trading/positions', auth: '0.02 USDC', desc: 'Full open & closed positions with P&L' },
-      { method: 'GET', path: '/api/trading/signals', auth: '0.01 USDC', desc: 'Last 10 scanner signals from Aerodrome' },
+      {
+        method: "GET",
+        path: "/api/trading/stats",
+        auth: "Free",
+        desc: "Trading stats summary (open positions, win rate, P&L)",
+      },
+      {
+        method: "GET",
+        path: "/api/trading/positions",
+        auth: "0.02 USDC",
+        desc: "Full open & closed positions with P&L",
+      },
+      {
+        method: "GET",
+        path: "/api/trading/signals",
+        auth: "0.01 USDC",
+        desc: "Last 10 scanner signals from Aerodrome",
+      },
     ],
   },
   {
-    group: 'Agent Registry',
+    group: "Agent Registry",
     routes: [
-      { method: 'GET', path: '/api/agents', auth: 'Free', desc: 'List all agents (filter by status/capability)' },
-      { method: 'POST', path: '/api/agents', auth: 'Free', desc: 'Register a new agent' },
-      { method: 'GET', path: '/api/agents/:id', auth: '0.01 USDC', desc: 'Full agent details' },
-      { method: 'PATCH', path: '/api/agents/:id', auth: 'Free', desc: 'Update an existing agent record' },
+      {
+        method: "GET",
+        path: "/api/agents",
+        auth: "Free",
+        desc: "List all agents (filter by status/capability)",
+      },
+      {
+        method: "POST",
+        path: "/api/agents",
+        auth: "Free",
+        desc: "Register a new agent",
+      },
+      {
+        method: "GET",
+        path: "/api/agents/:id",
+        auth: "0.01 USDC",
+        desc: "Full agent details",
+      },
+      {
+        method: "PATCH",
+        path: "/api/agents/:id",
+        auth: "Free",
+        desc: "Update an existing agent record",
+      },
     ],
   },
   {
-    group: 'Multi-Agent Collaboration',
+    group: "Multi-Agent Collaboration",
     routes: [
-      { method: 'POST', path: '/api/tasks', auth: 'Free', desc: 'Submit a task — auto-routed to the best available agent' },
-      { method: 'GET', path: '/api/tasks/count', auth: 'Free', desc: 'Task counts grouped by status' },
-      { method: 'GET', path: '/api/tasks', auth: '0.02 USDC', desc: 'Paginated task list with optional filters' },
-      { method: 'GET', path: '/api/tasks/:id', auth: '0.01 USDC', desc: 'Full task detail + handoff audit chain' },
-      { method: 'PATCH', path: '/api/tasks/:id/handoff', auth: 'Free (signed)', desc: 'Agent progress, handoff, complete, or fail (ECDSA signed)' },
+      {
+        method: "POST",
+        path: "/api/tasks",
+        auth: "Free",
+        desc: "Submit a task — auto-routed to the best available agent",
+      },
+      {
+        method: "GET",
+        path: "/api/tasks/count",
+        auth: "Free",
+        desc: "Task counts grouped by status",
+      },
+      {
+        method: "GET",
+        path: "/api/tasks",
+        auth: "0.02 USDC",
+        desc: "Paginated task list with optional filters",
+      },
+      {
+        method: "GET",
+        path: "/api/tasks/:id",
+        auth: "0.01 USDC",
+        desc: "Full task detail + handoff audit chain",
+      },
+      {
+        method: "PATCH",
+        path: "/api/tasks/:id/handoff",
+        auth: "Free (signed)",
+        desc: "Agent progress, handoff, complete, or fail (ECDSA signed)",
+      },
     ],
   },
   {
-    group: 'ML Scam Detection',
+    group: "ML Scam Detection",
     routes: [
-      { method: 'POST', path: '/api/scam-score', auth: '0.01 USDC', desc: 'ML scam probability score for a token (requires ML server)' },
+      {
+        method: "POST",
+        path: "/api/scam-score",
+        auth: "0.01 USDC",
+        desc: "ML scam probability score for a token (requires ML server)",
+      },
     ],
   },
   {
-    group: 'Revenue',
+    group: "Revenue",
     routes: [
-      { method: 'GET', path: '/api/revenue', auth: 'Free', desc: 'Wallet balance + recent USDC x402 payment history from Base Mainnet' },
+      {
+        method: "GET",
+        path: "/api/revenue",
+        auth: "Free",
+        desc: "Wallet balance + recent USDC x402 payment history from Base Mainnet",
+      },
     ],
   },
   {
-    group: 'System',
+    group: "System",
     routes: [
-      { method: 'GET', path: '/', auth: 'Free', desc: 'Server info and endpoint list (JSON)' },
-      { method: 'GET', path: '/health', auth: 'Free', desc: 'Health check — {"status":"ok", ...}' },
+      {
+        method: "GET",
+        path: "/",
+        auth: "Free",
+        desc: "Server info and endpoint list (JSON)",
+      },
+      {
+        method: "GET",
+        path: "/health",
+        auth: "Free",
+        desc: 'Health check — {"status":"ok", ...}',
+      },
     ],
   },
 ];
 
 const METHOD_COLOR: Record<string, string> = {
-  GET: 'bg-green-500/20 text-green-400 border-green-500/30',
-  POST: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  PATCH: 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30',
+  GET: "bg-green-500/20 text-green-400 border-green-500/30",
+  POST: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+  PATCH: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
 };
 
 const AUTH_COLOR = (auth: string) => {
-  if (auth === 'Free' || auth === 'Free (signed)') return 'text-gray-400';
-  return 'text-base-blue font-semibold';
+  if (auth === "Free" || auth === "Free (signed)") return "text-gray-400";
+  return "text-base-blue font-semibold";
 };
 
 export default function ApiDocsPage() {
@@ -81,25 +171,46 @@ export default function ApiDocsPage() {
               </h1>
             </Link>
             <div className="flex items-center space-x-6">
-              <Link href="/agents" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/agents"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Agents
               </Link>
-              <Link href="/trading" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/trading"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Trading
               </Link>
-              <Link href="/tasks" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/tasks"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Tasks
               </Link>
-              <Link href="/intel" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/intel"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Intel
               </Link>
-              <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/revenue"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Revenue
               </Link>
-              <Link href="/token" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/token"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Token
               </Link>
-              <Link href="/admin" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/admin"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Admin
               </Link>
               <Link href="/api" className="text-base-blue font-semibold">
@@ -117,13 +228,18 @@ export default function ApiDocsPage() {
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="inline-flex items-center space-x-2 px-4 py-2 bg-base-blue/10 border border-base-blue/30 rounded-full mb-6">
-            <span className="text-base-blue text-sm font-semibold">⚡ API REFERENCE — api.d0xeddev.com</span>
+            <span className="text-base-blue text-sm font-semibold">
+              ⚡ API REFERENCE — api.d0xeddev.com
+            </span>
           </div>
           <h2 className="text-4xl font-bold mb-4">
-            API <span className="bg-gradient-base bg-clip-text text-transparent">Docs</span>
+            API{" "}
+            <span className="bg-gradient-base bg-clip-text text-transparent">
+              Docs
+            </span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl mb-4">
-            All endpoints served from{' '}
+            All endpoints served from{" "}
             <a
               href="https://api.d0xeddev.com"
               target="_blank"
@@ -132,8 +248,14 @@ export default function ApiDocsPage() {
             >
               api.d0xeddev.com
             </a>
-            . Free endpoints are open to all. 💰 endpoints require USDC micro-payment via{' '}
-            <a href="https://x402.org" target="_blank" rel="noopener" className="text-base-blue hover:underline">
+            . Free endpoints are open to all. 💰 endpoints require USDC
+            micro-payment via{" "}
+            <a
+              href="https://x402.org"
+              target="_blank"
+              rel="noopener"
+              className="text-base-blue hover:underline"
+            >
               x402 protocol
             </a>
             .
@@ -157,7 +279,9 @@ export default function ApiDocsPage() {
         <div className="max-w-7xl mx-auto space-y-10">
           {ENDPOINTS.map((group) => (
             <div key={group.group}>
-              <h3 className="text-lg font-bold text-gray-300 mb-4 pl-1">{group.group}</h3>
+              <h3 className="text-lg font-bold text-gray-300 mb-4 pl-1">
+                {group.group}
+              </h3>
               <div className="bg-black/50 border border-base-blue/20 rounded-2xl overflow-hidden">
                 <table className="w-full text-sm">
                   <thead>
@@ -172,22 +296,31 @@ export default function ApiDocsPage() {
                     {group.routes.map((route, i) => (
                       <tr
                         key={route.path + route.method}
-                        className={`${i < group.routes.length - 1 ? 'border-b border-base-blue/10' : ''} hover:bg-base-blue/5 transition`}
+                        className={`${i < group.routes.length - 1 ? "border-b border-base-blue/10" : ""} hover:bg-base-blue/5 transition`}
                       >
                         <td className="px-6 py-4">
                           <span
                             className={`px-2 py-0.5 border rounded text-xs font-bold font-mono ${
-                              METHOD_COLOR[route.method] ?? 'bg-gray-500/20 text-gray-400 border-gray-500/30'
+                              METHOD_COLOR[route.method] ??
+                              "bg-gray-500/20 text-gray-400 border-gray-500/30"
                             }`}
                           >
                             {route.method}
                           </span>
                         </td>
                         <td className="px-6 py-4">
-                          <code className="text-gray-200 font-mono text-xs">{route.path}</code>
+                          <code className="text-gray-200 font-mono text-xs">
+                            {route.path}
+                          </code>
                         </td>
-                        <td className={`px-6 py-4 text-sm ${AUTH_COLOR(route.auth)}`}>{route.auth}</td>
-                        <td className="px-6 py-4 text-gray-400">{route.desc}</td>
+                        <td
+                          className={`px-6 py-4 text-sm ${AUTH_COLOR(route.auth)}`}
+                        >
+                          {route.auth}
+                        </td>
+                        <td className="px-6 py-4 text-gray-400">
+                          {route.desc}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -205,11 +338,15 @@ export default function ApiDocsPage() {
             <h3 className="text-xl font-bold mb-6">🚀 Quick Start</h3>
             <div className="space-y-6">
               <div>
-                <p className="text-gray-400 text-sm mb-2">Free endpoint — no payment required:</p>
+                <p className="text-gray-400 text-sm mb-2">
+                  Free endpoint — no payment required:
+                </p>
                 <pre className="bg-black/70 border border-base-blue/20 rounded-lg p-4 text-sm text-green-400 overflow-x-auto">{`curl https://api.d0xeddev.com/api/trading/stats`}</pre>
               </div>
               <div>
-                <p className="text-gray-400 text-sm mb-2">x402-gated endpoint — pay with the x402 client:</p>
+                <p className="text-gray-400 text-sm mb-2">
+                  x402-gated endpoint — pay with the x402 client:
+                </p>
                 <pre className="bg-black/70 border border-base-blue/20 rounded-lg p-4 text-sm text-green-400 overflow-x-auto">{`# Install x402 client
 npm install @x402/fetch
 
@@ -241,12 +378,32 @@ const data = await res.json();`}</pre>
           <h3 className="text-xl font-bold mb-6">📚 Full Documentation</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              { label: 'Deployment Guide', href: 'https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEPLOYMENT.md', icon: '🚀' },
-              { label: 'x402 Server Docs', href: 'https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/X402_DEPLOYMENT.md', icon: '💰' },
-              { label: 'Agent Registry', href: 'https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/REGISTRY.md', icon: '📋' },
-              { label: 'Multi-Agent Collab', href: 'https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/MULTI_AGENT.md', icon: '🤝' },
-              { label: 'Trading Engine', href: 'https://github.com/BasedNUKEM/D0XEDDEV/blob/main/skills/trading-engine/SKILL.md', icon: '📈' },
-              { label: 'x402 Protocol', href: 'https://x402.org', icon: '🔗' },
+              {
+                label: "Deployment Guide",
+                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEPLOYMENT.md",
+                icon: "🚀",
+              },
+              {
+                label: "x402 Server Docs",
+                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/X402_DEPLOYMENT.md",
+                icon: "💰",
+              },
+              {
+                label: "Agent Registry",
+                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/REGISTRY.md",
+                icon: "📋",
+              },
+              {
+                label: "Multi-Agent Collab",
+                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/MULTI_AGENT.md",
+                icon: "🤝",
+              },
+              {
+                label: "Trading Engine",
+                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/skills/trading-engine/SKILL.md",
+                icon: "📈",
+              },
+              { label: "x402 Protocol", href: "https://x402.org", icon: "🔗" },
             ].map(({ label, href, icon }) => (
               <a
                 key={label}
@@ -256,7 +413,9 @@ const data = await res.json();`}</pre>
                 className="flex items-center gap-3 px-5 py-4 bg-black/50 border border-base-blue/20 rounded-xl hover:border-base-blue/50 transition"
               >
                 <span className="text-2xl">{icon}</span>
-                <span className="text-gray-300 font-medium text-sm">{label}</span>
+                <span className="text-gray-300 font-medium text-sm">
+                  {label}
+                </span>
               </a>
             ))}
           </div>
@@ -267,9 +426,13 @@ const data = await res.json();`}</pre>
       <footer className="py-12 px-4 border-t border-base-blue/20">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 mb-4 md:mb-0">
-            Built with 💙 by D0xedDev on <span className="text-base-blue font-semibold">Base L2</span>
+            Built with 💙 by D0xedDev on{" "}
+            <span className="text-base-blue font-semibold">Base L2</span>
           </p>
-          <Link href="/" className="text-gray-400 hover:text-base-blue transition">
+          <Link
+            href="/"
+            className="text-gray-400 hover:text-base-blue transition"
+          >
             ← Back to Hub
           </Link>
         </div>

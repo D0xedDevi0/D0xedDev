@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
+import Link from "next/link";
 
 interface AllocationData {
   category: string;
@@ -12,32 +12,32 @@ interface AllocationData {
 
 const ALLOCATION: AllocationData[] = [
   {
-    category: 'Community Rewards',
+    category: "Community Rewards",
     amount: 400,
     percentage: 40,
-    color: 'bg-green-500',
-    description: 'Agent earnings, staking, referrals',
+    color: "bg-green-500",
+    description: "Agent earnings, staking, referrals",
   },
   {
-    category: 'Treasury',
+    category: "Treasury",
     amount: 300,
     percentage: 30,
-    color: 'bg-blue-500',
-    description: 'Uniswap liquidity, reserves, growth fund',
+    color: "bg-blue-500",
+    description: "Uniswap liquidity, reserves, growth fund",
   },
   {
-    category: 'Team',
+    category: "Team",
     amount: 200,
     percentage: 20,
-    color: 'bg-purple-500',
-    description: '4-year vesting (1-month cliff)',
+    color: "bg-purple-500",
+    description: "4-year vesting (1-month cliff)",
   },
   {
-    category: 'Seed Investors',
+    category: "Seed Investors",
     amount: 100,
     percentage: 10,
-    color: 'bg-orange-500',
-    description: '1-year cliff, 2-year vesting',
+    color: "bg-orange-500",
+    description: "1-year cliff, 2-year vesting",
   },
 ];
 
@@ -55,14 +55,51 @@ export default function DistributionPage() {
               </h1>
             </Link>
             <div className="flex items-center space-x-6">
-              <Link href="/agents" className="text-gray-300 hover:text-base-blue transition">Agents</Link>
-              <Link href="/trading" className="text-gray-300 hover:text-base-blue transition">Trading</Link>
-              <Link href="/tasks" className="text-gray-300 hover:text-base-blue transition">Tasks</Link>
-              <Link href="/intel" className="text-gray-300 hover:text-base-blue transition">Intel</Link>
-              <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">Revenue</Link>
-              <Link href="/token" className="text-base-blue font-semibold">Token</Link>
-              <Link href="/admin" className="text-gray-300 hover:text-base-blue transition">Admin</Link>
-              <Link href="/api" className="text-gray-300 hover:text-base-blue transition">API</Link>
+              <Link
+                href="/agents"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
+                Agents
+              </Link>
+              <Link
+                href="/trading"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
+                Trading
+              </Link>
+              <Link
+                href="/tasks"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
+                Tasks
+              </Link>
+              <Link
+                href="/intel"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
+                Intel
+              </Link>
+              <Link
+                href="/revenue"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
+                Revenue
+              </Link>
+              <Link href="/token" className="text-base-blue font-semibold">
+                Token
+              </Link>
+              <Link
+                href="/admin"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
+                Admin
+              </Link>
+              <Link
+                href="/api"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
+                API
+              </Link>
             </div>
           </div>
         </div>
@@ -71,13 +108,37 @@ export default function DistributionPage() {
       {/* Header */}
       <section className="pt-32 pb-8 px-4">
         <div className="max-w-6xl mx-auto">
-          <h1 className="text-4xl font-bold text-white mb-2">📊 Token Distribution</h1>
-          <p className="text-gray-400 mb-4">1,000,000,000 $DEVIO allocation breakdown</p>
+          <h1 className="text-4xl font-bold text-white mb-2">
+            📊 Token Distribution
+          </h1>
+          <p className="text-gray-400 mb-4">
+            1,000,000,000 $DEVIO allocation breakdown
+          </p>
           <div className="flex gap-4 text-sm">
-            <Link href="/token" className="text-gray-400 hover:text-base-blue transition">Overview</Link>
-            <Link href="/token/vesting" className="text-gray-400 hover:text-base-blue transition">Vesting</Link>
-            <Link href="/token/distribution" className="text-base-blue font-semibold">Distribution</Link>
-            <Link href="/token/governance" className="text-gray-400 hover:text-base-blue transition">Governance</Link>
+            <Link
+              href="/token"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
+              Overview
+            </Link>
+            <Link
+              href="/token/vesting"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
+              Vesting
+            </Link>
+            <Link
+              href="/token/distribution"
+              className="text-base-blue font-semibold"
+            >
+              Distribution
+            </Link>
+            <Link
+              href="/token/governance"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
+              Governance
+            </Link>
           </div>
         </div>
       </section>
@@ -98,7 +159,9 @@ export default function DistributionPage() {
                 <div key={item.category} className="flex items-center gap-2">
                   <div className={`w-3 h-3 rounded-full ${item.color}`}></div>
                   <span className="text-sm text-gray-400">{item.category}</span>
-                  <span className="ml-auto text-sm font-bold text-white">{item.percentage}%</span>
+                  <span className="ml-auto text-sm font-bold text-white">
+                    {item.percentage}%
+                  </span>
                 </div>
               ))}
             </div>
@@ -107,10 +170,17 @@ export default function DistributionPage() {
           {/* Breakdown Table */}
           <div className="lg:col-span-2 space-y-4">
             {ALLOCATION.map((item, idx) => (
-              <div key={idx} className="bg-slate-800/60 rounded-lg p-4 border border-slate-700">
+              <div
+                key={idx}
+                className="bg-slate-800/60 rounded-lg p-4 border border-slate-700"
+              >
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-lg font-bold text-white">{item.category}</h3>
-                  <span className="text-2xl font-bold text-white">{item.amount}M</span>
+                  <h3 className="text-lg font-bold text-white">
+                    {item.category}
+                  </h3>
+                  <span className="text-2xl font-bold text-white">
+                    {item.amount}M
+                  </span>
                 </div>
                 <p className="text-sm text-gray-400 mb-3">{item.description}</p>
                 <div className="w-full bg-slate-900 rounded-full h-3 overflow-hidden">
@@ -120,7 +190,9 @@ export default function DistributionPage() {
                   ></div>
                 </div>
                 <div className="mt-2 text-right">
-                  <span className="text-sm font-bold text-white">{item.percentage}%</span>
+                  <span className="text-sm font-bold text-white">
+                    {item.percentage}%
+                  </span>
                 </div>
               </div>
             ))}
@@ -139,12 +211,16 @@ export default function DistributionPage() {
             <div className="border-l-4 border-purple-500 pl-4">
               <div className="text-sm text-gray-400">First Unlock</div>
               <div className="text-lg font-bold text-white">Mar 2026</div>
-              <p className="text-xs text-gray-500 mt-1">Founder cliff expires</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Founder cliff expires
+              </p>
             </div>
             <div className="border-l-4 border-blue-500 pl-4">
               <div className="text-sm text-gray-400">Year 1 Vesting</div>
               <div className="text-lg font-bold text-white">Feb 2027</div>
-              <p className="text-xs text-gray-500 mt-1">Investor cliff expires</p>
+              <p className="text-xs text-gray-500 mt-1">
+                Investor cliff expires
+              </p>
             </div>
             <div className="border-l-4 border-orange-500 pl-4">
               <div className="text-sm text-gray-400">Full Unlock</div>

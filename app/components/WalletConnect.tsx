@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useWallet } from './WalletProvider';
+import { useWallet } from "./WalletProvider";
 
 /**
  * WalletConnect button.
@@ -9,7 +9,8 @@ import { useWallet } from './WalletProvider';
  * - Connected → shortened address + USDC balance + disconnect link
  */
 export default function WalletConnect() {
-  const { address, chainName, usdcBalance, isConnecting, connect, disconnect } = useWallet();
+  const { address, chainName, usdcBalance, isConnecting, connect, disconnect } =
+    useWallet();
 
   if (address) {
     const short = `${address.slice(0, 6)}…${address.slice(-4)}`;
@@ -18,7 +19,7 @@ export default function WalletConnect() {
         <div className="flex flex-col items-end">
           <span className="text-sm font-semibold text-base-blue">{short}</span>
           <span className="text-xs text-gray-500">
-            {usdcBalance !== null ? `${usdcBalance} USDC` : '—'}{' '}
+            {usdcBalance !== null ? `${usdcBalance} USDC` : "—"}{" "}
             {chainName && <span className="text-gray-600">· {chainName}</span>}
           </span>
         </div>
@@ -38,7 +39,7 @@ export default function WalletConnect() {
       disabled={isConnecting}
       className="px-4 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg font-semibold transition glow-base disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      {isConnecting ? 'Connecting…' : 'Connect Wallet'}
+      {isConnecting ? "Connecting…" : "Connect Wallet"}
     </button>
   );
 }

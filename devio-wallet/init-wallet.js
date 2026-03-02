@@ -1,10 +1,10 @@
 /**
  * Devio Wallet — CDP Server Wallet v2 on Base
  * Creates an EVM account for D0xedDev on Base Mainnet
- * 
+ *
  * Required env vars:
  *   CDP_API_KEY_ID
- *   CDP_API_KEY_SECRET  
+ *   CDP_API_KEY_SECRET
  *   CDP_WALLET_SECRET
  */
 
@@ -28,7 +28,9 @@ async function main() {
   }
 
   if (!walletSecret) {
-    console.error("❌ Missing CDP_WALLET_SECRET — generate one at https://portal.cdp.coinbase.com/products/server-wallet/accounts");
+    console.error(
+      "❌ Missing CDP_WALLET_SECRET — generate one at https://portal.cdp.coinbase.com/products/server-wallet/accounts",
+    );
     process.exit(1);
   }
 
@@ -50,29 +52,39 @@ async function main() {
   try {
     // Create EVM account on Base
     const account = await cdp.evm.createAccount();
-    
+
     console.log(`\n✅ Wallet created successfully!`);
     console.log(`📍 Address: ${account.address}`);
-    console.log(`🔗 View on Basescan: https://basescan.org/address/${account.address}`);
+    console.log(
+      `🔗 View on Basescan: https://basescan.org/address/${account.address}`,
+    );
 
     // Save wallet data
-    writeFileSync(walletDataPath, JSON.stringify({
-      address: account.address,
-      network: "base",
-      createdAt: new Date().toISOString(),
-      note: "D0xedDev Agent Wallet — CDP Server Wallet v2"
-    }, null, 2));
+    writeFileSync(
+      walletDataPath,
+      JSON.stringify(
+        {
+          address: account.address,
+          network: "base",
+          createdAt: new Date().toISOString(),
+          note: "D0xedDev Agent Wallet — CDP Server Wallet v2",
+        },
+        null,
+        2,
+      ),
+    );
 
     console.log(`\n💾 Wallet data saved to wallet-data.json`);
     console.log(`\n💡 Next steps:`);
     console.log(`   1. Fund with USDC on Base: ${account.address}`);
     console.log(`   2. Share address with Cody for initial funding`);
     console.log(`   3. Set up x402 payment endpoints`);
-
   } catch (error) {
     console.error("❌ Wallet creation failed:", error.message || error);
     if (String(error).includes("wallet_secret")) {
-      console.error("   → Generate a Wallet Secret at: https://portal.cdp.coinbase.com/products/server-wallet/accounts");
+      console.error(
+        "   → Generate a Wallet Secret at: https://portal.cdp.coinbase.com/products/server-wallet/accounts",
+      );
     }
     process.exit(1);
   }

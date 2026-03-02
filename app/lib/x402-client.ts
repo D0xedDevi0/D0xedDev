@@ -8,9 +8,9 @@
  * - localStorage caching of payment proofs (60-min TTL)
  */
 
-import { ExactEvmScheme } from '@x402/evm/exact/client';
-import { BrowserProvider, type Eip1193Provider } from 'ethers';
-import type { X402PaymentRequired } from '@/lib/x402-types';
+import { ExactEvmScheme } from "@x402/evm/exact/client";
+import { BrowserProvider, type Eip1193Provider } from "ethers";
+import type { X402PaymentRequired } from "@/lib/x402-types";
 
 // ── Window type augmentation ───────────────────────────────────────────────
 
@@ -18,7 +18,10 @@ declare global {
   interface Window {
     ethereum?: Eip1193Provider & {
       on: (event: string, handler: (...args: unknown[]) => void) => void;
-      removeListener: (event: string, handler: (...args: unknown[]) => void) => void;
+      removeListener: (
+        event: string,
+        handler: (...args: unknown[]) => void,
+      ) => void;
     };
   }
 }
@@ -40,7 +43,7 @@ interface ClientEvmSigner {
 
 function b64encode(str: string): string {
   const bytes = new TextEncoder().encode(str);
-  const bin = Array.from(bytes, (b) => String.fromCharCode(b)).join('');
+  const bin = Array.from(bytes, (b) => String.fromCharCode(b)).join("");
   return btoa(bin);
 }
 
@@ -56,7 +59,9 @@ function b64decode(str: string): string {
 /**
  * Decode the base64-encoded PAYMENT-REQUIRED header value from a 402 response.
  */
-export function decodePaymentRequired(headerValue: string): X402PaymentRequired {
+export function decodePaymentRequired(
+  headerValue: string,
+): X402PaymentRequired {
   return JSON.parse(b64decode(headerValue)) as X402PaymentRequired;
 }
 
@@ -64,9 +69,14 @@ export function decodePaymentRequired(headerValue: string): X402PaymentRequired 
  * Encode a payment payload into the appropriate HTTP header(s).
  * v2 → PAYMENT-SIGNATURE header; v1 → X-PAYMENT header.
  */
-function encodePaymentHeader(payload: Record<string, unknown>, version: number): Record<string, string> {
+function encodePaymentHeader(
+  payload: Record<string, unknown>,
+  version: number,
+): Record<string, string> {
   const encoded = b64encode(JSON.stringify(payload));
-  return version === 2 ? { 'PAYMENT-SIGNATURE': encoded } : { 'X-PAYMENT': encoded };
+  return version === 2
+    ? { "PAYMENT-SIGNATURE": encoded }
+    : { "X-PAYMENT": encoded };
 }
 
 // ── EVM signer factory ─────────────────────────────────────────────────────
@@ -76,7 +86,7 @@ function encodePaymentHeader(payload: Record<string, unknown>, version: number):
  * Returns null if no wallet is available.
  */
 export async function createEvmSigner(): Promise<ClientEvmSigner | null> {
-  if (typeof window === 'undefined' || !window.ethereum) return null;
+  if (typeof window === "undefined" || !window.ethereum) return null;
 
   const provider = new BrowserProvider(window.ethereum);
   const ethersSigner = await provider.getSigner();
@@ -118,10 +128,17 @@ export async function makeX402Payment(
   signer: ClientEvmSigner,
 ): Promise<Record<string, string>> {
   // Find EVM-compatible requirements
-  const requirements = paymentRequired.accepts.find((r) => r.network.startsWith('eip155:'));
-  if (!requirements) throw new Error('No EVM-compatible payment requirements found in 402 response.');
+  const requirements = paymentRequired.accepts.find((r) =>
+    r.network.startsWith("eip155:"),
+  );
+  if (!requirements)
+    throw new Error(
+      "No EVM-compatible payment requirements found in 402 response.",
+    );
 
-  const scheme = new ExactEvmScheme(signer as ConstructorParameters<typeof ExactEvmScheme>[0]);
+  const scheme = new ExactEvmScheme(
+    signer as ConstructorParameters<typeof ExactEvmScheme>[0],
+  );
   const partialPayload = await scheme.createPaymentPayload(
     paymentRequired.x402Version,
     requirements as Parameters<typeof scheme.createPaymentPayload>[1],
@@ -155,8 +172,11 @@ function cacheKey(endpoint: string, wallet: string): string {
  * Retrieve a cached payment proof for the given endpoint + wallet.
  * Returns null if not found or expired.
  */
-export function getProofFromCache(endpoint: string, wallet: string): Record<string, string> | null {
-  if (typeof window === 'undefined') return null;
+export function getProofFromCache(
+  endpoint: string,
+  wallet: string,
+): Record<string, string> | null {
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(cacheKey(endpoint, wallet));
     if (!raw) return null;
@@ -182,7 +202,7 @@ export function cacheProof(
   wallet: string,
   paymentHeaders: Record<string, string>,
 ): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === "undefined") return;
   try {
     localStorage.setItem(
       cacheKey(endpoint, wallet),

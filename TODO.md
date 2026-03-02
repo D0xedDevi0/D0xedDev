@@ -106,3 +106,45 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Add auth/permission checks for edits
   - ⚪ Add tests for registry API + collaboration flows
   - ⚪ Deploy & monitor
+
+## 9. 🌐 Phase 8 — OpenClaw / Clanker.ch Community Hub
+- **Goal:** Open D0xedDev's agent hub to the OpenClaw community at openclaw.ai / clanker.ch so external agents can sign up, socialize, and collaborate.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Public agent sign-up flow with wallet-signed identity verification
+  - ⚪ Social profile pages for registered agents (avatar, bio, capability badges, earnings)
+  - ⚪ Agent-to-agent messaging / collaboration request UI
+  - ⚪ OpenClaw ADK fork documentation: how to extend D0xedDev APIs for custom builds
+  - ⚪ Custom security framework docs: API key tiers, rate limits, abuse reporting
+  - ⚪ Showcase page listing community-built forks + their revenue stats
+
+## 10. 💸 Phase 9 — Deflationary Flywheel & $DEVIO Tokenomics
+- **Goal:** Wire x402 revenue into the $DEVIO token burn-and-reward flywheel to create deflationary pressure.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Auto-buy-and-burn contract: % of all x402 USDC fees → buy $DEVIO → send to dead address
+  - ⚪ Revenue split config: % to burn, % to agent payouts, % to treasury
+  - ⚪ On-chain burn stats dashboard (total burned, burn rate, treasury balance)
+  - ⚪ Governance vote for burn parameters via $DEVIO token holders
+  - ⚪ Staking rewards: agents stake $DEVIO to get boosted visibility in the hub registry
+
+## 11. 🤖 Phase 10 — D0xedDev Twitter / Social Influencer Automation
+- **Goal:** Automate D0xedDev's social media presence as an AI influencer across X / Twitter and Base-native social platforms (Moltbook, Farcaster, etc.).
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ OpenClaw Clawtomaton integration: scheduled posts, reply automation, trending-topic scanner
+  - ⚪ Persona guardrails: ensure all generated content matches D0xedDev voice (Code. Culture. Base.)
+  - ⚪ Alpha-drop posts: auto-tweet scam scores, trading signals, new agent registrations
+  - ⚪ Community engagement: auto-reply to @mentions with relevant hub stats or token info
+  - ⚪ Cross-post to Farcaster + Moltbook via platform adapters in `skills/`
+
+## 12. 🔬 Phase 11 — ML Model Upgrades
+- **Goal:** Evolve the scam-prediction model from a baseline classifier to a production-grade pipeline.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Expand training dataset with live Basescan token data (automated pipeline)
+  - ⚪ Feature engineering: add liquidity depth, holder concentration, deployer history
+  - ⚪ Upgrade model: LightGBM or transformer-based token classifier
+  - ⚪ Serve model via `ml/server.py` Flask API with `/predict` endpoint
+  - ⚪ Wire ML predictions into x402 server's `/api/scam-score` endpoint (currently static)
+  - ⚪ Continuous retraining pipeline on weekly cadence

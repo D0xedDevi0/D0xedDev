@@ -1,16 +1,16 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import WalletConnect from '@/app/components/WalletConnect';
-import PaymentModal from '@/app/components/PaymentModal';
-import { useWallet } from '@/app/components/WalletProvider';
+import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import WalletConnect from "@/app/components/WalletConnect";
+import PaymentModal from "@/app/components/PaymentModal";
+import { useWallet } from "@/app/components/WalletProvider";
 import {
   decodePaymentRequired,
   getProofFromCache,
   cacheProof,
-} from '@/app/lib/x402-client';
-import type { X402PaymentRequired, SectionStatus } from '@/lib/x402-types';
+} from "@/app/lib/x402-client";
+import type { X402PaymentRequired, SectionStatus } from "@/lib/x402-types";
 
 interface TaskCounts {
   pending: number;
@@ -29,44 +29,78 @@ interface TaskFormData {
 }
 
 const CAPABILITY_OPTIONS = [
-  'scam-detection',
-  'trading',
-  'analysis',
-  'summarize',
-  'search',
+  "scam-detection",
+  "trading",
+  "analysis",
+  "summarize",
+  "search",
 ];
 
 const STATUS_META = [
-  { key: 'pending',     label: 'Pending',     emoji: '⏳', border: 'border-yellow-500/30', text: 'text-yellow-400' },
-  { key: 'assigned',    label: 'Assigned',    emoji: '📋', border: 'border-blue-500/30',   text: 'text-blue-400'   },
-  { key: 'in_progress', label: 'In Progress', emoji: '⚙️', border: 'border-purple-500/30', text: 'text-purple-400' },
-  { key: 'completed',   label: 'Completed',   emoji: '✅', border: 'border-green-500/30',  text: 'text-green-400'  },
-  { key: 'failed',      label: 'Failed',      emoji: '❌', border: 'border-red-500/30',    text: 'text-red-400'    },
+  {
+    key: "pending",
+    label: "Pending",
+    emoji: "⏳",
+    border: "border-yellow-500/30",
+    text: "text-yellow-400",
+  },
+  {
+    key: "assigned",
+    label: "Assigned",
+    emoji: "📋",
+    border: "border-blue-500/30",
+    text: "text-blue-400",
+  },
+  {
+    key: "in_progress",
+    label: "In Progress",
+    emoji: "⚙️",
+    border: "border-purple-500/30",
+    text: "text-purple-400",
+  },
+  {
+    key: "completed",
+    label: "Completed",
+    emoji: "✅",
+    border: "border-green-500/30",
+    text: "text-green-400",
+  },
+  {
+    key: "failed",
+    label: "Failed",
+    emoji: "❌",
+    border: "border-red-500/30",
+    text: "text-red-400",
+  },
 ];
 
 export default function TasksPage() {
   const [counts, setCounts] = useState<TaskCounts | null>(null);
   const [loading, setLoading] = useState(true);
   const [form, setForm] = useState<TaskFormData>({
-    title: '',
-    description: '',
-    capability_required: 'scam-detection',
-    requester_wallet: '',
+    title: "",
+    description: "",
+    capability_required: "scam-detection",
+    requester_wallet: "",
   });
   const [submitting, setSubmitting] = useState(false);
-  const [submitResult, setSubmitResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [submitResult, setSubmitResult] = useState<{
+    ok: boolean;
+    message: string;
+  } | null>(null);
 
   // Premium section state
   const { address } = useWallet();
   const [tasksData, setTasksData] = useState<object | null>(null);
-  const [tasksStatus, setTasksStatus] = useState<SectionStatus>('idle');
-  const [activePayment, setActivePayment] = useState<X402PaymentRequired | null>(null);
+  const [tasksStatus, setTasksStatus] = useState<SectionStatus>("idle");
+  const [activePayment, setActivePayment] =
+    useState<X402PaymentRequired | null>(null);
 
   const fetchCounts = () =>
-    fetch('/api/tasks/count')
+    fetch("/api/tasks/count")
       .then((r) => r.json())
       .then((d) => {
-        if (d.status === 'success') setCounts(d.data);
+        if (d.status === "success") setCounts(d.data);
       })
       .catch(() => {});
 
@@ -77,27 +111,30 @@ export default function TasksPage() {
   const fetchTaskList = useCallback(
     async (extraHeaders?: Record<string, string>) => {
       if (!address) return;
-      setTasksStatus('loading');
+      setTasksStatus("loading");
 
       const headers: Record<string, string> = {};
-      const cachedProof = getProofFromCache('/api/tasks', address);
+      const cachedProof = getProofFromCache("/api/tasks", address);
       if (cachedProof) Object.assign(headers, cachedProof);
       if (extraHeaders) Object.assign(headers, extraHeaders);
 
       try {
-        const res = await fetch('/api/tasks', { headers });
+        const res = await fetch("/api/tasks", { headers });
         if (res.status === 402) {
-          const headerVal = res.headers.get('payment-required');
+          const headerVal = res.headers.get("payment-required");
           if (headerVal) setActivePayment(decodePaymentRequired(headerVal));
-          setTasksStatus('idle');
+          setTasksStatus("idle");
           return;
         }
-        if (!res.ok) { setTasksStatus('error'); return; }
+        if (!res.ok) {
+          setTasksStatus("error");
+          return;
+        }
         const data = await res.json();
         setTasksData(data);
-        setTasksStatus('loaded');
+        setTasksStatus("loaded");
       } catch {
-        setTasksStatus('error');
+        setTasksStatus("error");
       }
     },
     [address],
@@ -105,7 +142,7 @@ export default function TasksPage() {
 
   const handleTaskPaymentSuccess = useCallback(
     async (paymentHeaders: Record<string, string>) => {
-      if (address) cacheProof('/api/tasks', address, paymentHeaders);
+      if (address) cacheProof("/api/tasks", address, paymentHeaders);
       setActivePayment(null);
       await fetchTaskList(paymentHeaders);
     },
@@ -117,21 +154,32 @@ export default function TasksPage() {
     setSubmitting(true);
     setSubmitResult(null);
     try {
-      const res = await fetch('/api/tasks', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/tasks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
       const data = await res.json();
-      if (data.status === 'success') {
+      if (data.status === "success") {
         setSubmitResult({ ok: true, message: data.message });
-        setForm({ title: '', description: '', capability_required: 'scam-detection', requester_wallet: '' });
+        setForm({
+          title: "",
+          description: "",
+          capability_required: "scam-detection",
+          requester_wallet: "",
+        });
         fetchCounts();
       } else {
-        setSubmitResult({ ok: false, message: data.message || 'Failed to submit task.' });
+        setSubmitResult({
+          ok: false,
+          message: data.message || "Failed to submit task.",
+        });
       }
     } catch {
-      setSubmitResult({ ok: false, message: 'Could not reach the API. Is the x402 server running?' });
+      setSubmitResult({
+        ok: false,
+        message: "Could not reach the API. Is the x402 server running?",
+      });
     } finally {
       setSubmitting(false);
     }
@@ -150,28 +198,49 @@ export default function TasksPage() {
               </h1>
             </Link>
             <div className="flex items-center space-x-6">
-              <Link href="/agents" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/agents"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Agents
               </Link>
-              <Link href="/trading" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/trading"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Trading
               </Link>
               <Link href="/tasks" className="text-base-blue font-semibold">
                 Tasks
               </Link>
-              <Link href="/intel" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/intel"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Intel
               </Link>
-              <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/revenue"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Revenue
               </Link>
-              <Link href="/token" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/token"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Token
               </Link>
-              <Link href="/admin" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/admin"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Admin
               </Link>
-              <Link href="/api" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/api"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 API
               </Link>
               <WalletConnect />
@@ -184,14 +253,20 @@ export default function TasksPage() {
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="inline-flex items-center space-x-2 px-4 py-2 bg-base-blue/10 border border-base-blue/30 rounded-full mb-6">
-            <span className="text-base-blue text-sm font-semibold">🤝 MULTI-AGENT COLLABORATION</span>
+            <span className="text-base-blue text-sm font-semibold">
+              🤝 MULTI-AGENT COLLABORATION
+            </span>
           </div>
           <h2 className="text-4xl font-bold mb-4">
-            Task <span className="bg-gradient-base bg-clip-text text-transparent">Board</span>
+            Task{" "}
+            <span className="bg-gradient-base bg-clip-text text-transparent">
+              Board
+            </span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl">
-            Submit tasks to the collaboration layer. The router auto-assigns to the best available
-            agent based on capability using load-balanced routing.
+            Submit tasks to the collaboration layer. The router auto-assigns to
+            the best available agent based on capability using load-balanced
+            routing.
           </p>
         </div>
       </section>
@@ -207,15 +282,17 @@ export default function TasksPage() {
               >
                 <p className="text-2xl mb-2">{emoji}</p>
                 <p className={`text-3xl font-bold ${text}`}>
-                  {loading ? '…' : (counts?.[key as keyof TaskCounts] ?? 0)}
+                  {loading ? "…" : (counts?.[key as keyof TaskCounts] ?? 0)}
                 </p>
-                <p className="text-gray-500 text-xs uppercase tracking-wide mt-1">{label}</p>
+                <p className="text-gray-500 text-xs uppercase tracking-wide mt-1">
+                  {label}
+                </p>
               </div>
             ))}
           </div>
           {counts && (
             <p className="text-gray-500 text-sm text-right">
-              {counts.total} task{counts.total !== 1 ? 's' : ''} total
+              {counts.total} task{counts.total !== 1 ? "s" : ""} total
             </p>
           )}
         </div>
@@ -232,22 +309,30 @@ export default function TasksPage() {
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Task Title *</label>
+                <label className="block text-sm text-gray-400 mb-1">
+                  Task Title *
+                </label>
                 <input
                   type="text"
                   required
                   value={form.title}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, title: e.target.value }))
+                  }
                   placeholder="e.g. Analyze $TOKEN for rug pull risk"
                   className="w-full px-4 py-3 bg-black/50 border border-base-blue/30 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-base-blue transition"
                 />
               </div>
 
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Description</label>
+                <label className="block text-sm text-gray-400 mb-1">
+                  Description
+                </label>
                 <textarea
                   value={form.description}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, description: e.target.value }))
+                  }
                   placeholder="Optional context for the agent…"
                   rows={3}
                   className="w-full px-4 py-3 bg-black/50 border border-base-blue/30 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-base-blue transition resize-none"
@@ -256,10 +341,17 @@ export default function TasksPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm text-gray-400 mb-1">Capability Required *</label>
+                  <label className="block text-sm text-gray-400 mb-1">
+                    Capability Required *
+                  </label>
                   <select
                     value={form.capability_required}
-                    onChange={(e) => setForm((f) => ({ ...f, capability_required: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        capability_required: e.target.value,
+                      }))
+                    }
                     className="w-full px-4 py-3 bg-black/80 border border-base-blue/30 rounded-lg text-white focus:outline-none focus:border-base-blue transition"
                   >
                     {CAPABILITY_OPTIONS.map((cap) => (
@@ -271,12 +363,19 @@ export default function TasksPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm text-gray-400 mb-1">Your Wallet Address *</label>
+                  <label className="block text-sm text-gray-400 mb-1">
+                    Your Wallet Address *
+                  </label>
                   <input
                     type="text"
                     required
                     value={form.requester_wallet}
-                    onChange={(e) => setForm((f) => ({ ...f, requester_wallet: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        requester_wallet: e.target.value,
+                      }))
+                    }
                     placeholder="0x…"
                     className="w-full px-4 py-3 bg-black/50 border border-base-blue/30 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-base-blue transition"
                   />
@@ -288,15 +387,15 @@ export default function TasksPage() {
                 disabled={submitting}
                 className="w-full py-4 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold text-lg transition disabled:opacity-50 disabled:cursor-not-allowed glow-base"
               >
-                {submitting ? '⏳ Submitting…' : '🚀 Submit Task'}
+                {submitting ? "⏳ Submitting…" : "🚀 Submit Task"}
               </button>
 
               {submitResult && (
                 <div
                   className={`p-4 rounded-lg text-sm ${
                     submitResult.ok
-                      ? 'bg-green-500/10 border border-green-500/30 text-green-400'
-                      : 'bg-red-500/10 border border-red-500/30 text-red-400'
+                      ? "bg-green-500/10 border border-green-500/30 text-green-400"
+                      : "bg-red-500/10 border border-red-500/30 text-red-400"
                   }`}
                 >
                   {submitResult.message}
@@ -313,9 +412,12 @@ export default function TasksPage() {
           <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
             <div className="flex justify-between items-center mb-6">
               <div>
-                <h3 className="text-2xl font-bold">📋 Full Task List + Handoff Chains</h3>
+                <h3 className="text-2xl font-bold">
+                  📋 Full Task List + Handoff Chains
+                </h3>
                 <p className="text-gray-400 text-sm mt-1">
-                  All tasks with agent assignments, handoff audit trails, and results.
+                  All tasks with agent assignments, handoff audit trails, and
+                  results.
                 </p>
               </div>
               <span className="px-3 py-1 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue font-semibold">
@@ -323,18 +425,21 @@ export default function TasksPage() {
               </span>
             </div>
 
-            {tasksStatus === 'idle' && !tasksData && (
+            {tasksStatus === "idle" && !tasksData && (
               <div className="text-center py-8">
                 {!address ? (
                   <>
                     <p className="text-5xl mb-4">🔒</p>
-                    <p className="text-gray-400 mb-4">Connect your wallet to unlock this data.</p>
+                    <p className="text-gray-400 mb-4">
+                      Connect your wallet to unlock this data.
+                    </p>
                   </>
                 ) : (
                   <>
                     <p className="text-5xl mb-4">🔒</p>
                     <p className="text-gray-400 mb-4">
-                      View all tasks with agent assignments, handoff audit trails, and results.
+                      View all tasks with agent assignments, handoff audit
+                      trails, and results.
                     </p>
                     <button
                       onClick={() => fetchTaskList()}
@@ -347,14 +452,14 @@ export default function TasksPage() {
               </div>
             )}
 
-            {tasksStatus === 'loading' && (
+            {tasksStatus === "loading" && (
               <div className="text-center py-8 text-base-blue">
                 <div className="text-4xl mb-3 animate-spin">⏳</div>
                 <p>Loading tasks…</p>
               </div>
             )}
 
-            {tasksStatus === 'error' && (
+            {tasksStatus === "error" && (
               <div className="text-center py-8 text-red-400">
                 <p>⚠️ Failed to load tasks. Please try again.</p>
                 <button
@@ -366,7 +471,7 @@ export default function TasksPage() {
               </div>
             )}
 
-            {tasksStatus === 'loaded' && tasksData && (
+            {tasksStatus === "loaded" && tasksData && (
               <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
                 {JSON.stringify(tasksData, null, 2)}
               </pre>
@@ -388,9 +493,13 @@ export default function TasksPage() {
       <footer className="py-12 px-4 border-t border-base-blue/20">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 mb-4 md:mb-0">
-            Built with 💙 by D0xedDev on <span className="text-base-blue font-semibold">Base L2</span>
+            Built with 💙 by D0xedDev on{" "}
+            <span className="text-base-blue font-semibold">Base L2</span>
           </p>
-          <Link href="/" className="text-gray-400 hover:text-base-blue transition">
+          <Link
+            href="/"
+            className="text-gray-400 hover:text-base-blue transition"
+          >
             ← Back to Hub
           </Link>
         </div>
