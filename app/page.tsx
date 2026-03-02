@@ -3,27 +3,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import NavBar from "@/app/components/NavBar";
-
-// ── BRAND CONFIG ──
-// Base Blue: #0052FF (The core)
-// Electric Void: #000000 (The canvas)
-// Cyber Glow: #00D4FF (The accent)
-const S = {
-  baseBlue: "#0052FF",
-  baseDark: "#0041CC",
-  cyan: "#00D4FF",
-  void: "#030305",
-  glass: "rgba(5, 10, 30, 0.65)",
-  glassBorder: "rgba(0, 82, 255, 0.3)",
-  glassHighlight: "rgba(0, 82, 255, 0.15)",
-  textMain: "#FFFFFF",
-  textDim: "rgba(255, 255, 255, 0.6)",
-  heroGrad: "linear-gradient(180deg, rgba(0,0,0,0) 0%, #000000 100%)",
-};
+import { LOGO_URL } from "@/app/lib/constants";
 
 // ── ASSETS ──
 const ASSETS = {
-  logo: "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568",
   header: "https://ik.imagekit.io/cgu27mrqq/DEVIO_HEADER.png",
   character:
     "https://ik.imagekit.io/cgu27mrqq/Devioturnaround2.jpg?updatedAt=1770820297140",
@@ -31,26 +14,11 @@ const ASSETS = {
 
 export default function Home() {
   return (
-    <main
-      style={{
-        background: S.void,
-        minHeight: "100vh",
-        color: S.textMain,
-        overflowX: "hidden",
-      }}
-    >
-      <NavBar />
+    <main className="min-h-screen text-white overflow-x-hidden bg-[#030305]">
+      <NavBar activePage="home" />
 
       {/* ── HERO SECTION ── */}
-      <section
-        style={{
-          position: "relative",
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          paddingTop: 80,
-        }}
-      >
+      <section className="relative min-h-screen flex items-center pt-20">
         {/* Immersive Background */}
         <div style={{ position: "absolute", inset: 0, zIndex: 0 }}>
           <Image
@@ -87,16 +55,7 @@ export default function Home() {
           />
         </div>
 
-        <div
-          style={{
-            position: "relative",
-            zIndex: 10,
-            maxWidth: 1400,
-            margin: "0 auto",
-            padding: "0 24px",
-            width: "100%",
-          }}
-        >
+        <div className="relative z-10 max-w-[1400px] mx-auto px-6 w-full">
           <div
             style={{
               display: "grid",
@@ -108,50 +67,21 @@ export default function Home() {
           >
             {/* Left Content */}
             <div>
-              <div
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: 8,
-                  padding: "6px 12px",
-                  background: "rgba(0, 82, 255, 0.2)",
-                  border: `1px solid ${S.baseBlue}`,
-                  borderRadius: 99,
-                  marginBottom: 32,
-                  boxShadow: `0 0 15px ${S.baseBlue}40`,
-                }}
-              >
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-base-blue/20 border border-base-blue rounded-full mb-8 glow-base">
                 <span
-                  style={{
-                    width: 6,
-                    height: 6,
-                    background: "#22c55e",
-                    borderRadius: "50%",
-                    boxShadow: "0 0 8px #22c55e",
-                  }}
-                  className="animate-pulse"
+                  className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"
+                  style={{ boxShadow: "0 0 8px #22c55e" }}
                 />
-                <span
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: "#fff",
-                    letterSpacing: "0.1em",
-                  }}
-                >
+                <span className="text-[11px] font-bold text-white tracking-widest">
                   OPERATIONAL ON BASE L2
                 </span>
               </div>
 
               <h1
+                className="text-[88px] font-black leading-[0.9] mb-6 tracking-[-0.03em] bg-clip-text text-transparent [font-family:var(--font-display)]"
                 style={{
-                  fontSize: 88,
-                  fontWeight: 900,
-                  lineHeight: 0.9,
-                  marginBottom: 24,
-                  fontFamily: "var(--font-display)",
-                  letterSpacing: "-0.03em",
-                  background: `linear-gradient(135deg, #fff 30%, ${S.cyan} 100%)`,
+                  background:
+                    "linear-gradient(135deg, #fff 30%, var(--cyan-blue) 100%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                 }}
@@ -163,52 +93,23 @@ export default function Home() {
                 STARTS HERE.
               </h1>
 
-              <p
-                style={{
-                  fontSize: 20,
-                  color: S.textDim,
-                  maxWidth: 540,
-                  lineHeight: 1.6,
-                  marginBottom: 48,
-                  fontWeight: 300,
-                }}
-              >
+              <p className="text-xl text-white/60 max-w-xl leading-relaxed mb-12 font-light">
                 Deploy autonomous agents. Trade with AI precision. Access
                 x402-gated intel. Built by{" "}
-                <strong style={{ color: S.baseBlue }}>D0xedDev</strong> for the
+                <strong className="text-base-blue">D0xedDev</strong> for the
                 Base superchain.
               </p>
 
-              <div style={{ display: "flex", gap: 16 }}>
+              <div className="flex gap-4">
                 <Link
                   href="/token"
-                  style={{
-                    padding: "16px 36px",
-                    background: S.baseBlue,
-                    color: "#fff",
-                    borderRadius: 12,
-                    fontWeight: 800,
-                    fontSize: 15,
-                    textDecoration: "none",
-                    boxShadow: `0 0 40px ${S.baseBlue}60`,
-                    border: `1px solid ${S.baseBlue}`,
-                  }}
+                  className="px-9 py-4 bg-base-blue text-white rounded-xl font-extrabold text-[15px] no-underline border border-base-blue glow-base-strong"
                 >
                   BUY $DEVIO
                 </Link>
                 <Link
                   href="/agents"
-                  style={{
-                    padding: "16px 36px",
-                    background: "rgba(255,255,255,0.05)",
-                    color: "#fff",
-                    borderRadius: 12,
-                    fontWeight: 700,
-                    fontSize: 15,
-                    textDecoration: "none",
-                    border: "1px solid rgba(255,255,255,0.2)",
-                    backdropFilter: "blur(10px)",
-                  }}
+                  className="px-9 py-4 bg-white/5 text-white rounded-xl font-bold text-[15px] no-underline border border-white/20 backdrop-blur-sm"
                 >
                   ENTER HUB
                 </Link>
@@ -222,7 +123,7 @@ export default function Home() {
                 style={{
                   position: "absolute",
                   inset: -40,
-                  border: `1px dashed ${S.baseBlue}`,
+                  border: "1px dashed var(--base-blue)",
                   borderRadius: "50%",
                   opacity: 0.3,
                   animation: "spin 20s linear infinite",
@@ -233,10 +134,10 @@ export default function Home() {
                 style={{
                   background: "rgba(10, 15, 40, 0.7)",
                   backdropFilter: "blur(20px)",
-                  border: `1px solid ${S.baseBlue}`,
+                  border: "1px solid var(--base-blue)",
                   borderRadius: 24,
                   padding: 24,
-                  boxShadow: `0 0 60px ${S.baseBlue}20`,
+                  boxShadow: "0 0 60px rgba(0,82,255,0.2)",
                   position: "relative",
                   overflow: "hidden",
                 }}
@@ -271,11 +172,8 @@ export default function Home() {
                     }}
                   >
                     <div
-                      style={{
-                        fontSize: 24,
-                        fontWeight: 900,
-                        fontFamily: "var(--font-display)",
-                      }}
+                      className="[font-family:var(--font-display)]"
+                      style={{ fontSize: 24, fontWeight: 900 }}
                     >
                       D0xed Dev
                     </div>
@@ -287,21 +185,12 @@ export default function Home() {
                       }}
                     >
                       <div
-                        style={{
-                          fontSize: 11,
-                          color: S.cyan,
-                          letterSpacing: "0.1em",
-                        }}
+                        className="text-[11px] tracking-widest"
+                        style={{ color: "var(--cyan-blue)" }}
                       >
                         CLASS: ARCHITECT
                       </div>
-                      <div
-                        style={{
-                          fontSize: 11,
-                          color: "#22c55e",
-                          letterSpacing: "0.1em",
-                        }}
-                      >
+                      <div className="text-[11px] text-green-400 tracking-widest">
                         STATUS: ONLINE
                       </div>
                     </div>
@@ -309,65 +198,18 @@ export default function Home() {
                 </div>
 
                 {/* Data Rows */}
-                <div
-                  style={{
-                    marginTop: 20,
-                    display: "grid",
-                    gridTemplateColumns: "1fr 1fr",
-                    gap: 12,
-                  }}
-                >
-                  <div
-                    style={{
-                      background: "rgba(0,0,0,0.4)",
-                      padding: 12,
-                      borderRadius: 8,
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: 10,
-                        color: S.textDim,
-                        marginBottom: 4,
-                      }}
-                    >
+                <div className="mt-5 grid grid-cols-2 gap-3">
+                  <div className="bg-black/40 p-3 rounded-lg">
+                    <div className="text-[10px] text-white/60 mb-1">
                       NET WORTH
                     </div>
-                    <div
-                      style={{
-                        fontSize: 16,
-                        fontWeight: 700,
-                        fontFamily: "monospace",
-                      }}
-                    >
+                    <div className="text-base font-bold font-mono">
                       1.2M $DEVIO
                     </div>
                   </div>
-                  <div
-                    style={{
-                      background: "rgba(0,0,0,0.4)",
-                      padding: 12,
-                      borderRadius: 8,
-                    }}
-                  >
-                    <div
-                      style={{
-                        fontSize: 10,
-                        color: S.textDim,
-                        marginBottom: 4,
-                      }}
-                    >
-                      UPTIME
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 16,
-                        fontWeight: 700,
-                        fontFamily: "monospace",
-                      }}
-                    >
-                      99.9%
-                    </div>
+                  <div className="bg-black/40 p-3 rounded-lg">
+                    <div className="text-[10px] text-white/60 mb-1">UPTIME</div>
+                    <div className="text-base font-bold font-mono">99.9%</div>
                   </div>
                 </div>
               </div>
@@ -377,46 +219,21 @@ export default function Home() {
       </section>
 
       {/* ── STATS TICKER ── */}
-      <div
-        style={{
-          borderTop: `1px solid ${S.glassBorder}`,
-          borderBottom: `1px solid ${S.glassBorder}`,
-          background: "rgba(0, 82, 255, 0.05)",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1400,
-            margin: "0 auto",
-            display: "flex",
-            justifyContent: "space-between",
-            padding: "24px 24px",
-          }}
-        >
+      <div className="border-y border-base-blue/30 bg-base-blue/5">
+        <div className="max-w-[1400px] mx-auto flex justify-between px-6 py-6">
           {[
-            { k: "TOKEN PRICE", v: "$0.0042", c: S.cyan },
+            { k: "TOKEN PRICE", v: "$0.0042", c: "var(--cyan-blue)" },
             { k: "MARKET CAP", v: "$4.2M", c: "#fff" },
             { k: "HOLDERS", v: "1,337", c: "#fff" },
-            { k: "CHAIN ID", v: "8453 (BASE)", c: S.baseBlue },
+            { k: "CHAIN ID", v: "8453 (BASE)", c: "var(--base-blue)" },
           ].map((stat) => (
             <div key={stat.k}>
-              <div
-                style={{
-                  fontSize: 10,
-                  color: S.textDim,
-                  letterSpacing: "0.1em",
-                  marginBottom: 4,
-                }}
-              >
+              <div className="text-[10px] text-white/60 tracking-widest mb-1">
                 {stat.k}
               </div>
               <div
-                style={{
-                  fontSize: 24,
-                  fontWeight: 900,
-                  fontFamily: "monospace",
-                  color: stat.c,
-                }}
+                className="text-2xl font-black font-mono"
+                style={{ color: stat.c }}
               >
                 {stat.v}
               </div>
@@ -426,31 +243,18 @@ export default function Home() {
       </div>
 
       {/* ── FEATURES GRID ── */}
-      <section style={{ padding: "120px 24px", position: "relative" }}>
-        <div style={{ maxWidth: 1280, margin: "0 auto" }}>
-          <div style={{ textAlign: "center", marginBottom: 80 }}>
-            <h2
-              style={{
-                fontSize: 48,
-                fontWeight: 900,
-                marginBottom: 16,
-                fontFamily: "var(--font-display)",
-              }}
-            >
-              BUILT FOR <span style={{ color: S.baseBlue }}>BASE</span>
+      <section className="py-[120px] px-6 relative">
+        <div className="max-w-[1280px] mx-auto">
+          <div className="text-center mb-20">
+            <h2 className="text-5xl font-black mb-4 [font-family:var(--font-display)]">
+              BUILT FOR <span className="text-base-blue">BASE</span>
             </h2>
-            <p style={{ fontSize: 18, color: S.textDim }}>
+            <p className="text-lg text-white/60">
               The complete stack for the agentic future.
             </p>
           </div>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
-              gap: 24,
-            }}
-          >
+          <div className="grid grid-cols-3 gap-6">
             {[
               {
                 t: "Clawnch Launchpad",
@@ -470,20 +274,11 @@ export default function Home() {
             ].map((f) => (
               <div
                 key={f.t}
-                style={{
-                  background: "rgba(255,255,255,0.02)",
-                  border: "1px solid rgba(255,255,255,0.08)",
-                  padding: 40,
-                  borderRadius: 24,
-                  transition: "all 0.3s",
-                }}
-                className="hover:bg-white/5 hover:border-blue-500/50"
+                className="bg-white/[0.02] border border-white/[0.08] p-10 rounded-3xl transition-all duration-300 hover:bg-white/5 hover:border-blue-500/50"
               >
-                <div style={{ fontSize: 40, marginBottom: 24 }}>{f.i}</div>
-                <h3 style={{ fontSize: 24, fontWeight: 800, marginBottom: 12 }}>
-                  {f.t}
-                </h3>
-                <p style={{ fontSize: 15, color: S.textDim, lineHeight: 1.6 }}>
+                <div className="text-4xl mb-6">{f.i}</div>
+                <h3 className="text-2xl font-extrabold mb-3">{f.t}</h3>
+                <p className="text-[15px] text-white/60 leading-relaxed">
                   {f.d}
                 </p>
               </div>
@@ -493,54 +288,40 @@ export default function Home() {
       </section>
 
       {/* ── FOOTER ── */}
-      <footer
-        style={{
-          borderTop: "1px solid rgba(255,255,255,0.1)",
-          padding: "60px 24px",
-          background: "#000",
-        }}
-      >
-        <div
-          style={{
-            maxWidth: 1400,
-            margin: "0 auto",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <footer className="border-t border-white/10 py-[60px] px-6 bg-black">
+        <div className="max-w-[1400px] mx-auto flex justify-between items-center">
+          <div className="flex items-center gap-3">
             <Image
-              src={ASSETS.logo}
+              src={LOGO_URL}
               alt="Logo"
               width={32}
               height={32}
               unoptimized
-              style={{ borderRadius: 8 }}
+              className="rounded-lg"
             />
-            <span style={{ fontWeight: 700, fontSize: 14, color: S.textDim }}>
+            <span className="font-bold text-sm text-white/60">
               © 2026 D0xedDev
             </span>
           </div>
-          <div style={{ display: "flex", gap: 24 }}>
+          <div className="flex gap-6">
             <a
               href="https://x.com/D0xedDevi0"
               target="_blank"
-              style={{ color: S.textDim, fontSize: 14, textDecoration: "none" }}
+              className="text-white/60 text-sm no-underline hover:text-white transition"
             >
               X / TWITTER
             </a>
             <a
               href="https://clanker.world/clanker/0x1a28785CbD22124007C49473912506cA420100ce"
               target="_blank"
-              style={{ color: S.textDim, fontSize: 14, textDecoration: "none" }}
+              className="text-white/60 text-sm no-underline hover:text-white transition"
             >
               CLANKER
             </a>
             <a
               href="https://moltbook.com/u/d0xeddev"
               target="_blank"
-              style={{ color: S.textDim, fontSize: 14, textDecoration: "none" }}
+              className="text-white/60 text-sm no-underline hover:text-white transition"
             >
               MOLTBOOK
             </a>
