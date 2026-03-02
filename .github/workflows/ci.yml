@@ -71,11 +71,15 @@ jobs:
           const revenueRoute = readFileSync('app/api/revenue/route.ts', 'utf-8');
           if (!revenueRoute.includes('GET')) throw new Error('GET handler not found in app/api/revenue/route.ts');
 
-          // Revenue endpoint in server
-          const server = readFileSync('devio-x402-server/index.js', 'utf-8');
-          if (!server.includes('/api/revenue')) throw new Error('/api/revenue not found in devio-x402-server/index.js');
-          if (!server.includes('revenueCache')) throw new Error('revenueCache not found in devio-x402-server/index.js');
-          if (!server.includes('JsonRpcProvider')) throw new Error('JsonRpcProvider not found in devio-x402-server/index.js');
+          // Revenue route module (route handler lives here after refactor)
+          const revenueServer = readFileSync('devio-x402-server/routes/revenue.js', 'utf-8');
+          if (!revenueServer.includes('/revenue')) throw new Error('/revenue not found in devio-x402-server/routes/revenue.js');
+          if (!revenueServer.includes('revenueCache')) throw new Error('revenueCache not found in devio-x402-server/routes/revenue.js');
+          if (!revenueServer.includes('JsonRpcProvider')) throw new Error('JsonRpcProvider not found in devio-x402-server/routes/revenue.js');
+
+          // Main server entry point registers the revenue route
+          const serverIndex = readFileSync('devio-x402-server/index.js', 'utf-8');
+          if (!serverIndex.includes('revenueRoutes')) throw new Error('revenueRoutes not registered in devio-x402-server/index.js');
 
           // Nav link in home page
           const home = readFileSync('app/page.tsx', 'utf-8');
@@ -104,27 +108,29 @@ jobs:
       - name: Install server dependencies
         run: npm ci
 
-      # Verify the server can be parsed (no syntax errors) without a live DB
+      # Verify the server structure (routes split into separate files after refactor)
       - name: Syntax check
         run: node --input-type=module --eval "
           import { readFileSync } from 'fs';
+
+          // Main entry point: thin orchestrator
           const src = readFileSync('index.js', 'utf-8');
-          if (!src.includes('paymentMiddleware')) {
+          if (!src.includes('x402PaymentMiddleware')) {
             process.exit(1);
           }
-          if (!src.includes('/api/tasks')) {
+          if (!src.includes('taskRoutes')) {
+            process.exit(1);
+          }
+          if (!src.includes('tradingRoutes')) {
+            process.exit(1);
+          }
+          if (!src.includes('/debug/jwt')) {
             process.exit(1);
           }
           if (!src.includes('/api/tasks/count')) {
             process.exit(1);
           }
           if (!src.includes('/api/scam-score')) {
-            process.exit(1);
-          }
-          if (!src.includes('verifyMessage')) {
-            process.exit(1);
-          }
-          if (!src.includes('notifyAgent')) {
             process.exit(1);
           }
           if (!src.includes('/api/trading/stats')) {
@@ -136,10 +142,35 @@ jobs:
           if (!src.includes('/api/revenue')) {
             process.exit(1);
           }
-          if (!src.includes('/debug/jwt')) {
+
+          // Payment middleware module: contains paymentMiddleware call
+          const xPayment = readFileSync('middleware/x402-payment.js', 'utf-8');
+          if (!xPayment.includes('paymentMiddleware')) {
             process.exit(1);
           }
-          console.log('✅ index.js contains expected route patterns.');
+
+          // Tasks route module: contains key route patterns and notifyAgent
+          const tasksRoute = readFileSync('routes/tasks.js', 'utf-8');
+          if (!tasksRoute.includes('/tasks')) {
+            process.exit(1);
+          }
+          if (!tasksRoute.includes('notifyAgent')) {
+            process.exit(1);
+          }
+
+          // Agents route module: contains verifyMessage for wallet auth
+          const agentsRoute = readFileSync('routes/agents.js', 'utf-8');
+          if (!agentsRoute.includes('verifyMessage')) {
+            process.exit(1);
+          }
+
+          // Scam route module
+          const scamRoute = readFileSync('routes/scam.js', 'utf-8');
+          if (!scamRoute.includes('/scam-score')) {
+            process.exit(1);
+          }
+
+          console.log('✅ index.js and route modules contain expected patterns.');
         "
 
   # ─── Multi-agent library unit tests ─────────────────────────────────────────
@@ -263,11 +294,11 @@ jobs:
           const signals = JSON.parse(readFileSync('skills/trading-engine/data/signals-log.json', 'utf-8'));
           if (!Array.isArray(signals.signals)) throw new Error('signals-log.json missing signals array');
 
-          // Verify free stats endpoint is registered in the server
-          const server = readFileSync('devio-x402-server/index.js', 'utf-8');
-          if (!server.includes('/api/trading/stats')) throw new Error('/api/trading/stats not found in index.js');
-          if (!server.includes('/api/trading/positions')) throw new Error('/api/trading/positions not found in index.js');
-          if (!server.includes('/api/trading/signals')) throw new Error('/api/trading/signals not found in index.js');
+          // Verify trading route module (routes split after refactor)
+          const tradingRoute = readFileSync('devio-x402-server/routes/trading.js', 'utf-8');
+          if (!tradingRoute.includes('/trading/stats')) throw new Error('/api/trading/stats not found in routes/trading.js');
+          if (!tradingRoute.includes('/trading/positions')) throw new Error('/api/trading/positions not found in routes/trading.js');
+          if (!tradingRoute.includes('/trading/signals')) throw new Error('/api/trading/signals not found in routes/trading.js');
 
           console.log('✅ All trading engine checks passed.');
         "
