@@ -1,0 +1,280 @@
+import { Router } from 'express';
+import { verifyMessage } from 'ethers';
+import prisma from '../lib/prisma.js';
+import { checkRateLimit } from '../middleware/rate-limit.js';
+import { recordPaymentAndPayout, getAgentEarnings } from '../lib/agent-payout.js';
+import { ADMIN_WALLET } from '../config.js';
+
+const router = Router();
+
+// GET /api/agents — public list with optional filtering by capability/status
+router.get('/agents', async (req, res) => {
+  try {
+    const { capability, status } = req.query;
+    const where = {};
+    if (status) {
+      if (status !== 'active' && status !== 'inactive') {
+        return res.status(400).json({ status: 'error', message: 'Invalid status value. Must be "active" or "inactive".' });
+      }
+      where.status = status;
+    }
+    if (capability) {
+      where.capabilities = { has: capability };
+    }
+    const agents = await prisma.agent.findMany({
+      where,
+      orderBy: { created_at: 'desc' },
+      select: { id: true, name: true, capabilities: true, status: true, version: true, created_at: true },
+    });
+    res.json({ status: 'success', data: agents });
+  } catch (err) {
+    console.error('GET /api/agents error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch agents.' });
+  }
+});
+
+// GET /api/agents/:id — x402-gated full details
+router.get('/agents/:id', async (req, res) => {
+  try {
+    const agent = await prisma.agent.findUnique({ where: { id: req.params.id } });
+    if (!agent) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+
+    // Revenue sharing: agent earns 5% of the 0.01 USDC x402 payment for their profile
+    try {
+      const paymentHeader = req.headers['x-payment'];
+      const paymentRef = paymentHeader
+        ? Buffer.from(paymentHeader, 'base64').slice(0, 32).toString('hex')
+        : `x402-${req.params.id}-${Date.now()}`;
+      // Validate payer: accept only a header that looks like an EVM address
+      const rawPayer = req.headers['x-payment-payer'];
+      const payer = rawPayer && /^0x[0-9a-fA-F]{40}$/.test(rawPayer) ? rawPayer : 'unknown';
+      await recordPaymentAndPayout({
+        paymentAmount: 0.01,
+        paymentToken: 'USDC',
+        paymentHash: paymentRef,
+        agentId: agent.id,
+        endpoint: '/api/agents/:id',
+        payer,
+      });
+    } catch (payoutErr) {
+      // Payout errors must never block the API response
+      console.error('⚠️  Agent payout error (non-fatal):', payoutErr.message);
+    }
+
+    res.json({ status: 'success', message: '🎉 Payment verified! Full agent details unlocked.', data: agent });
+  } catch (err) {
+    console.error('GET /api/agents/:id error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch agent.' });
+  }
+});
+
+// GET /api/agents/:id/earnings — public earnings summary for an agent
+router.get('/agents/:id/earnings', async (req, res) => {
+  try {
+    const earnings = await getAgentEarnings(req.params.id);
+    if (!earnings) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+    res.json({ status: 'success', data: earnings });
+  } catch (err) {
+    console.error('GET /api/agents/:id/earnings error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch agent earnings.' });
+  }
+});
+
+// POST /api/agents — create a new agent (requires wallet signature)
+router.post('/agents', async (req, res) => {
+  if (!checkRateLimit(req.ip, 20, 60000)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  try {
+    const { name, wallet, description, capabilities, endpoint_url, pricing_usdc, status, version, signature, timestamp } = req.body;
+    if (!name || typeof name !== 'string' || name.trim() === '') {
+      return res.status(400).json({ status: 'error', message: '"name" is required.' });
+    }
+    if (!wallet || typeof wallet !== 'string' || wallet.trim() === '') {
+      return res.status(400).json({ status: 'error', message: '"wallet" is required.' });
+    }
+    if (!signature || typeof signature !== 'string') {
+      return res.status(401).json({ status: 'error', message: '"signature" is required.' });
+    }
+    if (!timestamp || typeof timestamp !== 'number') {
+      return res.status(401).json({ status: 'error', message: '"timestamp" is required.' });
+    }
+    if (status && status !== 'active' && status !== 'inactive') {
+      return res.status(400).json({ status: 'error', message: 'Invalid status value. Must be "active" or "inactive".' });
+    }
+    if (capabilities !== undefined && !Array.isArray(capabilities)) {
+      return res.status(400).json({ status: 'error', message: '"capabilities" must be an array of strings.' });
+    }
+
+    // Freshness check: reject timestamps outside a ±5-minute window to block replay attacks
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - timestamp) > 300) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Timestamp out of allowed window (±5 min). Ensure your system clock is synced.',
+      });
+    }
+
+    // Verify ECDSA signature: recover the signer and compare to the wallet being registered
+    // Clients must sign the canonical message: `devio:agent:register:<wallet>:<timestampSec>`
+    const expectedMessage = `devio:agent:register:${wallet.trim()}:${timestamp}`;
+    let recoveredAddress;
+    try {
+      recoveredAddress = verifyMessage(expectedMessage, signature);
+    } catch {
+      return res.status(401).json({ status: 'error', message: 'Invalid signature.' });
+    }
+    if (recoveredAddress.toLowerCase() !== wallet.trim().toLowerCase()) {
+      return res.status(403).json({ status: 'error', message: 'Signature does not match the provided wallet.' });
+    }
+
+    const agent = await prisma.agent.create({
+      data: {
+        name: name.trim(),
+        wallet: wallet.trim(),
+        description: description ?? null,
+        capabilities: Array.isArray(capabilities) ? capabilities : [],
+        endpoint_url: endpoint_url ?? null,
+        pricing_usdc: pricing_usdc != null ? Number(pricing_usdc) : null,
+        status: status ?? 'active',
+        version: version ?? '1.0.0',
+      },
+    });
+    res.status(201).json({ status: 'success', data: agent });
+  } catch (err) {
+    console.error('POST /api/agents error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to create agent.' });
+  }
+});
+
+// PATCH /api/agents/:id — update an existing agent (requires wallet signature from the registered owner)
+router.patch('/agents/:id', async (req, res) => {
+  if (!checkRateLimit(req.ip, 20, 60000)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  try {
+    const { name, wallet, description, capabilities, endpoint_url, pricing_usdc, status, version, signature, timestamp } = req.body;
+
+    if (!signature || typeof signature !== 'string') {
+      return res.status(401).json({ status: 'error', message: '"signature" is required.' });
+    }
+    if (!timestamp || typeof timestamp !== 'number') {
+      return res.status(401).json({ status: 'error', message: '"timestamp" is required.' });
+    }
+    if (status !== undefined && status !== 'active' && status !== 'inactive') {
+      return res.status(400).json({ status: 'error', message: 'Invalid status value. Must be "active" or "inactive".' });
+    }
+    if (capabilities !== undefined && !Array.isArray(capabilities)) {
+      return res.status(400).json({ status: 'error', message: '"capabilities" must be an array of strings.' });
+    }
+
+    // Freshness check: reject timestamps outside a ±5-minute window to block replay attacks
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - timestamp) > 300) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Timestamp out of allowed window (±5 min). Ensure your system clock is synced.',
+      });
+    }
+
+    // Fetch the existing agent to get its registered wallet
+    const existing = await prisma.agent.findUnique({ where: { id: req.params.id } });
+    if (!existing) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+
+    // Verify ECDSA signature: signer must match the existing agent's wallet (old wallet authorises the update)
+    // Clients must sign the canonical message: `devio:agent:update:<agentId>:<timestampSec>`
+    const expectedMessage = `devio:agent:update:${req.params.id}:${timestamp}`;
+    let recoveredAddress;
+    try {
+      recoveredAddress = verifyMessage(expectedMessage, signature);
+    } catch {
+      return res.status(401).json({ status: 'error', message: 'Invalid signature.' });
+    }
+    if (recoveredAddress.toLowerCase() !== existing.wallet.toLowerCase()) {
+      return res.status(403).json({ status: 'error', message: 'Signature does not match the registered agent wallet.' });
+    }
+
+    const updateData = {};
+    if (name !== undefined) updateData.name = name;
+    if (wallet !== undefined) updateData.wallet = wallet;
+    if (description !== undefined) updateData.description = description;
+    if (capabilities !== undefined) updateData.capabilities = capabilities;
+    if (endpoint_url !== undefined) updateData.endpoint_url = endpoint_url;
+    if (pricing_usdc !== undefined) updateData.pricing_usdc = Number(pricing_usdc);
+    if (status !== undefined) updateData.status = status;
+    if (version !== undefined) updateData.version = version;
+
+    const agent = await prisma.agent.update({ where: { id: req.params.id }, data: updateData });
+    res.json({ status: 'success', data: agent });
+  } catch (err) {
+    if (err.code === 'P2025') {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+    console.error('PATCH /api/agents/:id error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to update agent.' });
+  }
+});
+
+// DELETE /api/agents/:id — remove an agent (requires signature from agent wallet or admin wallet)
+router.delete('/agents/:id', async (req, res) => {
+  if (!checkRateLimit(req.ip, 20, 60000)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  try {
+    const { signature, timestamp } = req.body;
+
+    if (!signature || typeof signature !== 'string') {
+      return res.status(401).json({ status: 'error', message: '"signature" is required.' });
+    }
+    if (!timestamp || typeof timestamp !== 'number') {
+      return res.status(401).json({ status: 'error', message: '"timestamp" is required.' });
+    }
+
+    // Freshness check: reject timestamps outside a ±5-minute window to block replay attacks
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (Math.abs(nowSec - timestamp) > 300) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Timestamp out of allowed window (±5 min). Ensure your system clock is synced.',
+      });
+    }
+
+    // Fetch the existing agent
+    const existing = await prisma.agent.findUnique({ where: { id: req.params.id } });
+    if (!existing) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+
+    // Verify ECDSA signature: signer must match agent's wallet or the admin wallet
+    // Clients must sign the canonical message: `devio:agent:delete:<agentId>:<timestampSec>`
+    const expectedMessage = `devio:agent:delete:${req.params.id}:${timestamp}`;
+    let recoveredAddress;
+    try {
+      recoveredAddress = verifyMessage(expectedMessage, signature);
+    } catch {
+      return res.status(401).json({ status: 'error', message: 'Invalid signature.' });
+    }
+    const isOwner = recoveredAddress.toLowerCase() === existing.wallet.toLowerCase();
+    const isAdmin = recoveredAddress.toLowerCase() === ADMIN_WALLET.toLowerCase();
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ status: 'error', message: 'Signature does not match the agent wallet or admin wallet.' });
+    }
+
+    await prisma.agent.delete({ where: { id: req.params.id } });
+    res.json({ status: 'success', message: 'Agent deleted.' });
+  } catch (err) {
+    if (err.code === 'P2025') {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+    console.error('DELETE /api/agents/:id error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to delete agent.' });
+  }
+});
+
+export default router;
