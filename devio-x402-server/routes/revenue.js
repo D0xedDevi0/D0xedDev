@@ -84,7 +84,7 @@ router.get('/revenue', async (req, res) => {
         },
         revenue: {
           windowBlocks: WINDOW_BLOCKS,
-          windowHours: Math.round((WINDOW_BLOCKS * 2) / 3600 * 10) / 10,
+          windowHours: Math.round((WINDOW_BLOCKS * 2 / 3600) * 10) / 10,
           total: Math.round(totalRevenue * 1_000_000) / 1_000_000,
           transferCount: recentTransfers.length,
         },
