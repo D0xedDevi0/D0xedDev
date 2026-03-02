@@ -1,5 +1,8 @@
 # Dependencies
-**/node_modules
+**/node_modules/
+devio-x402-server/node_modules/
+devio-x402-facilitator/node_modules/
+devio-wallet/node_modules/
 /.pnp
 .pnp.js
 
