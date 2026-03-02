@@ -3,6 +3,7 @@ import { JsonRpcProvider, Contract, formatEther, formatUnits, id as ethersId, ze
 import { checkRateLimit } from '../middleware/rate-limit.js';
 import { networkConfig, payTo } from '../config.js';
 import { guessEndpoint } from '../lib/utils.js';
+import { USDC_ADDRESS, USDC_ABI } from '../utils/constants.js';
 
 const router = Router();
 
@@ -10,10 +11,6 @@ const router = Router();
 let revenueCache = null;
 let revenueCacheTs = 0;
 const REVENUE_CACHE_TTL = 60_000; // 1 minute
-
-// USDC contract on Base Mainnet
-const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
-const USDC_ABI = ['function balanceOf(address) view returns (uint256)'];
 
 // GET /api/revenue — free revenue dashboard
 router.get('/revenue', async (req, res) => {
