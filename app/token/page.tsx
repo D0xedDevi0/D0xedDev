@@ -5,6 +5,17 @@ import Link from "next/link";
 import NavBar from "@/app/components/NavBar";
 import Footer from "@/app/components/Footer";
 
+const DEVIO_TOKEN_ADDRESS = process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS ?? null;
+const BASESCAN_TOKEN_URL = DEVIO_TOKEN_ADDRESS
+  ? `https://basescan.org/token/${DEVIO_TOKEN_ADDRESS}`
+  : null;
+const AERODROME_SWAP_URL = DEVIO_TOKEN_ADDRESS
+  ? `https://aerodrome.finance/swap?from=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&to=${DEVIO_TOKEN_ADDRESS}`
+  : null;
+const UNISWAP_SWAP_URL = DEVIO_TOKEN_ADDRESS
+  ? `https://app.uniswap.org/#/swap?inputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&outputCurrency=${DEVIO_TOKEN_ADDRESS}&chain=base`
+  : null;
+
 interface TokenStats {
   price: number;
   marketCap: number;
@@ -227,6 +238,93 @@ export default function TokenPage() {
             </div>
           </>
         )}
+
+        {/* Contract Info */}
+        <div className="mt-8 bg-slate-800/60 rounded-lg p-6 border border-slate-700">
+          <h2 className="text-xl font-bold text-white mb-4">
+            📋 Contract Info
+          </h2>
+          <div className="space-y-3 text-sm">
+            <div className="flex justify-between items-center">
+              <span className="text-gray-400">Network</span>
+              <span className="text-white font-medium">
+                Base Mainnet (Chain 8453)
+              </span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-400">Contract</span>
+              {DEVIO_TOKEN_ADDRESS && BASESCAN_TOKEN_URL ? (
+                <a
+                  href={BASESCAN_TOKEN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-base-blue hover:underline font-mono text-xs"
+                >
+                  {DEVIO_TOKEN_ADDRESS.slice(0, 10)}…
+                  {DEVIO_TOKEN_ADDRESS.slice(-8)}
+                </a>
+              ) : (
+                <span className="text-yellow-400 text-xs">
+                  ⚠️ Not deployed yet
+                </span>
+              )}
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-400">Decimals</span>
+              <span className="text-white font-medium">18</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-400">Max Supply</span>
+              <span className="text-white font-medium">
+                1,000,000,000 $DEVIO
+              </span>
+            </div>
+            {BASESCAN_TOKEN_URL && (
+              <div className="pt-2">
+                <a
+                  href={BASESCAN_TOKEN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-base-blue hover:underline text-sm"
+                >
+                  View on Basescan →
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Buy / Trade CTA */}
+        <div className="mt-8 bg-slate-800/60 rounded-lg p-6 border border-slate-700">
+          <h2 className="text-xl font-bold text-white mb-4">💱 Buy $DEVIO</h2>
+          <p className="text-gray-400 text-sm mb-4">
+            Trade $DEVIO with USDC on Base Mainnet via Aerodrome or Uniswap V3.
+          </p>
+          {AERODROME_SWAP_URL && UNISWAP_SWAP_URL ? (
+            <div className="flex flex-col sm:flex-row gap-3">
+              <a
+                href={AERODROME_SWAP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 text-center py-3 px-4 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold transition glow-base text-white"
+              >
+                🚀 Buy on Aerodrome
+              </a>
+              <a
+                href={UNISWAP_SWAP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 text-center py-3 px-4 bg-pink-600/80 hover:bg-pink-600 rounded-lg font-bold transition text-white"
+              >
+                🦄 Buy on Uniswap
+              </a>
+            </div>
+          ) : (
+            <p className="text-yellow-400 text-sm">
+              ⚠️ Trading links unavailable — token contract not yet deployed.
+            </p>
+          )}
+        </div>
       </div>
     </main>
   );
