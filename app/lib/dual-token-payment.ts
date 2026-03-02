@@ -6,20 +6,20 @@
  * This module provides the on-chain transfer path, which is required for $DEVIO payments.
  */
 
-import { BrowserProvider, Contract, parseUnits } from 'ethers';
+import { BrowserProvider, Contract, parseUnits } from "ethers";
 
 const ERC20_ABI = [
-  'function transfer(address to, uint256 amount) public returns (bool)',
-  'function decimals() view returns (uint8)',
+  "function transfer(address to, uint256 amount) public returns (bool)",
+  "function decimals() view returns (uint8)",
 ];
 
-const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // Base Mainnet USDC (6 decimals)
+const USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"; // Base Mainnet USDC (6 decimals)
 const USDC_DECIMALS = 6;
 const DEVIO_DECIMALS = 18;
 
 export interface DualTokenPaymentOptions {
   endpoint: string;
-  token: 'USDC' | 'DEVIO';
+  token: "USDC" | "DEVIO";
 }
 
 export interface DualTokenPaymentResult {
@@ -42,7 +42,9 @@ export interface PricingData {
  * Fetch current pricing (USDC + $DEVIO) for an endpoint.
  * @param endpoint - e.g. "api/trading/positions" (without leading slash)
  */
-export async function fetchEndpointPricing(endpoint: string): Promise<PricingData> {
+export async function fetchEndpointPricing(
+  endpoint: string,
+): Promise<PricingData> {
   const res = await fetch(`/api/pricing/${endpoint}`);
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { message?: string };
@@ -70,28 +72,37 @@ export async function initiateDualTokenPayment(
 ): Promise<DualTokenPaymentResult> {
   const { endpoint, token } = options;
 
-  if (typeof window === 'undefined' || !window.ethereum) {
-    throw new Error('No wallet detected. Please install MetaMask or Coinbase Wallet.');
+  if (typeof window === "undefined" || !window.ethereum) {
+    throw new Error(
+      "No wallet detected. Please install MetaMask or Coinbase Wallet.",
+    );
   }
 
   const devioAddress = process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS;
-  if (token === 'DEVIO' && !devioAddress) {
-    throw new Error('$DEVIO token address is not configured (NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS).');
+  if (token === "DEVIO" && !devioAddress) {
+    throw new Error(
+      "$DEVIO token address is not configured (NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS).",
+    );
   }
 
   const treasuryAddress = process.env.NEXT_PUBLIC_X402_PAYMENT_ADDRESS;
   if (!treasuryAddress) {
-    throw new Error('Treasury address is not configured (NEXT_PUBLIC_X402_PAYMENT_ADDRESS).');
+    throw new Error(
+      "Treasury address is not configured (NEXT_PUBLIC_X402_PAYMENT_ADDRESS).",
+    );
   }
 
   // Strip leading slash for the pricing endpoint path segment
-  const pricingPath = endpoint.startsWith('/') ? endpoint.slice(1) : endpoint;
+  const pricingPath = endpoint.startsWith("/") ? endpoint.slice(1) : endpoint;
 
   // Fetch current pricing
   const pricing = await fetchEndpointPricing(pricingPath);
-  const amount = token === 'USDC' ? pricing.pricing.usdc.amount : pricing.pricing.devio.amount;
-  const tokenAddress = token === 'USDC' ? USDC_ADDRESS : devioAddress!;
-  const decimals = token === 'USDC' ? USDC_DECIMALS : DEVIO_DECIMALS;
+  const amount =
+    token === "USDC"
+      ? pricing.pricing.usdc.amount
+      : pricing.pricing.devio.amount;
+  const tokenAddress = token === "USDC" ? USDC_ADDRESS : devioAddress!;
+  const decimals = token === "USDC" ? USDC_DECIMALS : DEVIO_DECIMALS;
 
   const provider = new BrowserProvider(window.ethereum);
   const signer = await provider.getSigner();
@@ -109,9 +120,9 @@ export async function initiateDualTokenPayment(
   console.log(`✅ Transfer complete: ${txHash}`);
 
   // Verify with server and obtain proof
-  const verifyRes = await fetch('/api/pay', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+  const verifyRes = await fetch("/api/pay", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ endpoint, token, txHash, fromAddress }),
   });
 
@@ -122,8 +133,8 @@ export async function initiateDualTokenPayment(
     message?: string;
   };
 
-  if (!verifyRes.ok || result.status !== 'success') {
-    throw new Error(result.message ?? 'Payment verification failed.');
+  if (!verifyRes.ok || result.status !== "success") {
+    throw new Error(result.message ?? "Payment verification failed.");
   }
 
   console.log(`🎉 Payment verified! Proof issued.`);
@@ -132,7 +143,10 @@ export async function initiateDualTokenPayment(
   try {
     localStorage.setItem(
       `x402_devio_proof_${endpoint}`,
-      JSON.stringify({ proof: result.proof, expiresAt: Date.now() + (result.expiresIn ?? 3600) * 1000 }),
+      JSON.stringify({
+        proof: result.proof,
+        expiresAt: Date.now() + (result.expiresIn ?? 3600) * 1000,
+      }),
     );
   } catch {
     // localStorage might be unavailable — non-fatal

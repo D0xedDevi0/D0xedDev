@@ -1,5 +1,5 @@
-import { type NextRequest } from 'next/server';
-import { proxyX402Get } from '@/app/api/lib/x402-proxy';
+import { type NextRequest } from "next/server";
+import { proxyX402Get } from "@/app/api/lib/x402-proxy";
 
 // GET /api/tasks/:id — 0.01 USDC premium endpoint (task detail + handoff chain)
 export async function GET(

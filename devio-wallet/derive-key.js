@@ -17,7 +17,9 @@ async function deriveAndSavePrivateKey() {
   const currentPrivateKey = process.env.WALLET_PRIVATE_KEY;
 
   if (currentPrivateKey) {
-    console.log("✅ WALLET_PRIVATE_KEY already exists in .env. Skipping derivation.");
+    console.log(
+      "✅ WALLET_PRIVATE_KEY already exists in .env. Skipping derivation.",
+    );
     return;
   }
 
@@ -33,7 +35,7 @@ async function deriveAndSavePrivateKey() {
       console.error("❌ Invalid mnemonic phrase");
       process.exit(1);
     }
-    
+
     const wallet = Wallet.fromPhrase(mnemonic);
     const privateKey = wallet.privateKey;
     const address = wallet.address;
@@ -45,9 +47,8 @@ async function deriveAndSavePrivateKey() {
     const envPath = resolve(__dirname, "../.env");
     const envContent = readFileSync(envPath, "utf-8");
     writeFileSync(envPath, envContent + `\nWALLET_PRIVATE_KEY=${privateKey}\n`);
-    
-    console.log("🔒 Private key saved to .env as WALLET_PRIVATE_KEY");
 
+    console.log("🔒 Private key saved to .env as WALLET_PRIVATE_KEY");
   } catch (error) {
     console.error("❌ Error deriving private key:", error.message);
     process.exit(1);

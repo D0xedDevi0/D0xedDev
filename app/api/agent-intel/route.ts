@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
 // topAgents will be populated by the agent registry in Phase 4.
 // scamAlerts will be populated by the ML prediction layer in Phase 3.
@@ -9,9 +9,9 @@ export async function GET() {
     timestamp: new Date().toISOString(),
     topAgents: [] as unknown[],
     marketSignals: {
-      sentiment: 'neutral',
-      volume24h: '0',
-      trend: 'unknown',
+      sentiment: "neutral",
+      volume24h: "0",
+      trend: "unknown",
     },
     scamAlerts: [] as unknown[],
   });

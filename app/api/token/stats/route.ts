@@ -1,12 +1,12 @@
-import { NextResponse } from 'next/server';
-import { ethers } from 'ethers';
+import { NextResponse } from "next/server";
+import { ethers } from "ethers";
 
 const DEVIO_TOKEN_ADDRESS = process.env.DEVIO_TOKEN_ADDRESS;
 const BASE_RPC_URL = process.env.BASE_RPC_URL;
 
 const ERC20_ABI = [
-  'function totalSupply() public view returns (uint256)',
-  'function balanceOf(address account) public view returns (uint256)',
+  "function totalSupply() public view returns (uint256)",
+  "function balanceOf(address account) public view returns (uint256)",
 ];
 
 export async function GET() {
@@ -18,18 +18,30 @@ export async function GET() {
         marketCap: 160000,
         fdv: 400000,
         volume24h: 12500,
-        circulating: '400,000,000',
-        totalSupply: '1,000,000,000',
+        circulating: "400,000,000",
+        totalSupply: "1,000,000,000",
         holders: 2547,
         topHolders: [
-          { address: '0x23129c047200000000000000000000000000dead', balance: '100,000,000', percentage: 10 },
-          { address: '0xUniswapPool000000000000000000000000pool', balance: '100,000,000', percentage: 10 },
+          {
+            address: "0x23129c047200000000000000000000000000dead",
+            balance: "100,000,000",
+            percentage: 10,
+          },
+          {
+            address: "0xUniswapPool000000000000000000000000pool",
+            balance: "100,000,000",
+            percentage: 10,
+          },
         ],
       });
     }
 
     const provider = new ethers.JsonRpcProvider(BASE_RPC_URL);
-    const tokenContract = new ethers.Contract(DEVIO_TOKEN_ADDRESS, ERC20_ABI, provider);
+    const tokenContract = new ethers.Contract(
+      DEVIO_TOKEN_ADDRESS,
+      ERC20_ABI,
+      provider,
+    );
 
     const totalSupply = await tokenContract.totalSupply();
     const price = 0.0004;
@@ -44,16 +56,31 @@ export async function GET() {
       marketCap,
       fdv,
       volume24h,
-      circulating: circulatingSupplyNum.toLocaleString('en-US', { maximumFractionDigits: 0 }),
-      totalSupply: totalSupplyNum.toLocaleString('en-US', { maximumFractionDigits: 0 }),
+      circulating: circulatingSupplyNum.toLocaleString("en-US", {
+        maximumFractionDigits: 0,
+      }),
+      totalSupply: totalSupplyNum.toLocaleString("en-US", {
+        maximumFractionDigits: 0,
+      }),
       holders: 2547,
       topHolders: [
-        { address: '0x23129c047200000000000000000000000000dead', balance: '100,000,000', percentage: 10 },
-        { address: '0xUniswapPool000000000000000000000000pool', balance: '100,000,000', percentage: 10 },
+        {
+          address: "0x23129c047200000000000000000000000000dead",
+          balance: "100,000,000",
+          percentage: 10,
+        },
+        {
+          address: "0xUniswapPool000000000000000000000000pool",
+          balance: "100,000,000",
+          percentage: 10,
+        },
       ],
     });
   } catch (error) {
-    console.error('Token stats error:', error);
-    return NextResponse.json({ error: 'Failed to fetch stats' }, { status: 500 });
+    console.error("Token stats error:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch stats" },
+      { status: 500 },
+    );
   }
 }

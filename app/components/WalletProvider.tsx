@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   createContext,
@@ -7,21 +7,30 @@ import {
   useEffect,
   useCallback,
   type ReactNode,
-} from 'react';
-import { BrowserProvider, Contract, formatUnits, type JsonRpcSigner, type Eip1193Provider } from 'ethers';
-import { USDC_ADDRESSES, CHAIN_NAMES } from '@/lib/x402-types';
+} from "react";
+import {
+  BrowserProvider,
+  Contract,
+  formatUnits,
+  type JsonRpcSigner,
+  type Eip1193Provider,
+} from "ethers";
+import { USDC_ADDRESSES, CHAIN_NAMES } from "@/lib/x402-types";
 
 // Augment the Window interface for EIP-1193 wallet providers
 declare global {
   interface Window {
     ethereum?: Eip1193Provider & {
       on: (event: string, handler: (...args: unknown[]) => void) => void;
-      removeListener: (event: string, handler: (...args: unknown[]) => void) => void;
+      removeListener: (
+        event: string,
+        handler: (...args: unknown[]) => void,
+      ) => void;
     };
   }
 }
 
-const USDC_ABI = ['function balanceOf(address owner) view returns (uint256)'];
+const USDC_ABI = ["function balanceOf(address owner) view returns (uint256)"];
 
 // ── Context type ───────────────────────────────────────────────────────────
 
@@ -57,11 +66,13 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const [usdcBalance, setUsdcBalance] = useState<string | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
 
-  const chainName = chainId !== null ? (CHAIN_NAMES[chainId] ?? `Chain ${chainId}`) : null;
+  const chainName =
+    chainId !== null ? (CHAIN_NAMES[chainId] ?? `Chain ${chainId}`) : null;
 
   const fetchUsdcBalance = useCallback(async (addr: string, cId: number) => {
     const usdcAddress = USDC_ADDRESSES[cId];
-    if (!usdcAddress || typeof window === 'undefined' || !window.ethereum) return;
+    if (!usdcAddress || typeof window === "undefined" || !window.ethereum)
+      return;
     try {
       const provider = new BrowserProvider(window.ethereum);
       const usdc = new Contract(usdcAddress, USDC_ABI, provider);
@@ -73,14 +84,14 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const connect = useCallback(async () => {
-    if (typeof window === 'undefined' || !window.ethereum) {
-      alert('No wallet detected. Please install MetaMask or Coinbase Wallet.');
+    if (typeof window === "undefined" || !window.ethereum) {
+      alert("No wallet detected. Please install MetaMask or Coinbase Wallet.");
       return;
     }
     setIsConnecting(true);
     try {
       const provider = new BrowserProvider(window.ethereum);
-      const accounts: string[] = await provider.send('eth_requestAccounts', []);
+      const accounts: string[] = await provider.send("eth_requestAccounts", []);
       const network = await provider.getNetwork();
       const addr = accounts[0];
       const cId = Number(network.chainId);
@@ -88,7 +99,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
       setChainId(cId);
       await fetchUsdcBalance(addr, cId);
     } catch (err) {
-      console.error('Wallet connect failed:', err);
+      console.error("Wallet connect failed:", err);
     } finally {
       setIsConnecting(false);
     }
@@ -101,7 +112,8 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const getSigner = useCallback(async (): Promise<JsonRpcSigner | null> => {
-    if (typeof window === 'undefined' || !window.ethereum || !address) return null;
+    if (typeof window === "undefined" || !window.ethereum || !address)
+      return null;
     try {
       const provider = new BrowserProvider(window.ethereum);
       return await provider.getSigner();
@@ -112,7 +124,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   // Listen for wallet account / chain changes
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.ethereum) return;
+    if (typeof window === "undefined" || !window.ethereum) return;
     const eth = window.ethereum;
 
     const handleAccountsChanged = (...args: unknown[]) => {
@@ -122,31 +134,40 @@ export function WalletProvider({ children }: { children: ReactNode }) {
         disconnect();
       } else {
         const addr = accs[0];
-        if (typeof addr !== 'string') return;
+        if (typeof addr !== "string") return;
         setAddress(addr);
         if (chainId) fetchUsdcBalance(addr, chainId);
       }
     };
     const handleChainChanged = (...args: unknown[]) => {
       const chainIdHex = args[0];
-      if (typeof chainIdHex !== 'string') return;
+      if (typeof chainIdHex !== "string") return;
       const newId = parseInt(chainIdHex, 16);
       if (isNaN(newId)) return;
       setChainId(newId);
       if (address) fetchUsdcBalance(address, newId);
     };
 
-    eth.on('accountsChanged', handleAccountsChanged);
-    eth.on('chainChanged', handleChainChanged);
+    eth.on("accountsChanged", handleAccountsChanged);
+    eth.on("chainChanged", handleChainChanged);
     return () => {
-      eth.removeListener('accountsChanged', handleAccountsChanged);
-      eth.removeListener('chainChanged', handleChainChanged);
+      eth.removeListener("accountsChanged", handleAccountsChanged);
+      eth.removeListener("chainChanged", handleChainChanged);
     };
   }, [address, chainId, disconnect, fetchUsdcBalance]);
 
   return (
     <WalletContext.Provider
-      value={{ address, chainId, chainName, usdcBalance, isConnecting, connect, disconnect, getSigner }}
+      value={{
+        address,
+        chainId,
+        chainName,
+        usdcBalance,
+        isConnecting,
+        connect,
+        disconnect,
+        getSigner,
+      }}
     >
       {children}
     </WalletContext.Provider>

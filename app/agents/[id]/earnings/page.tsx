@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useState, useEffect, useCallback } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 
 interface Payout {
   id: string;
@@ -27,13 +27,21 @@ interface AgentEarnings {
 }
 
 const STATUS_BADGE: Record<string, string> = {
-  paid: 'bg-green-500/20 border-green-500/40 text-green-400',
-  queued: 'bg-yellow-500/20 border-yellow-500/40 text-yellow-400',
-  pending: 'bg-blue-500/20 border-blue-500/40 text-blue-400',
-  dust_skipped: 'bg-gray-500/20 border-gray-500/40 text-gray-400',
+  paid: "bg-green-500/20 border-green-500/40 text-green-400",
+  queued: "bg-yellow-500/20 border-yellow-500/40 text-yellow-400",
+  pending: "bg-blue-500/20 border-blue-500/40 text-blue-400",
+  dust_skipped: "bg-gray-500/20 border-gray-500/40 text-gray-400",
 };
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({
+  label,
+  value,
+  sub,
+}: {
+  label: string;
+  value: string;
+  sub?: string;
+}) {
   return (
     <div className="bg-black/50 border border-base-blue/20 rounded-xl p-6">
       <p className="text-gray-400 text-sm mb-1">{label}</p>
@@ -53,18 +61,21 @@ export default function AgentEarningsPage() {
 
   const fetchEarnings = useCallback(() => {
     if (!agentId) return;
-    const apiBase = process.env.NEXT_PUBLIC_X402_SERVER_URL ?? 'http://localhost:4020';
+    const apiBase =
+      process.env.NEXT_PUBLIC_X402_SERVER_URL ?? "http://localhost:4020";
     fetch(`${apiBase}/api/agents/${agentId}/earnings`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.status === 'success') {
+        if (d.status === "success") {
           setEarnings(d.data);
           setError(null);
         } else {
-          setError(d.message ?? 'Failed to load earnings.');
+          setError(d.message ?? "Failed to load earnings.");
         }
       })
-      .catch(() => setError('Could not reach the API. Is the x402 server running?'))
+      .catch(() =>
+        setError("Could not reach the API. Is the x402 server running?"),
+      )
       .finally(() => setLoading(false));
   }, [agentId]);
 
@@ -88,10 +99,16 @@ export default function AgentEarningsPage() {
               </h1>
             </Link>
             <div className="flex items-center space-x-6">
-              <Link href="/agents" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/agents"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Agents
               </Link>
-              <Link href="/revenue" className="text-gray-300 hover:text-base-blue transition">
+              <Link
+                href="/revenue"
+                className="text-gray-300 hover:text-base-blue transition"
+              >
                 Revenue
               </Link>
             </div>
@@ -109,16 +126,22 @@ export default function AgentEarningsPage() {
             ← Back to Agents
           </Link>
           <div className="inline-flex items-center space-x-2 px-4 py-2 bg-base-blue/10 border border-base-blue/30 rounded-full mb-4">
-            <span className="text-base-blue text-sm font-semibold">💰 AGENT EARNINGS — BASE L2</span>
+            <span className="text-base-blue text-sm font-semibold">
+              💰 AGENT EARNINGS — BASE L2
+            </span>
           </div>
           <h2 className="text-4xl font-bold mb-2">
             {earnings ? (
               <>
-                {earnings.agentName}{' '}
-                <span className="bg-gradient-base bg-clip-text text-transparent">Earnings</span>
+                {earnings.agentName}{" "}
+                <span className="bg-gradient-base bg-clip-text text-transparent">
+                  Earnings
+                </span>
               </>
             ) : (
-              <span className="bg-gradient-base bg-clip-text text-transparent">Agent Earnings</span>
+              <span className="bg-gradient-base bg-clip-text text-transparent">
+                Agent Earnings
+              </span>
             )}
           </h2>
           {earnings && (
@@ -133,7 +156,9 @@ export default function AgentEarningsPage() {
       <section className="pb-20 px-4">
         <div className="max-w-5xl mx-auto">
           {loading ? (
-            <div className="text-center py-20 text-gray-500">Loading earnings…</div>
+            <div className="text-center py-20 text-gray-500">
+              Loading earnings…
+            </div>
           ) : error ? (
             <div className="text-center py-20">
               <p className="text-5xl mb-4">⚠️</p>
@@ -188,7 +213,9 @@ export default function AgentEarningsPage() {
                             key={p.id}
                             className="border-b border-base-blue/5 hover:bg-base-blue/5 transition"
                           >
-                            <td className="py-3 pr-4 font-mono text-gray-300">{p.endpoint}</td>
+                            <td className="py-3 pr-4 font-mono text-gray-300">
+                              {p.endpoint}
+                            </td>
                             <td className="py-3 pr-4 text-base-blue font-semibold">
                               {p.amount.toFixed(6)} {p.token}
                             </td>
@@ -198,7 +225,7 @@ export default function AgentEarningsPage() {
                                   STATUS_BADGE[p.status] ?? STATUS_BADGE.pending
                                 }`}
                               >
-                                {p.status.replace('_', ' ')}
+                                {p.status.replace("_", " ")}
                               </span>
                             </td>
                             <td className="py-3 pr-4">
@@ -210,7 +237,8 @@ export default function AgentEarningsPage() {
                                   className="font-mono text-base-blue hover:underline text-xs"
                                   title={p.payoutHash}
                                 >
-                                  {p.payoutHash.slice(0, 8)}…{p.payoutHash.slice(-6)}
+                                  {p.payoutHash.slice(0, 8)}…
+                                  {p.payoutHash.slice(-6)}
                                 </a>
                               ) : (
                                 <span className="text-gray-600 text-xs">—</span>
@@ -228,7 +256,7 @@ export default function AgentEarningsPage() {
               </div>
 
               <p className="text-gray-600 text-xs mt-4 text-center">
-                Auto-refreshes every 60 seconds · All payouts verified on{' '}
+                Auto-refreshes every 60 seconds · All payouts verified on{" "}
                 <a
                   href="https://basescan.org"
                   target="_blank"
@@ -247,10 +275,13 @@ export default function AgentEarningsPage() {
       <footer className="py-12 px-4 border-t border-base-blue/20">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 mb-4 md:mb-0">
-            Built with 💙 by D0xedDev on{' '}
+            Built with 💙 by D0xedDev on{" "}
             <span className="text-base-blue font-semibold">Base L2</span>
           </p>
-          <Link href="/agents" className="text-gray-400 hover:text-base-blue transition">
+          <Link
+            href="/agents"
+            className="text-gray-400 hover:text-base-blue transition"
+          >
             ← Back to Agents
           </Link>
         </div>
