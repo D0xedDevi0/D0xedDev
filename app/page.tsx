@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import NavBar from "@/app/components/NavBar";
 
 // ── BRAND CONFIG ──
 // Base Blue: #0052FF (The core)
@@ -27,126 +28,6 @@ const ASSETS = {
   character:
     "https://ik.imagekit.io/cgu27mrqq/Devioturnaround2.jpg?updatedAt=1770820297140",
 };
-
-function NavBar() {
-  return (
-    <nav
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
-        zIndex: 100,
-        background: "rgba(3, 3, 5, 0.85)",
-        backdropFilter: "blur(24px)",
-        borderBottom: `1px solid ${S.glassBorder}`,
-      }}
-    >
-      <div
-        style={{
-          maxWidth: 1400,
-          margin: "0 auto",
-          padding: "0 24px",
-          height: 72,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        {/* Brand */}
-        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div
-            style={{
-              width: 42,
-              height: 42,
-              borderRadius: 10,
-              overflow: "hidden",
-              border: `1px solid ${S.baseBlue}`,
-              boxShadow: `0 0 15px ${S.baseBlue}40`,
-            }}
-          >
-            <Image
-              src={ASSETS.logo}
-              alt="Logo"
-              width={42}
-              height={42}
-              unoptimized
-            />
-          </div>
-          <div>
-            <div
-              style={{
-                fontSize: 18,
-                fontWeight: 900,
-                fontFamily: "var(--font-display)",
-                letterSpacing: "-0.02em",
-              }}
-            >
-              D0xedDev
-            </div>
-            <div
-              style={{
-                fontSize: 10,
-                color: S.baseBlue,
-                fontWeight: 700,
-                letterSpacing: "0.2em",
-                textTransform: "uppercase",
-              }}
-            >
-              Base Intelligence
-            </div>
-          </div>
-        </div>
-
-        {/* Links */}
-        <div
-          style={{ display: "flex", alignItems: "center", gap: 32 }}
-          className="hidden md:flex"
-        >
-          {[
-            { href: "/agents", label: "AGENTS" },
-            { href: "/trading", label: "TRADING" },
-            { href: "/intel", label: "INTEL" },
-            { href: "/token", label: "$DEVIO" },
-            { href: "/revenue", label: "REVENUE" },
-          ].map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                color: S.textDim,
-                textDecoration: "none",
-                letterSpacing: "0.05em",
-                transition: "color 0.2s",
-              }}
-              className="hover:text-white"
-            >
-              {link.label}
-            </Link>
-          ))}
-          <button
-            style={{
-              background: S.baseBlue,
-              color: "#fff",
-              border: "none",
-              padding: "10px 20px",
-              borderRadius: 8,
-              fontSize: 13,
-              fontWeight: 800,
-              boxShadow: `0 0 20px ${S.baseBlue}60`,
-              cursor: "pointer",
-              letterSpacing: "0.05em",
-            }}
-          >
-            CONNECT
-          </button>
-        </div>
-      </div>
-    </nav>
-  );
-}
 
 export default function Home() {
   return (

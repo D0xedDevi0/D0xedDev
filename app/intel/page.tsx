@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import NavBar from "@/app/components/NavBar";
+import Footer from "@/app/components/Footer";
 
 const TIERS = [
   {
@@ -69,68 +71,7 @@ export default function IntelPage() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full bg-black/50 backdrop-blur-md z-50 border-b border-base-blue/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="text-2xl">🟦</div>
-              <h1 className="text-xl font-bold bg-gradient-base bg-clip-text text-transparent">
-                D0xedDev Agent Hub
-              </h1>
-            </Link>
-            <div className="flex items-center space-x-6">
-              <Link
-                href="/agents"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Agents
-              </Link>
-              <Link
-                href="/trading"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Trading
-              </Link>
-              <Link
-                href="/tasks"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Tasks
-              </Link>
-              <Link href="/intel" className="text-base-blue font-semibold">
-                Intel
-              </Link>
-              <Link
-                href="/revenue"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Revenue
-              </Link>
-              <Link
-                href="/token"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Token
-              </Link>
-              <Link
-                href="/admin"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Admin
-              </Link>
-              <Link
-                href="/api"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                API
-              </Link>
-              <button className="px-4 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg font-semibold transition glow-base">
-                Connect Wallet
-              </button>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <NavBar activePage="intel" />
 
       {/* Header */}
       <section className="pt-32 pb-16 px-4">
@@ -294,20 +235,7 @@ export default function IntelPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 px-4 border-t border-base-blue/20">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 mb-4 md:mb-0">
-            Built with 💙 by D0xedDev on{" "}
-            <span className="text-base-blue font-semibold">Base L2</span>
-          </p>
-          <Link
-            href="/"
-            className="text-gray-400 hover:text-base-blue transition"
-          >
-            ← Back to Hub
-          </Link>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }
