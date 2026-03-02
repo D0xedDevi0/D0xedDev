@@ -10,18 +10,29 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const apiBase =
     process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+  const targetUrl = `${apiBase}/api/tasks`;
   try {
     const body = await req.json();
-    const res = await fetch(`${apiBase}/api/tasks`, {
+    const res = await fetch(targetUrl, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-    const data = await res.json();
+    const rawBody = await res.text();
+    let data: unknown;
+    try {
+      data = rawBody ? JSON.parse(rawBody) : {};
+    } catch {
+      data = {
+        status: "error",
+        message: rawBody || "Invalid upstream response",
+      };
+    }
     return NextResponse.json(data, { status: res.status });
-  } catch {
+  } catch (error) {
+    console.error("POST /api/tasks proxy error:", { targetUrl, error });
     return NextResponse.json(
-      { status: "error", message: "Could not reach x402 server." },
+      { status: "error", message: "Failed to process task submission." },
       { status: 503 },
     );
   }
