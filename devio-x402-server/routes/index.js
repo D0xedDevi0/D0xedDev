@@ -6,3 +6,4 @@ export { default as intelRoutes } from './intel.js';
 export { default as scamRoutes } from './scam.js';
 export { default as paymentRoutes } from './payments.js';
 export { default as adminRoutes } from './admin.js';
+export { default as healthRoutes } from './health.js';
