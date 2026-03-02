@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "contracts:compile": "cd devio-contracts && npx hardhat compile",
     "contracts:deploy:devio": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base",
     "contracts:deploy:devio:testnet": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base-sepolia",
