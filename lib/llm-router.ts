@@ -170,3 +170,257 @@ export async function callLlmWithFallback(
 
   throw lastErr || new Error("All LLM providers failed");
 }
+
+// ─── Multi-Provider LLMRouter class ──────────────────────────────────────────
+
+export interface LLMConfig {
+  provider: "openai" | "anthropic" | "groq" | "local";
+  model: string;
+  apiKey: string;
+  baseUrl?: string;
+  maxTokens?: number;
+  temperature?: number;
+  costPerInputToken?: number;
+  costPerOutputToken?: number;
+}
+
+export interface LLMRequest {
+  messages: Array<{ role: "system" | "user" | "assistant"; content: string }>;
+  config?: Partial<LLMConfig>;
+  jsonMode?: boolean;
+  maxRetries?: number;
+}
+
+export interface LLMRouterResponse {
+  content: string;
+  provider: string;
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  costUsd: number;
+  latencyMs: number;
+  cached: boolean;
+}
+
+interface CostSummary {
+  totalCostUsd: number;
+  requestCount: number;
+  cacheHitRate: number;
+}
+
+function hashMessages(messages: LLMRequest["messages"]): string {
+  return JSON.stringify(messages);
+}
+
+function estimateTokens(text: string): number {
+  // ~4 characters per token (rough estimate)
+  return Math.ceil(text.length / 4);
+}
+
+export class LLMRouter {
+  private providers: LLMConfig[];
+  private cache: Map<string, LLMRouterResponse>;
+  private totalCostUsd: number;
+  private budgetLimitUsd: number;
+  private requestCount: number;
+  private cacheHits: number;
+
+  constructor(providers: LLMConfig[], budgetLimitUsd = Infinity) {
+    this.providers = providers;
+    this.cache = new Map();
+    this.totalCostUsd = 0;
+    this.budgetLimitUsd = budgetLimitUsd;
+    this.requestCount = 0;
+    this.cacheHits = 0;
+  }
+
+  async complete(request: LLMRequest): Promise<LLMRouterResponse> {
+    const cacheKey = hashMessages(request.messages);
+
+    // Return cached response if available
+    const cached = this.cache.get(cacheKey);
+    if (cached) {
+      this.cacheHits++;
+      return { ...cached, cached: true };
+    }
+
+    if (this.providers.length === 0) {
+      throw new Error("No LLM providers configured");
+    }
+
+    return this.callProvider(this.providers[0], request, cacheKey);
+  }
+
+  async completeWithFallback(request: LLMRequest): Promise<LLMRouterResponse> {
+    const cacheKey = hashMessages(request.messages);
+
+    // Return cached response if available
+    const cached = this.cache.get(cacheKey);
+    if (cached) {
+      this.cacheHits++;
+      return { ...cached, cached: true };
+    }
+
+    let lastErr: any;
+    const maxRetries = request.maxRetries ?? 2;
+
+    for (const provider of this.providers) {
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          return await this.callProvider(provider, request, cacheKey);
+        } catch (err: any) {
+          lastErr = err;
+          const retryable = isRetryable(err) && attempt < maxRetries;
+          if (!retryable) break;
+          const backoffMs =
+            250 * Math.pow(2, attempt - 1) + Math.floor(Math.random() * 200);
+          await sleep(backoffMs);
+        }
+      }
+    }
+
+    throw lastErr || new Error("All LLM providers failed");
+  }
+
+  private async callProvider(
+    providerCfg: LLMConfig,
+    request: LLMRequest,
+    cacheKey: string,
+  ): Promise<LLMRouterResponse> {
+    // Budget guard
+    if (this.totalCostUsd >= this.budgetLimitUsd) {
+      throw new Error(
+        `LLM budget limit reached: $${this.budgetLimitUsd.toFixed(4)}`,
+      );
+    }
+
+    const merged: LLMConfig = { ...providerCfg, ...request.config };
+    const startMs = Date.now();
+
+    let json: any;
+    const baseUrl = merged.baseUrl;
+
+    if (merged.provider === "openai" || merged.provider === "local") {
+      const url = baseUrl || "https://api.openai.com/v1/chat/completions";
+      json = await fetchJson(
+        url,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${merged.apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: merged.model,
+            messages: request.messages,
+            temperature: merged.temperature ?? 0.7,
+            max_tokens: merged.maxTokens,
+            ...(request.jsonMode
+              ? { response_format: { type: "json_object" } }
+              : {}),
+          }),
+        },
+        30_000,
+      );
+    } else if (merged.provider === "anthropic") {
+      const url = baseUrl || "https://api.anthropic.com/v1/messages";
+      const systemMsg = request.messages.find((m) => m.role === "system");
+      const otherMsgs = request.messages.filter((m) => m.role !== "system");
+      json = await fetchJson(
+        url,
+        {
+          method: "POST",
+          headers: {
+            "x-api-key": merged.apiKey,
+            "anthropic-version": "2023-06-01",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: merged.model,
+            max_tokens: merged.maxTokens ?? 1024,
+            ...(systemMsg ? { system: systemMsg.content } : {}),
+            messages: otherMsgs,
+            temperature: merged.temperature ?? 0.7,
+          }),
+        },
+        30_000,
+      );
+    } else if (merged.provider === "groq") {
+      const url = baseUrl || "https://api.groq.com/openai/v1/chat/completions";
+      json = await fetchJson(
+        url,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${merged.apiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: merged.model,
+            messages: request.messages,
+            temperature: merged.temperature ?? 0.7,
+            max_tokens: merged.maxTokens,
+            ...(request.jsonMode
+              ? { response_format: { type: "json_object" } }
+              : {}),
+          }),
+        },
+        30_000,
+      );
+    } else {
+      throw new Error(`Unknown provider: ${(merged as LLMConfig).provider}`);
+    }
+
+    const latencyMs = Date.now() - startMs;
+
+    // Extract content and token counts
+    let content = "";
+    let inputTokens = 0;
+    let outputTokens = 0;
+
+    if (merged.provider === "anthropic") {
+      content = json?.content?.[0]?.text ?? "";
+      inputTokens =
+        json?.usage?.input_tokens ??
+        estimateTokens(JSON.stringify(request.messages));
+      outputTokens = json?.usage?.output_tokens ?? estimateTokens(content);
+    } else {
+      content = json?.choices?.[0]?.message?.content ?? "";
+      inputTokens =
+        json?.usage?.prompt_tokens ??
+        estimateTokens(JSON.stringify(request.messages));
+      outputTokens = json?.usage?.completion_tokens ?? estimateTokens(content);
+    }
+
+    // Cost calculation
+    const costUsd =
+      inputTokens * (merged.costPerInputToken ?? 0) +
+      outputTokens * (merged.costPerOutputToken ?? 0);
+
+    this.totalCostUsd += costUsd;
+    this.requestCount++;
+
+    const response: LLMRouterResponse = {
+      content,
+      provider: merged.provider,
+      model: merged.model,
+      inputTokens,
+      outputTokens,
+      costUsd,
+      latencyMs,
+      cached: false,
+    };
+
+    this.cache.set(cacheKey, response);
+    return response;
+  }
+
+  getCostSummary(): CostSummary {
+    const totalRequests = this.requestCount + this.cacheHits;
+    return {
+      totalCostUsd: this.totalCostUsd,
+      requestCount: totalRequests,
+      cacheHitRate: totalRequests > 0 ? this.cacheHits / totalRequests : 0,
+    };
+  }
+}
