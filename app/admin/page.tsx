@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import NavBar from "@/app/components/NavBar";
+import Footer from "@/app/components/Footer";
+import { TASK_STATUS_COLORS } from "@/app/lib/constants";
 
 interface AgentStats {
   total: number;
@@ -57,14 +60,6 @@ interface AuditEntry {
   type?: string;
   agent_id?: string;
 }
-
-const TASK_STATUS_COLORS: Record<string, string> = {
-  pending: "bg-yellow-500/20 border-yellow-500/40 text-yellow-400",
-  assigned: "bg-blue-500/20 border-blue-500/40 text-blue-400",
-  in_progress: "bg-purple-500/20 border-purple-500/40 text-purple-400",
-  completed: "bg-green-500/20 border-green-500/40 text-green-400",
-  failed: "bg-red-500/20 border-red-500/40 text-red-400",
-};
 
 function StatusBadge({ status }: { status: string }) {
   const cls =
@@ -226,65 +221,7 @@ export default function AdminPage() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
       {/* Navigation */}
-      <nav className="fixed top-0 w-full bg-black/50 backdrop-blur-md z-50 border-b border-base-blue/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link href="/" className="flex items-center space-x-2">
-              <div className="text-2xl">🟦</div>
-              <h1 className="text-xl font-bold bg-gradient-base bg-clip-text text-transparent">
-                D0xedDev Agent Hub
-              </h1>
-            </Link>
-            <div className="flex items-center space-x-6">
-              <Link
-                href="/agents"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Agents
-              </Link>
-              <Link
-                href="/trading"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Trading
-              </Link>
-              <Link
-                href="/tasks"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Tasks
-              </Link>
-              <Link
-                href="/intel"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Intel
-              </Link>
-              <Link
-                href="/revenue"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Revenue
-              </Link>
-              <Link
-                href="/token"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                Token
-              </Link>
-              <Link href="/admin" className="text-base-blue font-semibold">
-                Admin
-              </Link>
-              <Link
-                href="/api"
-                className="text-gray-300 hover:text-base-blue transition"
-              >
-                API
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <NavBar activePage="admin" />
 
       {/* Header */}
       <section className="pt-32 pb-10 px-4">
@@ -673,20 +610,7 @@ export default function AdminPage() {
       </section>
 
       {/* Footer */}
-      <footer className="py-12 px-4 border-t border-base-blue/20">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 mb-4 md:mb-0">
-            Built with 💙 by D0xedDev on{" "}
-            <span className="text-base-blue font-semibold">Base L2</span>
-          </p>
-          <Link
-            href="/"
-            className="text-gray-400 hover:text-base-blue transition"
-          >
-            ← Back to Hub
-          </Link>
-        </div>
-      </footer>
+      <Footer />
     </main>
   );
 }
