@@ -1,3 +1,6 @@
+export const LOGO_URL =
+  "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568";
+
 export const TASK_STATUS_COLORS: Record<string, string> = {
   pending: "bg-yellow-500/20 border-yellow-500/40 text-yellow-400",
   assigned: "bg-blue-500/20 border-blue-500/40 text-blue-400",
@@ -7,6 +10,7 @@ export const TASK_STATUS_COLORS: Record<string, string> = {
 };
 
 export const NAV_LINKS = [
+  { href: "/", label: "Home" },
   { href: "/agents", label: "Agents" },
   { href: "/trading", label: "Trading" },
   { href: "/tasks", label: "Tasks" },

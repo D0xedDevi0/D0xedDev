@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import WalletConnect from "./WalletConnect";
-import { NAV_LINKS } from "@/app/lib/constants";
+import { NAV_LINKS, LOGO_URL } from "@/app/lib/constants";
 
 interface NavBarProps {
   activePage?: string;
@@ -14,7 +15,14 @@ export default function NavBar({ activePage }: NavBarProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <Link href="/" className="flex items-center space-x-2">
-            <div className="text-2xl">🟦</div>
+            <Image
+              src={LOGO_URL}
+              alt="D0xedDev Logo"
+              width={32}
+              height={32}
+              unoptimized
+              className="rounded-lg"
+            />
             <h1 className="text-xl font-bold bg-gradient-base bg-clip-text text-transparent">
               D0xedDev Agent Hub
             </h1>
