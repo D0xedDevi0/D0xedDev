@@ -88,6 +88,62 @@ function validatePemKey(key: string): { valid: boolean; issues: string[] } {
   return { valid: issues.length === 0, issues };
 }
 
+type KeyAlgorithm = 'ec-explicit' | 'pkcs8' | 'openssh' | 'ed25519' | 'rsa' | 'unknown';
+
+function detectKeyAlgorithm(key: string): KeyAlgorithm {
+  if (!key) return 'unknown';
+  if (key.includes('-----BEGIN EC PRIVATE KEY-----')) return 'ec-explicit';
+  if (key.includes('-----BEGIN PRIVATE KEY-----')) return 'pkcs8';
+  if (key.includes('-----BEGIN OPENSSH PRIVATE KEY-----')) return 'openssh';
+  if (key.includes('-----BEGIN ED25519 PRIVATE KEY-----')) return 'ed25519';
+  if (key.includes('-----BEGIN RSA PRIVATE KEY-----')) return 'rsa';
+  return 'unknown';
+}
+
+function checkKeyAlgorithm(key: string): { ok: boolean; algorithm: KeyAlgorithm; message: string } {
+  const algorithm = detectKeyAlgorithm(key);
+  switch (algorithm) {
+    case 'ec-explicit':
+      return { ok: true, algorithm, message: '✅ EC (explicit) — correct format for ECDSA P-256 (ES256)' };
+    case 'pkcs8':
+      return { ok: true, algorithm, message: '✅ PKCS#8 — correct format (likely ECDSA P-256)' };
+    case 'openssh':
+      return {
+        ok: false,
+        algorithm,
+        message:
+          '❌ OpenSSH format — WRONG KEY TYPE! CDP requires ECDSA P-256 (ES256).\n' +
+          '   OpenSSH keys are typically Ed25519 or RSA and will cause 401 errors.\n' +
+          '   Fix: Regenerate your key in the CDP portal and select "ECDSA".',
+      };
+    case 'ed25519':
+      return {
+        ok: false,
+        algorithm,
+        message:
+          '❌ Ed25519 — WRONG KEY TYPE! CDP requires ECDSA P-256 (ES256).\n' +
+          '   Ed25519 keys produce JWTs that are cryptographically signed but REJECTED by CDP.\n' +
+          '   Fix: Regenerate your key in the CDP portal and select "ECDSA".',
+      };
+    case 'rsa':
+      return {
+        ok: false,
+        algorithm,
+        message:
+          '❌ RSA — WRONG KEY TYPE! CDP requires ECDSA P-256 (ES256), not RSA.\n' +
+          '   Fix: Regenerate your key in the CDP portal and select "ECDSA".',
+      };
+    default:
+      return {
+        ok: false,
+        algorithm,
+        message:
+          '⚠️  Unknown key type. Expected ECDSA P-256 (ES256).\n' +
+          '   If you see 401 errors, ensure your key is ECDSA P-256 — not Ed25519 or RSA.',
+      };
+  }
+}
+
 async function main() {
   const { values } = parseArgs({
     options: {
@@ -139,6 +195,26 @@ async function main() {
     }
   }
   console.log('');
+
+  // Step 1b: Key algorithm detection (mainnet only)
+  if (networkType === 'mainnet' && cdpKey) {
+    console.log('STEP 1b: Detect key algorithm');
+    console.log('──────────────────────────────────');
+    const algCheck = checkKeyAlgorithm(cdpKey.privateKey);
+    console.log(`   Algorithm: ${algCheck.algorithm}`);
+    for (const line of algCheck.message.split('\n')) {
+      console.log(`   ${line.trim()}`);
+    }
+    if (!algCheck.ok) {
+      console.error('');
+      console.error('❌ Key type is wrong — cannot proceed. Fix the key type first.');
+      console.error('   IMPORTANT: CDP x402 facilitator requires ECDSA P-256 (ES256).');
+      console.error('   Ed25519 keys will generate valid JWTs locally but CDP will return 401.');
+      console.error('   Regenerate your key at https://portal.cdp.coinbase.com and select "ECDSA".');
+      process.exit(1);
+    }
+    console.log('');
+  }
 
   // Step 2: Generate JWT (mainnet only)
   let jwt: string | null = null;
@@ -241,6 +317,9 @@ async function main() {
       console.error('   3. Ensure the API key is enabled in the Coinbase CDP portal.');
       console.error('   4. Check that the key has x402 facilitator permissions.');
       console.error('   5. Verify your system clock is accurate (JWT timestamps are checked).');
+      console.error('   6. WRONG KEY ALGORITHM — ensure your key is ECDSA P-256 (ES256),');
+      console.error('      NOT Ed25519. Ed25519 keys cause silent 401 failures.');
+      console.error('      Regenerate at https://portal.cdp.coinbase.com and select "ECDSA".');
     } else if (response.status === 400) {
       // 400 means auth passed but the probe body was invalid — that's expected
       console.log('✅ Facilitator reachable and authenticated (400 = auth OK, probe body invalid — expected)');

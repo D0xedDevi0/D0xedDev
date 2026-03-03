@@ -274,7 +274,9 @@ Common causes and fixes:
 
 4. **Clock skew** — JWT `nbf`/`exp` claims are checked; ensure server clock is accurate
 
-5. **View JWT diagnostics** at `/debug/jwt` endpoint while the server is running
+5. **Wrong key algorithm** — CDP API keys MUST be ECDSA P-256 (ES256). Ed25519 keys will generate JWTs that are cryptographically signed locally but **rejected by the CDP facilitator** because it expects ES256. This causes silent 401 errors that look identical to credential problems. Regenerate your key in the CDP portal at [portal.cdp.coinbase.com](https://portal.cdp.coinbase.com) and select **"ECDSA"** (not "Ed25519") when creating the API key.
+
+6. **View JWT diagnostics** at `/debug/jwt` endpoint while the server is running
 
 ### Revenue not showing
 

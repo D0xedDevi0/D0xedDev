@@ -39,6 +39,18 @@ export const FACILITATOR_URL = networkConfig.facilitator;
 export const payTo = process.env.X402_PAYMENT_ADDRESS || '0x23129c0472172D75bEd1e6dd061301796760Ecd9';
 export const ADMIN_WALLET = process.env.ADMIN_WALLET || '0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e';
 
+// --- Key type detection helper ---
+// Returns 'ec-explicit' | 'pkcs8' | 'openssh' | 'ed25519' | 'rsa' | 'unknown'
+function detectPemKeyType(pem) {
+  if (!pem) return 'unknown';
+  if (pem.includes('-----BEGIN EC PRIVATE KEY-----')) return 'ec-explicit';
+  if (pem.includes('-----BEGIN PRIVATE KEY-----')) return 'pkcs8';
+  if (pem.includes('-----BEGIN OPENSSH PRIVATE KEY-----')) return 'openssh';
+  if (pem.includes('-----BEGIN ED25519 PRIVATE KEY-----')) return 'ed25519';
+  if (pem.includes('-----BEGIN RSA PRIVATE KEY-----')) return 'rsa';
+  return 'unknown';
+}
+
 // --- Gracefully load CDP API key (env vars first, then JSON file) ---
 let cdpKey = null;
 if (networkConfig.requiresAuth) {
@@ -65,6 +77,30 @@ if (networkConfig.requiresAuth) {
       console.warn(`⚠️  CDP_API_KEY.json not found and CDP_JWT_API_KEY_NAME/CDP_JWT_API_KEY_SECRET not set. JWT auth will fail.`);
     }
   }
+
+  // --- Key type validation at startup ---
+  if (cdpKey) {
+    const keyType = detectPemKeyType(cdpKey.privateKey);
+    if (keyType === 'openssh' || keyType === 'ed25519') {
+      console.error(`❌ STARTUP ERROR: CDP private key is ${keyType.toUpperCase()} — this will NOT work!`);
+      console.error(`   The CDP x402 facilitator requires ECDSA P-256 (ES256) keys.`);
+      console.error(`   Ed25519 keys produce JWTs that are cryptographically signed but REJECTED by CDP (causes 401).`);
+      console.error(`   Fix: Regenerate your key in the CDP portal (https://portal.cdp.coinbase.com)`);
+      console.error(`        and select "ECDSA" (not "Ed25519") when creating the API key.`);
+      process.exit(1);
+    } else if (keyType === 'rsa') {
+      console.error(`❌ STARTUP ERROR: CDP private key is RSA — this will NOT work!`);
+      console.error(`   The CDP x402 facilitator requires ECDSA P-256 (ES256) keys, not RSA.`);
+      console.error(`   Fix: Regenerate your key in the CDP portal (https://portal.cdp.coinbase.com)`);
+      console.error(`        and select "ECDSA" when creating the API key.`);
+      process.exit(1);
+    } else if (keyType === 'ec-explicit' || keyType === 'pkcs8') {
+      console.log(`✅ CDP key type: ${keyType === 'ec-explicit' ? 'EC (explicit)' : 'PKCS#8'} — correct format for ES256.`);
+    } else {
+      console.warn(`⚠️  CDP key type unrecognized. Expected EC P-256 (ECDSA) PEM key.`);
+      console.warn(`   If you see 401 errors, ensure your key is ECDSA P-256 (not Ed25519 or RSA).`);
+    }
+  }
 }
 
 export { cdpKey };
@@ -76,14 +112,25 @@ export const createAuthHeaders = async (method, url) => {
   }
 
   // Validate PEM key format before attempting JWT generation
-  const pemOk = cdpKey.privateKey && (
-    cdpKey.privateKey.includes('-----BEGIN EC PRIVATE KEY-----') ||
-    cdpKey.privateKey.includes('-----BEGIN PRIVATE KEY-----')
-  );
-  if (!pemOk) {
+  const keyType = detectPemKeyType(cdpKey.privateKey);
+  if (keyType === 'openssh' || keyType === 'ed25519') {
+    throw new Error(
+      `CDP private key is ${keyType.toUpperCase()} — Ed25519 keys cause 401 Unauthorized errors! ` +
+      'The CDP x402 facilitator requires ECDSA P-256 (ES256). ' +
+      'Regenerate your key in the CDP portal (https://portal.cdp.coinbase.com) and select "ECDSA".'
+    );
+  }
+  if (keyType === 'rsa') {
+    throw new Error(
+      'CDP private key is RSA — the CDP x402 facilitator requires ECDSA P-256 (ES256), not RSA. ' +
+      'Regenerate your key in the CDP portal and select "ECDSA".'
+    );
+  }
+  if (keyType !== 'ec-explicit' && keyType !== 'pkcs8') {
     throw new Error(
       'CDP private key does not appear to be a valid PEM key. ' +
-      'Ensure CDP_JWT_API_KEY_SECRET contains a full PEM-formatted EC private key. ' +
+      'Ensure CDP_JWT_API_KEY_SECRET contains a full PEM-formatted ECDSA P-256 EC private key. ' +
+      'IMPORTANT: Ed25519 keys will NOT work — they cause 401 errors. Use ECDSA P-256. ' +
       'If set in .env, newlines must be real newlines or escaped as \\n.'
     );
   }
@@ -101,14 +148,11 @@ export const createAuthHeaders = async (method, url) => {
     console.log(`🔐 JWT generated for ${method} ${urlObj.pathname} (key: ${cdpKey.name.substring(0, 30)}...)`);
     return { Authorization: `Bearer ${jwt}` };
   } catch (error) {
-    const pemHeader = cdpKey.privateKey.includes('-----BEGIN EC PRIVATE KEY-----')
-      ? '-----BEGIN EC PRIVATE KEY-----'
-      : cdpKey.privateKey.includes('-----BEGIN PRIVATE KEY-----')
-        ? '-----BEGIN PRIVATE KEY-----'
-        : 'unrecognized PEM header';
     console.error('❌ JWT generation failed:', error.message);
     console.error('   Key name:', cdpKey.name);
-    console.error('   Key PEM header:', pemHeader);
+    console.error('   Key type:', keyType);
+    console.error('   Common cause: If key type is Ed25519 (not ECDSA P-256), CDP will return 401.');
+    console.error('   Fix: Regenerate your API key in the CDP portal and select "ECDSA" (ES256).');
     throw error;
   }
 };

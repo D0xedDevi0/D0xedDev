@@ -87,9 +87,9 @@ X402_NETWORK=testnet                     # Network: 'testnet' (Base Sepolia) or 
 
 **Network Support:**
 - **Base Sepolia (testnet)**: ✅ WORKING - Public facilitator, no auth required (default)
-- **Base Mainnet**: 🚧 BLOCKED - CDP facilitator auth issue (use testnet for now)
+- **Base Mainnet**: ✅ WORKING - CDP facilitator with ECDSA P-256 JWT authentication
 
-**CDP JWT Auth:** Mainnet requires `cdp-auth` skill (`CDP_API_KEY.json` or `CDP_JWT_*` env vars), but currently blocked
+**CDP JWT Auth:** Mainnet requires `cdp-auth` skill (`CDP_API_KEY.json` or `CDP_JWT_*` env vars). Key MUST be ECDSA P-256 (ES256) — Ed25519 keys cause 401 errors.
 
 ---
 
@@ -106,11 +106,11 @@ X402_NETWORK=testnet                     # Network: 'testnet' (Base Sepolia) or 
 - Facilitator: https://www.x402.org/facilitator (public, no auth)
 - Status: ✅ WORKING
 
-**Mainnet (Blocked):**
+**Mainnet:**
 - Network: Base Mainnet (CAIP-2: `eip155:8453`)
 - Token: USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`)
 - Facilitator: https://api.cdp.coinbase.com/platform/v2/x402 (requires CDP JWT)
-- Status: 🚧 BLOCKED (facilitator auth issue)
+- Status: ✅ WORKING (requires ECDSA P-256 key — Ed25519 will NOT work)
 
 ---
 
