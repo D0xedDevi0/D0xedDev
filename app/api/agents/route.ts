@@ -1,41 +1,85 @@
 import { NextRequest, NextResponse } from "next/server";
+import { agentRegistry } from "@/lib/agent-registry";
 
-const apiBase = () =>
-  process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
-
-// GET /api/agents — proxy the public agent list to avoid CORS in the browser.
+// GET /api/agents — list registered agents with optional filters.
+// Query params: ?status=active&capability=trading-signals&sort=newest&page=1
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const qs = searchParams.toString();
-    const res = await fetch(`${apiBase()}/api/agents${qs ? `?${qs}` : ""}`, {
-      next: { revalidate: 30 },
+    const status = searchParams.get("status") as
+      | "active"
+      | "inactive"
+      | "suspended"
+      | null;
+    const capability = searchParams.get("capability") ?? undefined;
+    const sort = (searchParams.get("sort") ?? "newest") as
+      | "newest"
+      | "oldest"
+      | "name";
+    const page = parseInt(searchParams.get("page") ?? "1", 10);
+
+    const { agents, total } = await agentRegistry.listAgents({
+      status: status ?? undefined,
+      capability,
+      sort,
+      page,
     });
-    const data = await res.json();
-    return NextResponse.json(data, { status: res.status });
-  } catch {
+
+    return NextResponse.json({ status: "success", data: agents, total, page });
+  } catch (err) {
+    console.error("GET /api/agents error:", err);
     return NextResponse.json(
-      { status: "error", message: "Could not reach x402 server." },
-      { status: 503 },
+      { status: "error", message: "Failed to fetch agents." },
+      { status: 500 },
     );
   }
 }
 
-// POST /api/agents — proxy agent registration (free endpoint).
+// POST /api/agents — register a new agent (requires wallet signature).
+// Body: { name, wallet, description?, capabilities?, endpoint_url?, pricing_usdc?,
+//         avatar_url?, signature, timestamp }
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const res = await fetch(`${apiBase()}/api/agents`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
+
+    if (!body.signature || !body.timestamp) {
+      return NextResponse.json(
+        {
+          status: "error",
+          message:
+            "Missing required fields: signature and timestamp are required for registration.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const agent = await agentRegistry.register({
+      name: body.name,
+      wallet: body.wallet,
+      description: body.description,
+      capabilities: body.capabilities,
+      endpoint_url: body.endpoint_url,
+      pricing_usdc:
+        body.pricing_usdc != null ? Number(body.pricing_usdc) : undefined,
+      avatar_url: body.avatar_url,
+      signature: body.signature,
+      timestamp: Number(body.timestamp),
     });
-    const data = await res.json();
-    return NextResponse.json(data, { status: res.status });
-  } catch {
+
     return NextResponse.json(
-      { status: "error", message: "Could not reach x402 server." },
-      { status: 503 },
+      { status: "success", data: agent, ok: true, agentId: agent.id },
+      { status: 201 },
     );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Registration failed.";
+    const status =
+      message.includes("already registered") ||
+      message.includes("Wallet") ||
+      message.includes("name")
+        ? 400
+        : message.includes("Signature") || message.includes("Timestamp")
+          ? 401
+          : 500;
+    return NextResponse.json({ status: "error", message }, { status });
   }
 }

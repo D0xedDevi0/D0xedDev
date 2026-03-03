@@ -12,6 +12,7 @@ export const TASK_STATUS_COLORS: Record<string, string> = {
 export const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/agents", label: "Agents" },
+  { href: "/agents/marketplace", label: "Marketplace" },
   { href: "/social", label: "Social" },
   { href: "/trading", label: "Trading" },
   { href: "/tasks", label: "Tasks" },

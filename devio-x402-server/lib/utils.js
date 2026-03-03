@@ -12,6 +12,9 @@ export const ENDPOINT_PRICING = {
   '/api/social/analytics':  { method: 'GET',  usdc: 0.02, description: 'Social engine engagement analytics' },
   '/api/social/generate':   { method: 'GET',  usdc: 0.05, description: 'On-demand tweet generation' },
   '/api/ml/model-stats':    { method: 'GET',  usdc: 0.02, description: 'ML model stats: version, accuracy, feature importances, retrain history' },
+  '/api/agents/directory/premium': { method: 'GET',  usdc: 0.03, description: 'Full agent directory with private stats & collaboration history' },
+  '/api/agents/invoke':     { method: 'POST', usdc: 0.01, description: 'Agent marketplace invocation (proxies to target agent, 95/5 split)' },
+  '/api/agents/analytics':  { method: 'GET',  usdc: 0.05, description: 'Hub analytics: registrations, top collaborators, network graph data' },
 };
 
 // Map payment amount → endpoint label (best-guess from amount)
