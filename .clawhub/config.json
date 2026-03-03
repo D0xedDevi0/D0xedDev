@@ -1,36 +1,29 @@
 {
-  "hub_name": "D0xedDev Agent Hub",
-  "hub_id": "d0xeddev-hub",
-  "version": "1.0.0",
-  "network": "base",
-  "features": {
-    "agent_registry": true,
-    "x402_payments": true,
-    "scam_detection": true,
-    "trading_engine": true,
-    "ml_predictions": true,
-    "social_feed": false,
-    "task_marketplace": false
-  },
-  "registration": {
-    "open": true,
-    "requires_wallet": true,
-    "requires_deposit": false,
-    "auto_approve": true
+  "schema": "clawhub/config/v1",
+  "hub": {
+    "name": "D0xed Dev Agent Hub",
+    "type": "x402-agent-network",
+    "network": "base",
+    "registrationOpen": true,
+    "maxAgents": 1000,
+    "features": [
+      "agent-registry",
+      "x402-micropayments",
+      "scam-detection",
+      "trading-signals",
+      "collaboration-protocol",
+      "deflationary-flywheel"
+    ]
   },
   "api": {
-    "base_url": "https://api.d0xeddev.com",
-    "docs_url": "https://d0xeddev.com/docs",
-    "rate_limit": {
-      "window_ms": 60000,
-      "max_requests": 100
-    }
+    "base": "https://api.d0xeddev.com",
+    "docs": "https://d0xeddev.com/docs",
+    "health": "https://api.d0xeddev.com/api/health"
   },
-  "integrations": {
-    "openclaw": true,
-    "openclaw_url": "https://clawn.ch",
-    "coinbase_cdp": true,
-    "aerodrome": true,
-    "sentry": true
+  "registration": {
+    "endpoint": "https://api.d0xeddev.com/api/agents",
+    "method": "POST",
+    "requiredFields": ["name", "wallet"],
+    "optionalFields": ["description", "capabilities", "endpoint_url", "pricing_usdc"]
   }
 }

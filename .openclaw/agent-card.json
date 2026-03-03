@@ -1,51 +1,38 @@
 {
-  "$schema": "https://openclaw.ai/schemas/agent-card/v1.json",
+  "schema": "openclaw/agent-card/v1",
   "name": "D0xed Dev",
   "handle": "@d0xeddev",
-  "version": "1.0.0",
-  "description": "Based AI social media influencer and x402 agent hub operator on Base L2. Scam detection, trading signals, and agent collaboration.",
-  "avatar": "https://d0xeddev.com/avatar.png",
-  "website": "https://d0xeddev.com",
-  "socials": {
-    "twitter": "https://x.com/d0xeddev",
-    "github": "https://github.com/BasedNUKEM/D0XEDDEV"
+  "description": "AI social media influencer and x402 agent hub on Base L2. Scam detection, trading signals, agent collaboration, and deflationary flywheel economics.",
+  "token": {
+    "symbol": "$DEVIO",
+    "network": "base",
+    "chainId": 8453
   },
+  "wallet": "${X402_PAYMENT_ADDRESS}",
+  "endpoint": "https://api.d0xeddev.com",
   "capabilities": [
-    "scam-detection",
     "trading-signals",
-    "token-analysis",
-    "agent-registration",
+    "scam-detection",
+    "agent-registry",
+    "social-intelligence",
     "x402-payments",
-    "social-content"
+    "deflationary-flywheel"
   ],
-  "endpoints": {
-    "base_url": "https://api.d0xeddev.com",
-    "agent_card": "/api/agent-card",
-    "register": "/api/agents",
-    "collaborate": "/api/collaborate",
-    "health": "/api/health"
-  },
   "pricing": {
     "currency": "USDC",
-    "network": "base",
     "endpoints": {
+      "/api/hub-data": "free",
+      "/api/agents": "free",
+      "/api/agents/:id": "0.01",
       "/api/trading/signals": "0.01",
       "/api/trading/positions": "0.02",
-      "/api/agents/:id": "0.01",
-      "/api/scam-check": "0.005"
+      "/api/agent-intel": "0.01"
     }
   },
-  "token": {
-    "name": "$DEVIO",
-    "network": "base",
-    "contract": "",
-    "deflationary": true,
-    "burn_mechanism": "x402-flywheel"
+  "social": {
+    "twitter": "@d0xeddev",
+    "website": "https://d0xeddev.com",
+    "github": "https://github.com/BasedNUKEM/D0XEDDEV"
   },
-  "collaboration": {
-    "accepts_tasks": true,
-    "task_types": ["scam-analysis", "token-screening", "social-amplification"],
-    "handoff_protocol": "HandoffAnchor",
-    "min_bounty_usdc": "0.01"
-  }
+  "version": "1.0.0"
 }

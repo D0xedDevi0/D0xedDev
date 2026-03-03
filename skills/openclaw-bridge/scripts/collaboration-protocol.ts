@@ -10,6 +10,25 @@ const COLLABORATIONS_PATH = resolve(
   '../data/collaborations.json',
 );
 
+/** Agent-to-agent collaboration request payload. */
+export interface CollaborationRequest {
+  fromAgent: string;
+  toAgent: string;
+  taskType: string;
+  payload: Record<string, unknown>;
+  signature: string;
+  timestamp: number;
+}
+
+/** Response returned after processing a collaboration request. */
+export interface CollaborationResponse {
+  accepted: boolean;
+  taskId: string;
+  estimatedCostUsdc: number;
+  result?: unknown;
+  error?: string;
+}
+
 export interface Collaboration {
   id: string;
   fromAgent: string;
@@ -22,10 +41,75 @@ export interface Collaboration {
   rejectionReason?: string;
 }
 
-export interface CollaborationResponse {
+/** Legacy response shape used by the JSON store helpers. */
+export interface CollaborationStoreResponse {
   collaborationId: string;
   status: 'pending';
   message: string;
+}
+
+/**
+ * Validate an incoming collaboration request.
+ * Checks that all required fields are present and the timestamp is recent (±5 min).
+ * NOTE: Full ECDSA signature verification requires a wallet library and is left to the
+ * caller once the signing key infrastructure is in place.
+ */
+export function validateCollaborationRequest(
+  req: unknown,
+): { valid: boolean; errors: string[] } {
+  const errors: string[] = [];
+
+  if (!req || typeof req !== 'object') {
+    return { valid: false, errors: ['Collaboration request must be a JSON object.'] };
+  }
+
+  const r = req as Record<string, unknown>;
+
+  if (typeof r.fromAgent !== 'string' || r.fromAgent.trim() === '') {
+    errors.push('"fromAgent" is required.');
+  }
+  if (typeof r.toAgent !== 'string' || r.toAgent.trim() === '') {
+    errors.push('"toAgent" is required.');
+  }
+  if (typeof r.taskType !== 'string' || r.taskType.trim() === '') {
+    errors.push('"taskType" is required.');
+  }
+  if (!r.payload || typeof r.payload !== 'object') {
+    errors.push('"payload" must be an object.');
+  }
+  if (typeof r.signature !== 'string' || r.signature.trim() === '') {
+    errors.push('"signature" is required.');
+  }
+  if (typeof r.timestamp !== 'number') {
+    errors.push('"timestamp" must be a Unix epoch number.');
+  } else {
+    const nowSeconds = Date.now() / 1000;
+    if (r.timestamp > nowSeconds + 10) {
+      errors.push('"timestamp" must not be in the future.');
+    } else if (nowSeconds - r.timestamp > 300) {
+      errors.push('"timestamp" is too old (max 5 min).');
+    }
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+/**
+ * Create a collaboration response for the given task.
+ * The `result` field carries the task output.
+ * TODO: Sign the response with AGENT_SIGNING_KEY once key infrastructure is in place.
+ */
+export function createCollaborationResponse(
+  taskId: string,
+  result: unknown,
+  estimatedCostUsdc = 0.005,
+): CollaborationResponse {
+  return {
+    accepted: true,
+    taskId,
+    estimatedCostUsdc,
+    result,
+  };
 }
 
 interface CollaborationsStore {
@@ -53,7 +137,7 @@ export async function proposeCollaboration(
   toAgent: string,
   task: TaskProposal,
   agentCard: AgentCardV1,
-): Promise<CollaborationResponse> {
+): Promise<CollaborationStoreResponse> {
   const store = await readStore();
   const now = new Date().toISOString();
   const collaboration: Collaboration = {
