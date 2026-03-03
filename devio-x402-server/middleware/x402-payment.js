@@ -43,6 +43,11 @@ export const x402PaymentMiddleware = paymentMiddleware(
       description: 'D0xedDev ML Scam Detector - Token Scam Score',
       mimeType: 'application/json',
     },
+    'GET /api/collaborations': {
+      accepts: [{ scheme: 'exact', price: '$0.01', network: NETWORK, payTo }],
+      description: 'D0xedDev OpenClaw - Collaboration Board',
+      mimeType: 'application/json',
+    },
   },
   x402Server,
 );
