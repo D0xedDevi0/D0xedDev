@@ -85,6 +85,12 @@ export default function TokenPage() {
             >
               Governance
             </Link>
+            <Link
+              href="/token/burns"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
+              Burns 🔥
+            </Link>
           </div>
         </div>
       </section>

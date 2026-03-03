@@ -22,6 +22,14 @@ import scamRoutes from './routes/scam.js';
 import paymentRoutes from './routes/payments.js';
 import adminRoutes from './routes/admin.js';
 import healthRoutes from './routes/health.js';
+import { triggerBurn } from './lib/flywheel-client.js';
+import { ENDPOINT_PRICING } from './lib/utils.js';
+
+// Precompile endpoint patterns once at startup for the flywheel hook middleware.
+const PRICED_ENDPOINT_PATTERNS = Object.entries(ENDPOINT_PRICING).map(([path, config]) => ({
+  regex: new RegExp(`^${path.replace('/:id', '/[^/]+')}$`),
+  config,
+}));
 
 const app = express();
 const PORT = process.env.X402_SERVER_PORT || 4020;
@@ -70,6 +78,35 @@ app.use('/api', paymentRoutes);
 // --- x402 Payment Middleware ---
 // Only gates the explicitly listed paths; all unlisted paths pass through.
 app.use(x402PaymentMiddleware);
+
+// --- Deflationary Flywheel Hook ---
+// For x402-protocol payments, fire-and-forget burn after successful payment verification.
+// x402/express sets the X-Payment-Response header when a payment is accepted.
+app.use((req, res, next) => {
+  const endpoint = req.path;
+  const match = PRICED_ENDPOINT_PATTERNS.find(({ regex }) => regex.test(endpoint));
+
+  if (match) {
+    const payerAddress = req.headers['x-payment-sender'] || req.query?.wallet || null;
+
+    res.on('finish', () => {
+      // Only trigger on successful responses for payment-gated endpoints
+      if (res.statusCode >= 200 && res.statusCode < 300 && payerAddress) {
+        triggerBurn(payerAddress, match.config.usdc).then((result) => {
+          if (result.dryRun) {
+            console.log(`[flywheel] DRY RUN x402 burn: ${payerAddress} ${match.config.usdc} USDC (${endpoint})`);
+          } else if (result.success) {
+            console.log(`[flywheel] ✅ x402 burn tx: ${result.txHash} (${endpoint})`);
+          } else {
+            console.warn(`[flywheel] ⚠️ x402 burn skipped: ${result.error}`);
+          }
+        }).catch(() => {}); // never propagate errors
+      }
+    });
+  }
+
+  next();
+});
 
 // --- All remaining routes ---
 // Free sub-routes within each router (e.g. /api/trading/stats, /api/tasks/count) are
