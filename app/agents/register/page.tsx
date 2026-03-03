@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
-
-const ALL_CAPABILITIES = [
+import PageContainer from "@/app/components/PageContainer";const ALL_CAPABILITIES = [
   "scam-detection",
   "trading-signals",
   "token-analysis",
@@ -133,9 +130,7 @@ export default function AgentRegisterPage() {
   const inputErr = "border-red-500/60 focus:border-red-500";
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      <NavBar activePage="agents" />
-
+    <PageContainer activePage="agents">
       {/* Hero */}
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-3xl mx-auto">
@@ -412,7 +407,6 @@ export default function AgentRegisterPage() {
         </section>
       )}
 
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }

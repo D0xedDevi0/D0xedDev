@@ -5,162 +5,116 @@
 /* ── Base layer overrides ───────────────────────────────────────────── */
 @layer base {
   body {
-    @apply antialiased;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   a {
-    @apply transition-colors duration-200;
+    transition-property: color;
+    transition-duration: 200ms;
   }
   ::-webkit-scrollbar {
-    @apply w-2;
+    width: 0.5rem;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-black;
+    background-color: #000;
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-gray-700 rounded-full;
+    background-color: rgb(55 65 81);
+    border-radius: 9999px;
   }
 }
 
-/* ── Component layer — design system ────────────────────────────────── */
-@layer components {
-  /* Page layout */
-  .page-container {
-    @apply min-h-screen bg-black text-white;
-  }
-  .page-content {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8;
-  }
-  .page-header {
-    @apply text-center mb-12;
-  }
-  .page-title {
-    @apply text-4xl md:text-5xl font-bold mb-4;
-  }
-  .page-subtitle {
-    @apply text-gray-400 text-lg max-w-2xl mx-auto;
-  }
+/* ── Design system — component classes ──────────────────────────────── */
+/* Note: @apply inside @layer doesn't work in Tailwind v4 — using raw CSS */
 
-  /* Cards */
-  .card {
-    @apply bg-gray-900/60 border border-gray-800 rounded-xl p-6 backdrop-blur-sm;
-  }
-  .card-hover {
-    @apply card hover:border-gray-600 transition-all duration-300;
-  }
-  .card-glow-blue {
-    @apply card border-blue-500/30;
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.1);
-  }
-  .card-glow-green {
-    @apply card border-green-500/30;
-    box-shadow: 0 0 20px rgba(34, 197, 94, 0.1);
-  }
-  .card-glow-purple {
-    @apply card border-purple-500/30;
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.1);
-  }
-  .card-glow-cyan {
-    @apply card border-cyan-500/30;
-    box-shadow: 0 0 20px rgba(6, 182, 212, 0.1);
-  }
-
-  /* Stat cards */
-  .stat-card {
-    @apply card text-center;
-  }
-  .stat-value {
-    @apply text-3xl md:text-4xl font-bold;
-  }
-  .stat-label {
-    @apply text-gray-400 text-sm mt-1;
-  }
-
-  /* Buttons */
-  .btn-primary {
-    @apply bg-blue-600 hover:bg-blue-500 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200;
-  }
-  .btn-secondary {
-    @apply bg-gray-800 hover:bg-gray-700 text-white font-semibold px-6 py-3 rounded-lg border border-gray-700 transition-all duration-200;
-  }
-  .btn-danger {
-    @apply bg-red-600/20 hover:bg-red-600/40 text-red-400 font-semibold px-6 py-3 rounded-lg border border-red-500/30 transition-all duration-200;
-  }
-  .btn-success {
-    @apply bg-green-600/20 hover:bg-green-600/40 text-green-400 font-semibold px-6 py-3 rounded-lg border border-green-500/30 transition-all duration-200;
-  }
-
-  /* Section containers */
-  .section {
-    @apply mb-16;
-  }
-  .section-title {
-    @apply text-2xl md:text-3xl font-bold mb-6;
-  }
-  .section-grid {
-    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
-  }
-  .section-grid-2 {
-    @apply grid grid-cols-1 md:grid-cols-2 gap-6;
-  }
-
-  /* Grid cards used on all dashboard pages */
-  .dashboard-grid {
-    @apply grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4;
-  }
-
-  /* Tags / badges */
-  .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
-  }
-  .badge-green {
-    @apply badge bg-green-500/20 border border-green-500/40 text-green-400;
-  }
-  .badge-blue {
-    @apply badge bg-blue-500/20 border border-blue-500/40 text-blue-400;
-  }
-  .badge-yellow {
-    @apply badge bg-yellow-500/20 border border-yellow-500/40 text-yellow-400;
-  }
-  .badge-red {
-    @apply badge bg-red-500/20 border border-red-500/40 text-red-400;
-  }
-
-  /* Hero section */
-  .hero-section {
-    @apply relative overflow-hidden py-20 md:py-32;
-  }
-  .hero-gradient {
-    @apply absolute inset-0 bg-gradient-to-b from-blue-900/20 via-black to-black;
-  }
-
-  /* Feature grid */
-  .feature-card {
-    @apply card-hover group cursor-default;
-  }
-  .feature-icon {
-    @apply text-4xl mb-4;
-  }
-  .feature-title {
-    @apply text-xl font-bold mb-2;
-  }
-  .feature-description {
-    @apply text-gray-400 text-sm leading-relaxed;
-  }
-
-  /* Loading/status indicators */
-  .loading-spinner {
-    @apply animate-spin h-5 w-5 border-2 border-gray-600 border-t-white rounded-full;
-  }
-  .status-dot {
-    @apply w-2 h-2 rounded-full;
-  }
-  .status-dot-active {
-    @apply status-dot bg-green-400 animate-pulse;
-  }
-  .status-dot-inactive {
-    @apply status-dot bg-gray-600;
-  }
+/* Page layout */
+.page-container {
+  min-height: 100vh;
+  background-color: #000;
+  color: #fff;
 }
+.page-content {
+  max-width: 80rem;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 2rem 1rem;
+}
+@media (min-width: 640px) {
+  .page-content { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .page-content { padding-left: 2rem; padding-right: 2rem; }
+}
+.page-header { text-align: center; margin-bottom: 3rem; }
+.page-title { font-size: 2.25rem; font-weight: 700; margin-bottom: 1rem; }
+@media (min-width: 768px) { .page-title { font-size: 3rem; } }
+.page-subtitle { color: rgb(156 163 175); font-size: 1.125rem; max-width: 42rem; margin-left: auto; margin-right: auto; }
+
+/* Cards */
+.card {
+  background-color: rgb(17 24 39 / 0.6);
+  border: 1px solid rgb(31 41 55);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  backdrop-filter: blur(4px);
+}
+.card-hover {
+  background-color: rgb(17 24 39 / 0.6);
+  border: 1px solid rgb(31 41 55);
+  border-radius: 0.75rem;
+  padding: 1.5rem;
+  backdrop-filter: blur(4px);
+  transition: all 300ms;
+}
+.card-hover:hover { border-color: rgb(75 85 99); }
+.card-glow-blue { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(59 130 246 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(59, 130, 246, 0.1); }
+.card-glow-green { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(34 197 94 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(34, 197, 94, 0.1); }
+.card-glow-purple { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(168 85 247 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(168, 85, 247, 0.1); }
+.card-glow-cyan { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(6 182 212 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(6, 182, 212, 0.1); }
+
+/* Stat cards */
+.stat-card { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(31 41 55); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); text-align: center; }
+.stat-value { font-size: 1.875rem; font-weight: 700; }
+@media (min-width: 768px) { .stat-value { font-size: 2.25rem; } }
+.stat-label { color: rgb(156 163 175); font-size: 0.875rem; margin-top: 0.25rem; }
+
+/* Buttons */
+.btn-primary { background-color: rgb(37 99 235); color: #fff; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; transition: all 200ms; }
+.btn-primary:hover { background-color: rgb(59 130 246); }
+.btn-secondary { background-color: rgb(31 41 55); color: #fff; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid rgb(55 65 81); transition: all 200ms; }
+.btn-secondary:hover { background-color: rgb(55 65 81); }
+.btn-danger { background-color: rgb(220 38 38 / 0.2); color: rgb(248 113 113); font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid rgb(239 68 68 / 0.3); transition: all 200ms; }
+.btn-danger:hover { background-color: rgb(220 38 38 / 0.4); }
+.btn-success { background-color: rgb(22 163 74 / 0.2); color: rgb(74 222 128); font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid rgb(34 197 94 / 0.3); transition: all 200ms; }
+.btn-success:hover { background-color: rgb(22 163 74 / 0.4); }
+
+/* Section containers */
+.section { margin-bottom: 4rem; }
+.section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+@media (min-width: 768px) { .section-title { font-size: 1.875rem; } }
+.section-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 768px) { .section-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .section-grid { grid-template-columns: repeat(3, 1fr); } }
+.section-grid-2 { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+@media (min-width: 768px) { .section-grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+/* Dashboard grid */
+.dashboard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+@media (min-width: 640px) { .dashboard-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1024px) { .dashboard-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Badges */
+.badge { display: inline-flex; align-items: center; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; }
+.badge-green { display: inline-flex; align-items: center; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background-color: rgb(34 197 94 / 0.2); border: 1px solid rgb(34 197 94 / 0.4); color: rgb(74 222 128); }
+.badge-blue { display: inline-flex; align-items: center; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background-color: rgb(59 130 246 / 0.2); border: 1px solid rgb(59 130 246 / 0.4); color: rgb(96 165 250); }
+.badge-yellow { display: inline-flex; align-items: center; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background-color: rgb(234 179 8 / 0.2); border: 1px solid rgb(234 179 8 / 0.4); color: rgb(250 204 21); }
+.badge-red { display: inline-flex; align-items: center; padding: 0.125rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background-color: rgb(239 68 68 / 0.2); border: 1px solid rgb(239 68 68 / 0.4); color: rgb(248 113 113); }
+
+/* Loading/status indicators */
+.loading-spinner { animation: spin 1s linear infinite; height: 1.25rem; width: 1.25rem; border-radius: 9999px; border: 2px solid rgb(75 85 99); border-top-color: #fff; }
+.status-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; }
+.status-dot-active { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background-color: rgb(74 222 128); animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+.status-dot-inactive { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background-color: rgb(75 85 99); }
 
 /* ── Tailwind v4 custom theme tokens ──────────────────────────────── */
 @theme {

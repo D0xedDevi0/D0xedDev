@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import NavBar from "@/app/components/NavBar";
+import PageContainer from "@/app/components/PageContainer";
 
 interface Payout {
   id: string;
@@ -88,10 +88,7 @@ export default function AgentEarningsPage() {
   }, [fetchEarnings]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="agents" />
-
+    <PageContainer activePage="agents">
       {/* Header */}
       <section className="pt-32 pb-8 px-4">
         <div className="max-w-5xl mx-auto">
@@ -247,21 +244,6 @@ export default function AgentEarningsPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-12 px-4 border-t border-base-blue/20">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
-          <p className="text-gray-400 mb-4 md:mb-0">
-            Built with 💙 by D0xedDev on{" "}
-            <span className="text-base-blue font-semibold">Base L2</span>
-          </p>
-          <Link
-            href="/agents"
-            className="text-gray-400 hover:text-base-blue transition"
-          >
-            ← Back to Agents
-          </Link>
-        </div>
-      </footer>
-    </main>
+    </PageContainer>
   );
 }
