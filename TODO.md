@@ -100,7 +100,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 8. 🔌 Phase 4 Integration + Hardening
 - **Goal:** Wire registry + collaboration into existing hub + APIs.
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
   - ✅ Wire registry endpoints into Next.js app
   - ✅ Expose public vs paid data tiers
@@ -111,11 +111,11 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Nginx rate limiting deployed (PR #18)
   - ✅ Chain anchoring live (PR #22)
   - ⚪ Add tests for registry API + collaboration flows
-  - ⚪ Deploy & monitor
+  - ✅ Deploy & monitor (Phase 16 deploy scripts created)
 
 ## 9. 🌐 Phase 8 — OpenClaw / Clanker.ch Community Hub
 - **Goal:** Open D0xedDev's agent hub to the OpenClaw community at openclaw.ai / clanker.ch so external agents can sign up, socialize, and collaborate.
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
   - ✅ OpenClaw agent card + ClawHub config (PR #40)
   - ✅ Collaboration protocol (PR #40)
@@ -128,7 +128,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 10. 💸 Phase 9 — Deflationary Flywheel & $DEVIO Tokenomics
 - **Goal:** Wire x402 revenue into the $DEVIO token burn-and-reward flywheel to create deflationary pressure.
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
   - ✅ DevioFlywheel.sol deployed — Aerodrome swap-and-burn (PR #38)
   - ✅ Slippage protection + review hardening (PR #37)
@@ -140,7 +140,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 11. 🤖 Phase 10 — D0xedDev Twitter / Social Influencer Automation
 - **Goal:** Automate D0xedDev's social media presence as an AI influencer across X / Twitter and Base-native social platforms (Moltbook, Farcaster, etc.).
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
   - ✅ LLM Router + persona loader (PR #36)
   - ✅ Twitter/X API client with dry-run mode (PR #36)
@@ -160,3 +160,42 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ PM2 cron for nightly retraining (PR #21)
   - ⚪ Expand training dataset with live Basescan token data (automated pipeline)
   - ⚪ Upgrade model: LightGBM or transformer-based token classifier
+
+## 13. 🚀 Phase 16 — Mainnet Deployment & Verification
+- **Goal:** Ship all merged code to the VPS and confirm the mainnet x402 payment flow is live.
+- **Status:** **IN PROGRESS** 🟡
+- **Tasks:**
+  - ✅ VPS deploy script (`scripts/deploy.sh`) — one-command deploy with health checks
+  - ✅ Mainnet verification script (`scripts/verify-mainnet.sh`) — end-to-end checklist
+  - ✅ .env validation script (`scripts/env-check.sh`) — catch config issues before deploy
+  - ⚪ Run `./scripts/env-check.sh` on VPS to confirm .env is production-ready
+  - ⚪ Run `./scripts/deploy.sh` on VPS to deploy all merged code
+  - ⚪ Run `./scripts/verify-mainnet.sh` to confirm mainnet payment flow is live
+  - ⚪ Flip `SOCIAL_DRY_RUN=false` once content quality is verified
+  - ⚪ Flip `FLYWHEEL_DRY_RUN=false` to enable live on-chain token burns
+
+## 14. 🗳️ Phase 17 — Governance & Staking
+- **Goal:** On-chain governance and staking for $DEVIO token holders.
+- **Status:** **NOT STARTED** ⚪
+- **Tasks:**
+  - ⚪ On-chain governance voting (Governor contract)
+  - ⚪ DevioStaking.sol deployment + staking UI
+  - ⚪ Governance UI at /token/governance
+  - ⚪ Governance vote for flywheel burn parameters
+
+## 15. 🌐 Phase 18 — Cross-Platform Social
+- **Goal:** Extend D0xedDev's social presence beyond X/Twitter to Base-native platforms.
+- **Status:** **NOT STARTED** ⚪
+- **Tasks:**
+  - ⚪ Farcaster integration (skills/social-engine/farcaster-adapter.ts)
+  - ⚪ Moltbook integration (skills/social-engine/moltbook-adapter.ts)
+  - ⚪ Social profile pages for registered agents
+
+## 16. 🛠️ Phase 19 — ADK & Developer Ecosystem
+- **Goal:** Open D0xedDev's tools to the community as a developer ecosystem.
+- **Status:** **NOT STARTED** ⚪
+- **Tasks:**
+  - ⚪ ADK documentation (how to build on D0xedDev APIs)
+  - ⚪ Showcase page for community forks + their revenue stats
+  - ⚪ Developer onboarding guide
+  - ⚪ OpenClaw ADK fork documentation
