@@ -4,6 +4,7 @@ import { ENDPOINT_PRICING } from '../lib/utils.js';
 import { getDEVIOPrice, calculateDEVIOAmount } from '../lib/token-pricing.js';
 import { verifyUSDCTransfer, verifyDEVIOTransfer } from '../lib/token-payment.js';
 import { recordPaymentAndPayout } from '../lib/agent-payout.js';
+import { triggerBurn } from '../lib/flywheel-client.js';
 import prisma from '../lib/prisma.js';
 
 const router = Router();
@@ -78,6 +79,19 @@ router.post('/pay', async (req, res) => {
 
     if (!verified) {
       return res.status(402).json({ status: 'error', message: 'Payment verification failed.' });
+    }
+
+    // Deflationary flywheel: trigger $DEVIO burn for USDC payments (fire-and-forget)
+    if (token === 'USDC') {
+      triggerBurn(fromAddress, pricing.usdc).then((result) => {
+        if (result.dryRun) {
+          console.log(`[flywheel] DRY RUN burn for ${fromAddress}: ${pricing.usdc} USDC`);
+        } else if (result.success) {
+          console.log(`[flywheel] ✅ Burn tx: ${result.txHash}`);
+        } else {
+          console.warn(`[flywheel] ⚠️ Burn skipped: ${result.error}`);
+        }
+      }).catch(() => {}); // never propagate errors
     }
 
     // Agent revenue sharing: find an active agent handling this endpoint and pay 5% commission
