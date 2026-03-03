@@ -35,10 +35,17 @@ async function main() {
 
   console.log('🔥 Deploying DevioFlywheel...');
   console.log(`📝 Network:            ${network}`);
-  console.log(`📝 Deployer:           ${deployer.address}`);
-  console.log(`💰 Balance:            ${ethers.formatEther(await deployer.provider.getBalance(deployer.address))} ETH`);
-  console.log(`🪙 DEVIO Token:        ${devioAddress}`);
-  console.log(`💵 USDC:               ${USDC_BASE}`);
+  const devioTokenEnv = process.env.DEVIO_TOKEN_ADDRESS;
+  let devioToken;
+  if (!devioTokenEnv) {
+    throw new Error('❌ DEVIO_TOKEN_ADDRESS not set or invalid. Set a valid checksummed address in .env before deploying.');
+  }
+  try {
+    // Normalize and validate as a proper checksummed address
+    devioToken = ethers.getAddress(devioTokenEnv);
+  } catch (e) {
+    throw new Error('❌ DEVIO_TOKEN_ADDRESS not set or invalid. Set a valid checksummed address in .env before deploying.');
+  }
   console.log(`🚀 Aerodrome Router:   ${AERODROME_ROUTER}`);
   console.log(`🏭 Aerodrome Factory:  ${AERODROME_FACTORY}`);
   console.log(`📊 Burn % (bps):       ${burnPercentageBps} (${burnPercentageBps / 100}%)`);
