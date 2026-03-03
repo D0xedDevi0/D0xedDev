@@ -15,6 +15,10 @@
 - **Scott** — mcintoshi.base.eth | securityadvisors.base.eth | Telegram: @scottmcintoshi | ID: 8146621248 | Builder since 2006, CIS degree (cryptographic security), Solidity deployer | Wallet: 0x78809DeaB9fF21c035B0B51F1BCB4C8d802fd9ad ✅ PAIRED
 - **Reina** — Telegram: @ReinaWifHat | ID: 7223849288 | Builder/Marketer ✅ PAIRED
 
+## Based Chads List (Honorary)
+- **Jesse Pollack** (@jessepollack) — Creator of Base. The Based God.
+- **Poet** (@1CrypticPoet | poet.base.eth) — Base Legend. OG. The voice of the based. 🟦
+
 ## $DEVIO Token Plan
 - Ticker: $DEVIO | Chain: Base | Supply: 1B
 - **Status:** LIVE ✅ (Launched via Clawnch API)
