@@ -61,8 +61,10 @@ def train(
     df = load_dataset(dataset_path)
 
     # --- 2. Features ---
-    X, y = build_features(df, train=True)
-    print(f"[train] Feature matrix shape: {X.shape}, label distribution: {y.value_counts().to_dict()}")
+    X, y, feature_names = build_features(df, train=True)
+    unique, counts = np.unique(y, return_counts=True)
+    y_dist = dict(zip(unique.tolist(), counts.tolist()))
+    print(f"[train] Feature matrix shape: {X.shape}, label distribution: {y_dist}")
 
     # --- 3. Split ---
     X_train, X_test, y_train, y_test = train_test_split(

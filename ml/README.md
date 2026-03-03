@@ -3,119 +3,240 @@
 This module provides a Python-first machine-learning workspace for predicting
 whether a Base-L2 token is a scam based on on-chain and market metrics.
 
+The ML model is an **enhancement** to the existing rule-based scam detector,
+not a replacement.  If the ML server is down, the scam detector continues
+working using only rule-based scores.
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                 TypeScript Scam Detector                     │
+│   skills/scam-detector/scripts/onchain-analyzer.ts           │
+│          ↓ rule-based safety score (always runs)            │
+│          ↓ + ml/inference/ml_bridge.ts (optional, 2s timeout)│
+└────────────────────────┬────────────────────────────────────┘
+                         │ POST /predict
+                         ▼
+┌─────────────────────────────────────────────────────────────┐
+│          ML Inference Server  (port 5050)                   │
+│          ml/inference/predict.py                            │
+│          python -m ml.inference.predict                     │
+└────────────────────────┬────────────────────────────────────┘
+                         │ loads
+                         ▼
+┌─────────────────────────────────────────────────────────────┐
+│          ml/models/model.joblib                             │
+│          RandomForest (or XGBoost) trained on:              │
+│          • ml/datasets/sample_tokens.csv (baseline)         │
+│          • skills/scam-detector/data/known-scam-patterns.json│
+│          • skills/trading-engine/data/positions.json        │
+└─────────────────────────────────────────────────────────────┘
+
+Training / Retraining pipeline:
+  ml/pipelines/data_loader.py   ← ETL from JSON + CSV sources
+  ml/features/feature_extractor.py  ← feature engineering
+  ml/pipelines/feature_builder.py   ← wraps feature_extractor
+  ml/pipelines/train.py         ← initial training
+  ml/pipelines/retrain.py       ← scheduled retraining (2 AM daily)
+  ml/pipelines/evaluate.py      ← evaluation + metrics JSON
+```
+
 ---
 
 ## Directory Structure
 
 ```
 ml/
-├── datasets/          # Raw CSV / JSON token datasets
-│   └── sample_tokens.csv
-├── data/              # Intermediate / processed data (git-ignored)
-├── features/          # Reusable feature-engineering utilities (future)
-├── models/            # Saved model artifacts (git-ignored by default)
-├── notebooks/         # Jupyter notebooks for exploration
-├── pipelines/
-│   ├── data_loader.py     # Load raw datasets into Pandas DataFrames
-│   ├── feature_builder.py # Transform raw data into ML features
-│   └── train.py           # Train and evaluate the baseline model
+├── datasets/
+│   └── sample_tokens.csv          # ~100 synthetic training rows
+├── features/
+│   └── feature_extractor.py       # Feature engineering functions
 ├── inference/
-│   └── predict.py         # CLI: score a single token record
-├── requirements.txt   # Python dependencies
-└── README.md          # This file
+│   ├── predict.py                 # Flask HTTP server (port 5050) + CLI scorer
+│   └── ml_bridge.ts               # TypeScript bridge for scam detector
+├── models/                        # Saved model artifacts (git-ignored)
+│   ├── model.joblib               # Trained model
+│   ├── evaluation.json            # Latest evaluation metrics
+│   └── retrain_log.json           # History of retrain runs
+├── notebooks/                     # Jupyter notebooks for exploration
+├── pipelines/
+│   ├── data_loader.py             # ETL: JSON + CSV → DataFrame
+│   ├── feature_builder.py         # Wrapper around feature_extractor
+│   ├── train.py                   # Initial training script
+│   ├── evaluate.py                # Evaluation script
+│   └── retrain.py                 # Automated retraining script
+├── requirements.txt
+└── README.md
 ```
 
 ---
 
-## Quick Start
+## Setup
 
-### 1. Install dependencies
+### 1. Install Python dependencies
 
 ```bash
-cd ml
-pip install -r requirements.txt
+pip install -r ml/requirements.txt
 ```
 
-### 2. Prepare a dataset
+### 2. Train the initial model
 
-The bundled sample dataset (`ml/datasets/sample_tokens.csv`) is enough to run
-the pipeline end-to-end.  To train on real data:
+```bash
+# From repo root:
+python -m ml.pipelines.train
+```
 
-1. Export token records from your data source (on-chain snapshot, Dune query,
-   etc.) as a CSV with the same column schema as `sample_tokens.csv`.
-2. Drop the file into `ml/datasets/`.
+The script loads `ml/datasets/sample_tokens.csv`, builds features, trains a
+RandomForest classifier, prints AUC/precision/recall, and saves the model to
+`ml/models/model.joblib`.
 
-Required columns:
+### 3. Evaluate the model
+
+```bash
+python -m ml.pipelines.evaluate
+# Saves detailed metrics to ml/models/evaluation.json
+```
+
+### 4. Start the ML inference server
+
+```bash
+# Starts Flask server on port 5050:
+python -m ml.inference.predict
+
+# Custom port:
+ML_INFERENCE_PORT=5051 python -m ml.inference.predict
+```
+
+### 5. Score a single token (CLI mode)
+
+```bash
+python -m ml.inference.predict --json \
+  '{"safety_score": 25, "initial_liquidity_eth": 0.05,
+    "risk_flag_count": 5, "has_mint_function": true,
+    "has_pause_function": false, "top_holder_pct": 85,
+    "holder_count": 40, "contract_verified": false}'
+```
+
+---
+
+## Feature Schema
 
 | Column | Type | Description |
 |---|---|---|
-| `token_address` | str | Contract address (not used as a feature) |
-| `name` | str | Token name |
-| `symbol` | str | Token ticker |
-| `total_supply` | float | Total token supply |
-| `holder_count` | int | Number of unique holders |
-| `lp_locked` | int | 1 if LP is locked, 0 otherwise |
-| `verified_contract` | int | 1 if contract source is verified |
-| `age_days` | float | Days since token deployment |
-| `price_usd` | float | Current price in USD |
-| `market_cap_usd` | float | Market cap in USD |
-| `tx_count_24h` | int | Transactions in last 24 h |
-| `unique_buyers_24h` | int | Unique buyers in last 24 h |
-| `unique_sellers_24h` | int | Unique sellers in last 24 h |
-| `dev_wallet_pct` | float | Developer wallet holding % |
-| `top10_holder_pct` | float | Top-10 holder combined % |
-| `label` | int | **1 = scam**, **0 = legit** |
+| `token_address` | str | Contract address |
+| `deployer_address` | str | Deployer wallet |
+| `initial_liquidity_eth` | float | ETH in liquidity pool at launch |
+| `safety_score` | float | Rule-based safety score (0–100) |
+| `risk_flag_count` | int | Number of risk flags raised |
+| `has_mint_function` | int | 1 if contract can mint tokens |
+| `has_pause_function` | int | 1 if contract has pause ability |
+| `top_holder_pct` | float | % held by largest single wallet |
+| `holder_count` | int | Total unique holders |
+| `contract_verified` | int | 1 if source code verified on Basescan |
+| `pnl_eth` | float | Realised P&L in ETH |
+| `hold_duration_minutes` | int | Minutes the position was held |
+| `exit_reason` | str | `rug_detected`, `stop_loss`, `take_profit`, etc. |
+| `is_scam` | int | **Label: 1 = scam, 0 = legit** |
 
-### 3. Train the model
+**Label derivation rule:** `is_scam = 1` when `pnl < -30%` of initial
+liquidity OR `exit_reason == 'rug_detected'`.
+
+---
+
+## Engineered Features
+
+| Feature | Formula |
+|---|---|
+| `liquidity_score` | `log(initial_liquidity_eth + 1) / log(51)`, capped at 1.0 |
+| `holder_concentration_risk` | `top_holder_pct / 100` |
+| `contract_trust_score` | `verified*0.5 + (1-mint)*0.25 + (1-pause)*0.25` |
+| `flag_density` | `risk_flag_count / 10`, capped at 1.0 |
+| `safety_normalized` | `safety_score / 100` |
+| `holder_count_log` | `log(holder_count+1) / log(5001)` |
+
+---
+
+## TypeScript Bridge
+
+```typescript
+import { getMLPrediction } from './ml/inference/ml_bridge';
+
+const mlResult = await getMLPrediction({
+  safetyScore: 45,
+  initialLiquidityEth: 0.1,
+  riskFlagCount: 4,
+  hasMintFunction: true,
+  hasPauseFunction: false,
+  topHolderPct: 72,
+  holderCount: 85,
+  contractVerified: false,
+});
+
+if (mlResult.available) {
+  console.log(mlResult.isScamProbability);  // 0.0 – 1.0
+  console.log(mlResult.prediction);          // 'safe' | 'suspicious' | 'scam'
+}
+// If mlResult.available === false, the rule-based score is used alone
+```
+
+The bridge has a **2-second timeout** and returns `{ available: false }` when
+the ML server is unreachable — ensuring the scam detector always works.
+
+---
+
+## Automated Retraining
+
+The retrain pipeline merges baseline CSV data with live trade history from the
+JSON files, retrains the model, and only saves the new artifact if ROC-AUC
+improves over the previous run.
 
 ```bash
-# From the repo root:
-python -m ml.pipelines.train
+# Manual run:
+python -m ml.pipelines.retrain
 
-# Specify a custom dataset or output path:
-python -m ml.pipelines.train \
-    --dataset ml/datasets/my_tokens.csv \
-    --output ml/models/my_model.joblib
+# PM2 cron (already configured in ecosystem.config.js — 2 AM daily):
+pm2 start ecosystem.config.js
 ```
 
-The script prints AUC, precision, and recall, then saves the model to
-`ml/models/model.joblib`.
+**Retrain log** is saved to `ml/models/retrain_log.json` with full metrics for
+every run.
 
-### 4. Run inference on a single token
+**Recommended schedule:** Nightly at 2 AM (default PM2 cron).  Once the
+dataset exceeds ~1 000 rows, consider switching to XGBoost by uncommenting the
+`xgboost` line in `ml/requirements.txt`.
+
+---
+
+## PM2 Deployment
 
 ```bash
-# From a JSON file:
-python -m ml.inference.predict \
-    --model ml/models/model.joblib \
-    --input token.json
+# Start all services including ML inference:
+pm2 start ecosystem.config.js
 
-# From an inline JSON string:
-python -m ml.inference.predict --json \
-    '{"holder_count": 80, "lp_locked": 0, "age_days": 2,
-      "total_supply": 5000000000, "verified_contract": 0,
-      "price_usd": 0.000001, "market_cap_usd": 5000,
-      "tx_count_24h": 800, "unique_buyers_24h": 120,
-      "unique_sellers_24h": 5, "dev_wallet_pct": 60,
-      "top10_holder_pct": 92}'
+# Check inference server status:
+pm2 logs devio-ml-inference
+
+# Manual restart:
+pm2 restart devio-ml-inference
 ```
 
-Example output:
-```
-scam_score: 0.9200  →  🚨 SCAM
-```
+The inference server runs on port **5050**.  The main ML server (`ml-server`)
+runs on port **5001** and serves the legacy `ml/server.py` endpoints.
 
 ---
 
 ## Roadmap / TODOs
 
-- [ ] Integrate honeypot simulation results as a binary feature
+- [ ] Add honeypot simulation result as a binary feature
 - [ ] Add contract similarity hash vs known-scam corpus
-- [ ] Add LP lock duration in blocks
 - [ ] Log metrics to MLflow / W&B for experiment tracking
 - [ ] Replace hold-out split with stratified k-fold cross-validation
-- [ ] Add SHAP explainability output to inference CLI
+- [ ] Add SHAP explainability to inference response
 - [ ] Upgrade to XGBoost once dataset exceeds ~10 k rows
-- [ ] Add data pipeline for automated on-chain snapshot ingestion
+- [ ] Add automated on-chain snapshot ingestion
 
 ---
 

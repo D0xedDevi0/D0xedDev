@@ -11,6 +11,7 @@ export const ENDPOINT_PRICING = {
   '/api/tasks/:id':         { method: 'GET',  usdc: 0.01, description: 'Task detail & handoff chain' },
   '/api/social/analytics':  { method: 'GET',  usdc: 0.02, description: 'Social engine engagement analytics' },
   '/api/social/generate':   { method: 'GET',  usdc: 0.05, description: 'On-demand tweet generation' },
+  '/api/ml/model-stats':    { method: 'GET',  usdc: 0.02, description: 'ML model stats: version, accuracy, feature importances, retrain history' },
 };
 
 // Map payment amount → endpoint label (best-guess from amount)
