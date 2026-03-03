@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { WalletProvider } from "./components/WalletProvider";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import ClientShell from "./components/ClientShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -47,7 +48,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
           rel="stylesheet"
         />
       </head>
@@ -55,7 +56,9 @@ export default function RootLayout({
         style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif" }}
       >
         <ErrorBoundary>
-          <WalletProvider>{children}</WalletProvider>
+          <WalletProvider>
+            <ClientShell>{children}</ClientShell>
+          </WalletProvider>
         </ErrorBoundary>
         <Analytics />
       </body>
