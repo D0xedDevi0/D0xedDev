@@ -30,6 +30,7 @@ import { ENDPOINT_PRICING } from './lib/utils.js';
 // Precompile endpoint patterns once at startup for the flywheel hook middleware.
 const PRICED_ENDPOINT_PATTERNS = Object.entries(ENDPOINT_PRICING).map(([path, config]) => ({
   regex: new RegExp(`^${path.replace('/:id', '/[^/]+')}$`),
+  method: config.method,
   config,
 }));
 
@@ -88,7 +89,9 @@ app.use(x402PaymentMiddleware);
 // x402/express sets the X-Payment-Response header when a payment is accepted.
 app.use((req, res, next) => {
   const endpoint = req.path;
-  const match = PRICED_ENDPOINT_PATTERNS.find(({ regex }) => regex.test(endpoint));
+  const match = PRICED_ENDPOINT_PATTERNS.find(({ regex, method }) =>
+    regex.test(endpoint) && req.method === method
+  );
 
   if (match) {
     const payerAddress = req.headers['x-payment-sender'] || req.query?.wallet || null;

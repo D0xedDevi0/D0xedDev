@@ -40,6 +40,8 @@ contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
     // ── Constants ─────────────────────────────────────────────────────
     address public constant BURN_ADDRESS = address(0xdead);
     uint256 public constant MAX_BPS = 10_000;
+    /// @notice Maximum slippage tolerance for Aerodrome swaps (5% in basis points).
+    uint256 private constant SLIPPAGE_TOLERANCE_BPS = 500;
 
     // ── Aerodrome Router interface ─────────────────────────────────────
     struct Route {
@@ -155,10 +157,20 @@ contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
             factory: aerodromeFactory
         });
 
-        // Swap — accept any amount out (MEV risk is acceptable for small burn amounts)
+        // Compute a slippage-protected minimum output using historical burn data (5% tolerance).
+        // Falls back to 1 wei on the first burn when no history is available yet.
+        uint256 amountOutMin;
+        if (totalUsdcProcessed > 0 && totalDevioBurned > 0) {
+            uint256 avgDevioPerUsdcWad = (totalDevioBurned * 1e18) / totalUsdcProcessed;
+            amountOutMin = (burnUsdc * avgDevioPerUsdcWad * (MAX_BPS - SLIPPAGE_TOLERANCE_BPS)) / (1e18 * MAX_BPS);
+        }
+        if (amountOutMin == 0) {
+            amountOutMin = 1;
+        }
+
         uint256[] memory amounts = aerodromeRouter.swapExactTokensForTokens(
             burnUsdc,
-            0,
+            amountOutMin,
             routes,
             address(this),
             block.timestamp + 300
@@ -203,10 +215,12 @@ contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
 
     /**
      * @notice Emergency withdrawal of any ERC-20 stuck in this contract.
+     * @dev    Only callable while the flywheel is paused to prevent draining
+     *         actively-needed funds during live operation.
      * @param token  Token to withdraw.
      * @param amount Amount to withdraw (0 = full balance).
      */
-    function withdrawEmergency(address token, uint256 amount) external onlyOwner {
+    function withdrawEmergency(address token, uint256 amount) external onlyOwner whenPaused {
         uint256 bal = IERC20(token).balanceOf(address(this));
         uint256 out = amount == 0 ? bal : amount;
         if (out == 0) revert ZeroAmount();
