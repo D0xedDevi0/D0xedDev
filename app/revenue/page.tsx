@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
+import StatCard from "@/app/components/StatCard";
 
 interface RevenueTransfer {
   amount: number;
@@ -102,10 +102,7 @@ export default function RevenuePage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="revenue" />
-
+    <PageContainer activePage="revenue">
       {/* Header */}
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
@@ -152,22 +149,20 @@ export default function RevenuePage() {
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {STATS_META.map(({ key, label, emoji, border, text, format }) => (
-                <div
+                <StatCard
                   key={key}
-                  className={`bg-black/50 border ${border} rounded-xl p-5 text-center hover:opacity-90 transition`}
-                >
-                  <p className="text-2xl mb-2">{emoji}</p>
-                  <p className={`text-2xl font-bold ${text} break-all`}>
-                    {loading
+                  label={label}
+                  emoji={emoji}
+                  borderColor={border}
+                  textColor={text}
+                  value={
+                    loading
                       ? "…"
                       : (format as (v: string | number) => string)(
                           getStatValue(key),
-                        )}
-                  </p>
-                  <p className="text-gray-500 text-xs uppercase tracking-wide mt-1">
-                    {label}
-                  </p>
-                </div>
+                        )
+                  }
+                />
               ))}
             </div>
           )}
@@ -304,8 +299,6 @@ export default function RevenuePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }

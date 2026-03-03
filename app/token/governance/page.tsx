@@ -1,14 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
 
 export default function GovernancePage() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="token" />
+    <PageContainer activePage="token">
 
       {/* Header */}
       <section className="pt-32 pb-8 px-4">
@@ -110,6 +107,6 @@ export default function GovernancePage() {
           ))}
         </div>
       </div>
-    </main>
+    </PageContainer>
   );
 }

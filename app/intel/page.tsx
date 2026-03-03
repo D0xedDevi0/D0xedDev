@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
+import SectionHeader from "@/app/components/SectionHeader";
 
 const TIERS = [
   {
@@ -69,10 +69,7 @@ const SCAM_CHECKS = [
 
 export default function IntelPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="intel" />
-
+    <PageContainer activePage="intel">
       {/* Header */}
       <section className="pt-32 pb-16 px-4">
         <div className="max-w-7xl mx-auto text-center">
@@ -235,7 +232,6 @@ export default function IntelPage() {
       </section>
 
       {/* Footer */}
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }

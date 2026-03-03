@@ -22,6 +22,7 @@ CDP_API_KEY.json
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+logs/
 
 # My Agent Stuff
 /memory/

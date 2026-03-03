@@ -2,8 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
 import PaymentModal from "@/app/components/PaymentModal";
 import { useWallet } from "@/app/components/WalletProvider";
 import {
@@ -187,9 +186,7 @@ export default function TasksPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="tasks" />
+    <PageContainer activePage="tasks">
 
       {/* Header */}
       <section className="pt-32 pb-12 px-4">
@@ -431,8 +428,6 @@ export default function TasksPage() {
         />
       )}
 
-      {/* Footer */}
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }

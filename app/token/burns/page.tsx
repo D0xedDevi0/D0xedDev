@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
 
 const FLYWHEEL_ADDRESS = process.env.NEXT_PUBLIC_DEVIO_FLYWHEEL_ADDRESS ?? null;
 const BASESCAN_URL = FLYWHEEL_ADDRESS
@@ -79,8 +78,7 @@ export default function BurnsDashboard() {
       : null;
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      <NavBar activePage="token" />
+    <PageContainer activePage="token">
 
       {/* Header */}
       <section className="pt-32 pb-8 px-4">
@@ -274,7 +272,6 @@ export default function BurnsDashboard() {
         )}
       </div>
 
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }

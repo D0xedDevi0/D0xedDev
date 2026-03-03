@@ -9,6 +9,8 @@ export const ENDPOINT_PRICING = {
   '/api/agents/:id':        { method: 'GET',  usdc: 0.01, description: 'Full agent details' },
   '/api/tasks':             { method: 'GET',  usdc: 0.02, description: 'Task list with filters' },
   '/api/tasks/:id':         { method: 'GET',  usdc: 0.01, description: 'Task detail & handoff chain' },
+  '/api/social/analytics':  { method: 'GET',  usdc: 0.02, description: 'Social engine engagement analytics' },
+  '/api/social/generate':   { method: 'GET',  usdc: 0.05, description: 'On-demand tweet generation' },
 };
 
 // Map payment amount → endpoint label (best-guess from amount)
