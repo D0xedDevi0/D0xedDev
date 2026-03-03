@@ -1,6 +1,5 @@
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
 
 const ENDPOINTS = [
   {
@@ -161,9 +160,7 @@ const AUTH_COLOR = (auth: string) => {
 
 export default function ApiDocsPage() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="api" />
+    <PageContainer activePage="api">
 
       {/* Header */}
       <section className="pt-32 pb-12 px-4">
@@ -363,8 +360,6 @@ const data = await res.json();`}</pre>
         </div>
       </section>
 
-      {/* Footer */}
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }

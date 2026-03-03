@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
 
 interface Agent {
   id: string;
@@ -126,10 +125,7 @@ export default function AgentsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="agents" />
-
+    <PageContainer activePage="agents">
       {/* Header */}
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
@@ -429,7 +425,6 @@ export default function AgentsPage() {
         </div>
       </section>
 
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }
