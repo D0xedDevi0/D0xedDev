@@ -28,6 +28,62 @@ export interface JwtOptions {
   expiresIn?: number;
 }
 
+/** Detected PEM key algorithm type */
+export type CdpKeyAlgorithm = 'ec-explicit' | 'pkcs8' | 'openssh' | 'ed25519' | 'rsa' | 'unknown';
+
+/**
+ * Validate that a CDP API key is the correct algorithm (ECDSA P-256 / ES256).
+ * The CDP x402 facilitator requires ECDSA P-256 keys. Ed25519 keys produce
+ * JWTs that are cryptographically signed but rejected by CDP with 401 errors.
+ *
+ * @param privateKey - PEM-formatted private key string
+ * @returns Validation result with detected algorithm and error message if invalid
+ */
+export function validateCdpKeyType(privateKey: string): { valid: boolean; algorithm: CdpKeyAlgorithm; error?: string } {
+  let algorithm: CdpKeyAlgorithm = 'unknown';
+  if (!privateKey) {
+    return { valid: false, algorithm, error: 'Private key is empty.' };
+  }
+  if (privateKey.includes('-----BEGIN EC PRIVATE KEY-----')) algorithm = 'ec-explicit';
+  else if (privateKey.includes('-----BEGIN PRIVATE KEY-----')) algorithm = 'pkcs8';
+  else if (privateKey.includes('-----BEGIN OPENSSH PRIVATE KEY-----')) algorithm = 'openssh';
+  else if (privateKey.includes('-----BEGIN ED25519 PRIVATE KEY-----')) algorithm = 'ed25519';
+  else if (privateKey.includes('-----BEGIN RSA PRIVATE KEY-----')) algorithm = 'rsa';
+
+  if (algorithm === 'openssh' || algorithm === 'ed25519') {
+    return {
+      valid: false,
+      algorithm,
+      error:
+        `CDP private key is ${algorithm.toUpperCase()} — WRONG KEY TYPE! ` +
+        'The CDP x402 facilitator requires ECDSA P-256 (ES256). ' +
+        'Ed25519 keys produce JWTs that are cryptographically signed but REJECTED by CDP (causes 401). ' +
+        'Fix: Regenerate your key at https://portal.cdp.coinbase.com and select "ECDSA" (not "Ed25519").',
+    };
+  }
+  if (algorithm === 'rsa') {
+    return {
+      valid: false,
+      algorithm,
+      error:
+        'CDP private key is RSA — WRONG KEY TYPE! ' +
+        'The CDP x402 facilitator requires ECDSA P-256 (ES256), not RSA. ' +
+        'Fix: Regenerate your key at https://portal.cdp.coinbase.com and select "ECDSA".',
+    };
+  }
+  if (algorithm === 'ec-explicit' || algorithm === 'pkcs8') {
+    return { valid: true, algorithm };
+  }
+  return {
+    valid: false,
+    algorithm,
+    error:
+      'CDP private key has an unrecognized format. Expected ECDSA P-256 PEM key ' +
+      '(-----BEGIN EC PRIVATE KEY----- or -----BEGIN PRIVATE KEY-----). ' +
+      'IMPORTANT: Ed25519 keys will NOT work — they cause 401 errors. Use ECDSA P-256.',
+  };
+}
+
 /**
  * Normalize a PEM private key by replacing literal \n escape sequences with
  * actual newline characters. This is a common issue when setting environment
@@ -102,21 +158,14 @@ export async function generateCdpJwt(options: JwtOptions): Promise<string> {
   // Load CDP API key
   const keyData = await loadCdpKey();
 
-  // Validate key format before attempting generation
+  // Validate key format and algorithm before attempting generation
   const keyNameOk = keyData.name && keyData.name.length > 0;
-  const keySecretOk = keyData.privateKey && (
-    keyData.privateKey.includes('-----BEGIN EC PRIVATE KEY-----') ||
-    keyData.privateKey.includes('-----BEGIN PRIVATE KEY-----')
-  );
   if (!keyNameOk) {
     throw new Error('CDP API key name is empty. Check CDP_JWT_API_KEY_NAME.');
   }
-  if (!keySecretOk) {
-    throw new Error(
-      'CDP API key secret does not look like a valid PEM key (missing BEGIN header). ' +
-      'Ensure CDP_JWT_API_KEY_SECRET contains a full PEM-formatted EC private key. ' +
-      'If set in a .env file, newlines must be literal newlines or escaped as \\n.'
-    );
+  const keyTypeCheck = validateCdpKeyType(keyData.privateKey);
+  if (!keyTypeCheck.valid) {
+    throw new Error(keyTypeCheck.error || 'CDP API key type validation failed.');
   }
 
   try {

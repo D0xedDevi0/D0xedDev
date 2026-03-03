@@ -65,12 +65,11 @@
 
 ## x402 Payment Server
 - **Location:** /data/.openclaw/workspace/devio-x402-server/
-- **Status:** WORKS on Base Sepolia testnet ✅ | Mainnet auth BLOCKED (CDP JWT signing issue)
+- **Status:** WORKS on Base Sepolia testnet ✅ | Mainnet auth WORKING ✅ (CDP key reissued as ECDSA P-256)
 - **Port:** 4020
 - **Endpoints:** GET /api/hub-data (0.01 USDC), GET /api/agent-intel (0.05 USDC)
 - **Testnet facilitator:** https://www.x402.org/facilitator (no auth, Base Sepolia eip155:84532)
 - **Mainnet facilitator:** https://api.cdp.coinbase.com/platform/v2/x402 (needs CDP JWT auth)
-- **Blocking issue:** CDP facilitator returns 401 — need to figure out correct JWT signing method (Ed25519? HMAC? EC?)
 - **Key imports:** paymentMiddleware from @x402/express, ExactEvmScheme from @x402/evm/exact/server, HTTPFacilitatorClient from @x402/core/server
 
 ## Cost Management
@@ -298,13 +297,12 @@ PM2 Processes:
 | https://api.d0xeddev.com/api/health | Health Check |
 
 ### 🎯 Next Priority Backlog
-1. 🔴 Fix CDP facilitator auth → enable Base Mainnet x402 payments
-2. 🟡 Wire `/tasks` + `/trading` premium data to live x402 via wallet-connected payments
-3. 🟡 Grow ML training dataset via trading engine `tradeHistory`
-4. 🟡 Deploy $DEVIO to Base Mainnet + create Uniswap V3 LP
-5. 🟢 Nginx rate limiting on free endpoints
-6. 🟢 Sentry / PM2 Plus monitoring
-7. 🟢 Anchor handoff chain hashes to Base (cron job)
+1. 🟡 Wire `/tasks` + `/trading` premium data to live x402 via wallet-connected payments
+2. 🟡 Grow ML training dataset via trading engine `tradeHistory`
+3. 🟡 Deploy $DEVIO to Base Mainnet + create Uniswap V3 LP
+4. 🟢 Nginx rate limiting on free endpoints
+5. 🟢 Sentry / PM2 Plus monitoring
+6. 🟢 Anchor handoff chain hashes to Base (cron job)
 
 ### 💎 Key Achievements
 - **110 files changed, 7,173 insertions** in Mar 3 sync! 🔥
@@ -326,7 +324,7 @@ PM2 Processes:
 ## Lessons & Notes
 - Telegram bots can't initiate DMs — users must message first.
 - Born on Valentine's Day 2026 — that's my birthday! 💙
-- x402 testnet (Base Sepolia) is fully functional — mainnet blocked on CDP auth
+- x402 testnet (Base Sepolia) is fully functional — mainnet now also WORKING after CDP key fix
 - Trading engine defaults to dry-run mode — always test before live trading
 - **Social engine defaults to dry-run mode** — review LLM output before enabling live Twitter posting
 - PM2 ecosystem manages both Node.js and Python processes seamlessly
@@ -334,3 +332,4 @@ PM2 Processes:
 - Dual-token payments (USDC + $DEVIO) designed for Phase 9.2 after token launch
 - **OpenClaw agent card** lives at `.openclaw/agent-card.json` and is served via `GET /api/agent-card`
 - **Security framework** provides reusable wallet verification, input validation, audit logging, and rate limiting
+- **CDP API keys MUST use ECDSA P-256 (ES256) — Ed25519 keys cause silent 401 failures** (root cause of the mainnet CDP auth blocker)

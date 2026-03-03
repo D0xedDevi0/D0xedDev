@@ -50,7 +50,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Revenue tracker (`scripts/track-x402-revenue.ts`)
   - ✅ Deployment documentation (`docs/X402_DEPLOYMENT.md`)
   - ✅ Working on Base Sepolia testnet
-- **Known Limitation:** Base Mainnet blocked due to CDP facilitator auth issue (testnet functional)
+- **Known Limitation:** ~~Base Mainnet blocked due to CDP facilitator auth issue~~ ✅ RESOLVED — CDP key reissued as ECDSA P-256 (ES256)
 
 ## 6. 🧪 Phase 3 ML Scam Prediction Model
 - **Goal:** Train and integrate an ML model that scores tokens for scam likelihood.
@@ -104,6 +104,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Wire registry endpoints into Next.js app
   - ✅ Expose public vs paid data tiers
   - ✅ Add auth/permission checks for edits
+  - ✅ CDP facilitator auth FIXED — reissued key as ECDSA P-256 (ES256); Ed25519 keys cause 401
   - ⚪ Add tests for registry API + collaboration flows
   - ⚪ Deploy & monitor
 

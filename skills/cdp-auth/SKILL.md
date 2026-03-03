@@ -18,6 +18,7 @@ This skill provides JWT generation and key management for authenticating with CD
 **Key Features:**
 - ✅ Secure JWT generation using ECDSA ES256
 - ✅ Automatic CDP key loading from `CDP_API_KEY.json` or environment variables
+- ✅ Key type validation — detects and rejects Ed25519/RSA keys with clear error messages
 - ✅ Reusable across all CDP-dependent skills and services
 - ✅ TypeScript support with full type safety
 
@@ -133,6 +134,11 @@ CDP_JWT_API_KEY_SECRET="-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE
 ## Security Notes
 
 🔐 **CRITICAL:** Never commit `CDP_API_KEY.json` to version control. It's already in `.gitignore`.
+
+⚠️ **IMPORTANT: Key type matters!** CDP API keys MUST be **ECDSA P-256 (ES256)**. Ed25519 keys will
+generate valid JWTs locally but are **rejected by the CDP facilitator with 401 errors**. When
+creating your API key at [portal.cdp.coinbase.com](https://portal.cdp.coinbase.com), select
+**"ECDSA"** — NOT "Ed25519".
 
 - Store private keys securely (`.env` or secure vault in production)
 - Rotate keys regularly
