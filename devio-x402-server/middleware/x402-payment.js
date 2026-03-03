@@ -58,6 +58,21 @@ export const x402PaymentMiddleware = paymentMiddleware(
       description: 'D0xedDev Social Engine - On-Demand Tweet Generation',
       mimeType: 'application/json',
     },
+    'GET /api/agents/directory/premium': {
+      accepts: [{ scheme: 'exact', price: '$0.03', network: NETWORK, payTo }],
+      description: 'D0xedDev Agent Hub - Full Directory with Private Stats',
+      mimeType: 'application/json',
+    },
+    'POST /api/agents/invoke': {
+      accepts: [{ scheme: 'exact', price: '$0.01', network: NETWORK, payTo }],
+      description: 'D0xedDev Agent Marketplace - Invoke Agent Service',
+      mimeType: 'application/json',
+    },
+    'GET /api/agents/analytics': {
+      accepts: [{ scheme: 'exact', price: '$0.05', network: NETWORK, payTo }],
+      description: 'D0xedDev Agent Hub - Analytics & Network Graph Data',
+      mimeType: 'application/json',
+    },
   },
   x402Server,
 );

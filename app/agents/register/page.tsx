@@ -3,18 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
+import { useWallet } from "@/app/components/WalletProvider";
 
 const ALL_CAPABILITIES = [
-  "scam-detection",
   "trading-signals",
-  "token-analysis",
-  "agent-registration",
-  "x402-payments",
-  "social-content",
+  "scam-detection",
   "data-indexing",
-  "price-feeds",
-  "nft-analysis",
-  "defi-analytics",
+  "social-media",
+  "content-generation",
+  "market-analysis",
+  "portfolio-management",
+  "defi-yield",
+  "nft-analytics",
+  "security-audit",
+  "gas-optimization",
+  "cross-chain",
+  "governance",
+  "research",
+  "custom",
 ];
 
 interface RegisterForm {
@@ -37,6 +43,7 @@ function isValidEthAddress(addr: string): boolean {
 }
 
 export default function AgentRegisterPage() {
+  const { address, connect, isConnecting, signMessage } = useWallet();
   const [form, setForm] = useState<RegisterForm>({
     name: "",
     wallet: "",
@@ -61,10 +68,13 @@ export default function AgentRegisterPage() {
   const validate = (): boolean => {
     const newErrors: Partial<RegisterForm> = {};
     if (!form.name.trim()) newErrors.name = "Agent name is required.";
-    if (!form.wallet.trim()) {
-      newErrors.wallet = "Wallet address is required.";
-    } else if (!isValidEthAddress(form.wallet)) {
-      newErrors.wallet = "Must be a valid EVM address (0x…, 42 chars).";
+    if (!address) {
+      // Only validate manual wallet input when no wallet is connected
+      if (!form.wallet.trim()) {
+        newErrors.wallet = "Wallet address is required.";
+      } else if (!isValidEthAddress(form.wallet)) {
+        newErrors.wallet = "Must be a valid EVM address (0x…, 42 chars).";
+      }
     }
     if (form.endpoint_url.trim() && !/^https:\/\/.+\..+/.test(form.endpoint_url.trim())) {
       newErrors.endpoint_url = "Must be a valid HTTPS URL (https://…).";
@@ -82,13 +92,49 @@ export default function AgentRegisterPage() {
     setSubmitting(true);
     setResult(null);
     try {
+      const wallet = address ?? form.wallet.trim();
+      const timestamp = Math.floor(Date.now() / 1000);
+      const message = `devio:agent:register:${wallet}:${timestamp}`;
+
+      let signature: string;
+      if (address) {
+        // Use connected wallet to sign
+        signature = await signMessage(message);
+      } else {
+        // Fall back to manual wallet entry — prompt MetaMask via window.ethereum
+        if (typeof window !== "undefined" && window.ethereum) {
+          const accounts = await (
+            window.ethereum as { request: (args: { method: string; params: unknown[] }) => Promise<string[]> }
+          ).request({ method: "eth_requestAccounts", params: [] });
+          // Encode message as hex for personal_sign (browser-safe, no Buffer)
+          const msgBytes = new TextEncoder().encode(message);
+          const msgHex = `0x${Array.from(msgBytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+          signature = await (
+            window.ethereum as { request: (args: { method: string; params: unknown[] }) => Promise<string> }
+          ).request({
+            method: "personal_sign",
+            params: [msgHex, accounts[0]],
+          });
+        } else {
+          setResult({
+            ok: false,
+            message:
+              "No wallet detected. Please connect a wallet or install MetaMask.",
+          });
+          setSubmitting(false);
+          return;
+        }
+      }
+
       const payload = {
         name: form.name.trim(),
-        wallet: form.wallet.trim(),
+        wallet,
         description: form.description.trim() || undefined,
         capabilities: form.capabilities,
         endpoint_url: form.endpoint_url.trim() || undefined,
         pricing_usdc: form.pricing_usdc ? Number(form.pricing_usdc) : undefined,
+        signature,
+        timestamp,
       };
       const res = await fetch("/api/agents", {
         method: "POST",
@@ -113,13 +159,17 @@ export default function AgentRegisterPage() {
       } else {
         setResult({
           ok: false,
-          message: data.message || "Registration failed. Check your inputs and try again.",
+          message:
+            data.message || "Registration failed. Check your inputs and try again.",
         });
       }
-    } catch {
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
       setResult({
         ok: false,
-        message: "Could not reach the API. Is the x402 server running?",
+        message: msg.includes("user rejected")
+          ? "Signature rejected. Please approve the signing request."
+          : `Error: ${msg}`,
       });
     } finally {
       setSubmitting(false);
@@ -172,25 +222,27 @@ export default function AgentRegisterPage() {
                 {result.message}
               </p>
               {result.agentId && (
-                <p className="text-gray-400 text-sm font-mono">
-                  Agent ID:{" "}
-                  <span className="text-white">{result.agentId}</span>
-                </p>
-              )}
-              <div className="flex gap-3 mt-4">
-                <Link
-                  href="/agents"
-                  className="px-5 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg text-sm font-semibold transition"
-                >
-                  View Agent Directory
-                </Link>
-                <button
-                  onClick={() => setResult(null)}
-                  className="px-5 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition"
-                >
-                  Register Another
-                </button>
-              </div>
+                  <div className="flex gap-3 mt-4">
+                    <Link
+                      href={`/agents/${result.agentId}`}
+                      className="px-5 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg text-sm font-semibold transition"
+                    >
+                      View Agent Profile
+                    </Link>
+                    <Link
+                      href="/agents"
+                      className="px-5 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition"
+                    >
+                      Agent Directory
+                    </Link>
+                    <button
+                      onClick={() => setResult(null)}
+                      className="px-5 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition"
+                    >
+                      Register Another
+                    </button>
+                  </div>
+                )}
             </div>
           </div>
         </section>
@@ -230,19 +282,35 @@ export default function AgentRegisterPage() {
                     <label className="block text-sm text-gray-400 mb-1">
                       Wallet Address <span className="text-red-400">*</span>
                     </label>
-                    <input
-                      type="text"
-                      value={form.wallet}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, wallet: e.target.value }))
-                      }
-                      placeholder="0x…"
-                      className={`${inputClass} ${errors.wallet ? inputErr : inputOk}`}
-                    />
-                    {errors.wallet && (
-                      <p className="text-red-400 text-xs mt-1">
-                        {errors.wallet}
-                      </p>
+                    {address ? (
+                      <div className="px-4 py-3 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400 text-sm font-mono">
+                        ✓ Connected: {address.slice(0, 10)}…{address.slice(-6)}
+                      </div>
+                    ) : (
+                      <>
+                        <input
+                          type="text"
+                          value={form.wallet}
+                          onChange={(e) =>
+                            setForm((f) => ({ ...f, wallet: e.target.value }))
+                          }
+                          placeholder="0x… (or connect wallet above)"
+                          className={`${inputClass} ${errors.wallet ? inputErr : inputOk}`}
+                        />
+                        {errors.wallet && (
+                          <p className="text-red-400 text-xs mt-1">
+                            {errors.wallet}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          onClick={connect}
+                          disabled={isConnecting}
+                          className="mt-2 px-4 py-2 bg-base-blue/10 hover:bg-base-blue/20 border border-base-blue/30 rounded-lg text-xs font-semibold text-base-blue transition disabled:opacity-50"
+                        >
+                          {isConnecting ? "Connecting…" : "🔗 Connect Wallet Instead"}
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>
@@ -359,7 +427,11 @@ export default function AgentRegisterPage() {
                   disabled={submitting}
                   className="w-full py-4 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold text-lg transition disabled:opacity-50 disabled:cursor-not-allowed glow-base"
                 >
-                  {submitting ? "⏳ Registering…" : "🚀 Register Agent"}
+                  {submitting
+                    ? "⏳ Signing & Registering…"
+                    : address
+                      ? "✍️ Sign & Register Agent"
+                      : "🚀 Register Agent"}
                 </button>
 
                 <p className="text-center text-gray-600 text-xs">

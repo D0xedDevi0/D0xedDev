@@ -25,6 +25,7 @@ import healthRoutes from './routes/health.js';
 import openclawRoutes from './routes/openclaw.js';
 import socialRoutes from './routes/social.js';
 import mlRoutes from './routes/ml.js';
+import marketplaceRoutes from './routes/marketplace.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -131,6 +132,7 @@ app.use('/api', adminRoutes);
 // GET /api/collaborations is x402-gated (configured in middleware/x402-payment.js).
 app.use('/api', openclawRoutes);
 app.use('/api', socialRoutes);
+app.use('/api', marketplaceRoutes);
 
 // --- Health / info routes (GET / and GET /health) ---
 app.use(healthRoutes);
@@ -244,6 +246,9 @@ ${authLine}
 💰 GET /api/collaborations      → OpenClaw collaboration board (0.01 USDC)
 💰 GET /api/social/analytics    → Social engine engagement analytics (0.02 USDC)
 💰 GET /api/social/generate     → On-demand tweet generation (0.05 USDC)
+💰 GET /api/agents/directory/premium → Full directory + private stats (0.03 USDC)
+💰 POST /api/agents/invoke      → Agent marketplace invocation (0.01 USDC)
+💰 GET /api/agents/analytics    → Hub analytics & network graph (0.05 USDC)
 ══════════════════════════════════════════════
   `);
 });
