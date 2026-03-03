@@ -326,6 +326,20 @@ Full guides:
 | **Phase 7** | Revenue Dashboard — Live x402 payment tracking UI | ✅ Completed |
 | **Phase 8.5** | Handoff Chain Anchoring — Onchain agent state traceability | ✅ Completed |
 | **Phase 9.1** | $DEVIO ERC-20 Token — Fair-launch governance token on Base L2 | ✅ Completed |
+| **Phase 9.2** | Dual-Token Payments — Accept USDC or $DEVIO for premium endpoints | ✅ Completed |
+| **Phase 9.3** | Uniswap V3 Pool Script — DEVIO/USDC liquidity pool setup | ✅ Completed |
+| **Phase 9.4** | Token Dashboard — Burns, staking & flywheel UI | ✅ Completed |
+| **Phase 9.5** | Agent Revenue Sharing — 5% real-time commissions | ✅ Completed |
+| **Phase 10** | Social Engine — Twitter/X automation + content scheduler | ✅ Completed |
+| **Phase 11** | OpenClaw Integration — Agent discovery & collaboration protocol | ✅ Completed |
+| **Phase 12** | Security Framework — Wallet verification, audit logging, rate limiting | ✅ Completed |
+| **Phase 13** | Cyberpunk UI Transformation — Electric blue design system | ✅ Completed |
+| **Phase 14** | CDP Auth Fix — ECDSA P-256 key, mainnet payments unblocked | ✅ Completed |
+| **Phase 15** | Testing & Quality — Contract test suite, deploy scripts | ✅ Completed |
+| **Phase 16** | Mainnet Deployment & Verification — VPS deploy scripts | 🟡 In Progress |
+| **Phase 17** | Governance & Staking — On-chain voting, DevioStaking.sol | ⚪ Planned |
+| **Phase 18** | Cross-Platform Social — Farcaster & Moltbook integration | ⚪ Planned |
+| **Phase 19** | ADK & Developer Ecosystem — Docs, showcase, onboarding | ⚪ Planned |
 
 ### Phase Details
 

@@ -233,9 +233,17 @@
   - `devio-contracts/scripts/deploy-flywheel.js`
 - **Environment:** `.env.example` updated with all new vars (SOCIAL_*, OPENROUTER_*, etc.)
 
+#### Phase 16 — Mainnet Deployment & Verification 🚀
+- **Deploy script:** `scripts/deploy.sh` — one-command VPS deploy (git pull → npm ci → prisma migrate → pm2 reload → health checks)
+- **Verification script:** `scripts/verify-mainnet.sh` — end-to-end mainnet checklist
+- **Env validation script:** `scripts/env-check.sh` — pre-deploy config validator
+- **Flags supported:** `--skip-install`, `--restart-only`
+- **Log output:** `logs/deploy-YYYYMMDD-HHMMSS.log`
+
 ### 🚧 Known Blockers & Open Issues
-1. **Base Mainnet x402 payments** — CDP facilitator auth 401 error (testnet works)
-2. **Env var security** — needs startup validation + secret masking (issue documented in `issues/Security-Environment-Variables-Exposure-Risk.md`)
+1. ~~**Base Mainnet x402 payments** — CDP facilitator auth 401 error (testnet works)~~ ✅ RESOLVED — CDP key reissued as ECDSA P-256 (ES256)
+2. **VPS deployment** — 30+ merged PRs not yet deployed to VPS. Run `./scripts/deploy.sh` to sync.
+3. **Env var security** — needs startup validation + secret masking (issue documented in `issues/Security-Environment-Variables-Exposure-Risk.md`)
 
 ### 🗺️ Architecture Overview
 ```
@@ -297,12 +305,14 @@ PM2 Processes:
 | https://api.d0xeddev.com/api/health | Health Check |
 
 ### 🎯 Next Priority Backlog
-1. 🟡 Wire `/tasks` + `/trading` premium data to live x402 via wallet-connected payments
-2. 🟡 Grow ML training dataset via trading engine `tradeHistory`
-3. 🟡 Deploy $DEVIO to Base Mainnet + create Uniswap V3 LP
-4. 🟢 Nginx rate limiting on free endpoints
-5. 🟢 Sentry / PM2 Plus monitoring
-6. 🟢 Anchor handoff chain hashes to Base (cron job)
+1. 🔴 **Deploy all merged code to VPS** — run `./scripts/deploy.sh` on the Hostinger VPS
+2. 🔴 **Run `./scripts/verify-mainnet.sh`** to confirm mainnet payment flow is working end-to-end
+3. 🟡 Flip `SOCIAL_DRY_RUN=false` in .env when content quality is verified (review tweets first)
+4. 🟡 Flip `FLYWHEEL_DRY_RUN=false` in .env to enable live on-chain $DEVIO burns
+5. 🟡 Wire `/tasks` + `/trading` premium data to live x402 via wallet-connected payments
+6. 🟡 Grow ML training dataset via trading engine `tradeHistory`
+7. 🟡 Deploy $DEVIO to Base Mainnet + create Uniswap V3 LP
+8. 🟢 Anchor handoff chain hashes to Base (cron job already configured, verify it's firing)
 
 ### 💎 Key Achievements
 - **110 files changed, 7,173 insertions** in Mar 3 sync! 🔥
