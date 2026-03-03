@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import NavBar from "@/app/components/NavBar";
-import Footer from "@/app/components/Footer";
+import PageContainer from "@/app/components/PageContainer";
 import { TASK_STATUS_COLORS } from "@/app/lib/constants";
 
 interface AgentStats {
@@ -219,9 +218,7 @@ export default function AdminPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-black via-slate-900 to-black">
-      {/* Navigation */}
-      <NavBar activePage="admin" />
+    <PageContainer activePage="admin">
 
       {/* Header */}
       <section className="pt-32 pb-10 px-4">
@@ -609,8 +606,6 @@ export default function AdminPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <Footer />
-    </main>
+    </PageContainer>
   );
 }
