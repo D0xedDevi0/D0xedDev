@@ -24,6 +24,7 @@ import adminRoutes from './routes/admin.js';
 import healthRoutes from './routes/health.js';
 import openclawRoutes from './routes/openclaw.js';
 import socialRoutes from './routes/social.js';
+import mlRoutes from './routes/ml.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -123,6 +124,7 @@ app.use('/api', taskRoutes);
 app.use('/api', agentRoutes);
 app.use('/api', intelRoutes);
 app.use('/api', scamRoutes);
+app.use('/api', mlRoutes);
 app.use('/api', adminRoutes);
 // OpenClaw routes — all three endpoints registered here.
 // GET /api/agent-card and POST /api/collaborate are free (not in x402 config);
@@ -218,6 +220,7 @@ ${authLine}
 💰 GET /api/tasks                → 0.02 USDC
 💰 GET /api/tasks/:id            → 0.01 USDC
 💰 POST /api/scam-score          → 0.01 USDC
+💰 GET /api/ml/model-stats       → 0.02 USDC
 🆓 GET /api/trading/stats        → Trading stats
 🆓 GET /api/agents               → Public agent list (name, capabilities, status only)
 🆓 GET /api/agents/:id/earnings  → Agent earnings summary (public)

@@ -1,0 +1,55 @@
+{
+  "evaluated_at": "2026-03-03T17:04:44.183973+00:00",
+  "model_path": "/home/runner/work/D0XEDDEV/D0XEDDEV/ml/models/model.joblib",
+  "dataset_path": "auto",
+  "test_size": 0.25,
+  "n_test_samples": 25,
+  "roc_auc": 1.0,
+  "precision": 1.0,
+  "recall": 1.0,
+  "confusion_matrix": [
+    [
+      15,
+      0
+    ],
+    [
+      0,
+      10
+    ]
+  ],
+  "classification_report": {
+    "0": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 15.0
+    },
+    "1": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 10.0
+    },
+    "accuracy": 1.0,
+    "macro avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 25.0
+    },
+    "weighted avg": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 25.0
+    }
+  },
+  "feature_importances": {
+    "liquidity_score": 0.052936,
+    "holder_concentration_risk": 0.210623,
+    "contract_trust_score": 0.0,
+    "flag_density": 0.220688,
+    "safety_normalized": 0.260752,
+    "holder_count_log": 0.255
+  }
+}

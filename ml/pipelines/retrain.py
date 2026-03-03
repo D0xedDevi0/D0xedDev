@@ -1,197 +1,263 @@
 """
 ml/pipelines/retrain.py
 -----------------------
-ML Model Retraining Pipeline
+Automated retraining pipeline for the D0XEDDEV scam-detection model.
 
-Combines:
-  1. Original baseline dataset (ml/datasets/sample_tokens.csv)
-  2. Generated dataset from trading history (ml/datasets/generated_training_data.csv)
+Steps
+-----
+1. Load latest trade history from JSON files (via data_loader ETL).
+2. Merge with existing CSV baseline dataset.
+3. Retrain a RandomForest model on the combined data.
+4. Evaluate on a holdout set.
+5. **Only save** the new model if ROC-AUC improves over the previous run.
+6. Log retrain results to ``ml/models/retrain_log.json``.
 
-The generated dataset uses a different feature schema (pool_age_blocks,
-initial_liquidity, volume_1h, safety_score) produced by the trading engine,
-while the baseline uses holder/contract metrics.  This pipeline trains a
-dedicated model on the **union** of both datasets using only the features
-common to both (falling back to 0 for any missing columns).
+Usage::
 
-Runs nightly to improve scam detection accuracy.
-
-Usage:
     python -m ml.pipelines.retrain
     python -m ml.pipelines.retrain --baseline ml/datasets/sample_tokens.csv
 """
 
+from __future__ import annotations
+
 import argparse
-import os
+import json
 import pathlib
-import subprocess
 import warnings
-from datetime import datetime
+from datetime import datetime, timezone
 
 import joblib
 import numpy as np
-import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report, precision_score, recall_score, roc_auc_score
+from sklearn.metrics import (
+    classification_report,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+)
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
+
+from ml.pipelines.data_loader import load_dataset
+from ml.pipelines.feature_builder import build_features
 
 warnings.filterwarnings("ignore")
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
-DATA_DIR = REPO_ROOT / "ml" / "datasets"
-MODEL_DIR = REPO_ROOT / "ml" / "models"
-
-# Approximate number of Base L2 blocks per day at ~2 seconds/block
-_BLOCKS_PER_DAY = 43_200
-
-# Features expected from the generated trading-history dataset
-_RETRAIN_FEATURES = ["pool_age_blocks", "initial_liquidity", "volume_1h", "safety_score"]
+MODELS_DIR = REPO_ROOT / "ml" / "models"
+DATASETS_DIR = REPO_ROOT / "ml" / "datasets"
+DEFAULT_MODEL_PATH = MODELS_DIR / "model.joblib"
+RETRAIN_LOG_PATH = MODELS_DIR / "retrain_log.json"
 
 
-def _map_baseline_to_retrain_features(df: pd.DataFrame) -> pd.DataFrame:
-    """Map baseline dataset columns to the retrain feature schema.
+def _load_retrain_log() -> list[dict]:
+    """Load the existing retrain log or return an empty list."""
+    if not RETRAIN_LOG_PATH.exists():
+        return []
+    try:
+        with RETRAIN_LOG_PATH.open() as fh:
+            data = json.load(fh)
+        return data if isinstance(data, list) else []
+    except (json.JSONDecodeError, OSError):
+        return []
 
-    The baseline CSV (sample_tokens.csv) uses a different column layout than
-    the trading-engine generated data.  We approximate the retrain features
-    from the closest available columns so all rows can be combined into one
-    training set.
 
-    Mapping used:
-        pool_age_blocks  ← age_days * 43200  (≈ blocks per day on Base at 2 s/block)
-        initial_liquidity ← market_cap_usd   (rough proxy)
-        volume_1h        ← tx_count_24h / 24 (rough hourly proxy)
-        safety_score     ← 1 if lp_locked & verified_contract, else 0
+def _save_retrain_log(log: list[dict]) -> None:
+    RETRAIN_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with RETRAIN_LOG_PATH.open("w") as fh:
+        json.dump(log, fh, indent=2)
+
+
+def _previous_best_auc(log: list[dict]) -> float:
+    """Return the best ROC-AUC from previous successful retrain runs."""
+    saved_entries = [e for e in log if e.get("model_saved")]
+    if not saved_entries:
+        return 0.0
+    return max(e.get("roc_auc", 0.0) or 0.0 for e in saved_entries)
+
+
+def combine_datasets(baseline_path: pathlib.Path | str | None = None) -> "pd.DataFrame":
+    """Combine live trade-history ETL data with the baseline CSV dataset.
+
+    Parameters
+    ----------
+    baseline_path:
+        Explicit path to the baseline CSV.  Defaults to
+        ``ml/datasets/sample_tokens.csv``.
+
+    Returns
+    -------
+    pd.DataFrame
+        Merged DataFrame with the standard feature schema.
     """
-    out = pd.DataFrame()
-    out["pool_age_blocks"] = pd.to_numeric(df.get("age_days", 0), errors="coerce").fillna(0) * _BLOCKS_PER_DAY
-    out["initial_liquidity"] = pd.to_numeric(df.get("market_cap_usd", 0), errors="coerce").fillna(0)
-    out["volume_1h"] = pd.to_numeric(df.get("tx_count_24h", 0), errors="coerce").fillna(0) / 24.0
-    lp = pd.to_numeric(df.get("lp_locked", 0), errors="coerce").fillna(0)
-    vc = pd.to_numeric(df.get("verified_contract", 0), errors="coerce").fillna(0)
-    out["safety_score"] = ((lp > 0) & (vc > 0)).astype(float)
-    out["label"] = pd.to_numeric(df["label"], errors="coerce").fillna(0).astype(int)
-    return out
+    import pandas as pd  # noqa: PLC0415
 
-
-def combine_datasets(baseline_path: pathlib.Path | str | None = None) -> pd.DataFrame:
-    """Combine baseline + generated datasets into one DataFrame."""
     if baseline_path is None:
-        baseline_path = DATA_DIR / "sample_tokens.csv"
+        baseline_path = DATASETS_DIR / "sample_tokens.csv"
     baseline_path = pathlib.Path(baseline_path)
 
-    if not baseline_path.exists():
-        raise FileNotFoundError(f"Baseline dataset not found: {baseline_path}")
+    frames = []
 
-    baseline_raw = pd.read_csv(baseline_path)
-    baseline = _map_baseline_to_retrain_features(baseline_raw)
-    print(f"[retrain] Baseline  : {len(baseline)} rows from {baseline_path.name}")
+    # Load baseline CSV
+    if baseline_path.exists():
+        base_df = load_dataset(baseline_path)
+        frames.append(base_df)
+        print(f"[retrain] Baseline dataset : {len(base_df)} rows from {baseline_path.name}")
 
-    generated_path = DATA_DIR / "generated_training_data.csv"
-    if generated_path.exists():
-        generated_raw = pd.read_csv(generated_path)
-        # Normalise label column: 'scam' → 1, 'legitimate' → 0
-        if generated_raw["label"].dtype == object:
-            generated_raw["label"] = (generated_raw["label"] == "scam").astype(int)
-        generated = generated_raw[_RETRAIN_FEATURES + ["label"]].copy()
-        for col in _RETRAIN_FEATURES:
-            generated[col] = pd.to_numeric(generated[col], errors="coerce").fillna(0)
-        combined = pd.concat([baseline, generated], ignore_index=True)
-        print(
-            f"[retrain] Generated : {len(generated)} rows from {generated_path.name}\n"
-            f"[retrain] Combined  : {len(combined)} total samples"
+    # Load live ETL data (trade history + positions JSON)
+    live_df = load_dataset()  # auto-ETL mode
+    # Only include live ETL rows (auto-ETL skips CSV when sources are empty)
+    if len(live_df) > 0 and (not baseline_path.exists() or not live_df.equals(load_dataset(baseline_path))):
+        # Avoid double-counting the baseline when auto mode fell back to it
+        from_json = (
+            (REPO_ROOT / "skills" / "scam-detector" / "data" / "known-scam-patterns.json").exists()
+            or (REPO_ROOT / "skills" / "trading-engine" / "data" / "positions.json").exists()
         )
-    else:
-        combined = baseline
-        print(f"[retrain] No generated data found — using baseline only ({len(baseline)} samples)")
+        if from_json:
+            frames.append(live_df)
+            print(f"[retrain] Live ETL data    : {len(live_df)} rows")
 
+    if not frames:
+        raise RuntimeError("No training data found. Provide a baseline CSV or trade-history JSON.")
+
+    combined = pd.concat(frames, ignore_index=True).drop_duplicates(subset=["token_address"])
+    print(f"[retrain] Combined dataset : {len(combined)} rows")
     return combined
 
 
 def retrain_model(
-    data: pd.DataFrame,
-    output_dir: pathlib.Path | str = MODEL_DIR,
+    baseline_path: str | pathlib.Path | None = None,
+    output_path: str | pathlib.Path = DEFAULT_MODEL_PATH,
     test_size: float = 0.2,
     random_state: int = 42,
-) -> float:
-    """Retrain model with combined dataset.
+) -> None:
+    """Run the full retrain pipeline.
 
-    Returns
-    -------
-    float
-        Test-set accuracy.
+    The new model is persisted only when its ROC-AUC exceeds the best
+    previously logged score.  Results are always appended to
+    ``ml/models/retrain_log.json``.
+
+    Parameters
+    ----------
+    baseline_path:
+        Path to the baseline CSV dataset.
+    output_path:
+        Where to save the new model artifact if metrics improve.
+    test_size:
+        Holdout fraction for evaluation.
+    random_state:
+        Reproducibility seed.
     """
-    output_dir = pathlib.Path(output_dir)
-    output_dir.mkdir(parents=True, exist_ok=True)
+    import pandas as pd  # noqa: PLC0415
 
-    X = data[_RETRAIN_FEATURES].values
-    y = data["label"].astype(int).values
+    print(f"[retrain] Starting retrain at {datetime.now(timezone.utc).isoformat()}")
+    log = _load_retrain_log()
+    previous_best = _previous_best_auc(log)
+    print(f"[retrain] Previous best ROC-AUC: {previous_best:.4f}")
 
-    # Scale features
-    scaler = StandardScaler()
-    X_scaled = scaler.fit_transform(X)
+    # --- 1. Load data ---
+    df = combine_datasets(baseline_path)
+    X, y, feature_names = build_features(df, train=True)
+    y_series = pd.Series(y)
+    print(f"[retrain] Feature matrix: {X.shape}, labels: {y_series.value_counts().to_dict()}")
 
-    # Train/test split — skip stratify when a class has only 1 sample
+    # --- 2. Split ---
     try:
         X_train, X_test, y_train, y_test = train_test_split(
-            X_scaled, y, test_size=test_size, random_state=random_state, stratify=y
+            X, y, test_size=test_size, random_state=random_state, stratify=y
         )
     except ValueError:
         X_train, X_test, y_train, y_test = train_test_split(
-            X_scaled, y, test_size=test_size, random_state=random_state
+            X, y, test_size=test_size, random_state=random_state
         )
 
-    # Fit model
-    model = RandomForestClassifier(n_estimators=100, max_depth=10, random_state=random_state)
+    # --- 3. Fit ---
+    try:
+        from xgboost import XGBClassifier  # type: ignore  # noqa: PLC0415
+
+        model = XGBClassifier(
+            n_estimators=200,
+            max_depth=4,
+            learning_rate=0.1,
+            eval_metric="logloss",
+            random_state=random_state,
+        )
+        model_name = "XGBClassifier"
+    except ImportError:
+        model = RandomForestClassifier(
+            n_estimators=200,
+            max_depth=6,
+            random_state=random_state,
+            class_weight="balanced",
+        )
+        model_name = "RandomForestClassifier"
+
+    print(f"[retrain] Fitting {model_name} ...")
     model.fit(X_train, y_train)
 
-    # Evaluate
-    accuracy = float(model.score(X_test, y_test))
+    # --- 4. Evaluate ---
     y_prob = model.predict_proba(X_test)[:, 1]
     y_pred = (y_prob >= 0.5).astype(int)
 
-    if len(np.unique(y_test)) >= 2:
-        auc = roc_auc_score(y_test, y_prob)
-        precision = precision_score(y_test, y_pred, zero_division=0)
-        recall = recall_score(y_test, y_pred, zero_division=0)
-        print(f"\n[retrain] === Evaluation Results ===")
-        print(f"  Accuracy : {accuracy:.2%}")
-        print(f"  AUC      : {auc:.4f}")
-        print(f"  Precision: {precision:.4f}")
-        print(f"  Recall   : {recall:.4f}")
-        print(f"\n{classification_report(y_test, y_pred, zero_division=0)}")
+    has_both_classes = len(np.unique(y_test)) >= 2
+    auc = float(roc_auc_score(y_test, y_prob)) if has_both_classes else None
+    precision = float(precision_score(y_test, y_pred, zero_division=0))
+    recall = float(recall_score(y_test, y_pred, zero_division=0))
+    accuracy = float(model.score(X_test, y_test))
+
+    print(f"\n[retrain] === Evaluation Results ===")
+    if auc is not None:
+        print(f"  ROC-AUC  : {auc:.4f}")
     else:
-        print(f"\n[retrain] Accuracy: {accuracy:.2%} (single class in test set — AUC skipped)")
+        print("  ROC-AUC  : N/A (single class in test set)")
+    print(f"  Accuracy : {accuracy:.2%}")
+    print(f"  Precision: {precision:.4f}")
+    print(f"  Recall   : {recall:.4f}")
+    print(f"\n{classification_report(y_test, y_pred, zero_division=0)}")
 
-    # Persist timestamped artifacts
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    model_filename = f"scam_model_{timestamp}.pkl"
-    scaler_filename = f"scaler_{timestamp}.pkl"
-    model_path = output_dir / model_filename
-    scaler_path = output_dir / scaler_filename
+    # --- 5. Conditional save ---
+    output_path = pathlib.Path(output_path)
+    model_saved = False
+    save_reason = ""
 
-    joblib.dump(model, model_path)
-    joblib.dump(scaler, scaler_path)
-    print(f"[retrain] Model  saved: {model_path}")
-    print(f"[retrain] Scaler saved: {scaler_path}")
+    if auc is None:
+        # Edge case: only one class in test — save anyway on first run
+        if previous_best == 0.0:
+            model_saved = True
+            save_reason = "first run (no AUC comparison possible)"
+        else:
+            save_reason = "skipped — AUC unavailable (single class in test set)"
+    elif auc > previous_best:
+        model_saved = True
+        save_reason = f"improved AUC {previous_best:.4f} → {auc:.4f}"
+    else:
+        save_reason = f"skipped — AUC {auc:.4f} did not exceed previous best {previous_best:.4f}"
 
-    # Update 'latest' symlinks (platform-safe: remove then re-create)
-    latest_model = output_dir / "scam_model_latest.pkl"
-    latest_scaler = output_dir / "scaler_latest.pkl"
-    for link, target in ((latest_model, model_filename), (latest_scaler, scaler_filename)):
-        if link.exists() or link.is_symlink():
-            link.unlink()
-        link.symlink_to(target)
-    print(f"[retrain] Symlinks updated → scam_model_latest.pkl, scaler_latest.pkl")
+    if model_saved:
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        joblib.dump(model, output_path)
+        print(f"[retrain] ✅ Model saved to {output_path} ({save_reason})")
+    else:
+        print(f"[retrain] ⏭  Model NOT saved: {save_reason}")
 
-    return accuracy
-
-
-def main(baseline_path: str | None = None) -> None:
-    """Run full retrain pipeline."""
-    print(f"[retrain] Starting at {datetime.now()}")
-    combined_data = combine_datasets(baseline_path)
-    accuracy = retrain_model(combined_data)
-    print(f"[retrain] Completed at {datetime.now()}, Accuracy: {accuracy:.2%}")
+    # --- 6. Log ---
+    entry: dict = {
+        "retrained_at": datetime.now(timezone.utc).isoformat(),
+        "model_name": model_name,
+        "n_samples": int(len(df)),
+        "n_train": int(len(X_train)),
+        "n_test": int(len(X_test)),
+        "roc_auc": auc,
+        "accuracy": accuracy,
+        "precision": precision,
+        "recall": recall,
+        "model_saved": model_saved,
+        "save_reason": save_reason,
+        "output_path": str(output_path) if model_saved else None,
+    }
+    log.append(entry)
+    _save_retrain_log(log)
+    print(f"[retrain] Log updated: {RETRAIN_LOG_PATH}")
+    print(f"[retrain] Completed at {datetime.now(timezone.utc).isoformat()}")
 
 
 def _parse_args() -> argparse.Namespace:
@@ -201,9 +267,14 @@ def _parse_args() -> argparse.Namespace:
         default=None,
         help="Path to baseline dataset CSV (default: ml/datasets/sample_tokens.csv)",
     )
+    parser.add_argument(
+        "--output",
+        default=str(DEFAULT_MODEL_PATH),
+        help="Path to save the model artifact if metrics improve (default: ml/models/model.joblib)",
+    )
     return parser.parse_args()
 
 
 if __name__ == "__main__":
     args = _parse_args()
-    main(baseline_path=args.baseline)
+    retrain_model(baseline_path=args.baseline, output_path=args.output)

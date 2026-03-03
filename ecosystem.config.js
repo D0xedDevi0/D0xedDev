@@ -60,6 +60,30 @@ module.exports = {
       listen_timeout: 3000,
     },
 
+    // ========== ML Inference Server (port 5050 — TypeScript bridge) ==========
+    {
+      name: 'devio-ml-inference',
+      script: 'python3',
+      args: '-m ml.inference.predict',
+      cwd: '.',
+      interpreter: 'none',
+      env: {
+        FLASK_ENV: 'production',
+        ML_MODEL_PATH: 'ml/models/model.joblib',
+        ML_INFERENCE_PORT: '5050',
+        PYTHONUNBUFFERED: '1',
+      },
+      watch: false,
+      autorestart: true,
+      max_restarts: 5,
+      min_uptime: '10s',
+      exec_mode: 'fork',
+      error_file: './logs/pm2/ml-inference-error.log',
+      out_file: './logs/pm2/ml-inference-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      merge_logs: true,
+    },
+
     // ========== ML Retrain Cron (2 AM daily) ==========
     {
       name: 'ml-retrain',
