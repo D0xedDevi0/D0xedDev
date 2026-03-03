@@ -4,6 +4,12 @@ import prisma from '../lib/prisma.js';
 import { checkRateLimit } from '../middleware/rate-limit.js';
 import { recordPaymentAndPayout, getAgentEarnings } from '../lib/agent-payout.js';
 import { ADMIN_WALLET } from '../config.js';
+import {
+  validateAgentRegistration,
+  validateEthAddress,
+  logMutation,
+  logSecurityEvent,
+} from '../lib/security-utils.js';
 
 const router = Router();
 
@@ -87,27 +93,23 @@ router.get('/agents/:id/earnings', async (req, res) => {
 // POST /api/agents — create a new agent (requires wallet signature)
 router.post('/agents', async (req, res) => {
   if (!checkRateLimit(req.ip, 20, 60000)) {
+    logSecurityEvent('rate_limit', { ip: req.ip, path: '/api/agents', method: 'POST' });
     return res.status(429).json({ status: 'error', message: 'Too many requests.' });
   }
   try {
+    // Composed validation: name, wallet (checksum), signature, timestamp, capabilities, pricing_usdc, status
+    const validation = validateAgentRegistration(req.body);
+    if (!validation.valid) {
+      logSecurityEvent('invalid_input', { ip: req.ip, errors: validation.errors });
+      return res.status(400).json({ status: 'error', message: validation.errors[0], errors: validation.errors });
+    }
+
     const { name, wallet, description, capabilities, endpoint_url, pricing_usdc, status, version, signature, timestamp } = req.body;
-    if (!name || typeof name !== 'string' || name.trim() === '') {
-      return res.status(400).json({ status: 'error', message: '"name" is required.' });
-    }
-    if (!wallet || typeof wallet !== 'string' || wallet.trim() === '') {
-      return res.status(400).json({ status: 'error', message: '"wallet" is required.' });
-    }
-    if (!signature || typeof signature !== 'string') {
-      return res.status(401).json({ status: 'error', message: '"signature" is required.' });
-    }
-    if (!timestamp || typeof timestamp !== 'number') {
-      return res.status(401).json({ status: 'error', message: '"timestamp" is required.' });
-    }
-    if (status && status !== 'active' && status !== 'inactive') {
-      return res.status(400).json({ status: 'error', message: 'Invalid status value. Must be "active" or "inactive".' });
-    }
-    if (capabilities !== undefined && !Array.isArray(capabilities)) {
-      return res.status(400).json({ status: 'error', message: '"capabilities" must be an array of strings.' });
+
+    // Additional wallet checksum validation
+    if (!validateEthAddress(wallet)) {
+      logSecurityEvent('invalid_input', { ip: req.ip, field: 'wallet', value: wallet });
+      return res.status(400).json({ status: 'error', message: '"wallet" must be a valid checksummed Ethereum address.' });
     }
 
     // Freshness check: reject timestamps outside a ±5-minute window to block replay attacks
@@ -126,9 +128,11 @@ router.post('/agents', async (req, res) => {
     try {
       recoveredAddress = verifyMessage(expectedMessage, signature);
     } catch {
+      logSecurityEvent('auth_failure', { ip: req.ip, wallet, reason: 'invalid_signature' });
       return res.status(401).json({ status: 'error', message: 'Invalid signature.' });
     }
     if (recoveredAddress.toLowerCase() !== wallet.trim().toLowerCase()) {
+      logSecurityEvent('auth_failure', { ip: req.ip, wallet, recovered: recoveredAddress, reason: 'wallet_mismatch' });
       return res.status(403).json({ status: 'error', message: 'Signature does not match the provided wallet.' });
     }
 
@@ -144,6 +148,7 @@ router.post('/agents', async (req, res) => {
         version: version ?? '1.0.0',
       },
     });
+    logMutation('agent:create', wallet.trim(), agent.id, { name: agent.name, status: agent.status });
     res.status(201).json({ status: 'success', data: agent });
   } catch (err) {
     console.error('POST /api/agents error:', err.message);
@@ -211,6 +216,7 @@ router.patch('/agents/:id', async (req, res) => {
     if (version !== undefined) updateData.version = version;
 
     const agent = await prisma.agent.update({ where: { id: req.params.id }, data: updateData });
+    logMutation('agent:update', existing.wallet, req.params.id, { updatedFields: Object.keys(updateData) });
     res.json({ status: 'success', data: agent });
   } catch (err) {
     if (err.code === 'P2025') {
@@ -267,6 +273,7 @@ router.delete('/agents/:id', async (req, res) => {
     }
 
     await prisma.agent.delete({ where: { id: req.params.id } });
+    logMutation('agent:delete', recoveredAddress, req.params.id, { deletedBy: isAdmin ? 'admin' : 'owner' });
     res.json({ status: 'success', message: 'Agent deleted.' });
   } catch (err) {
     if (err.code === 'P2025') {

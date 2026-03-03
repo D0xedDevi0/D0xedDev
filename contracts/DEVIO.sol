@@ -11,11 +11,13 @@
 pragma solidity 0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
+import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
 /**
  * @title DEVIO
@@ -45,7 +47,7 @@ import "@openzeppelin/contracts/utils/Pausable.sol";
  * - No mint:       Supply is absolute — no inflation possible after deploy
  * - Ownable:       Owner can transfer to DAO governance contract (Phase 10)
  */
-contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausable {
+contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausable, ReentrancyGuard {
     // ── Custom Errors ─────────────────────────────────────────────────
     error ZeroAddress();
     error ZeroAmount();
@@ -55,6 +57,7 @@ contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausab
     error NotAuthorized();
     error NoTokensReleasable();
     error InsufficientOwnerBalance();
+    error CannotWithdrawVestingToken();
 
     // ── Constants ─────────────────────────────────────────────────────
 
@@ -87,6 +90,15 @@ contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausab
     );
     event TokensReleased(address indexed beneficiary, uint256 amount);
 
+    /// @notice Emitted when the owner pauses all token transfers.
+    event TokensPaused(address indexed account);
+    /// @notice Emitted when the owner unpauses token transfers.
+    event TokensUnpaused(address indexed account);
+    /// @notice Emitted when a vesting schedule is created or updated.
+    event VestingUpdated(address indexed beneficiary, uint256 totalAmount, uint256 cliffDuration, uint256 vestingDuration);
+    /// @notice Emitted when the owner recovers accidentally sent tokens.
+    event EmergencyWithdraw(address indexed token, address indexed recipient, uint256 amount);
+
     // ── Constructor ───────────────────────────────────────────────────
 
     /// @notice Deploy DEVIO and mint the full 1B supply to `initialOwner`.
@@ -116,7 +128,7 @@ contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausab
         uint256 amount,
         uint256 cliffMonths,
         uint256 vestingMonths
-    ) external onlyOwner {
+    ) external onlyOwner nonReentrant {
         if (beneficiary == address(0)) revert ZeroAddress();
         if (amount == 0) revert ZeroAmount();
         if (cliffMonths > vestingMonths) revert CliffExceedsVesting();
@@ -140,6 +152,7 @@ contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausab
         vestingBeneficiaries.push(beneficiary);
 
         emit VestingScheduleCreated(beneficiary, amount, cliff, duration);
+        emit VestingUpdated(beneficiary, amount, cliff, duration);
     }
 
     /**
@@ -147,7 +160,7 @@ contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausab
      * @dev Can be called by the beneficiary or the contract owner.
      * @param beneficiary Address whose vested tokens to release.
      */
-    function releaseVestedTokens(address beneficiary) external {
+    function releaseVestedTokens(address beneficiary) external nonReentrant {
         if (vestingSchedules[beneficiary].totalAmount == 0) revert NoVestingSchedule();
         if (msg.sender != beneficiary && msg.sender != owner()) revert NotAuthorized();
 
@@ -178,13 +191,35 @@ contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausab
     // ── Pause ─────────────────────────────────────────────────────────
 
     /// @notice Pause all token transfers (emergency use only).
+    /// @dev Emits both OpenZeppelin's `Paused` event and the DEVIO-specific `TokensPaused` event.
     function pause() external onlyOwner {
         _pause();
+        emit TokensPaused(msg.sender);
     }
 
     /// @notice Unpause token transfers.
+    /// @dev Emits both OpenZeppelin's `Unpaused` event and the DEVIO-specific `TokensUnpaused` event.
     function unpause() external onlyOwner {
         _unpause();
+        emit TokensUnpaused(msg.sender);
+    }
+
+    // ── Emergency Withdrawal ──────────────────────────────────────────
+
+    /**
+     * @notice Recover ERC-20 tokens accidentally sent to this contract.
+     * @dev DEVIO tokens (this contract's own token) cannot be withdrawn because
+     *      they are locked for vesting beneficiaries.
+     * @param token     Address of the ERC-20 token to recover.
+     * @param amount    Amount of tokens to withdraw (in wei).
+     */
+    function emergencyWithdraw(address token, uint256 amount) external onlyOwner nonReentrant {
+        if (token == address(0)) revert ZeroAddress();
+        if (amount == 0) revert ZeroAmount();
+        if (token == address(this)) revert CannotWithdrawVestingToken();
+        address recipient = owner();
+        IERC20(token).transfer(recipient, amount);
+        emit EmergencyWithdraw(token, recipient, amount);
     }
 
     // ── Internal helpers ──────────────────────────────────────────────
