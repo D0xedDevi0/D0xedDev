@@ -177,4 +177,52 @@ router.get('/collaborations', async (_req, res) => {
   }
 });
 
+// ── GET /api/hub/stats ────────────────────────────────────────────────────────
+// Public — free endpoint. Returns hub statistics.
+
+router.get('/hub/stats', async (_req, res) => {
+  try {
+    let agentCount = 0;
+    let activeCount = 0;
+
+    try {
+      const { default: prisma } = await import('../lib/prisma.js');
+      [agentCount, activeCount] = await Promise.all([
+        prisma.agent.count(),
+        prisma.agent.count({ where: { status: 'active' } }),
+      ]);
+    } catch {
+      // Prisma not available — return zeros
+    }
+
+    let collaborationCounts = { pending: 0, active: 0, completed: 0 };
+    try {
+      const store = await readCollaborations();
+      collaborationCounts = {
+        pending: store.pending.length,
+        active: store.active.length,
+        completed: store.completed.length,
+      };
+    } catch {
+      // collaborations store not readable — skip
+    }
+
+    res
+      .set('X-Agent-Protocol', 'openclaw-v1')
+      .json({
+        status: 'success',
+        data: {
+          agents: { total: agentCount, active: activeCount },
+          collaborations: collaborationCounts,
+          hub: 'D0xed Dev Agent Hub',
+          network: 'base',
+          fetched_at: new Date().toISOString(),
+        },
+      });
+  } catch (err) {
+    console.error('GET /api/hub/stats error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to load hub stats.' });
+  }
+});
+
 export default router;

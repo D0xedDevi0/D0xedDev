@@ -232,6 +232,7 @@ ${authLine}
 🔍 GET /debug/jwt               → JWT auth diagnostics (mainnet only)
 🆓 GET /api/agent-card          → OpenClaw agent card
 🆓 POST /api/collaborate        → OpenClaw collaboration proposal
+🆓 GET /api/hub/stats           → Hub statistics (free)
 💰 GET /api/collaborations      → OpenClaw collaboration board (0.01 USDC)
 ══════════════════════════════════════════════
   `);
