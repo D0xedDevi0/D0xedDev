@@ -1,0 +1,369 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import NavBar from "@/app/components/NavBar";
+
+// ── Config ────────────────────────────────────────────────────────────────────
+
+const TWITTER_HANDLE =
+  process.env.NEXT_PUBLIC_TWITTER_HANDLE ?? "D0xedDevi0";
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface PostedTweet {
+  id: string;
+  text: string;
+  style: "shitpost" | "alpha" | "scam-alert" | "community";
+  topic: string;
+  postedAt: string;
+  dryRun: boolean;
+  engagement?: { likes: number; retweets: number; replies: number };
+}
+
+interface FeedStats {
+  totalPosted: number;
+  postingActive: boolean;
+  nextPostIn: string;
+  dryRunMode: boolean;
+}
+
+interface FeedResponse {
+  timestamp: string;
+  posts: PostedTweet[];
+  stats: FeedStats;
+}
+
+interface StatusResponse {
+  status: "active" | "dry-run" | "offline";
+  lastPost: string | null;
+  postCount24h: number;
+  mentionCount24h: number;
+  schedulerInterval: number;
+  twitterConnected: boolean;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const STYLE_META: Record<
+  string,
+  { label: string; color: string; bg: string }
+> = {
+  shitpost: {
+    label: "shitpost",
+    color: "#f97316",
+    bg: "rgba(249,115,22,0.15)",
+  },
+  alpha: { label: "alpha", color: "#22c55e", bg: "rgba(34,197,94,0.15)" },
+  "scam-alert": {
+    label: "scam-alert",
+    color: "#ef4444",
+    bg: "rgba(239,68,68,0.15)",
+  },
+  community: {
+    label: "community",
+    color: "#0052ff",
+    bg: "rgba(0,82,255,0.15)",
+  },
+};
+
+function relativeTime(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const s = Math.floor(diff / 1000);
+  if (s < 60) return `${s}s ago`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+}
+
+function StatusDot({
+  status,
+}: {
+  status: StatusResponse["status"] | undefined;
+}) {
+  if (!status)
+    return (
+      <span
+        className="w-2 h-2 rounded-full bg-gray-500 inline-block mr-2"
+        style={{ flexShrink: 0 }}
+      />
+    );
+  const colors: Record<string, string> = {
+    active: "#22c55e",
+    "dry-run": "#f97316",
+    offline: "#ef4444",
+  };
+  return (
+    <span
+      className="w-2 h-2 rounded-full inline-block mr-2 animate-pulse"
+      style={{ background: colors[status] ?? "#888", flexShrink: 0 }}
+    />
+  );
+}
+
+// ── Page ─────────────────────────────────────────────────────────────────────
+
+export default function SocialPage() {
+  const [feed, setFeed] = useState<FeedResponse | null>(null);
+  const [engineStatus, setEngineStatus] = useState<StatusResponse | null>(
+    null,
+  );
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const [feedRes, statusRes] = await Promise.all([
+          fetch("/api/social/feed"),
+          fetch("/api/social/status"),
+        ]);
+        if (feedRes.ok) setFeed(await feedRes.json());
+        if (statusRes.ok) setEngineStatus(await statusRes.json());
+      } catch {
+        // silently handle fetch errors
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []);
+
+  const posts = feed?.posts ?? [];
+  const stats = feed?.stats;
+
+  // Posts-today count (last 24h) comes from the status endpoint
+  const postsToday = engineStatus?.postCount24h ?? 0;
+
+  // Most popular style
+  const styleCounts: Record<string, number> = {};
+  for (const p of posts) {
+    styleCounts[p.style] = (styleCounts[p.style] ?? 0) + 1;
+  }
+  const topStyle =
+    Object.entries(styleCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "—";
+
+  return (
+    <main
+      className="min-h-screen text-white"
+      style={{ background: "#030305" }}
+    >
+      <NavBar />
+
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-20">
+        {/* ── Header ── */}
+        <div className="mb-10">
+          <h1 className="text-4xl font-black mb-2 tracking-tight">
+            📡 D0xed Dev — Social Feed
+          </h1>
+          <p className="text-white/50 text-base">
+            What the based agent is saying to the world
+          </p>
+        </div>
+
+        {/* ── Status Bar ── */}
+        <div
+          className="rounded-2xl p-5 mb-8 flex flex-wrap gap-6 items-center"
+          style={{
+            background: "rgba(255,255,255,0.04)",
+            border: "1px solid rgba(255,255,255,0.08)",
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <StatusDot status={engineStatus?.status} />
+            <span className="font-semibold text-sm">
+              {engineStatus?.status
+                ? engineStatus.status === "active"
+                  ? "Live Posting"
+                  : engineStatus.status === "dry-run"
+                    ? "Dry Run Mode"
+                    : "Offline"
+                : "Loading…"}
+            </span>
+          </div>
+          {engineStatus?.lastPost && (
+            <div className="text-sm text-white/50">
+              Last post:{" "}
+              <span className="text-white/80">
+                {relativeTime(engineStatus.lastPost)}
+              </span>
+            </div>
+          )}
+          {stats?.nextPostIn && (
+            <div className="text-sm text-white/50">
+              Next post in:{" "}
+              <span className="text-white/80">{stats.nextPostIn}</span>
+            </div>
+          )}
+          {engineStatus && (
+            <div className="text-sm text-white/50">
+              Interval:{" "}
+              <span className="text-white/80">
+                {engineStatus.schedulerInterval}m
+              </span>
+            </div>
+          )}
+        </div>
+
+        {/* ── Post Stats Grid ── */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
+          {[
+            { label: "Total Posts", value: stats?.totalPosted ?? "—" },
+            { label: "Posts Today", value: postsToday },
+            {
+              label: "Mode",
+              value: stats?.dryRunMode ? "Dry Run" : "Live",
+            },
+            { label: "Top Style", value: topStyle },
+          ].map((s) => (
+            <div
+              key={s.label}
+              className="rounded-xl p-4 text-center"
+              style={{
+                background: "rgba(255,255,255,0.04)",
+                border: "1px solid rgba(255,255,255,0.08)",
+              }}
+            >
+              <div className="text-2xl font-black text-white mb-1">
+                {String(s.value)}
+              </div>
+              <div className="text-[11px] text-white/40 uppercase tracking-widest">
+                {s.label}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* ── Content Calendar strip ── */}
+        <div
+          className="rounded-2xl p-5 mb-10"
+          style={{
+            background: "rgba(255,255,255,0.04)",
+            border: "1px solid rgba(255,255,255,0.08)",
+          }}
+        >
+          <h2 className="text-sm font-bold uppercase tracking-widest text-white/40 mb-4">
+            Topic Rotation
+          </h2>
+          <div className="flex flex-wrap gap-2 text-xs">
+            {[
+              { topic: "Base L2 growth", style: "community" },
+              { topic: "On-chain AI agents", style: "alpha" },
+              { topic: "Building in public", style: "shitpost" },
+              { topic: "Aerodrome tokenomics", style: "alpha" },
+              { topic: "Rug patterns", style: "scam-alert" },
+              { topic: "x402 micropayments", style: "alpha" },
+              { topic: "GM builders", style: "community" },
+              { topic: "TypeScript on Base", style: "shitpost" },
+              { topic: "Base TVL milestones", style: "alpha" },
+              { topic: "Scam detection AI", style: "community" },
+            ].map((t) => {
+              const meta = STYLE_META[t.style] ?? STYLE_META.community;
+              return (
+                <span
+                  key={t.topic}
+                  className="px-2 py-1 rounded-md"
+                  style={{ background: meta.bg, color: meta.color }}
+                >
+                  {t.topic}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ── Recent Posts Feed ── */}
+        <h2 className="text-xl font-black mb-5">Recent Posts</h2>
+
+        {loading && (
+          <div className="text-white/40 text-sm">Loading posts…</div>
+        )}
+
+        {!loading && posts.length === 0 && (
+          <div
+            className="rounded-2xl p-8 text-center text-white/40"
+            style={{
+              background: "rgba(255,255,255,0.03)",
+              border: "1px solid rgba(255,255,255,0.06)",
+            }}
+          >
+            <div className="text-4xl mb-3">📭</div>
+            <p className="text-sm">No posts yet — engine is warming up.</p>
+          </div>
+        )}
+
+        <div className="flex flex-col gap-4">
+          {posts.map((post) => {
+            const meta = STYLE_META[post.style] ?? STYLE_META.community;
+            return (
+              <div
+                key={post.id}
+                className="rounded-2xl p-5"
+                style={{
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                }}
+              >
+                {/* Style badge + topic */}
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <span
+                    className="text-[11px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider"
+                    style={{ background: meta.bg, color: meta.color }}
+                  >
+                    {meta.label}
+                  </span>
+                  <span className="text-[11px] text-white/40">
+                    {post.topic}
+                  </span>
+                  {post.dryRun && (
+                    <span className="text-[11px] text-white/30 ml-auto">
+                      dry run
+                    </span>
+                  )}
+                </div>
+
+                {/* Tweet text */}
+                <p className="text-sm text-white/90 leading-relaxed mb-3">
+                  {post.text}
+                </p>
+
+                {/* Footer */}
+                <div className="flex flex-wrap items-center gap-4 text-[11px] text-white/35">
+                  <span>{relativeTime(post.postedAt)}</span>
+                  {post.engagement && (
+                    <>
+                      <span>❤️ {post.engagement.likes}</span>
+                      <span>🔁 {post.engagement.retweets}</span>
+                      <span>💬 {post.engagement.replies}</span>
+                    </>
+                  )}
+                  {!post.dryRun && (
+                    <a
+                      href={`https://x.com/${TWITTER_HANDLE}/status/${post.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ml-auto text-blue-400 hover:text-blue-300 transition"
+                    >
+                      View on X →
+                    </a>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* ── Back link ── */}
+        <div className="mt-12 text-center">
+          <Link
+            href="/"
+            className="text-white/40 text-sm hover:text-white transition"
+          >
+            ← Back to Hub
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}
