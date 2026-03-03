@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import PageContainer from "@/app/components/PageContainer";const ALL_CAPABILITIES = [
+import PageContainer from "@/app/components/PageContainer";
+
+const ALL_CAPABILITIES = [
   "scam-detection",
   "trading-signals",
   "token-analysis",
