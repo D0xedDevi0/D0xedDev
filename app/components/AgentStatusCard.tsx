@@ -50,6 +50,7 @@ function formatTimestamp(iso: string | null): string {
   if (!iso) return "never";
   try {
     const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
     const diffMs = Date.now() - d.getTime();
     const diffMins = Math.floor(diffMs / 60_000);
     if (diffMins < 1) return "just now";

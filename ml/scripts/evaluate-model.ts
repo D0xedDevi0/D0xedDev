@@ -113,9 +113,9 @@ function main(): void {
   const splitIdx = Math.floor(shuffled.length * 0.8);
   const testSamples = shuffled.slice(splitIdx);
 
-  const featureCols = (model.featureColumns as (keyof TrainingSample)[]).length
+  const featureCols = (model.featureColumns?.length > 0
     ? (model.featureColumns as (keyof TrainingSample)[])
-    : (FEATURE_COLUMNS as (keyof TrainingSample)[]);
+    : (FEATURE_COLUMNS as (keyof TrainingSample)[]));
 
   const X_test: number[][] = testSamples.map((s) =>
     featureCols.map((col) => s[col] as number),
