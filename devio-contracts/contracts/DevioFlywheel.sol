@@ -215,10 +215,12 @@ contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
 
     /**
      * @notice Emergency withdrawal of any ERC-20 stuck in this contract.
+     * @dev    Only callable while the flywheel is paused to prevent draining
+     *         actively-needed funds during live operation.
      * @param token  Token to withdraw.
      * @param amount Amount to withdraw (0 = full balance).
      */
-    function withdrawEmergency(address token, uint256 amount) external onlyOwner {
+    function withdrawEmergency(address token, uint256 amount) external onlyOwner whenPaused {
         uint256 bal = IERC20(token).balanceOf(address(this));
         uint256 out = amount == 0 ? bal : amount;
         if (out == 0) revert ZeroAmount();
