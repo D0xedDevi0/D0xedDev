@@ -43,6 +43,11 @@ export function initFlywheel() {
     return;
   }
 
+  if (!ethers.isAddress(flywheelAddress)) {
+    console.warn(`⚠️  Flywheel: DEVIO_FLYWHEEL_ADDRESS is not a valid Ethereum address: ${flywheelAddress}`);
+    return;
+  }
+
   const privateKey = process.env.TRADING_WALLET_PRIVATE_KEY;
   if (!privateKey) {
     console.warn('⚠️  Flywheel: TRADING_WALLET_PRIVATE_KEY not set — flywheel disabled.');
@@ -90,13 +95,19 @@ export async function triggerBurn(usdcAmountRaw) {
   try {
     const amount = BigInt(usdcAmountRaw);
 
+    // Read the burn percentage from the contract and approve only the computed burn slice.
+    // The flywheel only pulls burnPercentageBps/10000 of the USDC amount, so approving
+    // the full amount would grant 10x unnecessary allowance at the default 10% setting.
+    const burnBps = BigInt(await flywheel.burnPercentageBps());
+    const burnAmount = (amount * burnBps) / 10000n;
+
     // Ensure the server wallet has approved enough USDC for the flywheel to pull.
     const flywheelAddress = await flywheel.getAddress();
     const currentAllowance = await usdcContract.allowance(wallet.address, flywheelAddress);
 
-    if (currentAllowance < amount) {
-      // Approve exact amount to minimise exposure if the flywheel contract is compromised.
-      const approveTx = await usdcContract.approve(flywheelAddress, amount);
+    if (currentAllowance < burnAmount) {
+      // Approve exact burn amount to minimise exposure if the flywheel contract is compromised.
+      const approveTx = await usdcContract.approve(flywheelAddress, burnAmount);
       await approveTx.wait();
     }
 
