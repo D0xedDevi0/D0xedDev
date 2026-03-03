@@ -22,14 +22,18 @@ import scamRoutes from './routes/scam.js';
 import paymentRoutes from './routes/payments.js';
 import adminRoutes from './routes/admin.js';
 import healthRoutes from './routes/health.js';
-import flywheelRoutes from './routes/flywheel.js';
-import { initFlywheel, triggerBurn } from './lib/flywheel.js';
+import openclawRoutes from './routes/openclaw.js';
+import { triggerBurn } from './lib/flywheel-client.js';
+import { ENDPOINT_PRICING } from './lib/utils.js';
+
+// Precompile endpoint patterns once at startup for the flywheel hook middleware.
+const PRICED_ENDPOINT_PATTERNS = Object.entries(ENDPOINT_PRICING).map(([path, config]) => ({
+  regex: new RegExp(`^${path.replace('/:id', '/[^/]+')}$`),
+  config,
+}));
 
 const app = express();
 const PORT = process.env.X402_SERVER_PORT || 4020;
-
-// Initialise deflationary flywheel (no-ops if not configured)
-initFlywheel();
 
 // --- Sentry Error Tracking ---
 Sentry.init({
@@ -71,48 +75,39 @@ app.use((req, _res, next) => {
 // (x402 uses exact path matching, but we register these first to make the intent explicit)
 app.use('/api', revenueRoutes);
 app.use('/api', paymentRoutes);
-app.use('/api', flywheelRoutes);
+// OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
+// Note: GET /api/collaborations is NOT included here; it is registered after the gate.
 
 // --- x402 Payment Middleware ---
 // Only gates the explicitly listed paths; all unlisted paths pass through.
 app.use(x402PaymentMiddleware);
 
-// --- Post-payment flywheel hook ---
-// Fire-and-forget: trigger a DEVIO burn for every successful x402-gated request.
-// Uses res.on('finish') to avoid intercepting or delaying the response.
-// Payment amounts (in USDC) mirror the amounts in middleware/x402-payment.js.
-const X402_PAYMENT_AMOUNTS_USD = {
-  'GET /api/hub-data': 0.01,
-  'GET /api/agent-intel': 0.05,
-  'GET /api/trading/positions': 0.02,
-  'GET /api/trading/signals': 0.01,
-  'GET /api/agents/': 0.01,   // covers /api/agents/:id
-  'GET /api/tasks/': 0.01,    // covers /api/tasks/:id
-  'GET /api/tasks': 0.02,
-  'POST /api/scam-score': 0.01,
-};
-
+// --- Deflationary Flywheel Hook ---
+// For x402-protocol payments, fire-and-forget burn after successful payment verification.
+// x402/express sets the X-Payment-Response header when a payment is accepted.
 app.use((req, res, next) => {
-  res.on('finish', () => {
-    if (res.statusCode < 200 || res.statusCode >= 300) return;
-    // Look up payment amount for this route
-    const routeKey = `${req.method} ${req.path}`;
-    let paymentUsd = null;
-    for (const [pattern, amount] of Object.entries(X402_PAYMENT_AMOUNTS_USD)) {
-      if (routeKey === pattern || req.path.startsWith(pattern.split(' ')[1])) {
-        paymentUsd = amount;
-        break;
+  const endpoint = req.path;
+  const match = PRICED_ENDPOINT_PATTERNS.find(({ regex }) => regex.test(endpoint));
+
+  if (match) {
+    const payerAddress = req.headers['x-payment-sender'] || req.query?.wallet || null;
+
+    res.on('finish', () => {
+      // Only trigger on successful responses for payment-gated endpoints
+      if (res.statusCode >= 200 && res.statusCode < 300 && payerAddress) {
+        triggerBurn(payerAddress, match.config.usdc).then((result) => {
+          if (result.dryRun) {
+            console.log(`[flywheel] DRY RUN x402 burn: ${payerAddress} ${match.config.usdc} USDC (${endpoint})`);
+          } else if (result.success) {
+            console.log(`[flywheel] ✅ x402 burn tx: ${result.txHash} (${endpoint})`);
+          } else {
+            console.warn(`[flywheel] ⚠️ x402 burn skipped: ${result.error}`);
+          }
+        }).catch(() => {}); // never propagate errors
       }
-    }
-    if (paymentUsd === null) return;
-    // Convert to USDC raw units (6 decimals) and trigger burn fire-and-forget
-    const usdcRaw = BigInt(Math.round(paymentUsd * 1_000_000));
-    triggerBurn(usdcRaw).then((burnResult) => {
-      if (burnResult.success) {
-        console.log(`🔥 Flywheel burn: ${burnResult.devioBurned} DEVIO burned (tx: ${burnResult.txHash})`);
-      }
-    }).catch((err) => console.error('Flywheel burn failed:', err.message));
-  });
+    });
+  }
+
   next();
 });
 
@@ -125,6 +120,10 @@ app.use('/api', agentRoutes);
 app.use('/api', intelRoutes);
 app.use('/api', scamRoutes);
 app.use('/api', adminRoutes);
+// OpenClaw routes — all three endpoints registered here.
+// GET /api/agent-card and POST /api/collaborate are free (not in x402 config);
+// GET /api/collaborations is x402-gated (configured in middleware/x402-payment.js).
+app.use('/api', openclawRoutes);
 
 // --- Health / info routes (GET / and GET /health) ---
 app.use(healthRoutes);
@@ -228,10 +227,13 @@ ${authLine}
 🔐 GET /api/admin/tasks          → Admin task list (wallet-signed)
 🔐 GET /api/admin/agents/health  → Admin agent health (wallet-signed)
 🔐 GET /api/admin/audit-log      → Admin audit log (wallet-signed)
-🆓 GET /api/flywheel/stats      → Deflationary burn stats
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
 🔍 GET /debug/jwt               → JWT auth diagnostics (mainnet only)
+🆓 GET /api/agent-card          → OpenClaw agent card
+🆓 POST /api/collaborate        → OpenClaw collaboration proposal
+🆓 GET /api/hub/stats           → Hub statistics (free)
+💰 GET /api/collaborations      → OpenClaw collaboration board (0.01 USDC)
 ══════════════════════════════════════════════
   `);
 });

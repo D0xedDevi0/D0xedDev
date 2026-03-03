@@ -12,28 +12,36 @@ pragma solidity ^0.8.20;
 
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/utils/Pausable.sol";
-import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
-import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 
 /**
  * @title DevioFlywheel
  * @author D0xedDev (d0xeddev.xyz)
- * @notice Deflationary flywheel: converts a percentage of every x402 USDC payment
- *         into $DEVIO via Aerodrome, then burns the $DEVIO to create deflationary
- *         pressure that rewards holders and incentivises platform usage.
+ * @notice Deflationary flywheel: receives USDC from x402 payments, swaps a configurable
+ *         percentage to $DEVIO via Aerodrome, and burns the received $DEVIO.
  *
  * Flow:
- *   1. x402 server wallet calls `executeBurn(usdcAmount)` after a successful payment.
- *   2. Contract pulls `burnPercentageBps / 10000` of the USDC from the caller.
- *   3. Swaps that USDC → $DEVIO via Aerodrome Router.
- *   4. Burns the received $DEVIO via ERC20Burnable.burn().
- *   5. Emits `FlywheelBurn` and updates cumulative stats.
+ *   1. x402 server calls `processBurn(payer, usdcAmount)` after each paid API request.
+ *   2. Contract pulls `burnPercentageBps / 10000` of `usdcAmount` from the caller.
+ *   3. Swaps that USDC for $DEVIO via Aerodrome volatile pool.
+ *   4. Sends the received $DEVIO to `address(0xdead)` (permanent burn).
+ *   5. Emits `FlywheelBurn` and updates on-chain stats.
  */
 contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
     using SafeERC20 for IERC20;
-    // ── Aerodrome Route struct (matches Aerodrome/Velodrome V2 Router) ─────────
+    // ── Custom Errors ─────────────────────────────────────────────────
+    error ZeroAddress();
+    error ZeroAmount();
+    error BpsOutOfRange();
+    error SwapFailed();
+
+    // ── Constants ─────────────────────────────────────────────────────
+    address public constant BURN_ADDRESS = address(0xdead);
+    uint256 public constant MAX_BPS = 10_000;
+
+    // ── Aerodrome Router interface ─────────────────────────────────────
     struct Route {
         address from;
         address to;
@@ -41,180 +49,192 @@ contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
         address factory;
     }
 
-    // ── Immutable addresses ────────────────────────────────────────────────────
-    IERC20 public immutable usdcToken;
-    ERC20Burnable public immutable devioToken;
-    address public immutable aerodromeRouter;
+    interface IAerodromeRouter {
+        function swapExactTokensForTokens(
+            uint256 amountIn,
+            uint256 amountOutMin,
+            Route[] calldata routes,
+            address to,
+            uint256 deadline
+        ) external returns (uint256[] memory amounts);
+    }
+
+    // ── State ──────────────────────────────────────────────────────────
+    IERC20 public immutable devio;
+    IERC20 public immutable usdc;
+    IAerodromeRouter public immutable aerodromeRouter;
     address public immutable aerodromeFactory;
 
-    // ── Configurable state ─────────────────────────────────────────────────────
-    /// @notice Percentage of each USDC payment to swap-and-burn (in basis points).
-    ///         Default 1000 = 10%. Max 10000 = 100%.
+    /// @notice Percentage of each USDC payment to swap-and-burn, in basis points (default 1000 = 10%).
     uint256 public burnPercentageBps;
 
-    /// @notice The x402 server wallet authorised to call `executeBurn`.
-    address public authorizedCaller;
-
-    // ── Cumulative stats ───────────────────────────────────────────────────────
+    /// @notice Cumulative USDC processed through the flywheel (6 decimals).
     uint256 public totalUsdcProcessed;
+
+    /// @notice Cumulative $DEVIO tokens permanently burned (18 decimals).
     uint256 public totalDevioBurned;
+
+    /// @notice Number of individual burn operations executed.
     uint256 public burnCount;
 
-    // ── Events ─────────────────────────────────────────────────────────────────
+    /// @notice Unix timestamp of the most recent burn.
+    uint256 public lastBurnTimestamp;
+
+    // ── Events ────────────────────────────────────────────────────────
+
     event FlywheelBurn(
         address indexed payer,
         uint256 usdcAmount,
         uint256 devioBurned,
-        uint256 totalBurned,
-        uint256 timestamp
+        uint256 totalBurned
     );
+
     event BurnPercentageUpdated(uint256 oldBps, uint256 newBps);
-    event AuthorizedCallerUpdated(address oldCaller, address newCaller);
 
-    // ── Custom errors ──────────────────────────────────────────────────────────
-    error ZeroAddress();
-    error ZeroAmount();
-    error NotAuthorized();
-    error BpsOutOfRange();
-    error SwapFailed();
-
-    // ── Constructor ────────────────────────────────────────────────────────────
+    // ── Constructor ───────────────────────────────────────────────────
 
     /**
-     * @param _devioToken        Address of the DEVIO ERC20Burnable token.
-     * @param _usdcToken         Address of USDC on Base.
-     * @param _aerodromeRouter   Aerodrome Router address (0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43).
-     * @param _aerodromeFactory  Aerodrome Factory address for route construction.
+     * @param _devio           Address of the $DEVIO ERC-20 token.
+     * @param _usdc            Address of USDC on Base (0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913).
+     * @param _aerodromeRouter Aerodrome Router address on Base (0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43).
+     * @param _aerodromeFactory Aerodrome Factory address on Base (0x420DD381b31aEf6683db6B902084cB0FFECe40Da).
      * @param _burnPercentageBps Initial burn percentage in basis points (e.g. 1000 = 10%).
-     * @param _authorizedCaller  x402 server wallet allowed to call executeBurn.
      */
     constructor(
-        address _devioToken,
-        address _usdcToken,
+        address _devio,
+        address _usdc,
         address _aerodromeRouter,
         address _aerodromeFactory,
-        uint256 _burnPercentageBps,
-        address _authorizedCaller
+        uint256 _burnPercentageBps
     ) Ownable(msg.sender) {
-        if (_devioToken == address(0)) revert ZeroAddress();
-        if (_usdcToken == address(0)) revert ZeroAddress();
+        if (_devio == address(0)) revert ZeroAddress();
+        if (_usdc == address(0)) revert ZeroAddress();
         if (_aerodromeRouter == address(0)) revert ZeroAddress();
         if (_aerodromeFactory == address(0)) revert ZeroAddress();
-        if (_authorizedCaller == address(0)) revert ZeroAddress();
-        if (_burnPercentageBps == 0 || _burnPercentageBps > 10_000) revert BpsOutOfRange();
+        if (_burnPercentageBps == 0 || _burnPercentageBps > MAX_BPS) revert BpsOutOfRange();
 
-        devioToken = ERC20Burnable(_devioToken);
-        usdcToken = IERC20(_usdcToken);
-        aerodromeRouter = _aerodromeRouter;
+        devio = IERC20(_devio);
+        usdc = IERC20(_usdc);
+        aerodromeRouter = IAerodromeRouter(_aerodromeRouter);
         aerodromeFactory = _aerodromeFactory;
         burnPercentageBps = _burnPercentageBps;
-        authorizedCaller = _authorizedCaller;
     }
 
-    // ── Core flywheel function ─────────────────────────────────────────────────
+    // ── Core logic ────────────────────────────────────────────────────
 
     /**
-     * @notice Called by the authorised x402 server wallet after a successful payment.
-     *         Pulls `burnPercentageBps / 10000` of `usdcAmount` from the caller,
-     *         swaps it to $DEVIO via Aerodrome, and burns the $DEVIO.
-     * @param usdcAmount The total USDC payment amount (6 decimals).
+     * @notice Called by the x402 server after each successful payment.
+     *         Pulls the burn-share of USDC from the caller, swaps to $DEVIO, and burns it.
+     * @dev The caller must have approved this contract to spend `usdcAmount` USDC.
+     *      Uses a volatile (non-stable) Aerodrome pool for the swap.
+     * @param payer       End-user address that made the x402 payment (for event attribution).
+     * @param usdcAmount  Full USDC payment amount in 6-decimal units.
      */
-    function executeBurn(uint256 usdcAmount) external nonReentrant whenNotPaused {
-        if (msg.sender != authorizedCaller) revert NotAuthorized();
+    function processBurn(address payer, uint256 usdcAmount)
+        external
+        nonReentrant
+        whenNotPaused
+    {
         if (usdcAmount == 0) revert ZeroAmount();
 
-        // Calculate the burn slice
-        uint256 burnAmount = (usdcAmount * burnPercentageBps) / 10_000;
-        if (burnAmount == 0) return; // Nothing to burn for dust payments
+        uint256 burnUsdc = (usdcAmount * burnPercentageBps) / MAX_BPS;
+        if (burnUsdc == 0) revert ZeroAmount();
 
-        // Pull USDC from caller (caller must have approved this contract)
-        usdcToken.safeTransferFrom(msg.sender, address(this), burnAmount);
+        // Pull USDC from caller
+        usdc.safeTransferFrom(msg.sender, address(this), burnUsdc);
 
-        // Approve Aerodrome router to spend USDC
-        usdcToken.forceApprove(aerodromeRouter, burnAmount);
+        // Approve router to spend the USDC
+        usdc.safeIncreaseAllowance(address(aerodromeRouter), burnUsdc);
 
-        // Build volatile USDC → DEVIO route
+        // Build Aerodrome volatile-pool route: USDC → DEVIO
         Route[] memory routes = new Route[](1);
         routes[0] = Route({
-            from: address(usdcToken),
-            to: address(devioToken),
+            from: address(usdc),
+            to: address(devio),
             stable: false,
             factory: aerodromeFactory
         });
 
-        // Swap USDC → DEVIO with 5% slippage tolerance (amountOutMin = 0 for now;
-        // the owner should monitor and tighten if MEV becomes a concern)
-        uint256 devioBalanceBefore = devioToken.balanceOf(address(this));
-
-        (bool success, ) = aerodromeRouter.call(
-            abi.encodeWithSignature(
-                "swapExactTokensForTokens(uint256,uint256,(address,address,bool,address)[],address,uint256)",
-                burnAmount,
-                0,          // amountOutMin — owner can upgrade if needed
-                routes,
-                address(this),
-                block.timestamp + 300
-            )
+        // Swap — accept any amount out (MEV risk is acceptable for small burn amounts)
+        uint256[] memory amounts = aerodromeRouter.swapExactTokensForTokens(
+            burnUsdc,
+            0,
+            routes,
+            address(this),
+            block.timestamp + 300
         );
-        if (!success) revert SwapFailed();
 
-        uint256 devioReceived = devioToken.balanceOf(address(this)) - devioBalanceBefore;
-        if (devioReceived == 0) revert SwapFailed();
+        uint256 devioBurned = amounts[amounts.length - 1];
+        if (devioBurned == 0) revert SwapFailed();
 
-        // Burn all received DEVIO
-        devioToken.burn(devioReceived);
+        // Burn: send to 0xdead
+        devio.safeTransfer(BURN_ADDRESS, devioBurned);
 
-        // Update cumulative stats
-        totalUsdcProcessed += usdcAmount;
-        totalDevioBurned += devioReceived;
+        // Update stats
+        totalUsdcProcessed += burnUsdc;
+        totalDevioBurned += devioBurned;
         burnCount += 1;
+        lastBurnTimestamp = block.timestamp;
 
-        emit FlywheelBurn(msg.sender, usdcAmount, devioReceived, totalDevioBurned, block.timestamp);
+        emit FlywheelBurn(payer, burnUsdc, devioBurned, totalDevioBurned);
     }
 
-    // ── Owner configuration ────────────────────────────────────────────────────
+    // ── Admin controls ────────────────────────────────────────────────
 
     /**
-     * @notice Update the burn percentage in basis points (1–10000).
-     * @param newBps New value, e.g. 500 = 5%, 1000 = 10%, 2000 = 20%.
+     * @notice Update the burn percentage.
+     * @param bps New percentage in basis points (1–10000).
      */
-    function setBurnPercentageBps(uint256 newBps) external onlyOwner {
-        if (newBps == 0 || newBps > 10_000) revert BpsOutOfRange();
-        emit BurnPercentageUpdated(burnPercentageBps, newBps);
-        burnPercentageBps = newBps;
+    function setBurnPercentage(uint256 bps) external onlyOwner {
+        if (bps == 0 || bps > MAX_BPS) revert BpsOutOfRange();
+        emit BurnPercentageUpdated(burnPercentageBps, bps);
+        burnPercentageBps = bps;
     }
 
-    /**
-     * @notice Update the authorised caller (x402 server wallet).
-     * @param newCaller New wallet address.
-     */
-    function setAuthorizedCaller(address newCaller) external onlyOwner {
-        if (newCaller == address(0)) revert ZeroAddress();
-        emit AuthorizedCallerUpdated(authorizedCaller, newCaller);
-        authorizedCaller = newCaller;
-    }
-
-    /// @notice Pause the flywheel (emergency stop).
+    /// @notice Pause the flywheel (emergency only).
     function pause() external onlyOwner {
         _pause();
     }
 
-    /// @notice Resume the flywheel.
+    /// @notice Unpause the flywheel.
     function unpause() external onlyOwner {
         _unpause();
     }
 
-    // ── Recovery ───────────────────────────────────────────────────────────────
+    /**
+     * @notice Emergency withdrawal of any ERC-20 stuck in this contract.
+     * @param token  Token to withdraw.
+     * @param amount Amount to withdraw (0 = full balance).
+     */
+    function withdrawEmergency(address token, uint256 amount) external onlyOwner {
+        uint256 bal = IERC20(token).balanceOf(address(this));
+        uint256 out = amount == 0 ? bal : amount;
+        if (out == 0) revert ZeroAmount();
+        IERC20(token).safeTransfer(owner(), out);
+    }
+
+    // ── View helpers ──────────────────────────────────────────────────
 
     /**
-     * @notice Recover accidentally sent tokens (e.g. excess USDC or other ERC20s).
-     *         Cannot be used to drain actively-needed funds while the flywheel is live.
-     * @param token  Token contract address.
-     * @param amount Amount to withdraw (in token's native decimals).
+     * @notice Returns all on-chain burn statistics in a single call.
      */
-    function rescueTokens(address token, uint256 amount) external onlyOwner {
-        if (token == address(0)) revert ZeroAddress();
-        if (amount == 0) revert ZeroAmount();
-        IERC20(token).safeTransfer(msg.sender, amount);
+    function getStats()
+        external
+        view
+        returns (
+            uint256 _totalUsdcProcessed,
+            uint256 _totalDevioBurned,
+            uint256 _burnCount,
+            uint256 _burnPercentageBps,
+            uint256 _lastBurnTimestamp
+        )
+    {
+        return (
+            totalUsdcProcessed,
+            totalDevioBurned,
+            burnCount,
+            burnPercentageBps,
+            lastBurnTimestamp
+        );
     }
 }
