@@ -106,12 +106,6 @@ router.post('/agents', async (req, res) => {
 
     const { name, wallet, description, capabilities, endpoint_url, pricing_usdc, status, version, signature, timestamp } = req.body;
 
-    // Additional wallet checksum validation
-    if (!validateEthAddress(wallet)) {
-      logSecurityEvent('invalid_input', { ip: req.ip, field: 'wallet', value: wallet });
-      return res.status(400).json({ status: 'error', message: '"wallet" must be a valid checksummed Ethereum address.' });
-    }
-
     // Freshness check: reject timestamps outside a ±5-minute window to block replay attacks
     const nowSec = Math.floor(Date.now() / 1000);
     if (Math.abs(nowSec - timestamp) > 300) {

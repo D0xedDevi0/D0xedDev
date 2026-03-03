@@ -12,6 +12,7 @@ pragma solidity ^0.8.24;
 
 import "@openzeppelin/contracts/token/ERC20/ERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol";
 import "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol";
@@ -48,6 +49,7 @@ import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
  * - Ownable:       Owner can transfer to DAO governance contract (Phase 10)
  */
 contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausable, ReentrancyGuard {
+    using SafeERC20 for IERC20;
     // ── Custom Errors ─────────────────────────────────────────────────
     error ZeroAddress();
     error ZeroAmount();
@@ -218,7 +220,7 @@ contract DEVIO is ERC20, ERC20Burnable, ERC20Permit, ERC20Votes, Ownable, Pausab
         if (amount == 0) revert ZeroAmount();
         if (token == address(this)) revert CannotWithdrawVestingToken();
         address recipient = owner();
-        IERC20(token).transfer(recipient, amount);
+        IERC20(token).safeTransfer(recipient, amount);
         emit EmergencyWithdraw(token, recipient, amount);
     }
 

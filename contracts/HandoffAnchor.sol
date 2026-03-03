@@ -68,6 +68,7 @@ contract HandoffAnchor is Ownable, Pausable, ReentrancyGuard {
 
     // ── Custom Errors ─────────────────────────────────────────────────
 
+    error InvalidTaskHash();
     error TaskAlreadyExists();
     error TaskNotFound();
     error InvalidAssignee();
@@ -96,7 +97,7 @@ contract HandoffAnchor is Ownable, Pausable, ReentrancyGuard {
         uint256 bountyUsdc,
         string calldata metadataUri
     ) external whenNotPaused nonReentrant {
-        if (taskHash == bytes32(0)) revert TaskNotFound();
+        if (taskHash == bytes32(0)) revert InvalidTaskHash();
         if (assignee == address(0)) revert InvalidAssignee();
         if (tasks[taskHash].createdAt != 0) revert TaskAlreadyExists();
 

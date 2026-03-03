@@ -7,6 +7,18 @@
 
 import { ethers } from 'ethers';
 
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Minimal interface for the Prisma client subset used by this module.
+ * Avoids taking a hard dependency on @prisma/client while preserving type safety.
+ */
+export interface AgentPrismaClient {
+  agent: {
+    findUnique(args: { where: { id: string } }): Promise<{ wallet: string } | null>;
+  };
+}
+
 // ── Public API ────────────────────────────────────────────────────────────────
 
 /**
@@ -52,7 +64,11 @@ export async function createSignedMessage(
  * Look up the registered wallet for `agentId` in the database and verify
  * that `signature` was produced by the owner of that wallet.
  *
- * The canonical message format is: `devio:agent:verify:<agentId>:<timestampSec>`
+ * The signature should be over a canonical message agreed upon by both
+ * the client and server (e.g. `devio:agent:verify:<agentId>:<timestampSec>`).
+ * This function recovers the signer from `agentId` as the signed message;
+ * callers are responsible for constructing and passing the same message that
+ * was signed on the client side.
  *
  * @param agentId       UUID of the agent record.
  * @param signature     Hex-encoded ECDSA signature supplied by the caller.
@@ -62,8 +78,7 @@ export async function createSignedMessage(
 export async function verifyAgentIdentity(
   agentId: string,
   signature: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  prismaClient: any,
+  prismaClient: AgentPrismaClient,
 ): Promise<boolean> {
   try {
     const agent = await prismaClient.agent.findUnique({ where: { id: agentId } });
