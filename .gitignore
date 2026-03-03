@@ -32,6 +32,8 @@ logs/
 # ML - model artifacts and intermediate data (large binaries)
 ml/models/*.joblib
 ml/models/*.pkl
+ml/models/evaluation.json
+ml/models/retrain_log.json
 ml/data/
 # Generated training data from trading engine (auto-generated, not committed)
 ml/datasets/generated_training_data.csv

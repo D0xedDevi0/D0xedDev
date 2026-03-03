@@ -177,7 +177,7 @@ def _create_flask_app(model_path: pathlib.Path):
                 "confidence": round(confidence, 4),
                 "model_version": _MODEL_VERSION,
             })
-        except Exception as exc:  # noqa: BLE001
+        except (ValueError, KeyError, AttributeError, TypeError, OSError) as exc:
             app.logger.error("Prediction failed: %s", exc)
             return jsonify({"error": str(exc)}), 500
 

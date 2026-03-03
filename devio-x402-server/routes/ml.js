@@ -2,6 +2,7 @@ import { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { checkRateLimit } from '../middleware/rate-limit.js';
 
 const router = Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -13,10 +14,14 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
  * Returns ML model metadata: version, training data size, feature importances,
  * accuracy metrics, last retrain timestamp, and lifetime prediction count.
  */
-router.get('/ml/model-stats', async (_req, res) => {
+router.get('/ml/model-stats', async (req, res) => {
+  if (!checkRateLimit(req.ip)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+
   try {
     const evalPath = path.join(REPO_ROOT, 'ml', 'models', 'evaluation.json');
-    const retainLogPath = path.join(REPO_ROOT, 'ml', 'models', 'retrain_log.json');
+    const retrainLogPath = path.join(REPO_ROOT, 'ml', 'models', 'retrain_log.json');
     const modelPath = path.join(REPO_ROOT, 'ml', 'models', 'model.joblib');
 
     // Check model exists
@@ -40,9 +45,9 @@ router.get('/ml/model-stats', async (_req, res) => {
 
     // Load retrain log
     let retrainLog = [];
-    if (fs.existsSync(retainLogPath)) {
+    if (fs.existsSync(retrainLogPath)) {
       try {
-        retrainLog = JSON.parse(fs.readFileSync(retainLogPath, 'utf8'));
+        retrainLog = JSON.parse(fs.readFileSync(retrainLogPath, 'utf8'));
         if (!Array.isArray(retrainLog)) retrainLog = [];
       } catch {
         // Ignore parse errors

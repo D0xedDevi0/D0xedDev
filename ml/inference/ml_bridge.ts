@@ -122,7 +122,7 @@ export async function getMLPrediction(
       modelVersion: String(data.model_version ?? 'v1.0'),
       available: true,
     };
-  } catch {
+  } catch (_err) {
     // Network error, timeout, or JSON parse failure → graceful degradation
     return unavailable;
   }
@@ -150,7 +150,7 @@ export async function checkMLServerHealth(): Promise<boolean> {
     if (!response.ok) return false;
     const data = (await response.json()) as { status?: string; model_loaded?: boolean };
     return data.status === 'ok' && data.model_loaded === true;
-  } catch {
+  } catch (_err) {
     return false;
   }
 }
