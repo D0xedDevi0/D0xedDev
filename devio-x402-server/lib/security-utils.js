@@ -52,8 +52,10 @@ export function validateUuid(id) {
  */
 export function sanitizeString(input, maxLength = 500) {
   return input
-    .replace(/<[^>]*>/g, '')
+    .replace(/[<>]/g, '')          // Remove all angle brackets (eliminates all HTML tags)
     .replace(/javascript:/gi, '')
+    .replace(/data:/gi, '')
+    .replace(/vbscript:/gi, '')
     .trim()
     .slice(0, maxLength);
 }

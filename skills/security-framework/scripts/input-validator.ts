@@ -25,9 +25,8 @@ export const KNOWN_CAPABILITIES: ReadonlySet<string> = new Set([
   'other',
 ]);
 
+// Remove now-unused module-level regex constants (sanitizeString uses inline patterns)
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const HTML_TAGS_RE = /<[^>]*>/g;
-const SCRIPT_CONTENT_RE = /javascript:/gi;
 
 // ── Primitive Validators ──────────────────────────────────────────────────────
 
@@ -57,6 +56,7 @@ export function validateUuid(id: string): boolean {
 
 /**
  * Strip HTML/script content from `input` and enforce a maximum length.
+ * Removes all angle brackets, URL-scheme keywords, and enforces max length.
  *
  * @param input      The raw user-supplied string.
  * @param maxLength  Maximum number of characters to allow (default: 500).
@@ -64,8 +64,10 @@ export function validateUuid(id: string): boolean {
  */
 export function sanitizeString(input: string, maxLength = 500): string {
   return input
-    .replace(HTML_TAGS_RE, '')
-    .replace(SCRIPT_CONTENT_RE, '')
+    .replace(/[<>]/g, '')            // Remove all angle brackets (eliminates all HTML tags)
+    .replace(/javascript:/gi, '')
+    .replace(/data:/gi, '')
+    .replace(/vbscript:/gi, '')
     .trim()
     .slice(0, maxLength);
 }
