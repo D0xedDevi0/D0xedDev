@@ -22,9 +22,14 @@ import scamRoutes from './routes/scam.js';
 import paymentRoutes from './routes/payments.js';
 import adminRoutes from './routes/admin.js';
 import healthRoutes from './routes/health.js';
+import flywheelRoutes from './routes/flywheel.js';
+import { initFlywheel, triggerBurn } from './lib/flywheel.js';
 
 const app = express();
 const PORT = process.env.X402_SERVER_PORT || 4020;
+
+// Initialise deflationary flywheel (no-ops if not configured)
+initFlywheel();
 
 // --- Sentry Error Tracking ---
 Sentry.init({
@@ -66,10 +71,50 @@ app.use((req, _res, next) => {
 // (x402 uses exact path matching, but we register these first to make the intent explicit)
 app.use('/api', revenueRoutes);
 app.use('/api', paymentRoutes);
+app.use('/api', flywheelRoutes);
 
 // --- x402 Payment Middleware ---
 // Only gates the explicitly listed paths; all unlisted paths pass through.
 app.use(x402PaymentMiddleware);
+
+// --- Post-payment flywheel hook ---
+// Fire-and-forget: trigger a DEVIO burn for every successful x402-gated request.
+// Uses res.on('finish') to avoid intercepting or delaying the response.
+// Payment amounts (in USDC) mirror the amounts in middleware/x402-payment.js.
+const X402_PAYMENT_AMOUNTS_USD = {
+  'GET /api/hub-data': 0.01,
+  'GET /api/agent-intel': 0.05,
+  'GET /api/trading/positions': 0.02,
+  'GET /api/trading/signals': 0.01,
+  'GET /api/agents/': 0.01,   // covers /api/agents/:id
+  'GET /api/tasks/': 0.01,    // covers /api/tasks/:id
+  'GET /api/tasks': 0.02,
+  'POST /api/scam-score': 0.01,
+};
+
+app.use((req, res, next) => {
+  res.on('finish', () => {
+    if (res.statusCode < 200 || res.statusCode >= 300) return;
+    // Look up payment amount for this route
+    const routeKey = `${req.method} ${req.path}`;
+    let paymentUsd = null;
+    for (const [pattern, amount] of Object.entries(X402_PAYMENT_AMOUNTS_USD)) {
+      if (routeKey === pattern || req.path.startsWith(pattern.split(' ')[1])) {
+        paymentUsd = amount;
+        break;
+      }
+    }
+    if (paymentUsd === null) return;
+    // Convert to USDC raw units (6 decimals) and trigger burn fire-and-forget
+    const usdcRaw = BigInt(Math.round(paymentUsd * 1_000_000));
+    triggerBurn(usdcRaw).then((burnResult) => {
+      if (burnResult.success) {
+        console.log(`🔥 Flywheel burn: ${burnResult.devioBurned} DEVIO burned (tx: ${burnResult.txHash})`);
+      }
+    }).catch((err) => console.error('Flywheel burn failed:', err.message));
+  });
+  next();
+});
 
 // --- All remaining routes ---
 // Free sub-routes within each router (e.g. /api/trading/stats, /api/tasks/count) are
@@ -183,6 +228,7 @@ ${authLine}
 🔐 GET /api/admin/tasks          → Admin task list (wallet-signed)
 🔐 GET /api/admin/agents/health  → Admin agent health (wallet-signed)
 🔐 GET /api/admin/audit-log      → Admin audit log (wallet-signed)
+🆓 GET /api/flywheel/stats      → Deflationary burn stats
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
 🔍 GET /debug/jwt               → JWT auth diagnostics (mainnet only)
