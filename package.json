@@ -21,12 +21,15 @@
     "@x402/core": "^2.3.1",
     "@x402/evm": "^2.3.1",
     "@x402/express": "^2.3.0",
+    "clsx": "^2.1.1",
     "dotenv": "^17.3.1",
     "ethers": "^6.16.0",
     "express": "^4.21.2",
+    "framer-motion": "^12.34.5",
     "next": "^16.1.6",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
+    "tailwind-merge": "^3.5.0",
     "twitter-api-v2": "^1.29.0"
   },
   "devDependencies": {
