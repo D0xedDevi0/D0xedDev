@@ -26,15 +26,6 @@ async function main() {
   const [deployer] = await ethers.getSigners();
   const network = hre.network.name;
 
-  const devioAddress = process.env.DEVIO_TOKEN_ADDRESS;
-  if (!devioAddress) {
-    throw new Error('❌ DEVIO_TOKEN_ADDRESS not set in environment.');
-  }
-
-  const burnPercentageBps = parseInt(process.env.BURN_PERCENTAGE_BPS || '1000', 10);
-
-  console.log('🔥 Deploying DevioFlywheel...');
-  console.log(`📝 Network:            ${network}`);
   const devioTokenEnv = process.env.DEVIO_TOKEN_ADDRESS;
   let devioToken;
   if (!devioTokenEnv) {
@@ -46,13 +37,22 @@ async function main() {
   } catch (e) {
     throw new Error('❌ DEVIO_TOKEN_ADDRESS not set or invalid. Set a valid checksummed address in .env before deploying.');
   }
+
+  const burnPercentageBps = parseInt(process.env.BURN_PERCENTAGE_BPS || '1000', 10);
+
+  console.log('🔥 Deploying DevioFlywheel...');
+  console.log(`📝 Network:            ${network}`);
+  console.log(`📝 Deployer:           ${deployer.address}`);
+  console.log(`💰 Balance:            ${ethers.formatEther(await deployer.provider.getBalance(deployer.address))} ETH`);
+  console.log(`🪙 DEVIO Token:        ${devioToken}`);
+  console.log(`💵 USDC:               ${USDC_BASE}`);
   console.log(`🚀 Aerodrome Router:   ${AERODROME_ROUTER}`);
   console.log(`🏭 Aerodrome Factory:  ${AERODROME_FACTORY}`);
   console.log(`📊 Burn % (bps):       ${burnPercentageBps} (${burnPercentageBps / 100}%)`);
 
   const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
   const flywheel = await DevioFlywheel.deploy(
-    devioAddress,
+    devioToken,
     USDC_BASE,
     AERODROME_ROUTER,
     AERODROME_FACTORY,
@@ -73,7 +73,7 @@ async function main() {
       await hre.run('verify:verify', {
         address: flywheelAddress,
         constructorArguments: [
-          devioAddress,
+          devioToken,
           USDC_BASE,
           AERODROME_ROUTER,
           AERODROME_FACTORY,
@@ -92,7 +92,7 @@ async function main() {
   console.log('══════════════════════════════════════════════');
   console.log(`Network:           ${network}`);
   console.log(`Flywheel Address:  ${flywheelAddress}`);
-  console.log(`DEVIO Token:       ${devioAddress}`);
+  console.log(`DEVIO Token:       ${devioToken}`);
   console.log(`Burn Percentage:   ${burnPercentageBps / 100}% (${burnPercentageBps} bps)`);
   console.log('══════════════════════════════════════════════');
   console.log('\nAdd to your .env:');
@@ -100,7 +100,7 @@ async function main() {
   console.log('\nVerify manually (if needed):');
   console.log(
     `  npx hardhat verify --network ${network} ${flywheelAddress} ` +
-    `${devioAddress} ${USDC_BASE} ${AERODROME_ROUTER} ${AERODROME_FACTORY} ${burnPercentageBps}`
+    `${devioToken} ${USDC_BASE} ${AERODROME_ROUTER} ${AERODROME_FACTORY} ${burnPercentageBps}`
   );
 }
 
