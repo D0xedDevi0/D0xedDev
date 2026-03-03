@@ -15,6 +15,7 @@ import "@openzeppelin/contracts/utils/Pausable.sol";
 import "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import "./interfaces/IAerodromeRouter.sol";
 
 /**
  * @title DevioFlywheel
@@ -42,24 +43,6 @@ contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
     uint256 public constant MAX_BPS = 10_000;
     /// @notice Maximum slippage tolerance for Aerodrome swaps (5% in basis points).
     uint256 private constant SLIPPAGE_TOLERANCE_BPS = 500;
-
-    // ── Aerodrome Router interface ─────────────────────────────────────
-    struct Route {
-        address from;
-        address to;
-        bool stable;
-        address factory;
-    }
-
-    interface IAerodromeRouter {
-        function swapExactTokensForTokens(
-            uint256 amountIn,
-            uint256 amountOutMin,
-            Route[] calldata routes,
-            address to,
-            uint256 deadline
-        ) external returns (uint256[] memory amounts);
-    }
 
     // ── State ──────────────────────────────────────────────────────────
     IERC20 public immutable devio;
@@ -149,8 +132,8 @@ contract DevioFlywheel is Ownable, Pausable, ReentrancyGuard {
         usdc.safeIncreaseAllowance(address(aerodromeRouter), burnUsdc);
 
         // Build Aerodrome volatile-pool route: USDC → DEVIO
-        Route[] memory routes = new Route[](1);
-        routes[0] = Route({
+        IAerodromeRouter.Route[] memory routes = new IAerodromeRouter.Route[](1);
+        routes[0] = IAerodromeRouter.Route({
             from: address(usdc),
             to: address(devio),
             stable: false,

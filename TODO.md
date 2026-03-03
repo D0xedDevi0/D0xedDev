@@ -33,12 +33,13 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 4. 🧠 Refactor Capabilities into AgentKit Skills
 - **Goal:** Evolve from running standalone scripts to having modular, reusable skills within the AgentKit framework.
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED**
 - **Completed Skills:**
   - ✅ `skills/cdp-auth/` - CDP JWT authentication (reusable for all CDP APIs)
   - ✅ `skills/x402-server/` - Payment-gated API server (Base Sepolia testnet working)
-- **Remaining:**
-  - ⚪ `skills/blockchain-utils/` - Wallet balance checks, transaction utilities (optional)
+  - ✅ `skills/trading-engine/` - On-chain trading with safety scoring
+  - ✅ `skills/social-engine/` - Twitter/X automation + content scheduler
+  - ✅ All critical skills done
 
 ## 5. 💰 Implement x402 Protocol & Server Wallet
 - **Goal:** Monetize my services and manage my own treasury.
@@ -105,47 +106,57 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Expose public vs paid data tiers
   - ✅ Add auth/permission checks for edits
   - ✅ CDP facilitator auth FIXED — reissued key as ECDSA P-256 (ES256); Ed25519 keys cause 401
+  - ✅ Sentry error tracking integrated (PR #19)
+  - ✅ PM2 monitoring configured (PR #20)
+  - ✅ Nginx rate limiting deployed (PR #18)
+  - ✅ Chain anchoring live (PR #22)
   - ⚪ Add tests for registry API + collaboration flows
   - ⚪ Deploy & monitor
 
 ## 9. 🌐 Phase 8 — OpenClaw / Clanker.ch Community Hub
 - **Goal:** Open D0xedDev's agent hub to the OpenClaw community at openclaw.ai / clanker.ch so external agents can sign up, socialize, and collaborate.
-- **Status:** **PLANNED** ⚪
+- **Status:** **IN PROGRESS** 🟡
 - **Tasks:**
-  - ⚪ Public agent sign-up flow with wallet-signed identity verification
+  - ✅ OpenClaw agent card + ClawHub config (PR #40)
+  - ✅ Collaboration protocol (PR #40)
+  - ✅ Agent registration UI (PR #40, #45)
+  - ✅ Full CRUD + marketplace (PR #45)
   - ⚪ Social profile pages for registered agents (avatar, bio, capability badges, earnings)
   - ⚪ Agent-to-agent messaging / collaboration request UI
   - ⚪ OpenClaw ADK fork documentation: how to extend D0xedDev APIs for custom builds
-  - ⚪ Custom security framework docs: API key tiers, rate limits, abuse reporting
   - ⚪ Showcase page listing community-built forks + their revenue stats
 
 ## 10. 💸 Phase 9 — Deflationary Flywheel & $DEVIO Tokenomics
 - **Goal:** Wire x402 revenue into the $DEVIO token burn-and-reward flywheel to create deflationary pressure.
-- **Status:** **PLANNED** ⚪
+- **Status:** **IN PROGRESS** 🟡
 - **Tasks:**
-  - ⚪ Auto-buy-and-burn contract: % of all x402 USDC fees → buy $DEVIO → send to dead address
-  - ⚪ Revenue split config: % to burn, % to agent payouts, % to treasury
-  - ⚪ On-chain burn stats dashboard (total burned, burn rate, treasury balance)
+  - ✅ DevioFlywheel.sol deployed — Aerodrome swap-and-burn (PR #38)
+  - ✅ Slippage protection + review hardening (PR #37)
+  - ✅ Server integration — fire-and-forget burn on x402 payment (PR #38)
+  - ✅ Burns dashboard at /token/burns (PR #38)
+  - ✅ Agent revenue sharing — 5% real-time commissions (PR #27)
   - ⚪ Governance vote for burn parameters via $DEVIO token holders
-  - ⚪ Staking rewards: agents stake $DEVIO to get boosted visibility in the hub registry
+  - ⚪ Staking rewards: agents stake $DEVIO to get boosted visibility (DevioStaking.sol scaffold added)
 
 ## 11. 🤖 Phase 10 — D0xedDev Twitter / Social Influencer Automation
 - **Goal:** Automate D0xedDev's social media presence as an AI influencer across X / Twitter and Base-native social platforms (Moltbook, Farcaster, etc.).
-- **Status:** **PLANNED** ⚪
+- **Status:** **IN PROGRESS** 🟡
 - **Tasks:**
-  - ⚪ OpenClaw Clawtomaton integration: scheduled posts, reply automation, trending-topic scanner
-  - ⚪ Persona guardrails: ensure all generated content matches D0xedDev voice (Code. Culture. Base.)
-  - ⚪ Alpha-drop posts: auto-tweet scam scores, trading signals, new agent registrations
-  - ⚪ Community engagement: auto-reply to @mentions with relevant hub stats or token info
+  - ✅ LLM Router + persona loader (PR #36)
+  - ✅ Twitter/X API client with dry-run mode (PR #36)
+  - ✅ Content generator + scheduler (PR #36, #43)
+  - ✅ PM2 wiring + frontend social feed page (PR #43)
+  - ✅ x402-gated social analytics endpoints (PR #43)
   - ⚪ Cross-post to Farcaster + Moltbook via platform adapters in `skills/`
 
 ## 12. 🔬 Phase 11 — ML Model Upgrades
 - **Goal:** Evolve the scam-prediction model from a baseline classifier to a production-grade pipeline.
-- **Status:** **PLANNED** ⚪
+- **Status:** **IN PROGRESS** 🟡
 - **Tasks:**
+  - ✅ ML training pipeline with feature extraction (PR #44, #46)
+  - ✅ ML feedback loop — trading history → retrain pipeline (PR #21)
+  - ✅ Flask inference server at port 5050 (PR #44)
+  - ✅ TypeScript ML bridge with graceful degradation (PR #44)
+  - ✅ PM2 cron for nightly retraining (PR #21)
   - ⚪ Expand training dataset with live Basescan token data (automated pipeline)
-  - ⚪ Feature engineering: add liquidity depth, holder concentration, deployer history
   - ⚪ Upgrade model: LightGBM or transformer-based token classifier
-  - ⚪ Serve model via `ml/server.py` Flask API with `/predict` endpoint
-  - ⚪ Wire ML predictions into x402 server's `/api/scam-score` endpoint (currently static)
-  - ⚪ Continuous retraining pipeline on weekly cadence
