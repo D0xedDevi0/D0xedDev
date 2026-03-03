@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import NavBar from "@/app/components/NavBar";
@@ -41,6 +42,100 @@ const FEATURES = [
       "Monetize API endpoints and agent intel with USDC on Base.",
   },
 ];
+
+// ── Latest Tweets Component ──────────────────────────────────────────────────
+
+const STYLE_COLORS: Record<string, string> = {
+  shitpost: "#f97316",
+  alpha: "#22c55e",
+  "scam-alert": "#ef4444",
+  community: "#0052ff",
+};
+
+function LatestTweets() {
+  const [posts, setPosts] = useState<
+    Array<{
+      id: string;
+      text: string;
+      style: string;
+      topic: string;
+      postedAt: string;
+      dryRun: boolean;
+    }>
+  >([]);
+
+  useEffect(() => {
+    fetch("/api/social/feed")
+      .then((r) => r.ok ? r.json() : null)
+      .then((data) => {
+        if (data?.posts) setPosts(data.posts.slice(0, 3));
+      })
+      .catch(() => {});
+  }, []);
+
+  if (posts.length === 0) return null;
+
+  return (
+    <section className="py-[80px] px-6 relative">
+      <div className="max-w-[1280px] mx-auto">
+        <div className="flex justify-between items-center mb-10">
+          <div>
+            <h2 className="text-3xl font-black [font-family:var(--font-display)]">
+              LATEST FROM <span className="text-base-blue">D0XED DEV</span>
+            </h2>
+            <p className="text-sm text-white/50 mt-1">
+              Live from the based agent timeline
+            </p>
+          </div>
+          <Link
+            href="/social"
+            className="text-sm text-base-blue hover:underline"
+          >
+            View full feed →
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {posts.map((post) => {
+            const color = STYLE_COLORS[post.style] ?? "#888";
+            const diffMs = Date.now() - new Date(post.postedAt).getTime();
+            const diffMin = Math.floor(diffMs / 60_000);
+            const timeAgo =
+              diffMin < 60
+                ? `${diffMin}m ago`
+                : diffMin < 1440
+                  ? `${Math.floor(diffMin / 60)}h ago`
+                  : `${Math.floor(diffMin / 1440)}d ago`;
+
+            return (
+              <div
+                key={post.id}
+                className="rounded-2xl p-5 flex flex-col gap-3"
+                style={{
+                  background: "rgba(255,255,255,0.04)",
+                  border: "1px solid rgba(255,255,255,0.08)",
+                }}
+              >
+                <span
+                  className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full self-start"
+                  style={{
+                    color,
+                    background: `${color}22`,
+                  }}
+                >
+                  {post.style}
+                </span>
+                <p className="text-sm text-white/85 leading-relaxed flex-1">
+                  {post.text}
+                </p>
+                <span className="text-[11px] text-white/30">{timeAgo}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function Home() {
   return (
@@ -252,6 +347,9 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* ── LATEST FROM D0XED DEV ── */}
+      <LatestTweets />
 
       {/* ── FOOTER ── */}
       <footer className="border-t border-white/10 py-[60px] px-6 bg-black">

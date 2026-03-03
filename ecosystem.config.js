@@ -1,6 +1,23 @@
 module.exports = {
   apps: [
     {
+      name: 'devio-social-engine',
+      script: 'npx',
+      args: 'tsx skills/social-engine/scripts/start-engine.ts',
+      cwd: '/data/.openclaw/workspace',
+      env: {
+        NODE_ENV: 'production',
+        SOCIAL_DRY_RUN: 'true',
+      },
+      watch: false,
+      autorestart: true,
+      max_restarts: 10,
+      restart_delay: 30000,
+      error_file: '/var/log/pm2/social-engine-error.log',
+      out_file: '/var/log/pm2/social-engine-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+    },
+    {
       name: 'devio-x402-server',
       script: 'devio-x402-server/index.js',
       exec_mode: 'fork',
