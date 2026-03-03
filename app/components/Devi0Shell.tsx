@@ -4,6 +4,9 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { LOGO_URL } from "@/app/lib/constants";
 
+const NOISE_TEXTURE_DATA_URI =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E\")";
+
 interface Devi0ShellProps {
   children: React.ReactNode;
 }
@@ -127,8 +130,7 @@ export default function Devi0Shell({ children }: Devi0ShellProps) {
           inset: 0,
           zIndex: 0,
           pointerEvents: "none",
-          backgroundImage:
-            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E\")",
+          backgroundImage: NOISE_TEXTURE_DATA_URI,
           backgroundRepeat: "repeat",
           opacity: 0.6,
         }}

@@ -21,8 +21,8 @@ export default function Preloader({ onComplete }: PreloaderProps) {
     if (exiting) return;
     setExiting(true);
     sessionStorage.setItem(SESSION_KEY, "1");
-    // Apple-style shutter: brief pause then notify parent
-    setTimeout(() => onComplete(), 600);
+    // Fade out then notify parent
+    setTimeout(() => onComplete(), 700);
   };
 
   useEffect(() => {
@@ -44,79 +44,114 @@ export default function Preloader({ onComplete }: PreloaderProps) {
 
   return (
     <div
-      className={`fixed inset-0 z-[9999] flex items-center justify-center bg-[#000510] transition-opacity duration-600 ease-in-out ${
-        exiting ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
-      style={{ transitionDuration: "600ms" }}
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#000510",
+        opacity: exiting ? 0 : 1,
+        pointerEvents: exiting ? "none" : "auto",
+        transition: "opacity 700ms cubic-bezier(0.77,0,0.18,1)",
+        overflow: "hidden",
+      }}
     >
-      {/* Shutter panels — slide closed then open on exit */}
-      <div
-        className="absolute inset-0 pointer-events-none overflow-hidden"
-        aria-hidden
-      >
-        {/* Left shutter */}
-        <div
-          className="absolute top-0 left-0 h-full w-1/2 bg-[#000510]"
-          style={{
-            transform: exiting ? "translateX(-100%)" : "translateX(0)",
-            transition: "transform 600ms cubic-bezier(0.77,0,0.18,1)",
-          }}
-        />
-        {/* Right shutter */}
-        <div
-          className="absolute top-0 right-0 h-full w-1/2 bg-[#000510]"
-          style={{
-            transform: exiting ? "translateX(100%)" : "translateX(0)",
-            transition: "transform 600ms cubic-bezier(0.77,0,0.18,1)",
-          }}
-        />
-      </div>
-
-      {/* Video or fallback */}
-      {!videoFailed ? (
+      {/* Video */}
+      {!videoFailed && (
         <video
           ref={videoRef}
           src={LOADING_VIDEO}
           autoPlay
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover"
-          style={{ filter: "blur(0px)" }}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+          }}
           onError={() => setVideoFailed(true)}
         />
-      ) : (
-        /* Static logo fallback */
-        <div className="flex flex-col items-center gap-6 relative z-10">
+      )}
+
+      {/* Static logo fallback (shown while video loads or if it fails) */}
+      {videoFailed && (
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 24,
+            position: "relative",
+            zIndex: 10,
+          }}
+        >
           <Image
             src={LOGO_URL}
             alt="DEVIO"
-            width={120}
-            height={120}
+            width={96}
+            height={96}
             unoptimized
-            className="rounded-2xl animate-pulse"
+            style={{ borderRadius: 16, animation: "pulse 2s infinite" }}
           />
-          <p className="text-white/50 text-sm tracking-[0.3em] uppercase font-mono">
+          <p
+            style={{
+              color: "rgba(255,255,255,0.5)",
+              fontSize: 11,
+              letterSpacing: "0.3em",
+              textTransform: "uppercase",
+              fontFamily: "monospace",
+            }}
+          >
             Initializing…
           </p>
         </div>
       )}
 
+      {/* Base Blue glow overlay */}
+      <div
+        aria-hidden
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          background:
+            "radial-gradient(ellipse at center, rgba(0,82,255,0.1) 0%, transparent 70%)",
+        }}
+      />
+
       {/* Skip button */}
       <button
         onClick={handleComplete}
-        className="absolute bottom-8 right-8 z-20 text-white/30 text-xs tracking-widest hover:text-white/70 transition font-mono"
+        style={{
+          position: "absolute",
+          bottom: 32,
+          right: 32,
+          zIndex: 20,
+          color: "rgba(255,255,255,0.35)",
+          fontSize: 11,
+          letterSpacing: "0.2em",
+          fontFamily: "monospace",
+          background: "none",
+          border: "none",
+          cursor: "pointer",
+          transition: "color 200ms",
+        }}
+        onMouseEnter={(e) =>
+          ((e.target as HTMLButtonElement).style.color =
+            "rgba(255,255,255,0.8)")
+        }
+        onMouseLeave={(e) =>
+          ((e.target as HTMLButtonElement).style.color =
+            "rgba(255,255,255,0.35)")
+        }
       >
         SKIP →
       </button>
-
-      {/* Base Blue glow overlay */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "radial-gradient(ellipse at center, rgba(0,82,255,0.08) 0%, transparent 70%)",
-        }}
-      />
     </div>
   );
 }
@@ -126,3 +161,4 @@ export function shouldShowPreloader(): boolean {
   if (typeof window === "undefined") return false;
   return !sessionStorage.getItem(SESSION_KEY);
 }
+

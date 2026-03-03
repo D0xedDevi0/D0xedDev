@@ -62,6 +62,8 @@ const FEATURES = [
 ];
 
 // ── Motion helpers ────────────────────────────────────────────────────────────
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
   show: { opacity: 1, y: 0 },
@@ -70,7 +72,7 @@ const stagger = (i: number) => ({
   transition: {
     duration: 0.5,
     delay: i * 0.05,
-    ease: [0.22, 1, 0.36, 1] as const,
+    ease: EASE_OUT_EXPO,
   },
 });
 
