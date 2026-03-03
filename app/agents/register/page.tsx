@@ -106,7 +106,9 @@ export default function AgentRegisterPage() {
           const accounts = await (
             window.ethereum as { request: (args: { method: string; params: unknown[] }) => Promise<string[]> }
           ).request({ method: "eth_requestAccounts", params: [] });
-          const msgHex = `0x${Buffer.from(message).toString("hex")}`;
+          // Encode message as hex for personal_sign (browser-safe, no Buffer)
+          const msgBytes = new TextEncoder().encode(message);
+          const msgHex = `0x${Array.from(msgBytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
           signature = await (
             window.ethereum as { request: (args: { method: string; params: unknown[] }) => Promise<string> }
           ).request({

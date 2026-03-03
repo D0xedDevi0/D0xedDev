@@ -314,7 +314,6 @@ export class AgentRegistry {
 
     // Merge updates (disallow overwriting identity fields)
     const { id: _id, wallet: _wallet, registeredAt: _reg, ...safeUpdates } = updates;
-    void _id; void _wallet; void _reg;
     Object.assign(agent, safeUpdates);
     agent.lastSeen = new Date().toISOString();
 

@@ -3,6 +3,7 @@
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
+import { useWallet } from "@/app/components/WalletProvider";
 
 interface AgentStats {
   registeredAt: string;
@@ -279,6 +280,7 @@ function CollaborationModal({
   targetAgentName: string;
   onClose: () => void;
 }) {
+  const { address, connect, isConnecting, signMessage } = useWallet();
   const [form, setForm] = useState({
     fromAgentId: "",
     taskType: "",
@@ -293,9 +295,16 @@ function CollaborationModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!address) {
+      setStatus({ ok: false, message: "Please connect your wallet first." });
+      return;
+    }
     setSubmitting(true);
     setStatus(null);
     try {
+      const timestamp = Math.floor(Date.now() / 1000);
+      const message = `devio:collaborate:${form.fromAgentId}:${targetAgentId}:${timestamp}`;
+      const signature = await signMessage(message);
       const res = await fetch("/api/collaborate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -305,8 +314,8 @@ function CollaborationModal({
           taskType: form.taskType,
           taskDescription: form.taskDescription,
           offeredPaymentUsdc: Number(form.offeredPaymentUsdc),
-          signature: "0x00",
-          timestamp: Math.floor(Date.now() / 1000),
+          signature,
+          timestamp,
         }),
       });
       const data = await res.json();
@@ -318,8 +327,14 @@ function CollaborationModal({
             ? "Collaboration proposed!"
             : "Failed to propose."),
       });
-    } catch {
-      setStatus({ ok: false, message: "Network error." });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setStatus({
+        ok: false,
+        message: msg.includes("user rejected")
+          ? "Signature rejected. Please approve in your wallet."
+          : `Error: ${msg}`,
+      });
     } finally {
       setSubmitting(false);
     }
@@ -342,6 +357,19 @@ function CollaborationModal({
             ✕
           </button>
         </div>
+
+        {!address && !status && (
+          <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400 text-sm flex items-center justify-between">
+            <span>Connect your wallet to propose a collaboration.</span>
+            <button
+              onClick={connect}
+              disabled={isConnecting}
+              className="ml-3 px-3 py-1.5 bg-base-blue/20 hover:bg-base-blue/30 border border-base-blue/40 rounded-lg text-xs text-base-blue font-semibold transition disabled:opacity-50"
+            >
+              {isConnecting ? "Connecting…" : "Connect"}
+            </button>
+          </div>
+        )}
 
         {status ? (
           <div

@@ -34,6 +34,9 @@ router.get('/agents/directory/premium', async (_req, res) => {
     const calls = store.marketplace_calls ?? [];
     const enriched = agents.map((agent) => {
       const agentCalls = calls.filter((c) => c.targetAgentId === agent.id);
+      const sortedCalls = agentCalls.slice().sort((a, b) =>
+        new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),
+      );
       const totalEarnings = agentCalls.reduce(
         (sum, c) => sum + (c.paidUsdc - c.platformFeeUsdc),
         0,
@@ -43,7 +46,7 @@ router.get('/agents/directory/premium', async (_req, res) => {
         privateStats: {
           totalCalls: agentCalls.length,
           totalEarningsUsdc: parseFloat(totalEarnings.toFixed(6)),
-          lastCallAt: agentCalls.length > 0 ? agentCalls[agentCalls.length - 1].timestamp : null,
+          lastCallAt: sortedCalls.length > 0 ? sortedCalls[sortedCalls.length - 1].timestamp : null,
         },
       };
     });
