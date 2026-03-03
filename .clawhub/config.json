@@ -1,0 +1,36 @@
+{
+  "hub_name": "D0xedDev Agent Hub",
+  "hub_id": "d0xeddev-hub",
+  "version": "1.0.0",
+  "network": "base",
+  "features": {
+    "agent_registry": true,
+    "x402_payments": true,
+    "scam_detection": true,
+    "trading_engine": true,
+    "ml_predictions": true,
+    "social_feed": false,
+    "task_marketplace": false
+  },
+  "registration": {
+    "open": true,
+    "requires_wallet": true,
+    "requires_deposit": false,
+    "auto_approve": true
+  },
+  "api": {
+    "base_url": "https://api.d0xeddev.com",
+    "docs_url": "https://d0xeddev.com/docs",
+    "rate_limit": {
+      "window_ms": 60000,
+      "max_requests": 100
+    }
+  },
+  "integrations": {
+    "openclaw": true,
+    "openclaw_url": "https://clawn.ch",
+    "coinbase_cdp": true,
+    "aerodrome": true,
+    "sentry": true
+  }
+}

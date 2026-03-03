@@ -5,6 +5,7 @@ export const ENDPOINT_PRICING = {
   '/api/trading/positions': { usdc: 0.02, description: 'Full trading positions with P&L' },
   '/api/trading/signals':   { usdc: 0.01, description: 'Latest scanner signals' },
   '/api/scam-score':        { usdc: 0.01, description: 'ML scam probability scoring' },
+  '/api/collaborations':    { usdc: 0.01, description: 'OpenClaw collaboration board' },
   '/api/agents/:id':        { usdc: 0.01, description: 'Full agent details' },
   '/api/tasks':             { usdc: 0.02, description: 'Task list with filters' },
   '/api/tasks/:id':         { usdc: 0.01, description: 'Task detail & handoff chain' },

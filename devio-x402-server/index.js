@@ -22,6 +22,7 @@ import scamRoutes from './routes/scam.js';
 import paymentRoutes from './routes/payments.js';
 import adminRoutes from './routes/admin.js';
 import healthRoutes from './routes/health.js';
+import openclawRoutes from './routes/openclaw.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -74,6 +75,8 @@ app.use((req, _res, next) => {
 // (x402 uses exact path matching, but we register these first to make the intent explicit)
 app.use('/api', revenueRoutes);
 app.use('/api', paymentRoutes);
+// OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
+// Note: GET /api/collaborations is NOT included here; it is registered after the gate.
 
 // --- x402 Payment Middleware ---
 // Only gates the explicitly listed paths; all unlisted paths pass through.
@@ -117,6 +120,10 @@ app.use('/api', agentRoutes);
 app.use('/api', intelRoutes);
 app.use('/api', scamRoutes);
 app.use('/api', adminRoutes);
+// OpenClaw routes — all three endpoints registered here.
+// GET /api/agent-card and POST /api/collaborate are free (not in x402 config);
+// GET /api/collaborations is x402-gated (configured in middleware/x402-payment.js).
+app.use('/api', openclawRoutes);
 
 // --- Health / info routes (GET / and GET /health) ---
 app.use(healthRoutes);
@@ -223,6 +230,9 @@ ${authLine}
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
 🔍 GET /debug/jwt               → JWT auth diagnostics (mainnet only)
+🆓 GET /api/agent-card          → OpenClaw agent card
+🆓 POST /api/collaborate        → OpenClaw collaboration proposal
+💰 GET /api/collaborations      → OpenClaw collaboration board (0.01 USDC)
 ══════════════════════════════════════════════
   `);
 });
