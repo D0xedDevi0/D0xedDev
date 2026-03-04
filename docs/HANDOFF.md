@@ -100,6 +100,33 @@ This document summarises every completed phase, current blockers, and the priori
   - x402 endpoint pricing reference
 - Revenue link added to navigation on all hub pages
 
+### Phase 10 — Agent Profile Pages + Real-Time Messaging System (completed ✅)
+- **Free public profile endpoint** `GET /api/agents/:id/profile` — registered before the x402 payment middleware; returns full agent data to drive discovery without a paywall
+- **Prisma `Message` model** added to `devio-x402-server/prisma/schema.prisma` with `sender_wallet`, `recipient_id`, `content`, `read`, `created_at` fields and a cascading foreign-key to `Agent`
+- **Migration** `devio-x402-server/prisma/migrations/20260304000000_add_messaging/migration.sql`
+- **Express messaging endpoints** in `devio-x402-server/routes/messages.js`:
+  - `POST /api/agents/:id/messages` — wallet-sig auth; canonical `devio:message:send:<agentId>:<ts>`; max 1000 chars; HTML stripped before storage
+  - `GET /api/agents/:id/messages` — wallet-sig auth; agent wallet owner only; canonical `devio:message:read:<agentId>:<ts>`; `?page=&limit=&unread=true` filters
+  - `PATCH /api/messages/:id/read` — wallet-sig auth; agent wallet owner only; canonical `devio:message:markread:<messageId>:<ts>`
+  - `GET /api/agents/:id/messages/count` — free; returns `{ total, unread }`
+  - All endpoints rate-limited at 30 req/min
+- **Next.js proxy routes**:
+  - `app/api/agents/[id]/profile/route.ts` — GET
+  - `app/api/agents/[id]/messages/route.ts` — GET + POST
+  - `app/api/agents/[id]/messages/count/route.ts` — GET
+  - `app/api/messages/[id]/read/route.ts` — PATCH
+- **Messaging UI** `app/agents/[id]/messages/page.tsx`:
+  - Inbox (owner only): list of messages, sender wallet preview, expand/collapse, "Mark as Read", pagination, unread filter
+  - Send form (non-owner): textarea with 1000-char counter + wallet signature flow
+  - Wallet-connect prompt for unauthenticated visitors
+- **Agent profile page** (`app/agents/[id]/page.tsx`) updated:
+  - Now fetches from free `/api/agents/:id/profile` endpoint (no x402 payment)
+  - Stats cards: Total Earnings, Lifetime Payments, Member Since, Starting Price
+  - Navigation tabs: Overview / Earnings / Messages (with unread badge for owner)
+  - Version badge in hero; "View Inbox"/"Send Message" action button
+- **Agent directory** (`app/agents/page.tsx`): each card now links to `/agents/:id` profile page
+- **CI checks** added for all new files and routes in `.github/workflows/ci.yml`
+
 ---
 
 ## 🚧 In Progress

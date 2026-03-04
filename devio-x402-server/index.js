@@ -14,6 +14,7 @@ import { corsMiddleware } from './middleware/cors.js';
 import { x402PaymentMiddleware } from './middleware/x402-payment.js';
 import { errorHandler } from './middleware/error-handler.js';
 import agentRoutes from './routes/agents.js';
+import messageRoutes from './routes/messages.js';
 import taskRoutes from './routes/tasks.js';
 import tradingRoutes from './routes/trading.js';
 import revenueRoutes from './routes/revenue.js';
@@ -79,6 +80,11 @@ app.use((req, _res, next) => {
 // (x402 uses exact path matching, but we register these first to make the intent explicit)
 app.use('/api', revenueRoutes);
 app.use('/api', paymentRoutes);
+// Free agent profile endpoint — public discovery, no payment required
+// Registered before the gate so /api/agents/:id/profile always passes through.
+app.use('/api', agentRoutes);
+// Free messaging endpoints: count + inbox for wallet-authenticated owners
+app.use('/api', messageRoutes);
 // OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
 // Note: GET /api/collaborations is NOT included here; it is registered after the gate.
 
@@ -122,7 +128,6 @@ app.use((req, res, next) => {
 // not in the payment config, so they pass through the gate above automatically.
 app.use('/api', tradingRoutes);
 app.use('/api', taskRoutes);
-app.use('/api', agentRoutes);
 app.use('/api', intelRoutes);
 app.use('/api', scamRoutes);
 app.use('/api', mlRoutes);
@@ -225,6 +230,7 @@ ${authLine}
 💰 GET /api/ml/model-stats       → 0.02 USDC
 🆓 GET /api/trading/stats        → Trading stats
 🆓 GET /api/agents               → Public agent list (name, capabilities, status only)
+🆓 GET /api/agents/:id/profile  → Free public agent profile
 🆓 GET /api/agents/:id/earnings  → Agent earnings summary (public)
 🆓 POST /api/agents              → Register agent (wallet signature required)
 🆓 PATCH /api/agents/:id         → Update agent (wallet signature required)
@@ -249,6 +255,10 @@ ${authLine}
 💰 GET /api/agents/directory/premium → Full directory + private stats (0.03 USDC)
 💰 POST /api/agents/invoke      → Agent marketplace invocation (0.01 USDC)
 💰 GET /api/agents/analytics    → Hub analytics & network graph (0.05 USDC)
+🆓 GET /api/agents/:id/messages/count → Message count for an agent (free)
+🔐 POST /api/agents/:id/messages    → Send message to agent (wallet-signed)
+🔐 GET /api/agents/:id/messages     → Read inbox (agent wallet owner only)
+🔐 PATCH /api/messages/:id/read     → Mark message as read (agent wallet owner only)
 ══════════════════════════════════════════════
   `);
 });

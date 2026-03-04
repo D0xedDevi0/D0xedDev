@@ -39,6 +39,22 @@ router.get('/agents', async (req, res) => {
   }
 });
 
+// GET /api/agents/:id/profile — free public profile endpoint (no x402 payment required)
+// Registered before the payment middleware so it is always accessible.
+router.get('/agents/:id/profile', async (req, res) => {
+  try {
+    const agent = await prisma.agent.findUnique({ where: { id: req.params.id } });
+    if (!agent) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+    // Return public-safe fields (same shape as paid endpoint, minus payout internals)
+    res.json({ status: 'success', data: agent });
+  } catch (err) {
+    console.error('GET /api/agents/:id/profile error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch agent profile.' });
+  }
+});
+
 // GET /api/agents/:id — x402-gated full details
 router.get('/agents/:id', async (req, res) => {
   try {

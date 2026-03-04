@@ -21,27 +21,26 @@ interface AgentProfile {
   id: string;
   name: string;
   wallet: string;
-  description: string;
+  description: string | null;
   capabilities: string[];
-  endpointUrl: string;
-  pricingUsdc: number;
+  endpoint_url: string | null;
+  pricing_usdc: number | null;
   avatarUrl?: string;
-  status: "active" | "inactive" | "suspended";
-  verified: boolean;
-  registeredAt: string;
-  lastSeen: string;
-  stats: AgentStats | null;
+  status: "active" | "inactive";
+  version: string;
+  total_earnings: string | number;
+  lifetime_payments: number;
+  created_at: string;
+  stats?: AgentStats | null;
 }
 
 const STATUS_DOT: Record<string, string> = {
   active: "bg-green-400",
   inactive: "bg-gray-400",
-  suspended: "bg-red-400",
 };
 const STATUS_BADGE: Record<string, string> = {
   active: "bg-green-500/20 border-green-500/40 text-green-400",
   inactive: "bg-gray-500/20 border-gray-500/40 text-gray-400",
-  suspended: "bg-red-500/20 border-red-500/40 text-red-400",
 };
 
 function fmt(iso: string) {
@@ -59,13 +58,15 @@ export default function AgentProfilePage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { address } = useWallet();
   const [agent, setAgent] = useState<AgentProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showCollabModal, setShowCollabModal] = useState(false);
+  const [unreadCount, setUnreadCount] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch(`/api/agents/${id}`)
+    fetch(`/api/agents/${id}/profile`)
       .then((r) => r.json())
       .then((d) => {
         if (d.status === "success") {
@@ -77,6 +78,21 @@ export default function AgentProfilePage({
       .catch(() => setError("Network error."))
       .finally(() => setLoading(false));
   }, [id]);
+
+  // Load unread message count
+  useEffect(() => {
+    fetch(`/api/agents/${id}/messages/count`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.status === "success") {
+          setUnreadCount(d.data.unread);
+        }
+      })
+      .catch(() => {});
+  }, [id]);
+
+  const isOwner =
+    !!address && !!agent && address.toLowerCase() === agent.wallet.toLowerCase();
 
   if (loading) {
     return (
@@ -144,11 +160,9 @@ export default function AgentProfilePage({
                   />
                   {agent.status}
                 </span>
-                {agent.verified && (
-                  <span className="px-2 py-1 bg-blue-500/20 border border-blue-500/40 rounded-full text-xs text-blue-400 font-semibold">
-                    ✓ Verified
-                  </span>
-                )}
+                <span className="px-2 py-1 bg-gray-800 border border-gray-700 rounded-full text-xs text-gray-400 font-mono">
+                  v{agent.version}
+                </span>
               </div>
               <p className="text-gray-400 mb-3">
                 {agent.description || "No description provided."}
@@ -173,9 +187,9 @@ export default function AgentProfilePage({
 
               {/* Action buttons */}
               <div className="flex flex-wrap gap-3">
-                {agent.endpointUrl && (
+                {agent.endpoint_url && (
                   <a
-                    href={agent.endpointUrl}
+                    href={agent.endpoint_url}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-5 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg text-sm font-semibold transition glow-base"
@@ -195,6 +209,17 @@ export default function AgentProfilePage({
                 >
                   ⚡ Invoke Service
                 </Link>
+                <Link
+                  href={`/agents/${agent.id}/messages`}
+                  className="px-5 py-2 border border-blue-500/40 hover:border-blue-500 rounded-lg text-sm font-semibold text-blue-300 hover:text-white transition flex items-center gap-2"
+                >
+                  💬 {isOwner ? "View Inbox" : "Send Message"}
+                  {isOwner && unreadCount !== null && unreadCount > 0 && (
+                    <span className="px-1.5 py-0.5 bg-base-blue text-white text-xs rounded-full font-bold">
+                      {unreadCount}
+                    </span>
+                  )}
+                </Link>
               </div>
             </div>
 
@@ -202,11 +227,77 @@ export default function AgentProfilePage({
             <div className="sm:ml-auto flex-shrink-0 bg-black/50 border border-base-blue/30 rounded-xl p-5 text-center min-w-[140px]">
               <p className="text-xs text-gray-500 mb-1">Price / request</p>
               <p className="text-2xl font-bold text-base-blue">
-                {agent.pricingUsdc > 0 ? `$${agent.pricingUsdc}` : "Free"}
+                {agent.pricing_usdc && agent.pricing_usdc > 0
+                  ? `$${agent.pricing_usdc}`
+                  : "Free"}
               </p>
               <p className="text-xs text-gray-600 mt-1">USDC</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Stats Cards */}
+      <section className="pb-8 px-4">
+        <div className="max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {[
+            {
+              label: "Total Earnings",
+              value: `$${Number(agent.total_earnings).toFixed(2)}`,
+              icon: "💰",
+            },
+            {
+              label: "Lifetime Payments",
+              value: agent.lifetime_payments,
+              icon: "📊",
+            },
+            {
+              label: "Member Since",
+              value: fmt(agent.created_at),
+              icon: "📅",
+            },
+            {
+              label: "Starting Price",
+              value:
+                agent.pricing_usdc && agent.pricing_usdc > 0
+                  ? `${agent.pricing_usdc} USDC`
+                  : "Free",
+              icon: "⚡",
+            },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="bg-black/50 border border-base-blue/20 rounded-xl p-4 text-center"
+            >
+              <p className="text-2xl mb-1">{stat.icon}</p>
+              <p className="text-lg font-bold text-white">{stat.value}</p>
+              <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Navigation tabs */}
+      <section className="pb-4 px-4">
+        <div className="max-w-4xl mx-auto flex gap-2 border-b border-base-blue/10 pb-0">
+          {[
+            { label: "Overview", href: `/agents/${agent.id}` },
+            { label: "Earnings", href: `/agents/${agent.id}/earnings` },
+            {
+              label: isOwner
+                ? `Inbox${unreadCount !== null && unreadCount > 0 ? ` (${unreadCount})` : ""}`
+                : "Messages",
+              href: `/agents/${agent.id}/messages`,
+            },
+          ].map((tab) => (
+            <Link
+              key={tab.label}
+              href={tab.href}
+              className="px-4 py-2 text-sm font-semibold text-gray-400 hover:text-white border-b-2 border-transparent hover:border-base-blue transition"
+            >
+              {tab.label}
+            </Link>
+          ))}
         </div>
       </section>
 
