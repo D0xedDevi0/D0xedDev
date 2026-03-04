@@ -1,16 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
-import PaymentModal from "@/app/components/PaymentModal";
-import { useWallet } from "@/app/components/WalletProvider";
-import {
-  decodePaymentRequired,
-  getProofFromCache,
-  cacheProof,
-} from "@/app/lib/x402-client";
-import type { X402PaymentRequired, SectionStatus } from "@/lib/x402-types";
+import PremiumDataSection from "@/app/components/PremiumDataSection";
+import { X402_ENDPOINTS } from "@/lib/x402-config";
 
 interface TradingStats {
   totalTrades: number;
@@ -62,17 +56,6 @@ export default function TradingPage() {
   const [statsData, setStatsData] = useState<TradingStatsData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Premium section state
-  const { address } = useWallet();
-  const [positionsData, setPositionsData] = useState<object | null>(null);
-  const [signalsData, setSignalsData] = useState<object | null>(null);
-  const [positionsStatus, setPositionsStatus] = useState<SectionStatus>("idle");
-  const [signalsStatus, setSignalsStatus] = useState<SectionStatus>("idle");
-  const [activePayment, setActivePayment] = useState<{
-    section: "positions" | "signals";
-    paymentRequired: X402PaymentRequired;
-  } | null>(null);
-
   const fetchStats = () =>
     fetch("/api/trading/stats")
       .then((r) => r.json())
@@ -84,69 +67,6 @@ export default function TradingPage() {
   useEffect(() => {
     fetchStats().finally(() => setLoading(false));
   }, []);
-
-  const fetchPremiumSection = useCallback(
-    async (
-      section: "positions" | "signals",
-      extraHeaders?: Record<string, string>,
-    ) => {
-      if (!address) return;
-      const endpoint =
-        section === "positions"
-          ? "/api/trading/positions"
-          : "/api/trading/signals";
-      const setStatus =
-        section === "positions" ? setPositionsStatus : setSignalsStatus;
-
-      setStatus("loading");
-
-      const headers: Record<string, string> = {};
-      const cachedProof = getProofFromCache(endpoint, address);
-      if (cachedProof) Object.assign(headers, cachedProof);
-      if (extraHeaders) Object.assign(headers, extraHeaders);
-
-      try {
-        const res = await fetch(endpoint, { headers });
-        if (res.status === 402) {
-          const headerVal = res.headers.get("payment-required");
-          if (headerVal) {
-            setActivePayment({
-              section,
-              paymentRequired: decodePaymentRequired(headerVal),
-            });
-          }
-          setStatus("idle");
-          return;
-        }
-        if (!res.ok) {
-          setStatus("error");
-          return;
-        }
-        const data = await res.json();
-        if (section === "positions") setPositionsData(data);
-        else setSignalsData(data);
-        setStatus("loaded");
-      } catch {
-        setStatus("error");
-      }
-    },
-    [address],
-  );
-
-  const handlePaymentSuccess = useCallback(
-    async (paymentHeaders: Record<string, string>) => {
-      if (!activePayment) return;
-      const { section } = activePayment;
-      const endpoint =
-        section === "positions"
-          ? "/api/trading/positions"
-          : "/api/trading/signals";
-      if (address) cacheProof(endpoint, address, paymentHeaders);
-      setActivePayment(null);
-      await fetchPremiumSection(section, paymentHeaders);
-    },
-    [activePayment, address, fetchPremiumSection],
-  );
 
   const getStatValue = (key: string): number => {
     if (!statsData) return 0;
@@ -248,157 +168,38 @@ export default function TradingPage() {
       {/* Premium: Open Positions */}
       <section className="pb-12 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h3 className="text-2xl font-bold">
-                  📈 Open Positions &amp; P&amp;L
-                </h3>
-                <p className="text-gray-400 text-sm mt-1">
-                  All open and closed positions with full P&amp;L breakdown.
-                </p>
-              </div>
-              <span className="px-3 py-1 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue font-semibold">
-                0.02 USDC
-              </span>
-            </div>
-
-            {positionsStatus === "idle" && !positionsData && (
-              <div className="text-center py-8">
-                {!address ? (
-                  <>
-                    <p className="text-5xl mb-4">🔒</p>
-                    <p className="text-gray-400 mb-4">
-                      Connect your wallet to unlock this data.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-5xl mb-4">🔒</p>
-                    <p className="text-gray-400 mb-4">
-                      View open + closed positions with P&amp;L breakdown.
-                    </p>
-                    <button
-                      onClick={() => fetchPremiumSection("positions")}
-                      className="px-6 py-3 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold transition glow-base"
-                    >
-                      Pay 0.02 USDC to Unlock
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-
-            {positionsStatus === "loading" && (
-              <div className="text-center py-8 text-base-blue">
-                <div className="text-4xl mb-3 animate-spin">⏳</div>
-                <p>Loading positions…</p>
-              </div>
-            )}
-
-            {positionsStatus === "error" && (
-              <div className="text-center py-8 text-red-400">
-                <p>⚠️ Failed to load positions. Please try again.</p>
-                <button
-                  onClick={() => fetchPremiumSection("positions")}
-                  className="mt-3 px-4 py-2 bg-red-500/10 border border-red-500/30 rounded-lg text-sm hover:bg-red-500/20 transition"
-                >
-                  Retry
-                </button>
-              </div>
-            )}
-
-            {positionsStatus === "loaded" && positionsData && (
+          <PremiumDataSection<Record<string, unknown>>
+            endpoint={X402_ENDPOINTS.TRADING_POSITIONS.path}
+            priceUsdc={X402_ENDPOINTS.TRADING_POSITIONS.price}
+            title="📈 Open Positions & P&L"
+            description="All open and closed positions with full P&L breakdown."
+          >
+            {(data) => (
               <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
-                {JSON.stringify(positionsData, null, 2)}
+                {JSON.stringify(data, null, 2)}
               </pre>
             )}
-          </div>
+          </PremiumDataSection>
         </div>
       </section>
 
       {/* Premium: Scanner Signals */}
       <section className="pb-20 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h3 className="text-2xl font-bold">
-                  🔭 Recent Scanner Signals
-                </h3>
-                <p className="text-gray-400 text-sm mt-1">
-                  Last 10 pool signals with safety scores and BUY / CAUTION /
-                  BLOCK outcomes.
-                </p>
-              </div>
-              <span className="px-3 py-1 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue font-semibold">
-                0.01 USDC
-              </span>
-            </div>
-
-            {signalsStatus === "idle" && !signalsData && (
-              <div className="text-center py-8">
-                {!address ? (
-                  <>
-                    <p className="text-5xl mb-4">🔒</p>
-                    <p className="text-gray-400 mb-4">
-                      Connect your wallet to unlock this data.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-5xl mb-4">🔒</p>
-                    <p className="text-gray-400 mb-4">
-                      Last 10 scanner signals with risk flags from the scam
-                      detector.
-                    </p>
-                    <button
-                      onClick={() => fetchPremiumSection("signals")}
-                      className="px-6 py-3 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold transition glow-base"
-                    >
-                      Pay 0.01 USDC to Unlock
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-
-            {signalsStatus === "loading" && (
-              <div className="text-center py-8 text-base-blue">
-                <div className="text-4xl mb-3 animate-spin">⏳</div>
-                <p>Loading signals…</p>
-              </div>
-            )}
-
-            {signalsStatus === "error" && (
-              <div className="text-center py-8 text-red-400">
-                <p>⚠️ Failed to load signals. Please try again.</p>
-                <button
-                  onClick={() => fetchPremiumSection("signals")}
-                  className="mt-3 px-4 py-2 bg-red-500/10 border border-red-500/30 rounded-lg text-sm hover:bg-red-500/20 transition"
-                >
-                  Retry
-                </button>
-              </div>
-            )}
-
-            {signalsStatus === "loaded" && signalsData && (
+          <PremiumDataSection<Record<string, unknown>>
+            endpoint={X402_ENDPOINTS.TRADING_SIGNALS.path}
+            priceUsdc={X402_ENDPOINTS.TRADING_SIGNALS.price}
+            title="🔭 Recent Scanner Signals"
+            description="Last 10 pool signals with safety scores and BUY / CAUTION / BLOCK outcomes."
+          >
+            {(data) => (
               <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
-                {JSON.stringify(signalsData, null, 2)}
+                {JSON.stringify(data, null, 2)}
               </pre>
             )}
-          </div>
+          </PremiumDataSection>
         </div>
       </section>
-
-      {/* Payment modal */}
-      {activePayment && (
-        <PaymentModal
-          paymentRequired={activePayment.paymentRequired}
-          onSuccess={handlePaymentSuccess}
-          onCancel={() => setActivePayment(null)}
-        />
-      )}
 
       {/* How to run */}
       <section className="pb-20 px-4">
