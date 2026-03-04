@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
-import SectionHeader from "@/app/components/SectionHeader";
+import PremiumDataSection from "@/app/components/PremiumDataSection";
+import { X402_ENDPOINTS } from "@/lib/x402-config";
 
 const TIERS = [
   {
@@ -213,6 +214,42 @@ export default function IntelPage() {
               in <code className="text-green-400">.env</code>.
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Live Premium Data: Hub Data */}
+      <section className="pb-12 px-4">
+        <div className="max-w-5xl mx-auto">
+          <PremiumDataSection<Record<string, unknown>>
+            endpoint={X402_ENDPOINTS.HUB_DATA.path}
+            priceUsdc={X402_ENDPOINTS.HUB_DATA.price}
+            title="📡 Live Hub Data"
+            description="Real-time agent hub data: active agent count, network status, and trending token signals."
+          >
+            {(data) => (
+              <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
+                {JSON.stringify(data, null, 2)}
+              </pre>
+            )}
+          </PremiumDataSection>
+        </div>
+      </section>
+
+      {/* Live Premium Data: Agent Intel */}
+      <section className="pb-20 px-4">
+        <div className="max-w-5xl mx-auto">
+          <PremiumDataSection<Record<string, unknown>>
+            endpoint={X402_ENDPOINTS.AGENT_INTEL.path}
+            priceUsdc={X402_ENDPOINTS.AGENT_INTEL.price}
+            title="🧠 Deep Agent Intel"
+            description="Top agent leaderboard, market sentiment signals, 24h volume, and the full scam detection status report."
+          >
+            {(data) => (
+              <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
+                {JSON.stringify(data, null, 2)}
+              </pre>
+            )}
+          </PremiumDataSection>
         </div>
       </section>
 
