@@ -88,6 +88,34 @@ jobs:
           console.log('✅ All Phase 7 revenue files verified.');
         "
 
+      - name: Verify registry API and hub-data wiring
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // hub-data route must fetch agent count from Express API
+          const hubData = readFileSync('app/api/hub-data/route.ts', 'utf-8');
+          if (!hubData.includes('getActiveAgentCount')) throw new Error('getActiveAgentCount not found in hub-data route');
+          if (!hubData.includes('getTrendingTokens')) throw new Error('getTrendingTokens not found in hub-data route');
+          if (!hubData.includes('/api/agents')) throw new Error('/api/agents fetch not found in hub-data route');
+          if (!hubData.includes('signals-log.json')) throw new Error('signals-log.json read not found in hub-data route');
+          if (!hubData.includes('Promise.all')) throw new Error('Promise.all not found in hub-data route — both fetches should run in parallel');
+
+          // agents route must expose a GET handler that the hub-data route can proxy to
+          const agentsRoute = readFileSync('app/api/agents/route.ts', 'utf-8');
+          if (!agentsRoute.includes('GET')) throw new Error('GET handler not found in app/api/agents/route.ts');
+          if (!agentsRoute.includes('agentRegistry')) throw new Error('agentRegistry not used in app/api/agents/route.ts');
+
+          // trading page must use PremiumDataSection for both premium sections
+          const tradingPage = readFileSync('app/trading/page.tsx', 'utf-8');
+          if (!tradingPage.includes('PremiumDataSection')) throw new Error('PremiumDataSection not used in trading page');
+          if (!tradingPage.includes('X402_ENDPOINTS.TRADING_POSITIONS')) throw new Error('X402_ENDPOINTS.TRADING_POSITIONS not used in trading page');
+          if (!tradingPage.includes('X402_ENDPOINTS.TRADING_SIGNALS')) throw new Error('X402_ENDPOINTS.TRADING_SIGNALS not used in trading page');
+          if (tradingPage.includes('fetchPremiumSection')) throw new Error('fetchPremiumSection still present — manual x402 logic was not removed');
+          if (tradingPage.includes('PaymentModal')) throw new Error('PaymentModal still present — manual payment state was not removed');
+
+          console.log('✅ Registry API proxy and hub-data wiring verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
