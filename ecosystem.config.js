@@ -6,9 +6,10 @@
  * Manages processes:
  *   1. x402-server      — Express / x402 payment API  (Node.js)
  *   2. ml-server        — Flask ML inference server    (Python 3)
- *   3. ml-retrain       — Nightly model retraining cron job
- *   4. batch-payout-job — Daily agent commission payout cron job
- *   5. anchor-handoff   — Anchor completed task handoff chains to Base L2
+ *   3. ml-data-pipeline — Nightly Basescan data collection cron (1 AM)
+ *   4. ml-retrain       — Nightly model retraining cron job (2 AM)
+ *   5. batch-payout-job — Daily agent commission payout cron job
+ *   6. anchor-handoff   — Anchor completed task handoff chains to Base L2
  */
 
 module.exports = {
@@ -82,6 +83,21 @@ module.exports = {
       out_file: './logs/pm2/ml-inference-out.log',
       log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
       merge_logs: true,
+    },
+
+    // ========== ML Data Pipeline Cron (1 AM daily — before retrain at 2 AM) ==========
+    {
+      name: 'ml-data-pipeline',
+      script: 'python3',
+      args: 'ml/scripts/run-data-pipeline.py',
+      cwd: '.',
+      interpreter: 'none',
+      cron_restart: '0 1 * * *',
+      autorestart: false,
+      watch: false,
+      exec_mode: 'fork',
+      error_file: './logs/pm2/ml-data-pipeline-error.log',
+      out_file: './logs/pm2/ml-data-pipeline-out.log',
     },
 
     // ========== ML Retrain Cron (2 AM daily) ==========
