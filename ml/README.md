@@ -50,6 +50,10 @@ Training / Retraining pipeline:
 
 ```
 ml/
+├── data/
+│   ├── basescan-tokens-YYYY-MM-DD.json  # Raw on-chain features (per run)
+│   ├── labeled-tokens-YYYY-MM-DD.json   # Labeled features (per run)
+│   └── training-samples.json            # Master deduplicated training set
 ├── datasets/
 │   └── sample_tokens.csv          # ~100 synthetic training rows
 ├── features/
@@ -68,6 +72,13 @@ ml/
 │   ├── train.py                   # Initial training script
 │   ├── evaluate.py                # Evaluation script
 │   └── retrain.py                 # Automated retraining script
+├── scripts/
+│   ├── fetch-basescan-tokens.py   # Step 1: Fetch raw token data from Basescan
+│   ├── label-tokens.py            # Step 2: Apply heuristic scam labels
+│   ├── run-data-pipeline.py       # Orchestrator: runs steps 1–3 (+ optional retrain)
+│   ├── evaluate-model.ts          # TypeScript model evaluation helper
+│   ├── prepare-training-data.ts   # TypeScript training data preparation
+│   └── train-model.ts             # TypeScript model training helper
 ├── requirements.txt
 └── README.md
 ```
@@ -207,6 +218,106 @@ every run.
 **Recommended schedule:** Nightly at 2 AM (default PM2 cron).  Once the
 dataset exceeds ~1 000 rows, consider switching to XGBoost by uncommenting the
 `xgboost` line in `ml/requirements.txt`.
+
+---
+
+## Basescan Data Pipeline
+
+The data pipeline fetches live ERC-20 token deployment data from Basescan,
+applies heuristic scam labels, and merges the results into the master training
+dataset — giving the ML model continuously improving real-world signal.
+
+### How it works
+
+```
+Basescan API
+    ↓  fetch-basescan-tokens.py
+ml/data/basescan-tokens-YYYY-MM-DD.json   (raw features)
+    ↓  label-tokens.py
+ml/data/labeled-tokens-YYYY-MM-DD.json    (labeled features)
+    ↓  append_to_master()
+ml/data/training-samples.json             (master training set)
+    ↓  (optional) ml.pipelines.retrain
+ml/models/model.joblib                    (updated model)
+```
+
+### Running manually
+
+```bash
+# Full pipeline (fetch + label + merge):
+python3 ml/scripts/run-data-pipeline.py
+
+# Full pipeline + trigger immediate retrain:
+python3 ml/scripts/run-data-pipeline.py --retrain
+
+# Limit tokens fetched (useful for testing):
+python3 ml/scripts/run-data-pipeline.py --max-tokens 50
+
+# Skip the Basescan fetch — use a pre-downloaded file:
+python3 ml/scripts/run-data-pipeline.py --raw-file ml/data/basescan-tokens-2024-01-15.json
+```
+
+### Running individual steps
+
+```bash
+# Step 1 only — fetch raw token data:
+python3 ml/scripts/fetch-basescan-tokens.py
+python3 ml/scripts/fetch-basescan-tokens.py --max-tokens 100
+
+# Step 2 only — label a raw file:
+python3 ml/scripts/label-tokens.py
+python3 ml/scripts/label-tokens.py --input ml/data/basescan-tokens-2024-01-15.json
+```
+
+### Environment variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `BASESCAN_API_KEY` | **Yes** | Free API key from https://basescan.org/myapikey |
+
+### Data file locations
+
+| File | Description |
+|---|---|
+| `ml/data/basescan-tokens-YYYY-MM-DD.json` | Raw on-chain features per run |
+| `ml/data/labeled-tokens-YYYY-MM-DD.json` | Labeled features per run |
+| `ml/data/training-samples.json` | Master deduplicated training dataset |
+
+### Heuristic labeling rules
+
+Labels are **approximations for bootstrapping** — not ground truth.
+The model treats them as probabilistic signals.
+
+**`is_scam = 1`** (positive) when **any** of:
+- `deployer_token_count >= 5` — serial token deployer (red flag)
+- `holder_count < 10` — near-zero adoption after deployment
+- `is_verified == 0` — source code not verified on Basescan
+- `deployer_tx_count < 5` — fresh / throwaway wallet
+- `total_supply >= 1e12` — trillion-token supply inflation trick
+
+**`is_scam = 0`** (negative — legitimate) when **all** of:
+- `deployer_token_count < 3` — not a serial deployer
+- `is_verified == 1` — source code is verified
+- `holder_count > 100` — meaningful holder adoption
+- `deployer_tx_count > 50` — established wallet with history
+
+**`is_scam = -1`** (uncertain) — everything else.
+Uncertain samples are excluded from the training set.
+
+### PM2 schedule
+
+The pipeline runs daily at **1 AM** (before the 2 AM retrain cron):
+
+```bash
+pm2 start ecosystem.config.js  # starts ml-data-pipeline + ml-retrain + all other services
+pm2 logs ml-data-pipeline       # tail pipeline logs
+```
+
+### Rate limiting
+
+Basescan free tier allows **5 requests/second**.  The fetcher adds a 0.25 s
+sleep between every API call (≤ 4 req/s) and backs off 10 s on HTTP 429
+responses.  Do **not** remove the sleeps — Basescan will block your key.
 
 ---
 
