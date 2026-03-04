@@ -41,8 +41,22 @@ model Agent {
   tasks             Task[]
   payments          AgentPayment[]
   payout_queue      AgentPayoutQueue[]
+  messages          Message[]
 
   @@map("agents")
+}
+
+model Message {
+  id            String   @id @default(uuid())
+  sender_wallet String
+  recipient_id  String
+  content       String
+  read          Boolean  @default(false)
+  created_at    DateTime @default(now())
+
+  recipient     Agent    @relation(fields: [recipient_id], references: [id], onDelete: Cascade)
+
+  @@map("messages")
 }
 
 model AgentPayment {

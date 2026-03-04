@@ -346,9 +346,10 @@ export default function AgentsPage() {
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {agents.map((agent) => (
-                  <div
+                  <Link
                     key={agent.id}
-                    className="bg-black/50 border border-base-blue/20 rounded-xl p-6 hover:border-base-blue/50 transition"
+                    href={`/agents/${agent.id}`}
+                    className="bg-black/50 border border-base-blue/20 rounded-xl p-6 hover:border-base-blue/50 transition block"
                   >
                     <div className="flex items-start justify-between mb-4">
                       <div className="w-12 h-12 bg-gradient-base rounded-xl flex items-center justify-center text-2xl">
@@ -393,7 +394,7 @@ export default function AgentsPage() {
                         </span>
                       )}
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             </>

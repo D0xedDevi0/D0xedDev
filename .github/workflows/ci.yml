@@ -116,6 +116,63 @@ jobs:
           console.log('✅ Registry API proxy and hub-data wiring verified.');
         "
 
+      - name: Verify Phase 10 agent profiles + messaging files
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // Free profile proxy route
+          const profileRoute = readFileSync('app/api/agents/[id]/profile/route.ts', 'utf-8');
+          if (!profileRoute.includes('GET')) throw new Error('GET not found in profile route');
+          if (!profileRoute.includes('/profile')) throw new Error('/profile path not found in profile route');
+
+          // Messages proxy routes
+          const msgsRoute = readFileSync('app/api/agents/[id]/messages/route.ts', 'utf-8');
+          if (!msgsRoute.includes('GET')) throw new Error('GET not found in messages route');
+          if (!msgsRoute.includes('POST')) throw new Error('POST not found in messages route');
+
+          const countRoute = readFileSync('app/api/agents/[id]/messages/count/route.ts', 'utf-8');
+          if (!countRoute.includes('GET')) throw new Error('GET not found in messages/count route');
+
+          const readRoute = readFileSync('app/api/messages/[id]/read/route.ts', 'utf-8');
+          if (!readRoute.includes('PATCH')) throw new Error('PATCH not found in messages read route');
+
+          // Messaging UI page
+          const msgsPage = readFileSync('app/agents/[id]/messages/page.tsx', 'utf-8');
+          if (!msgsPage.includes('AgentMessagesPage')) throw new Error('AgentMessagesPage not found');
+          if (!msgsPage.includes('devio:message:send')) throw new Error('send canonical message not found in messages page');
+          if (!msgsPage.includes('devio:message:read')) throw new Error('read canonical message not found in messages page');
+          if (!msgsPage.includes('devio:message:markread')) throw new Error('markread canonical message not found in messages page');
+
+          // Agent directory cards link to profile
+          const agentsDir = readFileSync('app/agents/page.tsx', 'utf-8');
+          if (!agentsDir.includes('/agents/\${agent.id}')) throw new Error('profile link not found in agents directory');
+
+          // Prisma schema includes Message model
+          const schema = readFileSync('devio-x402-server/prisma/schema.prisma', 'utf-8');
+          if (!schema.includes('model Message')) throw new Error('Message model not found in prisma schema');
+          if (!schema.includes('messages')) throw new Error('messages relation not found in prisma schema');
+
+          // Migration file exists
+          readFileSync('devio-x402-server/prisma/migrations/20260304000000_add_messaging/migration.sql', 'utf-8');
+
+          // Express server has message routes registered
+          const serverIndex = readFileSync('devio-x402-server/index.js', 'utf-8');
+          if (!serverIndex.includes('messageRoutes')) throw new Error('messageRoutes not registered in index.js');
+
+          // Messages route module has all required endpoints
+          const msgRoute = readFileSync('devio-x402-server/routes/messages.js', 'utf-8');
+          if (!msgRoute.includes('/agents/:id/messages/count')) throw new Error('count endpoint not found in messages route');
+          if (!msgRoute.includes('devio:message:send')) throw new Error('send canonical not found in messages route');
+          if (!msgRoute.includes('devio:message:read')) throw new Error('read canonical not found in messages route');
+          if (!msgRoute.includes('devio:message:markread')) throw new Error('markread canonical not found in messages route');
+
+          // Free profile endpoint in agents route
+          const agentsRoute = readFileSync('devio-x402-server/routes/agents.js', 'utf-8');
+          if (!agentsRoute.includes('/agents/:id/profile')) throw new Error('free profile endpoint not found in agents route');
+
+          console.log('✅ All Phase 10 agent profiles + messaging files verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
@@ -189,6 +246,15 @@ jobs:
           // Agents route module: contains verifyMessage for wallet auth
           const agentsRoute = readFileSync('routes/agents.js', 'utf-8');
           if (!agentsRoute.includes('verifyMessage')) {
+            process.exit(1);
+          }
+
+          // Messages route module: contains messaging endpoints
+          const messagesRoute = readFileSync('routes/messages.js', 'utf-8');
+          if (!messagesRoute.includes('/agents/:id/messages/count')) {
+            process.exit(1);
+          }
+          if (!messagesRoute.includes('devio:message:send')) {
             process.exit(1);
           }
 
