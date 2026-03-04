@@ -1,16 +1,9 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
+import { useState, useEffect } from "react";
 import PageContainer from "@/app/components/PageContainer";
-import PaymentModal from "@/app/components/PaymentModal";
-import { useWallet } from "@/app/components/WalletProvider";
-import {
-  decodePaymentRequired,
-  getProofFromCache,
-  cacheProof,
-} from "@/app/lib/x402-client";
-import type { X402PaymentRequired, SectionStatus } from "@/lib/x402-types";
+import PremiumDataSection from "@/app/components/PremiumDataSection";
+import { X402_ENDPOINTS } from "@/lib/x402-config";
 
 interface TaskCounts {
   pending: number;
@@ -89,13 +82,6 @@ export default function TasksPage() {
     message: string;
   } | null>(null);
 
-  // Premium section state
-  const { address } = useWallet();
-  const [tasksData, setTasksData] = useState<object | null>(null);
-  const [tasksStatus, setTasksStatus] = useState<SectionStatus>("idle");
-  const [activePayment, setActivePayment] =
-    useState<X402PaymentRequired | null>(null);
-
   const fetchCounts = () =>
     fetch("/api/tasks/count")
       .then((r) => r.json())
@@ -107,47 +93,6 @@ export default function TasksPage() {
   useEffect(() => {
     fetchCounts().finally(() => setLoading(false));
   }, []);
-
-  const fetchTaskList = useCallback(
-    async (extraHeaders?: Record<string, string>) => {
-      if (!address) return;
-      setTasksStatus("loading");
-
-      const headers: Record<string, string> = {};
-      const cachedProof = getProofFromCache("/api/tasks", address);
-      if (cachedProof) Object.assign(headers, cachedProof);
-      if (extraHeaders) Object.assign(headers, extraHeaders);
-
-      try {
-        const res = await fetch("/api/tasks", { headers });
-        if (res.status === 402) {
-          const headerVal = res.headers.get("payment-required");
-          if (headerVal) setActivePayment(decodePaymentRequired(headerVal));
-          setTasksStatus("idle");
-          return;
-        }
-        if (!res.ok) {
-          setTasksStatus("error");
-          return;
-        }
-        const data = await res.json();
-        setTasksData(data);
-        setTasksStatus("loaded");
-      } catch {
-        setTasksStatus("error");
-      }
-    },
-    [address],
-  );
-
-  const handleTaskPaymentSuccess = useCallback(
-    async (paymentHeaders: Record<string, string>) => {
-      if (address) cacheProof("/api/tasks", address, paymentHeaders);
-      setActivePayment(null);
-      await fetchTaskList(paymentHeaders);
-    },
-    [address, fetchTaskList],
-  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -187,7 +132,6 @@ export default function TasksPage() {
 
   return (
     <PageContainer activePage="tasks">
-
       {/* Header */}
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
@@ -348,86 +292,20 @@ export default function TasksPage() {
       {/* Premium Task List */}
       <section className="pb-20 px-4">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
-            <div className="flex justify-between items-center mb-6">
-              <div>
-                <h3 className="text-2xl font-bold">
-                  📋 Full Task List + Handoff Chains
-                </h3>
-                <p className="text-gray-400 text-sm mt-1">
-                  All tasks with agent assignments, handoff audit trails, and
-                  results.
-                </p>
-              </div>
-              <span className="px-3 py-1 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue font-semibold">
-                0.02 USDC
-              </span>
-            </div>
-
-            {tasksStatus === "idle" && !tasksData && (
-              <div className="text-center py-8">
-                {!address ? (
-                  <>
-                    <p className="text-5xl mb-4">🔒</p>
-                    <p className="text-gray-400 mb-4">
-                      Connect your wallet to unlock this data.
-                    </p>
-                  </>
-                ) : (
-                  <>
-                    <p className="text-5xl mb-4">🔒</p>
-                    <p className="text-gray-400 mb-4">
-                      View all tasks with agent assignments, handoff audit
-                      trails, and results.
-                    </p>
-                    <button
-                      onClick={() => fetchTaskList()}
-                      className="px-6 py-3 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold transition glow-base"
-                    >
-                      Pay 0.02 USDC to Unlock
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-
-            {tasksStatus === "loading" && (
-              <div className="text-center py-8 text-base-blue">
-                <div className="text-4xl mb-3 animate-spin">⏳</div>
-                <p>Loading tasks…</p>
-              </div>
-            )}
-
-            {tasksStatus === "error" && (
-              <div className="text-center py-8 text-red-400">
-                <p>⚠️ Failed to load tasks. Please try again.</p>
-                <button
-                  onClick={() => fetchTaskList()}
-                  className="mt-3 px-4 py-2 bg-red-500/10 border border-red-500/30 rounded-lg text-sm hover:bg-red-500/20 transition"
-                >
-                  Retry
-                </button>
-              </div>
-            )}
-
-            {tasksStatus === "loaded" && tasksData && (
+          <PremiumDataSection<object>
+            endpoint={X402_ENDPOINTS.TASKS.path}
+            priceUsdc={X402_ENDPOINTS.TASKS.price}
+            title="📋 Full Task List + Handoff Chains"
+            description="All tasks with agent assignments, handoff audit trails, and results."
+          >
+            {(data) => (
               <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
-                {JSON.stringify(tasksData, null, 2)}
+                {JSON.stringify(data, null, 2)}
               </pre>
             )}
-          </div>
+          </PremiumDataSection>
         </div>
       </section>
-
-      {/* Payment modal */}
-      {activePayment && (
-        <PaymentModal
-          paymentRequired={activePayment}
-          onSuccess={handleTaskPaymentSuccess}
-          onCancel={() => setActivePayment(null)}
-        />
-      )}
-
     </PageContainer>
   );
 }
