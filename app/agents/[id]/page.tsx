@@ -3,7 +3,9 @@
 import { useState, useEffect, use } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
+import PremiumDataSection from "@/app/components/PremiumDataSection";
 import { useWallet } from "@/app/components/WalletProvider";
+import { X402_ENDPOINTS } from "@/lib/x402-config";
 
 interface AgentStats {
   registeredAt: string;
@@ -208,56 +210,62 @@ export default function AgentProfilePage({
         </div>
       </section>
 
-      {/* Stats grid */}
-      {agent.stats && (
-        <section className="pb-12 px-4">
-          <div className="max-w-4xl mx-auto">
-            <h2 className="text-xl font-bold mb-4">📊 Stats</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {[
-                {
-                  label: "Collaborations",
-                  value: agent.stats.totalCollaborations,
-                },
-                {
-                  label: "Success Rate",
-                  value: `${agent.stats.successRate}%`,
-                },
-                {
-                  label: "Total Earnings",
-                  value: `$${agent.stats.totalEarningsUsdc.toFixed(2)}`,
-                },
-                {
-                  label: "Rating",
-                  value: `⭐ ${agent.stats.rating} / 5`,
-                },
-              ].map((stat) => (
-                <div
-                  key={stat.label}
-                  className="bg-black/50 border border-base-blue/20 rounded-xl p-4 text-center"
-                >
-                  <p className="text-xl font-bold text-white">{stat.value}</p>
-                  <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
+      {/* Premium: Stats & Earnings */}
+      <section className="pb-12 px-4">
+        <div className="max-w-4xl mx-auto">
+          <PremiumDataSection<{
+            status: string;
+            data: {
+              stats?: AgentStats;
+              [key: string]: unknown;
+            };
+          }>
+            endpoint={`/api/agents/${agent.id}`}
+            priceUsdc={X402_ENDPOINTS.AGENT_DETAIL.price}
+            title="📊 Stats & Earnings"
+            description="Full performance stats: collaborations, success rate, total earnings, and rating history."
+          >
+            {(response) => {
+              const stats = response.data?.stats;
+              if (!stats) {
+                return (
+                  <p className="text-gray-500 text-sm">No stats available.</p>
+                );
+              }
+              return (
+                <div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    {[
+                      { label: "Collaborations", value: stats.totalCollaborations },
+                      { label: "Success Rate", value: `${stats.successRate}%` },
+                      { label: "Total Earnings", value: `$${stats.totalEarningsUsdc.toFixed(2)}` },
+                      { label: "Rating", value: `⭐ ${stats.rating} / 5` },
+                    ].map((stat) => (
+                      <div
+                        key={stat.label}
+                        className="bg-black/50 border border-base-blue/20 rounded-xl p-4 text-center"
+                      >
+                        <p className="text-xl font-bold text-white">{stat.value}</p>
+                        <p className="text-xs text-gray-500 mt-1">{stat.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 flex gap-6 text-sm text-gray-500">
+                    <span>
+                      Registered:{" "}
+                      <span className="text-gray-300">{fmt(stats.registeredAt)}</span>
+                    </span>
+                    <span>
+                      Last seen:{" "}
+                      <span className="text-gray-300">{fmt(stats.lastSeen)}</span>
+                    </span>
+                  </div>
                 </div>
-              ))}
-            </div>
-            <div className="mt-4 flex gap-6 text-sm text-gray-500">
-              <span>
-                Registered:{" "}
-                <span className="text-gray-300">
-                  {fmt(agent.stats.registeredAt)}
-                </span>
-              </span>
-              <span>
-                Last seen:{" "}
-                <span className="text-gray-300">
-                  {fmt(agent.stats.lastSeen)}
-                </span>
-              </span>
-            </div>
-          </div>
-        </section>
-      )}
+              );
+            }}
+          </PremiumDataSection>
+        </div>
+      </section>
 
       {/* Collaboration modal */}
       {showCollabModal && (
