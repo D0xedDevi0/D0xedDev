@@ -294,4 +294,42 @@ router.delete('/agents/:id', async (req, res) => {
   }
 });
 
+// GET /api/agents/:id/social — free public endpoint returning agent social presence data
+router.get('/agents/:id/social', async (req, res) => {
+  try {
+    const agent = await prisma.agent.findUnique({ where: { id: req.params.id } });
+    if (!agent) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
+
+    // Social handles are stored in the agent's capabilities array using prefixed conventions:
+    // 'twitter:handle', 'farcaster:fid:N', 'moltbook:wallet' — parse them out here.
+    const extractCapability = (prefix) =>
+      agent.capabilities.find((c) => c.startsWith(prefix))?.slice(prefix.length) ?? null;
+
+    const twitterHandle = extractCapability('twitter:');
+    const farcasterFid = extractCapability('farcaster:fid:');
+    const moltbookWallet = extractCapability('moltbook:');
+
+    const platforms = [];
+    if (twitterHandle) platforms.push({ platform: 'twitter', handle: twitterHandle, url: `https://x.com/${twitterHandle}` });
+    if (farcasterFid) platforms.push({ platform: 'farcaster', fid: farcasterFid, url: `https://warpcast.com/~/profiles/${farcasterFid}` });
+    if (moltbookWallet) platforms.push({ platform: 'moltbook', wallet: moltbookWallet, url: `https://moltbook.com/profile/${moltbookWallet}` });
+
+    res.json({
+      status: 'success',
+      data: {
+        agentId: agent.id,
+        agentName: agent.name,
+        platforms,
+        recentActivity: [],
+        lastUpdated: new Date().toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error('GET /api/agents/:id/social error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch social data.' });
+  }
+});
+
 export default router;

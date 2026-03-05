@@ -7,6 +7,39 @@ This document summarises every completed phase, current blockers, and the priori
 
 ---
 
+### Phase 19 — Cross-Platform Social (completed ✅)
+
+- **`skills/social-engine/scripts/farcaster-adapter.ts`** — Farcaster integration via Neynar API:
+  - `FarcasterAdapter` class with `postCast`, `getProfile`, `getCastsByFid`, `reactToCast`
+  - Supports channel posting, replies, and embeds
+  - Rate limit awareness (logs warnings when approaching Neynar limits)
+  - Full `SOCIAL_DRY_RUN` support — no real API calls unless explicitly disabled
+- **`skills/social-engine/scripts/moltbook-adapter.ts`** — Moltbook Base-native social adapter:
+  - `MoltbookAdapter` class with `createPost`, `getProfile`, `getFeed`, `engagePost`
+  - Bearer token auth via `MOLTBOOK_API_KEY`
+  - Full `SOCIAL_DRY_RUN` support
+- **`skills/social-engine/scripts/platform-router.ts`** — Unified cross-post orchestrator:
+  - `PlatformRouter` class routing to Twitter, Farcaster, and Moltbook
+  - Platforms enabled via `SOCIAL_PLATFORMS_ENABLED` env var (comma-separated)
+  - Per-platform content truncation (Twitter: 280, Farcaster: 320, Moltbook: 1000)
+  - Fire-and-forget per platform — one failure doesn't block others
+  - `crossPost`, `postTo`, `getAggregatedStats`, `getStatus` methods
+- **`skills/social-engine/scripts/scheduler.ts`** — Updated to use `PlatformRouter` for cross-posting
+- **`devio-x402-server/routes/agents.js`** — Added `GET /api/agents/:id/social` (free endpoint):
+  - Returns social handles, platform links from agent capabilities
+  - Parses `twitter:handle`, `farcaster:fid:N`, `moltbook:wallet` capability conventions
+- **`app/api/agents/[id]/social/route.ts`** — Next.js proxy for social endpoint
+- **`app/agents/[id]/page.tsx`** — Social Presence section on agent profiles:
+  - Shows linked platforms (Twitter, Farcaster, Moltbook) with icons and handles
+  - Only displayed when agent has at least one linked platform
+- **`app/agents/page.tsx`** — Platform icons on agent directory cards:
+  - Shows 𝕏/🟣/📖 icons for each linked platform
+  - Social capability prefixes filtered from capability tags display
+- **`.env.example`** — Added `FARCASTER_API_KEY`, `FARCASTER_SIGNER_UUID`, `FARCASTER_API_PROVIDER`, `MOLTBOOK_API_URL`, `MOLTBOOK_API_KEY`, `SOCIAL_PLATFORMS_ENABLED`
+- **CI updated** — Phase 19 verification step added to `.github/workflows/ci.yml`
+
+---
+
 ### Phase 18 — E2E Smoke Test Suite + Production Deploy Validator (completed ✅)
 
 - **`scripts/smoke-test.ts`** — TypeScript E2E smoke test runner:

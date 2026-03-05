@@ -52,6 +52,28 @@ function fmt(iso: string) {
   });
 }
 
+interface AgentSocialPlatform {
+  platform: string;
+  handle?: string;
+  fid?: string;
+  wallet?: string;
+  url: string;
+}
+
+interface AgentSocialData {
+  agentId: string;
+  agentName: string;
+  platforms: AgentSocialPlatform[];
+  recentActivity: unknown[];
+  lastUpdated: string;
+}
+
+const PLATFORM_ICONS: Record<string, string> = {
+  twitter: "𝕏",
+  farcaster: "🟣",
+  moltbook: "📖",
+};
+
 export default function AgentProfilePage({
   params,
 }: {
@@ -64,6 +86,7 @@ export default function AgentProfilePage({
   const [error, setError] = useState<string | null>(null);
   const [showCollabModal, setShowCollabModal] = useState(false);
   const [unreadCount, setUnreadCount] = useState<number | null>(null);
+  const [socialData, setSocialData] = useState<AgentSocialData | null>(null);
 
   useEffect(() => {
     fetch(`/api/agents/${id}/profile`)
@@ -86,6 +109,18 @@ export default function AgentProfilePage({
       .then((d) => {
         if (d.status === "success") {
           setUnreadCount(d.data.unread);
+        }
+      })
+      .catch(() => {});
+  }, [id]);
+
+  // Load social presence data
+  useEffect(() => {
+    fetch(`/api/agents/${id}/social`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.status === "success") {
+          setSocialData(d.data);
         }
       })
       .catch(() => {});
@@ -276,6 +311,43 @@ export default function AgentProfilePage({
           ))}
         </div>
       </section>
+
+      {/* Social Presence */}
+      {socialData && socialData.platforms.length > 0 && (
+        <section className="pb-6 px-4">
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-black/50 border border-base-blue/20 rounded-xl p-5">
+              <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wide mb-4">
+                🌐 Social Presence
+              </h3>
+              <div className="flex flex-wrap gap-3">
+                {socialData.platforms.map((p) => (
+                  <a
+                    key={p.platform}
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 px-4 py-2 bg-black/60 border border-base-blue/30 hover:border-base-blue/60 rounded-lg text-sm transition"
+                  >
+                    <span>{PLATFORM_ICONS[p.platform] ?? "🔗"}</span>
+                    <span className="capitalize text-gray-300">{p.platform}</span>
+                    {p.handle && (
+                      <span className="text-gray-500 font-mono text-xs">
+                        @{p.handle}
+                      </span>
+                    )}
+                    {p.fid && (
+                      <span className="text-gray-500 font-mono text-xs">
+                        FID:{p.fid}
+                      </span>
+                    )}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Navigation tabs */}
       <section className="pb-4 px-4">
