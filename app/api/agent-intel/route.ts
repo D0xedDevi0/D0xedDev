@@ -1,18 +1,9 @@
-import { NextResponse } from "next/server";
+import { type NextRequest } from "next/server";
+import { proxyX402Get } from "@/app/api/lib/x402-proxy";
 
-// topAgents will be populated by the agent registry in Phase 4.
-// scamAlerts will be populated by the ML prediction layer in Phase 3.
-// x402 payment gating happens at the Express server level (api.d0xeddev.com).
-
-export async function GET() {
-  return NextResponse.json({
-    timestamp: new Date().toISOString(),
-    topAgents: [] as unknown[],
-    marketSignals: {
-      sentiment: "neutral",
-      volume24h: "0",
-      trend: "unknown",
-    },
-    scamAlerts: [] as unknown[],
-  });
+// GET /api/agent-intel — 0.05 USDC premium endpoint
+// Proxies to the Express server for top agent rankings, market sentiment,
+// 24h volume data, and the full scam detection status report.
+export async function GET(req: NextRequest) {
+  return proxyX402Get("/api/agent-intel", req);
 }

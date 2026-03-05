@@ -110,6 +110,12 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ PM2 monitoring configured (PR #20)
   - ✅ Nginx rate limiting deployed (PR #18)
   - ✅ Chain anchoring live (PR #22)
+  - ✅ x402 premium payment wired into `/intel` page (hub-data, agent-intel, scam-score)
+  - ✅ Interactive scam-score form on `/intel` with per-address x402 payment flow
+  - ✅ "View Full Details" inline agent payment modal on `/agents` page
+  - ✅ ErrorBoundary wrapping on all premium sections
+  - ✅ hub-data + agent-intel routes converted to proxyX402Get (Express x402 gating)
+  - ✅ scam-score Next.js proxy route created (proxyX402Post)
   - ⚪ Add tests for registry API + collaboration flows
   - ✅ Deploy & monitor (Phase 16 deploy scripts created)
 

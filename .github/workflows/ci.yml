@@ -92,13 +92,20 @@ jobs:
         run: node --input-type=module --eval "
           import { readFileSync } from 'fs';
 
-          // hub-data route must fetch agent count from Express API
+          // hub-data route must now use proxyX402Get to delegate to Express server (x402-gated)
           const hubData = readFileSync('app/api/hub-data/route.ts', 'utf-8');
-          if (!hubData.includes('getActiveAgentCount')) throw new Error('getActiveAgentCount not found in hub-data route');
-          if (!hubData.includes('getTrendingTokens')) throw new Error('getTrendingTokens not found in hub-data route');
-          if (!hubData.includes('/api/agents')) throw new Error('/api/agents fetch not found in hub-data route');
-          if (!hubData.includes('signals-log.json')) throw new Error('signals-log.json read not found in hub-data route');
-          if (!hubData.includes('Promise.all')) throw new Error('Promise.all not found in hub-data route — both fetches should run in parallel');
+          if (!hubData.includes('proxyX402Get')) throw new Error('proxyX402Get not found in hub-data route — must proxy to Express for x402 gating');
+          if (!hubData.includes('/api/hub-data')) throw new Error('/api/hub-data path not found in hub-data route');
+
+          // agent-intel route must also use proxyX402Get
+          const agentIntel = readFileSync('app/api/agent-intel/route.ts', 'utf-8');
+          if (!agentIntel.includes('proxyX402Get')) throw new Error('proxyX402Get not found in agent-intel route — must proxy to Express for x402 gating');
+          if (!agentIntel.includes('/api/agent-intel')) throw new Error('/api/agent-intel path not found in agent-intel route');
+
+          // scam-score proxy route must exist and use proxyX402Post
+          const scamScore = readFileSync('app/api/scam-score/route.ts', 'utf-8');
+          if (!scamScore.includes('proxyX402Post')) throw new Error('proxyX402Post not found in scam-score route');
+          if (!scamScore.includes('/api/scam-score')) throw new Error('/api/scam-score path not found in scam-score route');
 
           // agents route must expose a GET handler that the hub-data route can proxy to
           const agentsRoute = readFileSync('app/api/agents/route.ts', 'utf-8');
@@ -112,6 +119,19 @@ jobs:
           if (!tradingPage.includes('X402_ENDPOINTS.TRADING_SIGNALS')) throw new Error('X402_ENDPOINTS.TRADING_SIGNALS not used in trading page');
           if (tradingPage.includes('fetchPremiumSection')) throw new Error('fetchPremiumSection still present — manual x402 logic was not removed');
           if (tradingPage.includes('PaymentModal')) throw new Error('PaymentModal still present — manual payment state was not removed');
+
+          // intel page must use PremiumDataSection and ScamScoreForm
+          const intelPage = readFileSync('app/intel/page.tsx', 'utf-8');
+          if (!intelPage.includes('PremiumDataSection')) throw new Error('PremiumDataSection not used in intel page');
+          if (!intelPage.includes('ScamScoreForm')) throw new Error('ScamScoreForm not found in intel page');
+          if (!intelPage.includes('X402_ENDPOINTS.HUB_DATA')) throw new Error('X402_ENDPOINTS.HUB_DATA not used in intel page');
+          if (!intelPage.includes('X402_ENDPOINTS.AGENT_INTEL')) throw new Error('X402_ENDPOINTS.AGENT_INTEL not used in intel page');
+          if (!intelPage.includes('ErrorBoundary')) throw new Error('ErrorBoundary not used in intel page');
+
+          // agents page must have inline agent detail modal
+          const agentsPage = readFileSync('app/agents/page.tsx', 'utf-8');
+          if (!agentsPage.includes('AgentDetailModal')) throw new Error('AgentDetailModal not found in agents page');
+          if (!agentsPage.includes('ErrorBoundary')) throw new Error('ErrorBoundary not used in agents page');
 
           console.log('✅ Registry API proxy and hub-data wiring verified.');
         "

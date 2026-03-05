@@ -7,6 +7,25 @@ This document summarises every completed phase, current blockers, and the priori
 
 ---
 
+### Phase 8.5 — x402 Payment Flow Integration (completed ✅)
+- **`/intel` page fully wired** with wallet-connected x402 payment flow:
+  - Hub Data Feed (0.01 USDC) — `GET /api/hub-data` now proxies to Express with x402 gating
+  - Deep Agent Intel (0.05 USDC) — `GET /api/agent-intel` now proxies to Express with x402 gating
+  - Token Scam Score (0.01 USDC) — interactive form at `POST /api/scam-score` with per-address payment caching
+  - All premium sections wrapped with `ErrorBoundary`
+- **`/agents` page wired** with inline agent detail modal:
+  - "🔒 View Full Details · 0.01 USDC" button on every agent card
+  - Clicking opens `AgentDetailModal` with `PremiumDataSection` for `GET /api/agents/:id`
+  - Modal wrapped with `ErrorBoundary`
+- **New Next.js proxy routes:**
+  - `app/api/hub-data/route.ts` — converted from local data aggregator to `proxyX402Get`
+  - `app/api/agent-intel/route.ts` — converted from stub to `proxyX402Get`
+  - `app/api/scam-score/route.ts` — new `proxyX402Post` proxy
+- **`app/api/lib/x402-proxy.ts`** — added `proxyX402Post` helper alongside existing `proxyX402Get`
+- **CI updated** — "Verify registry API and hub-data wiring" step updated to check new proxy architecture, scam-score proxy, and intel/agents page integration
+
+---
+
 ## ✅ Completed Phases
 
 ### Phase 0 — Version Control & Dev Environment
@@ -134,7 +153,7 @@ This document summarises every completed phase, current blockers, and the priori
 ### Base Mainnet (blocked)
 - CDP facilitator auth issue prevents mainnet x402 payments
 - Testnet (Base Sepolia) is fully functional
-- Resolution unblocks all mainnet revenue
+- Resolution unblocks all production revenue
 
 ---
 
@@ -142,15 +161,16 @@ This document summarises every completed phase, current blockers, and the priori
 
 | Priority | Item | Notes |
 |---|---|---|
-| 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks production revenue |
-| 🟡 Medium | Wire `/tasks` page to live x402 data via wallet-connected payments | Needs wallet SDK integration |
-| 🟡 Medium | Wire `/trading` page to live x402 positions/signals via wallet-connected payments | Needs wallet SDK integration |
+| 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks all production x402 revenue |
+| 🔴 High | Phase 17 — DAO Governance + Staking | Governor contract + DevioStaking.sol + `/token/governance` UI |
+| 🟡 Medium | Governance vote for flywheel burn parameters | Requires DAO Governor deployment |
+| 🟡 Medium | DevioStaking.sol deployment + staking UI | Token staking for boosted agent visibility |
 | 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
-| 🟢 Low | Nginx rate limiting on free endpoints | Security hardening |
-| 🟢 Low | Sentry / PM2 Plus monitoring | Ops visibility |
-| 🟢 Low | Add PM2 entry for `python -m ml.server` | Keep ML server alive in production |
+| 🟡 Medium | Expand scam-score form with feature inputs | Currently address-only; could expose LP/mint/deployer fields |
+| 🟢 Low | Cross-post to Farcaster + Moltbook | Platform adapters in `skills/` |
+| 🟢 Low | Social profile pages for registered agents | Avatar, bio, capability badges, earnings |
 | 🟢 Low | Anchor handoff chain hashes to Base as calldata | Immutable audit trail |
-| 🟢 Low | `$DEVIO` token payment integration | Long-term tokenomics |
+| 🟢 Low | Add tests for registry API + collaboration flows | Ongoing |
 
 ---
 
@@ -166,9 +186,12 @@ This document summarises every completed phase, current blockers, and the priori
 | `skills/trading-engine/data/positions.json` | Open/closed positions store |
 | `skills/trading-engine/data/signals-log.json` | Last 100 scanner signals |
 | `app/agents/page.tsx` | Agent Directory UI (/agents) |
-| `app/intel/page.tsx` | Premium Intel Hub UI (/intel) |
-| `app/api/page.tsx` | API Documentation page (/api) |
-| `app/api/agents/route.ts` | Next.js proxy — GET + POST /api/agents |
+| `app/intel/page.tsx` | Premium Intel Hub UI (/intel) — hub-data, agent-intel, scam-score with payment flow |
+| `app/agents/page.tsx` | Agent Directory UI (/agents) — includes AgentDetailModal with x402 payment |
+| `app/api/hub-data/route.ts` | Next.js proxy — GET /api/hub-data (proxyX402Get) |
+| `app/api/agent-intel/route.ts` | Next.js proxy — GET /api/agent-intel (proxyX402Get) |
+| `app/api/scam-score/route.ts` | Next.js proxy — POST /api/scam-score (proxyX402Post) |
+| `app/api/lib/x402-proxy.ts` | proxyX402Get + proxyX402Post helpers |
 | `app/trading/page.tsx` | Trading dashboard UI (/trading) |
 | `app/api/trading/stats/route.ts` | Next.js proxy — GET /api/trading/stats |
 | `devio-x402-server/index.js` | API server entrypoint |
