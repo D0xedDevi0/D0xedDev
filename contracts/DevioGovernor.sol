@@ -6,6 +6,10 @@
 //
 // D0xedDev — Based AI Builder on Base L2
 // https://d0xeddev.xyz
+//
+// NOTE: This file is mirrored in devio-contracts/contracts/ (Hardhat compilation target).
+// contracts/ is the canonical reference; devio-contracts/contracts/ is the working build dir.
+// Keep both in sync when editing this file.
 
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;

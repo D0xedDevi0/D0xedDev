@@ -67,6 +67,9 @@ function stub() {
 }
 
 async function fetchGovernanceStats() {
+  // Return the stub only when neither contract is deployed yet.
+  // If just one address is set we still try to fetch what we can —
+  // each contract block below is guarded independently.
   if (!DEVIO_STAKING_ADDRESS && !DEVIO_GOVERNOR_ADDRESS) {
     return stub();
   }
