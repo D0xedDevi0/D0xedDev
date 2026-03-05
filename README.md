@@ -339,8 +339,9 @@ Full guides:
 | **Phase 15** | Testing & Quality — Contract test suite, deploy scripts | ✅ Completed |
 | **Phase 16** | Mainnet Deployment & Verification — VPS deploy scripts | 🟡 In Progress |
 | **Phase 17** | Governance & Staking — On-chain voting, DevioStaking.sol | ⚪ Planned |
-| **Phase 18** | Cross-Platform Social — Farcaster & Moltbook integration | ⚪ Planned |
-| **Phase 19** | ADK & Developer Ecosystem — Docs, showcase, onboarding | ⚪ Planned |
+| **Phase 18** | E2E Smoke Tests + Deploy Validator — Full API coverage, CI enforcement | ✅ Completed |
+| **Phase 19** | Cross-Platform Social — Farcaster & Moltbook integration | ⚪ Planned |
+| **Phase 20** | ADK & Developer Ecosystem — Docs, showcase, onboarding | ⚪ Planned |
 
 ### Phase Details
 

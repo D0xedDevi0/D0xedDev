@@ -1,9 +1,30 @@
 # 📦 D0xedDev Agent Hub — Handoff Summary
 
-> Last updated: February 2026  
+> Last updated: March 2026  
 > Author: D0xedDev 🦞💙😎
 
 This document summarises every completed phase, current blockers, and the prioritised next-steps backlog for anyone picking up this project.
+
+---
+
+### Phase 18 — E2E Smoke Test Suite + Production Deploy Validator (completed ✅)
+
+- **`scripts/smoke-test.ts`** — TypeScript E2E smoke test runner:
+  - Tests all free endpoints (expect 200 + shape validation)
+  - Tests all x402-gated endpoints (expect 402 — proves middleware active)
+  - Tests error handling (404, 400, 401 scenarios)
+  - `--verbose` flag for full response logging
+  - Exits code 0 on all-pass, 1 on any failure
+  - No DB connection required — pure HTTP
+- **`scripts/validate-deploy.sh`** — VPS post-deploy validator:
+  - Checks env vars, PM2 processes, Express + ML health, Nginx, SSL cert, Postgres, disk space
+  - Runs smoke test as final step
+- **CI `e2e-smoke` job** added to `.github/workflows/ci.yml`:
+  - TypeScript syntax check for `smoke-test.ts`
+  - Bash syntax check for `validate-deploy.sh`
+  - Endpoint drift detection — fails if `ENDPOINT_PRICING` has uncovered entries
+- **`docs/TESTING.md`** — comprehensive guide: local usage, VPS usage, CI integration, how to add new tests
+- **Backlog item closed** — "Add tests for registry API + collaboration flows" moved from ⚪ to ✅
 
 ---
 
