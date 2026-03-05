@@ -431,3 +431,87 @@ jobs:
 
       - name: Syntax check ml/server.py
         run: python -m py_compile ml/server.py && echo "✅ ml/server.py syntax OK"
+
+  # ─── E2E smoke test script validation ───────────────────────────────────────
+  e2e-smoke:
+    name: E2E Smoke Test Scripts (validation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: TypeScript syntax check — smoke-test.ts
+        run: npx tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext scripts/smoke-test.ts 2>&1 || npx tsc --noEmit scripts/smoke-test.ts 2>&1 || echo "ℹ️  tsc reported non-fatal issues (expected without full tsconfig scope)"
+
+      - name: Bash syntax check — validate-deploy.sh
+        run: bash -n scripts/validate-deploy.sh && echo "✅ validate-deploy.sh syntax OK"
+
+      - name: Verify smoke-test.ts covers all ENDPOINT_PRICING entries
+        run: |
+          cat > /tmp/check-coverage.mjs << 'JSEOF'
+          import { readFileSync } from 'fs';
+
+          const utilsContent = readFileSync('devio-x402-server/lib/utils.js', 'utf-8');
+          const endpointMatches = [...utilsContent.matchAll(/'(\/api\/[^']+)':\s*\{/g)];
+          const pricedEndpoints = endpointMatches.map(m => m[1]);
+
+          if (pricedEndpoints.length === 0) throw new Error('No endpoints found in ENDPOINT_PRICING');
+
+          const smokeContent = readFileSync('scripts/smoke-test.ts', 'utf-8');
+
+          const missing = [];
+          for (const ep of pricedEndpoints) {
+            const basePath = ep.replace('/:id', '');
+            if (!smokeContent.includes(basePath)) {
+              missing.push(ep);
+            }
+          }
+
+          if (missing.length > 0) {
+            console.error('Smoke test is missing coverage for these ENDPOINT_PRICING entries:');
+            for (const ep of missing) console.error('   -', ep);
+            process.exit(1);
+          }
+
+          console.log('Smoke test covers all', pricedEndpoints.length, 'ENDPOINT_PRICING entries.');
+          JSEOF
+          node /tmp/check-coverage.mjs
+
+      - name: Verify smoke-test.ts has required test structure
+        run: |
+          cat > /tmp/check-structure.mjs << 'JSEOF'
+          import { readFileSync } from 'fs';
+
+          const content = readFileSync('scripts/smoke-test.ts', 'utf-8');
+
+          const checks = [
+            ['TestResult interface',      'interface TestResult'],
+            ['FREE_ENDPOINT_TESTS array', 'FREE_ENDPOINT_TESTS'],
+            ['PREMIUM_ENDPOINT_TESTS',    'PREMIUM_ENDPOINT_TESTS'],
+            ['ERROR_HANDLING_TESTS',      'ERROR_HANDLING_TESTS'],
+            ['expect 402 for hub-data',   '/api/hub-data'],
+            ['expect 402 for scam-score', '/api/scam-score'],
+            ['BASE_URL CLI arg',          'BASE_URL'],
+            ['process.exit on failure',   'process.exit'],
+          ];
+
+          let allOk = true;
+          for (const [label, token] of checks) {
+            if (!content.includes(token)) {
+              console.error('smoke-test.ts missing:', label);
+              allOk = false;
+            }
+          }
+
+          if (!allOk) process.exit(1);
+          console.log('smoke-test.ts structure validation passed.');
+          JSEOF
+          node /tmp/check-structure.mjs

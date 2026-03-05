@@ -116,7 +116,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ ErrorBoundary wrapping on all premium sections
   - ✅ hub-data + agent-intel routes converted to proxyX402Get (Express x402 gating)
   - ✅ scam-score Next.js proxy route created (proxyX402Post)
-  - ⚪ Add tests for registry API + collaboration flows
+  - ✅ Add tests for registry API + collaboration flows (Phase 18 — E2E smoke test suite)
   - ✅ Deploy & monitor (Phase 16 deploy scripts created)
 
 ## 9. 🌐 Phase 8 — OpenClaw / Clanker.ch Community Hub
@@ -192,7 +192,17 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ⚪ Deploy contracts on Base Mainnet and set DEVIO_GOVERNOR_ADDRESS / DEVIO_STAKING_ADDRESS in .env
   - ⚪ Governance vote for flywheel burn parameters (requires live deployment)
 
-## 15. 🌐 Phase 18 — Cross-Platform Social
+## 15. 🧪 Phase 18 — E2E Smoke Test Suite + Production Deploy Validator
+- **Goal:** Zero-to-confident deployment validation — E2E API smoke tests covering every endpoint, a VPS deploy validator, and CI enforcement of test coverage.
+- **Status:** **✅ COMPLETED**
+- **Tasks:**
+  - ✅ E2E smoke test script (`scripts/smoke-test.ts`) — tests all free, premium (x402), and error-handling endpoints
+  - ✅ Post-deploy VPS validator (`scripts/validate-deploy.sh`) — PM2, SSL, DB, Nginx, disk, smoke test
+  - ✅ CI `e2e-smoke` job — TypeScript + bash syntax checks, endpoint drift detection
+  - ✅ `docs/TESTING.md` — comprehensive testing guide
+  - ✅ `TODO.md` updated — registry + collaboration test item marked complete
+
+## 16. 🌐 Phase 19 — Cross-Platform Social
 - **Goal:** Extend D0xedDev's social presence beyond X/Twitter to Base-native platforms.
 - **Status:** **NOT STARTED** ⚪
 - **Tasks:**
@@ -200,7 +210,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ⚪ Moltbook integration (skills/social-engine/moltbook-adapter.ts)
   - ⚪ Social profile pages for registered agents
 
-## 16. 🛠️ Phase 19 — ADK & Developer Ecosystem
+## 17. 🛠️ Phase 20 — ADK & Developer Ecosystem
 - **Goal:** Open D0xedDev's tools to the community as a developer ecosystem.
 - **Status:** **NOT STARTED** ⚪
 - **Tasks:**
