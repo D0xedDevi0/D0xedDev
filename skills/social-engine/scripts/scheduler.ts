@@ -10,7 +10,7 @@ import { readFile, writeFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { generateTweet, ContentStyle } from './content-generator.js';
-import { postTweet } from './twitter-client.js';
+import { PlatformRouter } from './platform-router.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const POSTED_TWEETS_PATH = resolve(__dirname, '../data/posted-tweets.json');
@@ -96,9 +96,17 @@ export async function runScheduledPost(): Promise<void> {
 
   let result;
   try {
-    result = await postTweet(content.text);
+    const router = new PlatformRouter();
+    const crossPostResult = await router.crossPost(content.text);
+    // Use primary result (first successful platform, or first overall)
+    const primary = crossPostResult.results.find((r) => r.success) ?? crossPostResult.results[0];
+    result = {
+      id: primary?.postId ?? `multi-${Date.now()}`,
+      text: content.text,
+      dryRun: process.env.SOCIAL_DRY_RUN !== 'false',
+    };
   } catch (err) {
-    console.error('[scheduler] Failed to post tweet:', (err as Error).message);
+    console.error('[scheduler] Failed to cross-post:', (err as Error).message);
     return;
   }
 

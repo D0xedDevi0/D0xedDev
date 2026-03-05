@@ -34,6 +34,20 @@ const STATUS_BADGE: Record<string, string> = {
   inactive: "bg-gray-500/20 border-gray-500/40 text-gray-400",
 };
 
+const SOCIAL_PLATFORM_ICONS: Record<string, { icon: string; label: string }> = {
+  twitter: { icon: "𝕏", label: "Twitter/X" },
+  farcaster: { icon: "🟣", label: "Farcaster" },
+  moltbook: { icon: "📖", label: "Moltbook" },
+};
+
+function getAgentSocialPlatforms(capabilities: string[]): string[] {
+  const platforms: string[] = [];
+  if (capabilities.some((c) => c.startsWith("twitter:"))) platforms.push("twitter");
+  if (capabilities.some((c) => c.startsWith("farcaster:"))) platforms.push("farcaster");
+  if (capabilities.some((c) => c.startsWith("moltbook:"))) platforms.push("moltbook");
+  return platforms;
+}
+
 export default function AgentsPage() {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -375,14 +389,21 @@ export default function AgentsPage() {
                       )}
                       {agent.capabilities.length > 0 && (
                         <div className="flex flex-wrap gap-1 mb-3">
-                          {agent.capabilities.map((cap) => (
-                            <span
-                              key={cap}
-                              className="px-2 py-0.5 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue"
-                            >
-                              {cap}
-                            </span>
-                          ))}
+                          {agent.capabilities
+                            .filter(
+                              (cap) =>
+                                !cap.startsWith("twitter:") &&
+                                !cap.startsWith("farcaster:") &&
+                                !cap.startsWith("moltbook:"),
+                            )
+                            .map((cap) => (
+                              <span
+                                key={cap}
+                                className="px-2 py-0.5 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue"
+                              >
+                                {cap}
+                              </span>
+                            ))}
                         </div>
                       )}
                       <div className="flex items-center justify-between text-xs text-gray-600 mt-4 pt-4 border-t border-base-blue/10">
@@ -392,11 +413,27 @@ export default function AgentsPage() {
                         >
                           {agent.wallet.slice(0, 6)}…{agent.wallet.slice(-4)}
                         </span>
-                        {agent.pricing_usdc != null && (
-                          <span className="text-base-blue font-semibold">
-                            {agent.pricing_usdc} USDC
-                          </span>
-                        )}
+                        <div className="flex items-center gap-2">
+                          {getAgentSocialPlatforms(agent.capabilities).map(
+                            (platform) => (
+                              <span
+                                key={platform}
+                                title={
+                                  SOCIAL_PLATFORM_ICONS[platform]?.label ??
+                                  platform
+                                }
+                                className="text-sm"
+                              >
+                                {SOCIAL_PLATFORM_ICONS[platform]?.icon}
+                              </span>
+                            ),
+                          )}
+                          {agent.pricing_usdc != null && (
+                            <span className="text-base-blue font-semibold">
+                              {agent.pricing_usdc} USDC
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </Link>
                     <button

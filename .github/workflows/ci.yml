@@ -193,6 +193,66 @@ jobs:
           console.log('✅ All Phase 10 agent profiles + messaging files verified.');
         "
 
+      - name: Verify Phase 19 cross-platform social files
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // Farcaster adapter
+          const farcaster = readFileSync('skills/social-engine/scripts/farcaster-adapter.ts', 'utf-8');
+          if (!farcaster.includes('FarcasterAdapter')) throw new Error('FarcasterAdapter class not found in farcaster-adapter.ts');
+          if (!farcaster.includes('postCast')) throw new Error('postCast method not found in farcaster-adapter.ts');
+          if (!farcaster.includes('SOCIAL_DRY_RUN')) throw new Error('SOCIAL_DRY_RUN not respected in farcaster-adapter.ts');
+          if (!farcaster.includes('CastResult')) throw new Error('CastResult interface not found in farcaster-adapter.ts');
+          if (!farcaster.includes('FarcasterProfile')) throw new Error('FarcasterProfile interface not found in farcaster-adapter.ts');
+
+          // Moltbook adapter
+          const moltbook = readFileSync('skills/social-engine/scripts/moltbook-adapter.ts', 'utf-8');
+          if (!moltbook.includes('MoltbookAdapter')) throw new Error('MoltbookAdapter class not found in moltbook-adapter.ts');
+          if (!moltbook.includes('createPost')) throw new Error('createPost method not found in moltbook-adapter.ts');
+          if (!moltbook.includes('SOCIAL_DRY_RUN')) throw new Error('SOCIAL_DRY_RUN not respected in moltbook-adapter.ts');
+          if (!moltbook.includes('MoltbookPost')) throw new Error('MoltbookPost interface not found in moltbook-adapter.ts');
+          if (!moltbook.includes('TODO')) throw new Error('TODO note about API evolution not found in moltbook-adapter.ts');
+
+          // Platform router
+          const router = readFileSync('skills/social-engine/scripts/platform-router.ts', 'utf-8');
+          if (!router.includes('PlatformRouter')) throw new Error('PlatformRouter class not found in platform-router.ts');
+          if (!router.includes('crossPost')) throw new Error('crossPost method not found in platform-router.ts');
+          if (!router.includes('SOCIAL_PLATFORMS_ENABLED')) throw new Error('SOCIAL_PLATFORMS_ENABLED not used in platform-router.ts');
+          if (!router.includes('CrossPostResult')) throw new Error('CrossPostResult interface not found in platform-router.ts');
+
+          // Scheduler updated to use PlatformRouter
+          const scheduler = readFileSync('skills/social-engine/scripts/scheduler.ts', 'utf-8');
+          if (!scheduler.includes('PlatformRouter')) throw new Error('PlatformRouter not used in scheduler.ts — must use cross-post router');
+          if (scheduler.includes(\"import { postTweet }\")) throw new Error('scheduler.ts still directly imports postTweet — must use PlatformRouter');
+
+          // Express social endpoint
+          const agentsRoute = readFileSync('devio-x402-server/routes/agents.js', 'utf-8');
+          if (!agentsRoute.includes('/agents/:id/social')) throw new Error('/agents/:id/social endpoint not found in agents route');
+
+          // Next.js social proxy
+          const socialProxy = readFileSync('app/api/agents/[id]/social/route.ts', 'utf-8');
+          if (!socialProxy.includes('GET')) throw new Error('GET handler not found in social proxy route');
+          if (!socialProxy.includes('/social')) throw new Error('/social path not found in social proxy route');
+
+          // Agent profile page has social section
+          const profilePage = readFileSync('app/agents/[id]/page.tsx', 'utf-8');
+          if (!profilePage.includes('Social Presence')) throw new Error('Social Presence section not found in agent profile page');
+          if (!profilePage.includes('AgentSocialData')) throw new Error('AgentSocialData type not found in agent profile page');
+
+          // Agents directory has platform icons
+          const agentsPage = readFileSync('app/agents/page.tsx', 'utf-8');
+          if (!agentsPage.includes('SOCIAL_PLATFORM_ICONS')) throw new Error('SOCIAL_PLATFORM_ICONS not found in agents directory page');
+          if (!agentsPage.includes('getAgentSocialPlatforms')) throw new Error('getAgentSocialPlatforms not found in agents directory page');
+
+          // .env.example documents new vars
+          const envExample = readFileSync('.env.example', 'utf-8');
+          if (!envExample.includes('FARCASTER_API_KEY')) throw new Error('FARCASTER_API_KEY not documented in .env.example');
+          if (!envExample.includes('MOLTBOOK_API_KEY')) throw new Error('MOLTBOOK_API_KEY not documented in .env.example');
+          if (!envExample.includes('SOCIAL_PLATFORMS_ENABLED')) throw new Error('SOCIAL_PLATFORMS_ENABLED not documented in .env.example');
+
+          console.log('✅ All Phase 19 cross-platform social files verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
