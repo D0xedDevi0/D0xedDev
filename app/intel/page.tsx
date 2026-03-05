@@ -1,8 +1,18 @@
 "use client";
 
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import PremiumDataSection from "@/app/components/PremiumDataSection";
+import PaymentModal from "@/app/components/PaymentModal";
+import ErrorBoundary from "@/app/components/ErrorBoundary";
+import { useWallet } from "@/app/components/WalletProvider";
+import {
+  decodePaymentRequired,
+  getProofFromCache,
+  cacheProof,
+} from "@/app/lib/x402-client";
+import type { X402PaymentRequired } from "@/lib/x402-types";
 import { X402_ENDPOINTS } from "@/lib/x402-config";
 
 const TIERS = [
@@ -67,6 +77,275 @@ const SCAM_CHECKS = [
   { label: "Honeypot Simulation", icon: "🍯" },
   { label: "Upgradeable Proxy", icon: "⚠️" },
 ];
+
+interface ScamScoreResult {
+  scam_probability?: number;
+  classification?: string;
+  confidence?: number | string;
+  features?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+const CLASSIFICATION_COLOR: Record<string, string> = {
+  SAFE: "text-green-400",
+  RISKY: "text-yellow-400",
+  SCAM: "text-red-400",
+};
+
+/** Interactive scam-score form with x402 payment flow. */
+function ScamScoreForm() {
+  const { address } = useWallet();
+  const [tokenAddress, setTokenAddress] = useState("");
+  const [submittedAddress, setSubmittedAddress] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "loaded" | "error">(
+    "idle",
+  );
+  const [result, setResult] = useState<ScamScoreResult | null>(null);
+  const [paymentRequired, setPaymentRequired] =
+    useState<X402PaymentRequired | null>(null);
+
+  const sessionKey = useCallback(
+    (addr: string) =>
+      address
+        ? `scam_${encodeURIComponent(addr)}_${address.toLowerCase()}`
+        : null,
+    [address],
+  );
+
+  // Restore from session storage when submittedAddress or wallet changes
+  useEffect(() => {
+    if (!submittedAddress) return;
+    const key = sessionKey(submittedAddress);
+    if (!key) return;
+    try {
+      const cached = sessionStorage.getItem(key);
+      if (cached) {
+        setResult(JSON.parse(cached) as ScamScoreResult);
+        setStatus("loaded");
+        return;
+      }
+    } catch {
+      // ignore
+    }
+    setStatus("idle");
+    setResult(null);
+  }, [submittedAddress, sessionKey]);
+
+  const fetchScore = useCallback(
+    async (extraHeaders?: Record<string, string>) => {
+      if (!address || !submittedAddress) return;
+      setStatus("loading");
+
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      const cachedProof = getProofFromCache(
+        X402_ENDPOINTS.SCAM_SCORE.path,
+        address,
+      );
+      if (cachedProof) Object.assign(headers, cachedProof);
+      if (extraHeaders) Object.assign(headers, extraHeaders);
+
+      try {
+        const res = await fetch(X402_ENDPOINTS.SCAM_SCORE.path, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ address: submittedAddress }),
+        });
+
+        if (res.status === 402) {
+          const headerVal = res.headers.get("payment-required");
+          if (headerVal) setPaymentRequired(decodePaymentRequired(headerVal));
+          setStatus("idle");
+          return;
+        }
+        if (!res.ok) {
+          setStatus("error");
+          return;
+        }
+
+        const data = (await res.json()) as ScamScoreResult;
+        setResult(data);
+        setStatus("loaded");
+
+        const key = sessionKey(submittedAddress);
+        if (key) {
+          try {
+            sessionStorage.setItem(key, JSON.stringify(data));
+          } catch {
+            // non-fatal
+          }
+        }
+      } catch {
+        setStatus("error");
+      }
+    },
+    [address, submittedAddress, sessionKey],
+  );
+
+  const handlePaymentSuccess = useCallback(
+    async (paymentHeaders: Record<string, string>) => {
+      if (address)
+        cacheProof(X402_ENDPOINTS.SCAM_SCORE.path, address, paymentHeaders);
+      setPaymentRequired(null);
+      await fetchScore(paymentHeaders);
+    },
+    [address, fetchScore],
+  );
+
+  const handleFormSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = tokenAddress.trim();
+    if (!trimmed) return;
+    // Reset state for new query
+    setResult(null);
+    setStatus("idle");
+    setPaymentRequired(null);
+    setSubmittedAddress(trimmed);
+  };
+
+  return (
+    <>
+      <div className="bg-black/50 border border-green-500/20 rounded-2xl p-8">
+        <div className="flex justify-between items-center mb-6">
+          <div>
+            <h3 className="text-2xl font-bold">🔬 Token Scam Score</h3>
+            <p className="text-gray-400 text-sm mt-1">
+              ML-powered scam probability score · submit a token address
+            </p>
+          </div>
+          <span className="px-3 py-1 bg-green-500/10 border border-green-500/30 rounded-full text-xs text-green-400 font-semibold">
+            {X402_ENDPOINTS.SCAM_SCORE.price} USDC
+          </span>
+        </div>
+
+        {/* Input form */}
+        <form onSubmit={handleFormSubmit} className="flex gap-3 mb-6">
+          <input
+            type="text"
+            value={tokenAddress}
+            onChange={(e) => setTokenAddress(e.target.value)}
+            placeholder="Token contract address (0x…)"
+            className="flex-1 px-4 py-3 bg-black/50 border border-green-500/30 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-green-500 transition text-sm font-mono"
+          />
+          <button
+            type="submit"
+            className="px-5 py-3 bg-green-600 hover:bg-green-500 rounded-lg font-semibold text-sm transition"
+          >
+            Analyze
+          </button>
+        </form>
+
+        {/* Result area */}
+        {submittedAddress && (
+          <>
+            {/* Locked / wallet not connected */}
+            {status === "idle" && !result && (
+              <div className="text-center py-8">
+                <p className="text-5xl mb-4">🔒</p>
+                {!address ? (
+                  <p className="text-gray-400">
+                    Connect your wallet to unlock scam scoring.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-gray-400 mb-2 text-sm font-mono break-all">
+                      {submittedAddress}
+                    </p>
+                    <button
+                      onClick={() => fetchScore()}
+                      className="px-6 py-3 bg-green-600 hover:bg-green-500 rounded-lg font-bold transition"
+                    >
+                      Pay {X402_ENDPOINTS.SCAM_SCORE.price} USDC to Analyze
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+
+            {status === "loading" && (
+              <div className="text-center py-8 text-green-400">
+                <div className="text-4xl mb-3 animate-spin">⏳</div>
+                <p>Analyzing token…</p>
+              </div>
+            )}
+
+            {status === "error" && (
+              <div className="text-center py-8 text-red-400">
+                <p>⚠️ Analysis failed. Please try again.</p>
+                <button
+                  onClick={() => fetchScore()}
+                  className="mt-3 px-4 py-2 bg-red-500/10 border border-red-500/30 rounded-lg text-sm hover:bg-red-500/20 transition"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
+            {status === "loaded" && result && (
+              <div>
+                <p className="text-xs text-gray-600 mb-4 font-mono break-all">
+                  Token: {submittedAddress}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+                  <div className="bg-black/60 border border-green-500/20 rounded-xl p-4 text-center">
+                    <p className="text-xs text-gray-500 mb-1">
+                      Scam Probability
+                    </p>
+                    <p className="text-3xl font-bold text-white">
+                      {result.scam_probability !== undefined
+                        ? `${(result.scam_probability * 100).toFixed(1)}%`
+                        : "—"}
+                    </p>
+                  </div>
+                  <div className="bg-black/60 border border-green-500/20 rounded-xl p-4 text-center">
+                    <p className="text-xs text-gray-500 mb-1">Classification</p>
+                    <p
+                      className={`text-3xl font-bold ${
+                        CLASSIFICATION_COLOR[result.classification ?? ""] ??
+                        "text-white"
+                      }`}
+                    >
+                      {result.classification ?? "—"}
+                    </p>
+                  </div>
+                  <div className="bg-black/60 border border-green-500/20 rounded-xl p-4 text-center">
+                    <p className="text-xs text-gray-500 mb-1">Confidence</p>
+                    <p className="text-3xl font-bold text-white">
+                      {result.confidence !== undefined
+                        ? typeof result.confidence === "number"
+                          ? `${(result.confidence * 100).toFixed(1)}%`
+                          : String(result.confidence)
+                        : "—"}
+                    </p>
+                  </div>
+                </div>
+                {result.features && (
+                  <details className="mt-2">
+                    <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-300 transition">
+                      Feature breakdown ▾
+                    </summary>
+                    <pre className="mt-2 bg-black/60 border border-green-500/10 rounded-lg p-3 text-xs text-green-400 overflow-x-auto max-h-48">
+                      {JSON.stringify(result.features, null, 2)}
+                    </pre>
+                  </details>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {paymentRequired && (
+        <PaymentModal
+          paymentRequired={paymentRequired}
+          onSuccess={handlePaymentSuccess}
+          onCancel={() => setPaymentRequired(null)}
+        />
+      )}
+    </>
+  );
+}
 
 export default function IntelPage() {
   return (
@@ -220,36 +499,67 @@ export default function IntelPage() {
       {/* Live Premium Data: Hub Data */}
       <section className="pb-12 px-4">
         <div className="max-w-5xl mx-auto">
-          <PremiumDataSection<Record<string, unknown>>
-            endpoint={X402_ENDPOINTS.HUB_DATA.path}
-            priceUsdc={X402_ENDPOINTS.HUB_DATA.price}
-            title="📡 Live Hub Data"
-            description="Real-time agent hub data: active agent count, network status, and trending token signals."
+          <ErrorBoundary
+            fallback={
+              <div className="bg-black/50 border border-red-500/20 rounded-2xl p-8 text-center text-red-400">
+                ⚠️ Hub Data section encountered an error. Please refresh.
+              </div>
+            }
           >
-            {(data) => (
-              <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
-                {JSON.stringify(data, null, 2)}
-              </pre>
-            )}
-          </PremiumDataSection>
+            <PremiumDataSection<Record<string, unknown>>
+              endpoint={X402_ENDPOINTS.HUB_DATA.path}
+              priceUsdc={X402_ENDPOINTS.HUB_DATA.price}
+              title="📡 Live Hub Data"
+              description="Real-time agent hub data: active agent count, network status, and trending token signals."
+            >
+              {(data) => (
+                <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
+                  {JSON.stringify(data, null, 2)}
+                </pre>
+              )}
+            </PremiumDataSection>
+          </ErrorBoundary>
         </div>
       </section>
 
       {/* Live Premium Data: Agent Intel */}
+      <section className="pb-12 px-4">
+        <div className="max-w-5xl mx-auto">
+          <ErrorBoundary
+            fallback={
+              <div className="bg-black/50 border border-red-500/20 rounded-2xl p-8 text-center text-red-400">
+                ⚠️ Agent Intel section encountered an error. Please refresh.
+              </div>
+            }
+          >
+            <PremiumDataSection<Record<string, unknown>>
+              endpoint={X402_ENDPOINTS.AGENT_INTEL.path}
+              priceUsdc={X402_ENDPOINTS.AGENT_INTEL.price}
+              title="🧠 Deep Agent Intel"
+              description="Top agent leaderboard, market sentiment signals, 24h volume, and the full scam detection status report."
+            >
+              {(data) => (
+                <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
+                  {JSON.stringify(data, null, 2)}
+                </pre>
+              )}
+            </PremiumDataSection>
+          </ErrorBoundary>
+        </div>
+      </section>
+
+      {/* Interactive Scam Score Form */}
       <section className="pb-20 px-4">
         <div className="max-w-5xl mx-auto">
-          <PremiumDataSection<Record<string, unknown>>
-            endpoint={X402_ENDPOINTS.AGENT_INTEL.path}
-            priceUsdc={X402_ENDPOINTS.AGENT_INTEL.price}
-            title="🧠 Deep Agent Intel"
-            description="Top agent leaderboard, market sentiment signals, 24h volume, and the full scam detection status report."
+          <ErrorBoundary
+            fallback={
+              <div className="bg-black/50 border border-red-500/20 rounded-2xl p-8 text-center text-red-400">
+                ⚠️ Scam Score section encountered an error. Please refresh.
+              </div>
+            }
           >
-            {(data) => (
-              <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-96">
-                {JSON.stringify(data, null, 2)}
-              </pre>
-            )}
-          </PremiumDataSection>
+            <ScamScoreForm />
+          </ErrorBoundary>
         </div>
       </section>
 

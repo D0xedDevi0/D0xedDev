@@ -1,8 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
+import PremiumDataSection from "@/app/components/PremiumDataSection";
+import ErrorBoundary from "@/app/components/ErrorBoundary";
+import { X402_ENDPOINTS } from "@/lib/x402-config";
 
 interface Agent {
   id: string;
@@ -36,6 +39,7 @@ export default function AgentsPage() {
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
   const [showRegister, setShowRegister] = useState(false);
+  const [detailAgentId, setDetailAgentId] = useState<string | null>(null);
   const [form, setForm] = useState<RegisterForm>({
     name: "",
     wallet: "",
@@ -50,7 +54,7 @@ export default function AgentsPage() {
     message: string;
   } | null>(null);
 
-  const fetchAgents = (capability?: string) => {
+  const fetchAgents = useCallback((capability?: string) => {
     const qs = capability
       ? `?capability=${encodeURIComponent(capability)}`
       : "";
@@ -60,11 +64,11 @@ export default function AgentsPage() {
         if (d.status === "success") setAgents(d.data);
       })
       .catch(() => {});
-  };
+  }, []);
 
   useEffect(() => {
     fetchAgents().finally(() => setLoading(false));
-  }, []);
+  }, [fetchAgents]);
 
   const handleFilter = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -346,55 +350,63 @@ export default function AgentsPage() {
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {agents.map((agent) => (
-                  <Link
+                  <div
                     key={agent.id}
-                    href={`/agents/${agent.id}`}
-                    className="bg-black/50 border border-base-blue/20 rounded-xl p-6 hover:border-base-blue/50 transition block"
+                    className="bg-black/50 border border-base-blue/20 rounded-xl p-6 hover:border-base-blue/40 transition flex flex-col"
                   >
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="w-12 h-12 bg-gradient-base rounded-xl flex items-center justify-center text-2xl">
-                        🤖
-                      </div>
-                      <span
-                        className={`px-2 py-1 border rounded-full text-xs font-semibold uppercase ${
-                          STATUS_BADGE[agent.status] ?? STATUS_BADGE.inactive
-                        }`}
-                      >
-                        {agent.status}
-                      </span>
-                    </div>
-                    <h4 className="text-lg font-bold mb-1">{agent.name}</h4>
-                    {agent.description && (
-                      <p className="text-gray-400 text-sm mb-3 line-clamp-2">
-                        {agent.description}
-                      </p>
-                    )}
-                    {agent.capabilities.length > 0 && (
-                      <div className="flex flex-wrap gap-1 mb-3">
-                        {agent.capabilities.map((cap) => (
-                          <span
-                            key={cap}
-                            className="px-2 py-0.5 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue"
-                          >
-                            {cap}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <div className="flex items-center justify-between text-xs text-gray-600 mt-4 pt-4 border-t border-base-blue/10">
-                      <span
-                        className="font-mono truncate max-w-[140px]"
-                        title={agent.wallet}
-                      >
-                        {agent.wallet.slice(0, 6)}…{agent.wallet.slice(-4)}
-                      </span>
-                      {agent.pricing_usdc != null && (
-                        <span className="text-base-blue font-semibold">
-                          {agent.pricing_usdc} USDC
+                    <Link href={`/agents/${agent.id}`} className="flex-1 block">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="w-12 h-12 bg-gradient-base rounded-xl flex items-center justify-center text-2xl">
+                          🤖
+                        </div>
+                        <span
+                          className={`px-2 py-1 border rounded-full text-xs font-semibold uppercase ${
+                            STATUS_BADGE[agent.status] ?? STATUS_BADGE.inactive
+                          }`}
+                        >
+                          {agent.status}
                         </span>
+                      </div>
+                      <h4 className="text-lg font-bold mb-1">{agent.name}</h4>
+                      {agent.description && (
+                        <p className="text-gray-400 text-sm mb-3 line-clamp-2">
+                          {agent.description}
+                        </p>
                       )}
-                    </div>
-                  </Link>
+                      {agent.capabilities.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mb-3">
+                          {agent.capabilities.map((cap) => (
+                            <span
+                              key={cap}
+                              className="px-2 py-0.5 bg-base-blue/10 border border-base-blue/30 rounded-full text-xs text-base-blue"
+                            >
+                              {cap}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between text-xs text-gray-600 mt-4 pt-4 border-t border-base-blue/10">
+                        <span
+                          className="font-mono truncate max-w-[140px]"
+                          title={agent.wallet}
+                        >
+                          {agent.wallet.slice(0, 6)}…{agent.wallet.slice(-4)}
+                        </span>
+                        {agent.pricing_usdc != null && (
+                          <span className="text-base-blue font-semibold">
+                            {agent.pricing_usdc} USDC
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                    <button
+                      onClick={() => setDetailAgentId(agent.id)}
+                      className="mt-4 w-full py-2 bg-base-blue/10 hover:bg-base-blue/20 border border-base-blue/30 hover:border-base-blue/60 rounded-lg text-xs text-base-blue font-semibold transition"
+                    >
+                      🔒 View Full Details · {X402_ENDPOINTS.AGENT_DETAIL.price}{" "}
+                      USDC
+                    </button>
+                  </div>
                 ))}
               </div>
             </>
@@ -402,30 +414,79 @@ export default function AgentsPage() {
         </div>
       </section>
 
-      {/* Premium CTA */}
-      <section className="pb-20 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-10 text-center">
-            <p className="text-5xl mb-4">🔒</p>
-            <h3 className="text-2xl font-bold mb-3">Full Agent Details</h3>
-            <p className="text-gray-400 mb-6 max-w-xl mx-auto">
-              Unlock complete agent profiles including endpoint URLs, version
-              history, and capability metadata via the x402 micro-payment
-              protocol.
-            </p>
-            <div className="flex justify-center">
-              <div className="px-6 py-3 bg-base-blue/10 border border-base-blue/30 rounded-lg text-left">
-                <p className="text-xs text-gray-400 mb-1">Full agent detail</p>
-                <p className="text-base-blue font-semibold">
-                  GET /api/agents/:id ·{" "}
-                  <span className="font-bold">0.01 USDC</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      {/* Agent Detail Modal */}
+      {detailAgentId && (
+        <AgentDetailModal
+          agentId={detailAgentId}
+          onClose={() => setDetailAgentId(null)}
+        />
+      )}
     </PageContainer>
+  );
+}
+
+interface AgentDetailModalProps {
+  agentId: string;
+  onClose: () => void;
+}
+
+function AgentDetailModal({ agentId, onClose }: AgentDetailModalProps) {
+  return (
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-black border border-base-blue/30 rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+        <div className="flex justify-between items-start mb-6">
+          <div>
+            <h3 className="text-xl font-bold">🔓 Full Agent Details</h3>
+            <p className="text-sm text-gray-500 mt-1">
+              Unlock complete profile · version history · endpoint URL
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="text-gray-500 hover:text-white transition text-xl ml-4"
+            aria-label="Close"
+          >
+            ✕
+          </button>
+        </div>
+        <ErrorBoundary
+          fallback={
+            <div className="text-center text-red-400 py-6">
+              ⚠️ Failed to load agent details. Please try again.
+            </div>
+          }
+        >
+          <PremiumDataSection<{
+            status: string;
+            data: Record<string, unknown>;
+          }>
+            endpoint={`/api/agents/${agentId}`}
+            priceUsdc={X402_ENDPOINTS.AGENT_DETAIL.price}
+            title="📊 Agent Profile"
+            description="Complete agent profile including endpoint URL, version history, and capability metadata."
+          >
+            {(response) => {
+              const data = response.data ?? {};
+              return (
+                <div className="space-y-4">
+                  <pre className="bg-black/60 border border-base-blue/10 rounded-xl p-4 text-xs text-green-400 overflow-x-auto max-h-80">
+                    {JSON.stringify(data, null, 2)}
+                  </pre>
+                  <div className="flex justify-center pt-2">
+                    <Link
+                      href={`/agents/${agentId}`}
+                      className="px-5 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg text-sm font-semibold transition"
+                      onClick={onClose}
+                    >
+                      View Full Profile →
+                    </Link>
+                  </div>
+                </div>
+              );
+            }}
+          </PremiumDataSection>
+        </ErrorBoundary>
+      </div>
+    </div>
   );
 }
