@@ -8,3 +8,4 @@ export { default as paymentRoutes } from './payments.js';
 export { default as adminRoutes } from './admin.js';
 export { default as healthRoutes } from './health.js';
 export { default as openclawRoutes } from './openclaw.js';
+export { default as governanceRoutes } from './governance.js';

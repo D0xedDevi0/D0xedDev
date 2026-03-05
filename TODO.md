@@ -176,12 +176,15 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 14. 🗳️ Phase 17 — Governance & Staking
 - **Goal:** On-chain governance and staking for $DEVIO token holders.
-- **Status:** **NOT STARTED** ⚪
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
-  - ⚪ On-chain governance voting (Governor contract)
-  - ⚪ DevioStaking.sol deployment + staking UI
-  - ⚪ Governance UI at /token/governance
-  - ⚪ Governance vote for flywheel burn parameters
+  - ✅ On-chain governance voting (DevioGovernor.sol — Governor + TimelockControl, PR this branch)
+  - ✅ DevioStaking.sol fully implemented + tested (contracts/DevioStaking.sol + test suite)
+  - ✅ Governance UI at /token/governance (full staking + DAO dashboard, PR this branch)
+  - ✅ Deployment script (devio-contracts/scripts/deploy-governor.js)
+  - ✅ Backend API (devio-x402-server/routes/governance.js — staking + governance stats endpoints)
+  - ⚪ Deploy contracts on Base Mainnet and set DEVIO_GOVERNOR_ADDRESS / DEVIO_STAKING_ADDRESS in .env
+  - ⚪ Governance vote for flywheel burn parameters (requires live deployment)
 
 ## 15. 🌐 Phase 18 — Cross-Platform Social
 - **Goal:** Extend D0xedDev's social presence beyond X/Twitter to Base-native platforms.
