@@ -27,6 +27,7 @@ import openclawRoutes from './routes/openclaw.js';
 import socialRoutes from './routes/social.js';
 import mlRoutes from './routes/ml.js';
 import marketplaceRoutes from './routes/marketplace.js';
+import governanceRoutes from './routes/governance.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -85,6 +86,8 @@ app.use('/api', paymentRoutes);
 app.use('/api', agentRoutes);
 // Free messaging endpoints: count + inbox for wallet-authenticated owners
 app.use('/api', messageRoutes);
+// Free governance + staking stats — no payment required
+app.use('/api', governanceRoutes);
 // OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
 // Note: GET /api/collaborations is NOT included here; it is registered after the gate.
 
