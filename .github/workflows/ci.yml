@@ -449,7 +449,7 @@ jobs:
         run: npm ci
 
       - name: TypeScript syntax check — smoke-test.ts
-        run: npx tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext scripts/smoke-test.ts 2>&1 || npx tsc --noEmit scripts/smoke-test.ts 2>&1 || echo "ℹ️  tsc reported non-fatal issues (expected without full tsconfig scope)"
+        run: npx tsc --noEmit
 
       - name: Bash syntax check — validate-deploy.sh
         run: bash -n scripts/validate-deploy.sh && echo "✅ validate-deploy.sh syntax OK"

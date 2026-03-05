@@ -12,7 +12,7 @@
 #   0 — all checks passed
 #   1 — one or more checks failed
 
-set -uo pipefail
+set -euo pipefail
 
 # ─── Configuration ────────────────────────────────────────────────────────────
 
@@ -178,8 +178,15 @@ if command -v openssl &>/dev/null; then
     | cut -d= -f2 || echo "")
 
   if [ -n "$cert_expiry" ]; then
-    # Convert expiry to epoch
-    expiry_epoch=$(date -d "$cert_expiry" +%s 2>/dev/null || date -j -f "%b %d %T %Y %Z" "$cert_expiry" +%s 2>/dev/null || echo 0)
+    # Convert expiry to epoch (GNU date on Linux; perl fallback for macOS/BSD)
+    # openssl outputs e.g. "Jan 15 23:59:59 2026 GMT"
+    expiry_epoch=$(date -d "$cert_expiry" +%s 2>/dev/null \
+      || perl -e 'use POSIX qw(mktime); use Time::Local; my @t = localtime(0);
+                  my %m=(Jan=>0,Feb=>1,Mar=>2,Apr=>3,May=>4,Jun=>5,Jul=>6,Aug=>7,Sep=>8,Oct=>9,Nov=>10,Dec=>11);
+                  my ($mn,$d,$time,$y,$tz)=split(/\s+/,"'"$cert_expiry"'");
+                  my ($H,$M,$S)=split(/:/,$time);
+                  print timegm($S,$M,$H,$d,$m{$mn},$y-1900),"\n";' 2>/dev/null \
+      || echo 0)
     now_epoch=$(date +%s)
     days_left=$(( (expiry_epoch - now_epoch) / 86400 ))
 

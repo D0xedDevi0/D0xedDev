@@ -163,6 +163,9 @@ function printResult(r: TestResult) {
 
 // ─── Test definitions ─────────────────────────────────────────────────────────
 
+/** A known-invalid Ethereum address used for error-handling test cases */
+const TEST_ETH_ADDRESS = '0x1234567890123456789012345678901234567890';
+
 const FREE_ENDPOINT_TESTS: TestCase[] = [
   {
     name:           'Root info',
@@ -251,7 +254,7 @@ const PREMIUM_ENDPOINT_TESTS: TestCase[] = [
     name:           'Scam score (x402)',
     endpoint:       '/api/scam-score',
     method:         'POST',
-    body:           { address: '0x1234567890123456789012345678901234567890' },
+    body:           { address: TEST_ETH_ADDRESS },
     expectedStatus: 402,
   },
   {
