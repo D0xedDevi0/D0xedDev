@@ -100,6 +100,10 @@ export async function runScheduledPost(): Promise<void> {
     const crossPostResult = await router.crossPost(content.text);
     // Use primary result (first successful platform, or first overall)
     const primary = crossPostResult.results.find((r) => r.success) ?? crossPostResult.results[0];
+    if (!primary) {
+      console.warn('[scheduler] No platforms were configured or available — skipping post.');
+      return;
+    }
     result = {
       id: primary?.postId ?? `multi-${Date.now()}`,
       text: content.text,

@@ -51,6 +51,9 @@ interface RateLimitState {
   resetMs: number;
 }
 
+/** Default remaining requests used when the API doesn't return rate limit headers. */
+const DEFAULT_RATE_LIMIT_REMAINING = 99;
+
 const rateLimits: Map<string, RateLimitState> = new Map();
 
 function checkRateLimit(endpoint: string): void {
@@ -156,7 +159,7 @@ export class FarcasterAdapter {
       };
 
       // Update rate limit from response headers
-      const remaining = Number(res.headers.get('x-ratelimit-remaining') ?? 99);
+      const remaining = Number(res.headers.get('x-ratelimit-remaining') ?? DEFAULT_RATE_LIMIT_REMAINING);
       const reset = Number(res.headers.get('x-ratelimit-reset') ?? 0) * 1000;
       updateRateLimit('cast', remaining, reset);
 

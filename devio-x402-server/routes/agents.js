@@ -302,12 +302,14 @@ router.get('/agents/:id/social', async (req, res) => {
       return res.status(404).json({ status: 'error', message: 'Agent not found.' });
     }
 
-    // Social handles are stored as JSON in the agent's description or capabilities
-    // Parse optional social fields from agent metadata (stored in capabilities array as
-    // 'twitter:handle', 'farcaster:fid', 'moltbook:wallet' convention)
-    const twitterHandle = agent.capabilities.find((c) => c.startsWith('twitter:'))?.replace('twitter:', '') ?? null;
-    const farcasterFid = agent.capabilities.find((c) => c.startsWith('farcaster:fid:'))?.replace('farcaster:fid:', '') ?? null;
-    const moltbookWallet = agent.capabilities.find((c) => c.startsWith('moltbook:'))?.replace('moltbook:', '') ?? null;
+    // Social handles are stored in the agent's capabilities array using prefixed conventions:
+    // 'twitter:handle', 'farcaster:fid:N', 'moltbook:wallet' — parse them out here.
+    const extractCapability = (prefix) =>
+      agent.capabilities.find((c) => c.startsWith(prefix))?.slice(prefix.length) ?? null;
+
+    const twitterHandle = extractCapability('twitter:');
+    const farcasterFid = extractCapability('farcaster:fid:');
+    const moltbookWallet = extractCapability('moltbook:');
 
     const platforms = [];
     if (twitterHandle) platforms.push({ platform: 'twitter', handle: twitterHandle, url: `https://x.com/${twitterHandle}` });
