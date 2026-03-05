@@ -86,6 +86,12 @@ interface ScamScoreResult {
   [key: string]: unknown;
 }
 
+const CLASSIFICATION_COLOR: Record<string, string> = {
+  SAFE: "text-green-400",
+  RISKY: "text-yellow-400",
+  SCAM: "text-red-400",
+};
+
 /** Interactive scam-score form with x402 payment flow. */
 function ScamScoreForm() {
   const { address } = useWallet();
@@ -198,12 +204,6 @@ function ScamScoreForm() {
     setSubmittedAddress(trimmed);
   };
 
-  const classColor: Record<string, string> = {
-    SAFE: "text-green-400",
-    RISKY: "text-yellow-400",
-    SCAM: "text-red-400",
-  };
-
   return (
     <>
       <div className="bg-black/50 border border-green-500/20 rounded-2xl p-8">
@@ -302,7 +302,8 @@ function ScamScoreForm() {
                     <p className="text-xs text-gray-500 mb-1">Classification</p>
                     <p
                       className={`text-3xl font-bold ${
-                        classColor[result.classification ?? ""] ?? "text-white"
+                        CLASSIFICATION_COLOR[result.classification ?? ""] ??
+                        "text-white"
                       }`}
                     >
                       {result.classification ?? "—"}

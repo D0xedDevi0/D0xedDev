@@ -1,7 +1,11 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+// Prefer the server-only env var; fall back to the public one for backward
+// compatibility, then to the production default.
 const X402_API_BASE =
-  process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+  process.env.X402_SERVER_URL ||
+  process.env.NEXT_PUBLIC_X402_SERVER_URL ||
+  "https://api.d0xeddev.com";
 
 /** Build the forwarded headers object from the incoming request. */
 function buildForwardHeaders(req: NextRequest): Record<string, string> {

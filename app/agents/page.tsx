@@ -403,7 +403,8 @@ export default function AgentsPage() {
                       onClick={() => setDetailAgentId(agent.id)}
                       className="mt-4 w-full py-2 bg-base-blue/10 hover:bg-base-blue/20 border border-base-blue/30 hover:border-base-blue/60 rounded-lg text-xs text-base-blue font-semibold transition"
                     >
-                      🔒 View Full Details · 0.01 USDC
+                      🔒 View Full Details · {X402_ENDPOINTS.AGENT_DETAIL.price}{" "}
+                      USDC
                     </button>
                   </div>
                 ))}
