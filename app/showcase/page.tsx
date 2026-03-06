@@ -206,7 +206,7 @@ export default function ShowcasePage() {
             </h2>
             <p className="text-gray-400 text-sm max-w-lg mx-auto mb-6">
               Built something on D0xedDev? Get it listed here. Open a GitHub
-              issue with the &quot;showcase&quot; label and share your project with the
+              issue with the {'"showcase"'} label and share your project with the
               community.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
