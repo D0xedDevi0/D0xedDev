@@ -168,6 +168,24 @@ else
   ERRORS+=("ML inference server not responding on port 5050")
 fi
 
+info "Checking Redis connectivity..."
+if [[ -n "${REDIS_URL:-}" ]]; then
+  if command -v redis-cli &>/dev/null; then
+    REDIS_HOST=$(echo "$REDIS_URL" | sed -E 's|redis://([^:]+):([0-9]+).*|\1|')
+    REDIS_PORT=$(echo "$REDIS_URL" | sed -E 's|redis://([^:]+):([0-9]+).*|\2|')
+    if redis-cli -h "${REDIS_HOST:-localhost}" -p "${REDIS_PORT:-6379}" ping > /dev/null 2>&1; then
+      success "Redis is healthy ✓"
+    else
+      warn "Redis not responding — rate limiter will use in-memory fallback"
+      ERRORS+=("Redis not responding on ${REDIS_HOST:-localhost}:${REDIS_PORT:-6379}")
+    fi
+  else
+    warn "redis-cli not available — skipping Redis health check"
+  fi
+else
+  info "REDIS_URL not set — rate limiter using in-memory store"
+fi
+
 # ── Step 6: Status summary ────────────────────────────────
 step "Step 6: PM2 status"
 pm2 list 2>/dev/null || warn "Could not list PM2 processes"

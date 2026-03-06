@@ -253,6 +253,49 @@ jobs:
           console.log('✅ All Phase 19 cross-platform social files verified.');
         "
 
+      - name: Verify Phase 20-prep production hardening
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // Rate limiter must support Redis
+          const rateLimiter = readFileSync('skills/security-framework/scripts/rate-limiter.ts', 'utf-8');
+          if (!rateLimiter.includes('RedisRateLimitStore')) throw new Error('RedisRateLimitStore not found in rate-limiter.ts');
+          if (!rateLimiter.includes('InMemoryRateLimitStore')) throw new Error('InMemoryRateLimitStore not found in rate-limiter.ts');
+          if (!rateLimiter.includes('REDIS_URL')) throw new Error('REDIS_URL env var not used in rate-limiter.ts');
+          if (rateLimiter.includes('TODO: Replace the in-memory store')) throw new Error('Old TODO still present in rate-limiter.ts');
+
+          // Collaboration protocol must use Prisma
+          const collab = readFileSync('skills/openclaw-bridge/scripts/collaboration-protocol.ts', 'utf-8');
+          if (collab.includes('readFile')) throw new Error('readFile still used in collaboration-protocol.ts — must use Prisma');
+          if (collab.includes('writeFile')) throw new Error('writeFile still used in collaboration-protocol.ts — must use Prisma');
+          if (!collab.includes('prisma')) throw new Error('Prisma not found in collaboration-protocol.ts');
+
+          // Prisma schema must have Collaboration model
+          const schema = readFileSync('devio-x402-server/prisma/schema.prisma', 'utf-8');
+          if (!schema.includes('model Collaboration')) throw new Error('Collaboration model not found in prisma schema');
+          if (!schema.includes('CollaborationStatus')) throw new Error('CollaborationStatus enum not found in prisma schema');
+
+          // Migration must exist
+          readFileSync('devio-x402-server/prisma/migrations/20260306000000_add_collaborations/migration.sql', 'utf-8');
+
+          // ML train.py must have cross-validation
+          const trainPy = readFileSync('ml/pipelines/train.py', 'utf-8');
+          if (!trainPy.includes('StratifiedKFold')) throw new Error('StratifiedKFold not found in train.py');
+          if (!trainPy.includes('mlflow')) throw new Error('mlflow integration not found in train.py');
+          if (!trainPy.includes('cv_folds')) throw new Error('cv_folds parameter not found in train.py');
+
+          // check-fees script must have fee checking logic
+          const checkFees = readFileSync('scripts/check-fees.mts', 'utf-8');
+          if (checkFees.includes('TODO: Use SDK claimer')) throw new Error('Old TODO still present in check-fees.mts');
+          if (!checkFees.includes('balanceOf')) throw new Error('ERC-20 balanceOf not found in check-fees.mts');
+
+          // .env.example must document REDIS_URL
+          const envExample = readFileSync('.env.example', 'utf-8');
+          if (!envExample.includes('REDIS_URL')) throw new Error('REDIS_URL not documented in .env.example');
+
+          console.log('✅ All Phase 20-prep production hardening files verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
