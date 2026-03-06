@@ -122,7 +122,7 @@ export async function proposeCollaboration(
       task_type: task.type ?? 'unknown',
       task_description: task.description ?? null,
       task_bounty_usdc: task.bounty_usdc ?? 0.01,
-      task_payload: task.payload ? (task.payload as Record<string, unknown>) : undefined,
+      task_payload: task.payload as Record<string, unknown> | undefined,
       agent_card: agentCard as unknown as Record<string, unknown>,
       status: 'pending',
     },

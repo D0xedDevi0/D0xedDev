@@ -158,7 +158,7 @@ export function createRateLimiter(options: RateLimiterOptions): RequestHandler {
     const now = Date.now();
 
     store.addHit(key, now, windowMs).then((hitCount) => {
-      if (hitCount > maxRequests) {
+      if (hitCount >= maxRequests) {
         const retryAfterSec = Math.ceil(windowMs / 1000);
         res.setHeader('Retry-After', String(retryAfterSec));
         res.status(429).json({
