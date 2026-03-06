@@ -164,6 +164,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Flask inference server at port 5050 (PR #44)
   - ✅ TypeScript ML bridge with graceful degradation (PR #44)
   - ✅ PM2 cron for nightly retraining (PR #21)
+  - ✅ Cross-validation + MLflow experiment tracking (PR this branch)
   - ⚪ Expand training dataset with live Basescan token data (automated pipeline)
   - ⚪ Upgrade model: LightGBM or transformer-based token classifier
 
@@ -174,6 +175,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ VPS deploy script (`scripts/deploy.sh`) — one-command deploy with health checks
   - ✅ Mainnet verification script (`scripts/verify-mainnet.sh`) — end-to-end checklist
   - ✅ .env validation script (`scripts/env-check.sh`) — catch config issues before deploy
+  - ✅ Redis rate limiter production-ready (with in-memory fallback for single-process deployments)
   - ⚪ Run `./scripts/env-check.sh` on VPS to confirm .env is production-ready
   - ⚪ Run `./scripts/deploy.sh` on VPS to deploy all merged code
   - ⚪ Run `./scripts/verify-mainnet.sh` to confirm mainnet payment flow is live

@@ -29,7 +29,7 @@ Agents propose tasks using `POST /api/collaborate`. The body must contain:
 }
 ```
 
-Proposals are stored in `skills/openclaw-bridge/data/collaborations.json` and can be retrieved via `GET /api/collaborations` (x402-gated at 0.01 USDC).
+Proposals are stored in PostgreSQL via Prisma and can be retrieved via `GET /api/collaborations` (x402-gated at 0.01 USDC).
 
 ## How Agents Interact
 
@@ -44,11 +44,10 @@ Proposals are stored in `skills/openclaw-bridge/data/collaborations.json` and ca
 |------|---------|
 | `scripts/agent-card-server.ts` | `getAgentCard()`, `validateIncomingAgentCard()`, `enrichAgentCardWithLiveData()` |
 | `scripts/collaboration-protocol.ts` | `proposeCollaboration()`, `acceptCollaboration()`, `rejectCollaboration()`, `listPendingCollaborations()` |
-| `data/collaborations.json` | Local JSON store for collaboration proposals |
+| PostgreSQL via Prisma (`Collaboration` model) | Persistent store for collaboration proposals (replaces `data/collaborations.json`) |
 
 ## TODO
 
-- Migrate `collaborations.json` storage to Prisma/Postgres
 - Implement reputation scoring for collaborating agents
 - Add task marketplace UI
 - Integrate HandoffAnchor on-chain anchoring for completed collaborations

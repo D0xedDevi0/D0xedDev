@@ -7,6 +7,39 @@ This document summarises every completed phase, current blockers, and the priori
 
 ---
 
+### Phase 20-prep — Production Hardening (completed ✅)
+
+All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs) resolved before starting Phase 20 — ADK & Developer Ecosystem.
+
+- **`skills/security-framework/scripts/rate-limiter.ts`** — Redis rate limiter with in-memory fallback:
+  - New `RateLimitStore` interface with `addHit` / `cleanup` methods.
+  - `RedisRateLimitStore` class — uses `ioredis`, sorted sets with TTL, key prefix `d0xeddev:ratelimit:`.
+  - `InMemoryRateLimitStore` class — exact previous behaviour, single-process safe.
+  - `createRateLimiter` auto-selects Redis when `REDIS_URL` env var is set or `redisUrl` option is passed; otherwise falls back to in-memory.
+  - Fail-open: if Redis errors, requests are allowed through (never blocked because of a Redis outage).
+  - Startup log: `[rate-limiter] Using Redis store (...)` or `[rate-limiter] Using in-memory store (single-process only)`.
+- **`skills/openclaw-bridge/scripts/collaboration-protocol.ts`** — Migrated from JSON file to Prisma/Postgres:
+  - Removed `readFile`/`writeFile`/`readStore`/`writeStore` — no more race conditions under concurrent load.
+  - Uses `prisma.collaboration.create/update/findMany` from the shared `devio-x402-server/lib/prisma.js` singleton.
+  - `Collaboration` type updated to match the Prisma model shape.
+- **`devio-x402-server/prisma/schema.prisma`** — Added `Collaboration` model and `CollaborationStatus` enum.
+- **`devio-x402-server/prisma/migrations/20260306000000_add_collaborations/migration.sql`** — Valid PostgreSQL migration.
+- **`ml/pipelines/train.py`** — Cross-validation + MLflow experiment tracking:
+  - `--cv-folds` CLI argument (default 5, 0 to disable).
+  - Stratified K-Fold CV with per-fold AUC scores and mean ± std.
+  - Optional MLflow tracking (`pip install mlflow>=2.10.0`) — logs params, metrics, model artifact to `d0xeddev-scam-model` experiment; gracefully skipped if MLflow not installed.
+- **`scripts/check-fees.mts`** — Implemented actual fee-checking logic:
+  - ETH balance, USDC balance (ERC-20 `balanceOf`), DEVIO token balance.
+  - Tries `ClawnchClient.getUnclaimedFees` first; falls back gracefully to dashboard link.
+  - Proper per-balance-check error handling.
+- **`skills/openclaw-bridge/SKILL.md`** — Updated: removed `data/collaborations.json` row, noted PostgreSQL/Prisma storage, removed completed TODO item.
+- **`.env.example`** — Added `REDIS_URL` documentation.
+- **`scripts/env-check.sh`** — Added Redis connectivity check (section 8).
+- **`scripts/deploy.sh`** — Added Redis health check in Step 5.
+- **`ml/requirements.txt`** — Added `mlflow>=2.10.0` as commented optional dependency.
+
+---
+
 ### Phase 19 — Cross-Platform Social (completed ✅)
 
 - **`skills/social-engine/scripts/farcaster-adapter.ts`** — Farcaster integration via Neynar API:
@@ -215,10 +248,10 @@ This document summarises every completed phase, current blockers, and the priori
 
 | Priority | Item | Notes |
 |---|---|---|
+| 🔴 High | Phase 20 — ADK & Developer Ecosystem | ADK docs, showcase page, dev onboarding, OpenClaw fork docs |
 | 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks all production x402 revenue |
-| 🔴 High | Phase 17 — DAO Governance + Staking | Governor contract + DevioStaking.sol + `/token/governance` UI |
+| 🟡 Medium | Phase 17 — Deploy DAO Governance + Staking contracts | Governor + DevioStaking.sol on Base Mainnet |
 | 🟡 Medium | Governance vote for flywheel burn parameters | Requires DAO Governor deployment |
-| 🟡 Medium | DevioStaking.sol deployment + staking UI | Token staking for boosted agent visibility |
 | 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟡 Medium | Expand scam-score form with feature inputs | Currently address-only; could expose LP/mint/deployer fields |
 | 🟢 Low | Cross-post to Farcaster + Moltbook | Platform adapters in `skills/` |

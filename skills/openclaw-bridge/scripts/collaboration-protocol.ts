@@ -1,14 +1,5 @@
-import { readFile, writeFile } from 'fs/promises';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { randomUUID } from 'crypto';
+import prisma from '../../../devio-x402-server/lib/prisma.js';
 import type { AgentCardV1, TaskProposal } from './agent-card-server.js';
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const COLLABORATIONS_PATH = resolve(
-  __dirname,
-  '../data/collaborations.json',
-);
 
 /** Agent-to-agent collaboration request payload. */
 export interface CollaborationRequest {
@@ -31,14 +22,17 @@ export interface CollaborationResponse {
 
 export interface Collaboration {
   id: string;
-  fromAgent: string;
-  toAgent: string;
-  task: TaskProposal;
-  agentCard: AgentCardV1;
+  from_agent: string;
+  to_agent: string;
+  task_type: string;
+  task_description: string | null;
+  task_bounty_usdc: number;
+  task_payload: Record<string, unknown> | null;
+  agent_card: Record<string, unknown> | null;
   status: 'pending' | 'active' | 'completed' | 'rejected';
-  createdAt: string;
-  updatedAt: string;
-  rejectionReason?: string;
+  rejection_reason: string | null;
+  created_at: Date;
+  updated_at: Date;
 }
 
 /** Legacy response shape used by the JSON store helpers. */
@@ -97,7 +91,6 @@ export function validateCollaborationRequest(
 /**
  * Create a collaboration response for the given task.
  * The `result` field carries the task output.
- * TODO: Sign the response with AGENT_SIGNING_KEY once key infrastructure is in place.
  */
 export function createCollaborationResponse(
   taskId: string,
@@ -112,25 +105,9 @@ export function createCollaborationResponse(
   };
 }
 
-interface CollaborationsStore {
-  pending: Collaboration[];
-  active: Collaboration[];
-  completed: Collaboration[];
-  rejected: Collaboration[];
-}
-
-async function readStore(): Promise<CollaborationsStore> {
-  const raw = await readFile(COLLABORATIONS_PATH, 'utf-8');
-  return JSON.parse(raw) as CollaborationsStore;
-}
-
-async function writeStore(store: CollaborationsStore): Promise<void> {
-  await writeFile(COLLABORATIONS_PATH, JSON.stringify(store, null, 2), 'utf-8');
-}
-
 /**
  * Propose a collaboration task from one agent to another.
- * Stores the proposal in the local JSON store and returns a collaboration ID.
+ * Stores the proposal in PostgreSQL via Prisma and returns a collaboration ID.
  */
 export async function proposeCollaboration(
   fromAgent: string,
@@ -138,20 +115,18 @@ export async function proposeCollaboration(
   task: TaskProposal,
   agentCard: AgentCardV1,
 ): Promise<CollaborationStoreResponse> {
-  const store = await readStore();
-  const now = new Date().toISOString();
-  const collaboration: Collaboration = {
-    id: randomUUID(),
-    fromAgent,
-    toAgent,
-    task,
-    agentCard,
-    status: 'pending',
-    createdAt: now,
-    updatedAt: now,
-  };
-  store.pending.push(collaboration);
-  await writeStore(store);
+  const collaboration = await prisma.collaboration.create({
+    data: {
+      from_agent: fromAgent,
+      to_agent: toAgent,
+      task_type: task.type ?? 'unknown',
+      task_description: task.description ?? null,
+      task_bounty_usdc: task.bounty_usdc ?? 0.01,
+      task_payload: task.payload ? (task.payload as Record<string, unknown>) : undefined,
+      agent_card: agentCard as unknown as Record<string, unknown>,
+      status: 'pending',
+    },
+  });
   return {
     collaborationId: collaboration.id,
     status: 'pending',
@@ -160,44 +135,37 @@ export async function proposeCollaboration(
 }
 
 /**
- * Accept a pending collaboration, moving it to the active list.
+ * Accept a pending collaboration, moving it to the active status.
  */
 export async function acceptCollaboration(
   collaborationId: string,
-  agentWallet: string,
+  _agentWallet: string,
 ): Promise<void> {
-  const store = await readStore();
-  const idx = store.pending.findIndex((c) => c.id === collaborationId);
-  if (idx === -1) {
+  const collab = await prisma.collaboration.findUnique({ where: { id: collaborationId } });
+  if (!collab || collab.status !== 'pending') {
     throw new Error(`Collaboration ${collaborationId} not found in pending.`);
   }
-  const [collab] = store.pending.splice(idx, 1);
-  collab.status = 'active';
-  collab.updatedAt = new Date().toISOString();
-  // Record which wallet accepted (stored as a note in the task payload)
-  collab.task.payload = { ...collab.task.payload, acceptedBy: agentWallet };
-  store.active.push(collab);
-  await writeStore(store);
+  await prisma.collaboration.update({
+    where: { id: collaborationId },
+    data: { status: 'active' },
+  });
 }
 
 /**
- * Reject a pending collaboration, moving it to the rejected list.
+ * Reject a pending collaboration with a reason.
  */
 export async function rejectCollaboration(
   collaborationId: string,
   reason: string,
 ): Promise<void> {
-  const store = await readStore();
-  const idx = store.pending.findIndex((c) => c.id === collaborationId);
-  if (idx === -1) {
+  const collab = await prisma.collaboration.findUnique({ where: { id: collaborationId } });
+  if (!collab || collab.status !== 'pending') {
     throw new Error(`Collaboration ${collaborationId} not found in pending.`);
   }
-  const [collab] = store.pending.splice(idx, 1);
-  collab.status = 'rejected';
-  collab.updatedAt = new Date().toISOString();
-  collab.rejectionReason = reason;
-  store.rejected.push(collab);
-  await writeStore(store);
+  await prisma.collaboration.update({
+    where: { id: collaborationId },
+    data: { status: 'rejected', rejection_reason: reason },
+  });
 }
 
 /**
@@ -206,8 +174,11 @@ export async function rejectCollaboration(
 export async function listPendingCollaborations(
   agentId: string,
 ): Promise<Collaboration[]> {
-  const store = await readStore();
-  return store.pending.filter(
-    (c) => c.toAgent === agentId || c.fromAgent === agentId,
-  );
+  const rows = await prisma.collaboration.findMany({
+    where: {
+      status: 'pending',
+      OR: [{ from_agent: agentId }, { to_agent: agentId }],
+    },
+  });
+  return rows as unknown as Collaboration[];
 }

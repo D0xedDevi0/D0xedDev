@@ -185,6 +185,29 @@ if [[ -f "$ENV_EXAMPLE" ]]; then
   fi
 fi
 
+# ── 8. Redis connectivity (optional) ─────────────────────
+echo ""
+echo -e "${BOLD}Redis connectivity (optional):${NC}"
+
+REDIS="${REDIS_URL:-}"
+if [[ -z "$REDIS" ]]; then
+  warn "REDIS_URL not set — rate limiter will use in-memory store (single-process only)"
+  warn "  → Set REDIS_URL=redis://localhost:6379 for multi-process PM2 deployments"
+else
+  if command -v redis-cli &>/dev/null; then
+    # Extract host:port from redis://host:port
+    REDIS_HOST=$(echo "$REDIS" | sed -E 's|redis://([^:]+):([0-9]+).*|\1|')
+    REDIS_PORT=$(echo "$REDIS" | sed -E 's|redis://([^:]+):([0-9]+).*|\2|')
+    if redis-cli -h "${REDIS_HOST:-localhost}" -p "${REDIS_PORT:-6379}" ping > /dev/null 2>&1; then
+      pass "Redis connection successful (${REDIS_HOST:-localhost}:${REDIS_PORT:-6379}) ✓"
+    else
+      fail "Redis connection failed — check REDIS_URL and ensure redis-server is running"
+    fi
+  else
+    warn "redis-cli not found — cannot verify Redis connectivity (install redis-tools to enable this check)"
+  fi
+fi
+
 # ── Summary ───────────────────────────────────────────────
 echo ""
 echo -e "${BOLD}${CYAN}╔════════════════════════════════════════╗${NC}"
