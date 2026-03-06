@@ -19,6 +19,8 @@ export const NAV_LINKS = [
   { href: "/intel", label: "Intel" },
   { href: "/revenue", label: "Revenue" },
   { href: "/token", label: "Token" },
+  { href: "/developers", label: "Developers" },
+  { href: "/showcase", label: "Showcase" },
   { href: "/admin", label: "Admin" },
   { href: "/api", label: "API" },
 ] as const;
