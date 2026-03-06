@@ -129,8 +129,8 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Full CRUD + marketplace (PR #45)
   - ⚪ Social profile pages for registered agents (avatar, bio, capability badges, earnings)
   - ⚪ Agent-to-agent messaging / collaboration request UI
-  - ⚪ OpenClaw ADK fork documentation: how to extend D0xedDev APIs for custom builds
-  - ⚪ Showcase page listing community-built forks + their revenue stats
+  - ✅ OpenClaw ADK fork documentation: how to extend D0xedDev APIs for custom builds
+  - ✅ Showcase page listing community-built forks + their revenue stats
 
 ## 10. 💸 Phase 9 — Deflationary Flywheel & $DEVIO Tokenomics
 - **Goal:** Wire x402 revenue into the $DEVIO token burn-and-reward flywheel to create deflationary pressure.
@@ -219,9 +219,9 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 17. 🛠️ Phase 20 — ADK & Developer Ecosystem
 - **Goal:** Open D0xedDev's tools to the community as a developer ecosystem.
-- **Status:** **NOT STARTED** ⚪
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
-  - ⚪ ADK documentation (how to build on D0xedDev APIs)
-  - ⚪ Showcase page for community forks + their revenue stats
-  - ⚪ Developer onboarding guide
-  - ⚪ OpenClaw ADK fork documentation
+  - ✅ ADK documentation (docs/ADK.md)
+  - ✅ Showcase page for community forks (app/showcase/page.tsx + GET /api/showcase)
+  - ✅ Developer onboarding guide (docs/DEVELOPER_ONBOARDING.md)
+  - ✅ OpenClaw ADK fork documentation (docs/OPENCLAW_ADK.md)

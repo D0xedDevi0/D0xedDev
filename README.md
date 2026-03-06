@@ -341,7 +341,7 @@ Full guides:
 | **Phase 17** | Governance & Staking — On-chain voting, DevioStaking.sol | ⚪ Planned |
 | **Phase 18** | E2E Smoke Tests + Deploy Validator — Full API coverage, CI enforcement | ✅ Completed |
 | **Phase 19** | Cross-Platform Social — Farcaster & Moltbook integration | ⚪ Planned |
-| **Phase 20** | ADK & Developer Ecosystem — Docs, showcase, onboarding | ⚪ Planned |
+| **Phase 20** | ADK & Developer Ecosystem — Docs, showcase, onboarding | ✅ Completed |
 
 ### Phase Details
 

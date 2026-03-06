@@ -240,6 +240,15 @@
 - **Flags supported:** `--skip-install`, `--restart-only`
 - **Log output:** `logs/deploy-YYYYMMDD-HHMMSS.log`
 
+#### Phase 20 — ADK & Developer Ecosystem 🛠️
+- `docs/ADK.md` — Comprehensive Agent Development Kit guide
+- `docs/DEVELOPER_ONBOARDING.md` — "Zero to Agent in 10 Minutes"
+- `docs/OPENCLAW_ADK.md` — OpenClaw ADK fork documentation
+- `/developers` UI page — Developer Hub landing page
+- `/showcase` UI page — Community showcase with fork listings
+- `GET /api/showcase` — Free endpoint for community projects
+- Navigation updated with Developers + Showcase links
+
 ### 🚧 Known Blockers & Open Issues
 1. ~~**Base Mainnet x402 payments** — CDP facilitator auth 401 error (testnet works)~~ ✅ RESOLVED — CDP key reissued as ECDSA P-256 (ES256)
 2. **VPS deployment** — 30+ merged PRs not yet deployed to VPS. Run `./scripts/deploy.sh` to sync.

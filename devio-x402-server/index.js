@@ -28,6 +28,7 @@ import socialRoutes from './routes/social.js';
 import mlRoutes from './routes/ml.js';
 import marketplaceRoutes from './routes/marketplace.js';
 import governanceRoutes from './routes/governance.js';
+import showcaseRoutes from './routes/showcase.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -88,6 +89,8 @@ app.use('/api', agentRoutes);
 app.use('/api', messageRoutes);
 // Free governance + staking stats — no payment required
 app.use('/api', governanceRoutes);
+// Community showcase — free endpoint, registered before x402 gate
+app.use('/api', showcaseRoutes);
 // OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
 // Note: GET /api/collaborations is NOT included here; it is registered after the gate.
 

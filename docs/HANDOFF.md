@@ -7,6 +7,35 @@ This document summarises every completed phase, current blockers, and the priori
 
 ---
 
+### Phase 20 — ADK & Developer Ecosystem (completed ✅)
+
+- **`docs/ADK.md`** — Comprehensive Agent Development Kit documentation:
+  - Quick start, architecture overview, authentication & payments
+  - Step-by-step "Build Your First Agent" tutorial with TypeScript code
+  - OpenClaw integration guide, forking instructions, revenue model
+  - Deployment guide, examples, FAQ
+- **`docs/DEVELOPER_ONBOARDING.md`** — "Zero to Agent in 10 Minutes" quick-start guide
+- **`docs/OPENCLAW_ADK.md`** — OpenClaw ADK fork documentation:
+  - Agent Card specification, custom skill creation
+  - Publishing agents, collaboration protocol deep dive
+  - Revenue sharing model
+- **`app/developers/page.tsx`** — Developer Hub landing page (/developers):
+  - Hero with "Build on D0xedDev" headline
+  - Quick Start cards linking to all ADK docs
+  - SDK code example (TypeScript agent registration + x402 call)
+  - Community Showcase preview section
+  - Revenue model overview
+- **`app/showcase/page.tsx`** — Community Showcase page (/showcase):
+  - Project grid with capability filter
+  - Example showcase entries (ScamGuard Agent, TradeBot Pro, D0xedDev Japan)
+  - "Submit Your Fork" CTA
+- **`GET /api/showcase`** — Free Express endpoint returning community showcase data
+- **`app/api/showcase/route.ts`** — Next.js proxy for showcase API
+- **Navigation updated** — "Developers" and "Showcase" links added to nav
+- **CI updated** — Phase 20 verification step added
+
+---
+
 ### Phase 20-prep — Production Hardening (completed ✅)
 
 All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs) resolved before starting Phase 20 — ADK & Developer Ecosystem.
@@ -248,7 +277,6 @@ All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs)
 
 | Priority | Item | Notes |
 |---|---|---|
-| 🔴 High | Phase 20 — ADK & Developer Ecosystem | ADK docs, showcase page, dev onboarding, OpenClaw fork docs |
 | 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks all production x402 revenue |
 | 🟡 Medium | Phase 17 — Deploy DAO Governance + Staking contracts | Governor + DevioStaking.sol on Base Mainnet |
 | 🟡 Medium | Governance vote for flywheel burn parameters | Requires DAO Governor deployment |

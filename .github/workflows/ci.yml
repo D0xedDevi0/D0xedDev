@@ -296,6 +296,45 @@ jobs:
           console.log('✅ All Phase 20-prep production hardening files verified.');
         "
 
+      - name: Verify Phase 20 ADK & Developer Ecosystem
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // ADK documentation must exist and have key sections
+          const adk = readFileSync('docs/ADK.md', 'utf-8');
+          if (!adk.includes('Quick Start')) throw new Error('Quick Start section not found in ADK.md');
+          if (!adk.includes('Building Your First Agent')) throw new Error('Building Your First Agent not found in ADK.md');
+          if (!adk.includes('OpenClaw')) throw new Error('OpenClaw section not found in ADK.md');
+          if (!adk.includes('x402')) throw new Error('x402 references not found in ADK.md');
+
+          // Developer onboarding guide
+          const onboarding = readFileSync('docs/DEVELOPER_ONBOARDING.md', 'utf-8');
+          if (!onboarding.includes('Zero to Agent')) throw new Error('Zero to Agent not found in onboarding guide');
+          if (!onboarding.includes('Register Your Agent')) throw new Error('Register Your Agent step not found');
+
+          // OpenClaw ADK docs
+          const openclawAdk = readFileSync('docs/OPENCLAW_ADK.md', 'utf-8');
+          if (!openclawAdk.includes('Agent Card')) throw new Error('Agent Card section not found in OPENCLAW_ADK.md');
+          if (!openclawAdk.includes('Custom Skills')) throw new Error('Custom Skills section not found');
+
+          // Developer Hub page
+          const devPage = readFileSync('app/developers/page.tsx', 'utf-8');
+          if (!devPage.includes('Build on D0xedDev') && !devPage.includes('Developer')) throw new Error('Developer Hub page missing key content');
+          if (!devPage.includes('PageContainer')) throw new Error('PageContainer not used in developers page');
+
+          // Showcase page
+          const showcase = readFileSync('app/showcase/page.tsx', 'utf-8');
+          if (!showcase.includes('Showcase') && !showcase.includes('showcase')) throw new Error('Showcase page missing key content');
+          if (!showcase.includes('PageContainer')) throw new Error('PageContainer not used in showcase page');
+
+          // Showcase API proxy
+          const showcaseRoute = readFileSync('app/api/showcase/route.ts', 'utf-8');
+          if (!showcaseRoute.includes('GET')) throw new Error('GET handler not found in showcase route');
+          if (!showcaseRoute.includes('showcase')) throw new Error('showcase endpoint not referenced');
+
+          console.log('✅ All Phase 20 ADK & Developer Ecosystem files verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
