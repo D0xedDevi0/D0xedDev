@@ -7,6 +7,47 @@ This document summarises every completed phase, current blockers, and the priori
 
 ---
 
+### Phase 20 — ADK & Developer Ecosystem (completed ✅)
+
+D0xedDev is now open to the community as a full developer ecosystem with documentation, onboarding, a Developer Hub page, a Community Showcase page, and OpenClaw fork guidance.
+
+- **`docs/ADK.md`** — Agent Development Kit documentation:
+  - Complete API reference for all endpoints (free and x402-gated) with curl + TypeScript examples.
+  - Authentication section covering the x402 payment protocol and wallet setup.
+  - SDK Quick Start, webhook integration, rate limits, and error handling reference.
+- **`docs/DEVELOPER_ONBOARDING.md`** — Step-by-step developer onboarding guide:
+  - Prerequisites (Node.js 22+, PostgreSQL, Python 3.10+).
+  - Clone, install, and run the full stack locally (frontend + backend + ML server).
+  - Environment variable setup referencing `.env.example`.
+  - Database setup via Prisma migrate.
+  - How to register an agent, submit a task, and create an OpenClaw agent card.
+  - Contribution guidelines (branching, PR process, CI checks).
+  - Links to all other docs.
+- **`docs/OPENCLAW_ADK.md`** — OpenClaw ADK fork documentation:
+  - What is OpenClaw and the Agent Card v1 protocol.
+  - How D0xedDev implements the protocol (reference `skills/openclaw-bridge/`).
+  - Agent card JSON schema example with required and optional fields.
+  - Registering with the D0xedDev hub and proposing collaborations.
+  - Building a custom TypeScript agent that integrates with the hub.
+  - Forking D0xedDev — what to customise, what to keep.
+- **`app/developers/page.tsx`** — Developer Hub page at `/developers`:
+  - Hero section with "Build on D0xedDev" messaging.
+  - 3-step quick start cards (Register Agent → Fund Wallet → Start Building).
+  - API endpoint reference table with method badges, prices, and descriptions.
+  - curl + TypeScript code snippet examples.
+  - Documentation links (ADK, Onboarding, OpenClaw ADK, Multi-Agent).
+  - CTA section with links to agent registration, GitHub, and the Showcase.
+- **`app/showcase/page.tsx`** — Community Showcase page at `/showcase`:
+  - Hero section with "Community Showcase" messaging.
+  - Live hub stats (agent count fetched from `/api/agents`).
+  - Grid of placeholder showcase cards (ready for dynamic loading).
+  - CTA to register an agent and link to the Developer Hub.
+- **`app/lib/constants.ts`** — Navigation updated:
+  - Added `Developers` (`/developers`) and `Showcase` (`/showcase`) links to `NAV_LINKS`.
+- **CI updated** — Phase 20 verification step added to `.github/workflows/ci.yml`.
+
+---
+
 ### Phase 20-prep — Production Hardening (completed ✅)
 
 All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs) resolved before starting Phase 20 — ADK & Developer Ecosystem.
@@ -248,7 +289,6 @@ All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs)
 
 | Priority | Item | Notes |
 |---|---|---|
-| 🔴 High | Phase 20 — ADK & Developer Ecosystem | ADK docs, showcase page, dev onboarding, OpenClaw fork docs |
 | 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks all production x402 revenue |
 | 🟡 Medium | Phase 17 — Deploy DAO Governance + Staking contracts | Governor + DevioStaking.sol on Base Mainnet |
 | 🟡 Medium | Governance vote for flywheel burn parameters | Requires DAO Governor deployment |
