@@ -51,7 +51,7 @@ Input validation and sanitisation helpers.
 ### `audit-logger.ts`
 
 Structured audit logging for mutations and security events.  
-Currently writes to `console` — future versions will persist to Postgres via Prisma.
+Currently writes to `console` — Prisma persistence is planned (see upgrade path below).
 
 | Export | Signature | Description |
 |--------|-----------|-------------|
@@ -63,6 +63,14 @@ Every log entry includes a `requestId` (UUID v4) and ISO timestamp.
 
 **Event types for `logSecurityEvent`**
 `auth_failure` | `rate_limit` | `invalid_input` | `suspicious_activity`
+
+> **⚠️ Persistence Upgrade Plan:** Console-only logging means security events (auth failures, rate-limit hits, suspicious activity) are lost on process restart or PM2 reload. The planned upgrade path is:
+> 1. Add an `AuditLog` model to `devio-x402-server/prisma/schema.prisma` with fields: `id`, `requestId`, `type` (`mutation` | `security` | `access`), `action`, `actor`, `target`, `details` (JSON), `ip`, `userAgent`, `statusCode`, `createdAt`.
+> 2. Update `audit-logger.ts` to accept an optional Prisma client and write rows when available, falling back to `console` for backwards compatibility.
+> 3. Expose the persisted log via the existing `GET /api/admin/audit-log` endpoint (currently stubs).
+> 4. Add a retention policy (e.g. auto-purge entries older than 90 days) to keep the table bounded.
+>
+> Until this upgrade lands, treat audit logs as best-effort diagnostics only — do NOT rely on them for compliance or incident response.
 
 ---
 
