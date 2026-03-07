@@ -9,12 +9,13 @@
 import express from 'express';
 import * as Sentry from '@sentry/node';
 import { generateJwt } from '@coinbase/cdp-sdk/auth';
-import { networkConfig, NETWORK, FACILITATOR_URL, payTo, cdpKey } from './config.js';
+import { verifyMessage } from 'ethers';
+import { networkConfig, NETWORK, FACILITATOR_URL, payTo, cdpKey, ADMIN_WALLET } from './config.js';
 import { corsMiddleware } from './middleware/cors.js';
 import { x402PaymentMiddleware } from './middleware/x402-payment.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { errorHandler } from './middleware/error-handler.js';
-import { cleanupRateLimiter } from './middleware/rate-limit.js';
+import { cleanupRateLimiter, checkRateLimit } from './middleware/rate-limit.js';
 import { validateEnv } from './lib/env-validator.js';
 import agentRoutes from './routes/agents.js';
 import messageRoutes from './routes/messages.js';
@@ -170,12 +171,46 @@ app.use(healthRoutes);
 const REDACTED_JWT_CLAIMS = new Set(['sub', 'jti']);
 
 // GET /debug/jwt — diagnostic endpoint: inspect current JWT auth configuration.
-// 🚫 PRODUCTION: always returns 404 — never expose key material in prod.
+// 🚫 PRODUCTION: requires admin wallet header authentication to access.
 // 🔍 DEV/TEST: returns sanitised diagnostics with sensitive claims redacted.
-app.get('/debug/jwt', async (_req, res) => {
-  // Gate: disabled in production — return 404 to avoid leaking any diagnostic info.
+app.get('/debug/jwt', async (req, res) => {
+  // 🛡️ Strict rate limit — 10 req/min per IP to prevent brute-force against admin auth
+  if (!checkRateLimit(req.ip, 10, 60000, res)) {
+    return res.status(429).json({ error: 'Too many requests' });
+  }
+
+  // Gate: in production, require admin wallet signature via request headers.
   if (process.env.NODE_ENV === 'production') {
-    return res.status(404).json({ status: 'not_found' });
+    const wallet = req.headers['x-wallet-address'];
+    const signature = req.headers['x-wallet-signature'];
+    const timestamp = req.headers['x-signature-timestamp'];
+
+    if (!wallet || !signature || !timestamp) {
+      return res.status(403).json({ error: 'Admin authentication required in production' });
+    }
+
+    // Verify timestamp is within 5 minutes (prevent replay attacks)
+    const ts = parseInt(timestamp, 10);
+    if (isNaN(ts) || Math.abs(Date.now() - ts) > 300_000) {
+      return res.status(403).json({ error: 'Signature expired' });
+    }
+
+    // Verify wallet is the admin wallet
+    if (wallet.toLowerCase() !== ADMIN_WALLET.toLowerCase()) {
+      return res.status(403).json({ error: 'Not authorized' });
+    }
+
+    // Verify the ECDSA signature — use a fixed message to prevent path-based replay attacks
+    const message = `devio:admin:/debug/jwt:${Math.floor(ts / 1000)}`;
+    let recovered;
+    try {
+      recovered = verifyMessage(message, signature);
+    } catch {
+      return res.status(403).json({ error: 'Invalid signature' });
+    }
+    if (recovered.toLowerCase() !== ADMIN_WALLET.toLowerCase()) {
+      return res.status(403).json({ error: 'Signature does not match admin wallet' });
+    }
   }
 
   if (!networkConfig.requiresAuth) {
@@ -255,7 +290,7 @@ const authLine = networkConfig.requiresAuth
 // Security status summary — built once at startup for the banner.
 const isProduction = process.env.NODE_ENV === 'production';
 const debugEndpointStatus = isProduction
-  ? '🚫 Debug endpoints: DISABLED (production mode)'
+  ? '🔐 Debug endpoints: ADMIN AUTH REQUIRED (production mode)'
   : '🔍 Debug endpoints: ENABLED (non-production — never expose in prod!)';
 const _rateLimitWindowRaw = Number(process.env.RATE_LIMIT_WINDOW_MS);
 const rateLimitWindow = process.env.RATE_LIMIT_WINDOW_MS && !isNaN(_rateLimitWindowRaw)
@@ -307,7 +342,7 @@ ${corsStatus}
 🔐 GET /api/admin/audit-log      → Admin audit log (wallet-signed)
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
-🔍 GET /debug/jwt               → JWT diagnostics (dev only — 404 in production)
+🔐 GET /debug/jwt               → JWT diagnostics (admin auth required in production)
 🆓 GET /api/agent-card          → OpenClaw agent card
 🆓 POST /api/collaborate        → OpenClaw collaboration proposal
 🆓 GET /api/hub/stats           → Hub statistics (free)

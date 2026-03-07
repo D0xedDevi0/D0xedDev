@@ -50,7 +50,12 @@ __pycache__/
 # devio-contracts/ has its own .gitignore, but add root-level patterns for safety.
 devio-contracts/artifacts/
 devio-contracts/cache/
+contracts/artifacts/
+contracts/cache/
 
 # Downloads directory (generated/served assets — keep out of git)
 downloads/
 
+# OS files
+.DS_Store
+Thumbs.db
