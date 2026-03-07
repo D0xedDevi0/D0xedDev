@@ -340,6 +340,17 @@ jobs:
           console.log('✅ All Phase 20 ADK and developer ecosystem files verified.');
         "
 
+      - name: "Phase 16: Verify go-live tooling"
+        run: |
+          echo "Checking go-live script exists and is executable..."
+          test -f scripts/go-live.sh
+          bash -n scripts/go-live.sh
+          echo "Checking GO_LIVE.md documentation..."
+          test -f docs/GO_LIVE.md
+          grep -q "Pre-Flight" docs/GO_LIVE.md
+          grep -q "Rollback" docs/GO_LIVE.md
+          echo "✅ Phase 16 go-live tooling verified"
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)

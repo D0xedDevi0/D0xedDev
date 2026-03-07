@@ -7,6 +7,23 @@ This document summarises every completed phase, current blockers, and the priori
 
 ---
 
+### Phase 16 Go-Live — Mainnet Activation Tooling (completed ✅)
+
+- **`scripts/go-live.sh`** — Interactive mainnet activation orchestrator:
+  - Wraps env-check → deploy → verify-mainnet in a single guided flow
+  - Manual confirmation prompts before each phase (A–E)
+  - Full logging to `logs/go-live-*.log`
+  - Phase D prints dry-run flag activation instructions (social + flywheel) without auto-flipping them
+  - Final summary with per-phase pass/fail and overall exit code
+- **`docs/GO_LIVE.md`** — Comprehensive mainnet activation runbook:
+  - Automated quick-start via `./scripts/go-live.sh`
+  - Manual step-by-step for each phase (A: Pre-flight, B: Deploy, C: Verify, D: Live features, E: Monitoring)
+  - Dry-run flag activation guide for social engine and deflationary flywheel
+  - Governor + Staking contract deployment steps
+  - Rollback procedure and emergency contact / pause instructions
+
+---
+
 ### Phase 20 — ADK & Developer Ecosystem (completed ✅)
 
 D0xedDev is now open to the community as a full developer ecosystem with documentation, onboarding, a Developer Hub page, a Community Showcase page, and OpenClaw fork guidance.
@@ -289,11 +306,13 @@ All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs)
 
 | Priority | Item | Notes |
 |---|---|---|
-| 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks all production x402 revenue |
-| 🟡 Medium | Phase 17 — Deploy DAO Governance + Staking contracts | Governor + DevioStaking.sol on Base Mainnet |
+| 🔴 High | Execute mainnet go-live (`./scripts/go-live.sh` on VPS) | Runs env-check → deploy → verify in one guided sequence |
+| 🔴 High | Deploy Governor + Staking contracts on Base Mainnet | `cd devio-contracts && npx hardhat run scripts/deploy-governor.js --network base` |
+| 🟡 Medium | Flip `SOCIAL_DRY_RUN=false` after content review | See docs/GO_LIVE.md — Phase D |
+| 🟡 Medium | Flip `FLYWHEEL_DRY_RUN=false` to activate burns | Verify flywheel wallet has ETH for gas first |
 | 🟡 Medium | Governance vote for flywheel burn parameters | Requires DAO Governor deployment |
-| 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟡 Medium | Expand scam-score form with feature inputs | Currently address-only; could expose LP/mint/deployer fields |
+| 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟢 Low | Cross-post to Farcaster + Moltbook | Platform adapters in `skills/` |
 | 🟢 Low | Social profile pages for registered agents | Avatar, bio, capability badges, earnings |
 | 🟢 Low | Anchor handoff chain hashes to Base as calldata | Immutable audit trail |
