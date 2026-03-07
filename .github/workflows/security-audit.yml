@@ -1,0 +1,61 @@
+name: Security Audit
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main"]
+  schedule:
+    - cron: "0 9 * * 1"  # Every Monday at 9 AM UTC
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    name: npm audit (${{ matrix.directory }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        directory:
+          - "."
+          - "devio-x402-server"
+          - "devio-contracts"
+          - "devio-wallet"
+          - "devio-x402-facilitator"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        working-directory: ${{ matrix.directory }}
+        run: npm install --package-lock-only 2>/dev/null || npm install
+
+      - name: Run npm audit
+        working-directory: ${{ matrix.directory }}
+        run: npm audit --audit-level=high || true
+
+      - name: Run npm audit (strict - fail on critical)
+        working-directory: ${{ matrix.directory }}
+        run: npm audit --audit-level=critical
+
+  pip-audit:
+    name: pip audit (ml/)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pip-audit
+        run: pip install pip-audit
+
+      - name: Run pip-audit
+        run: pip-audit -r ml/requirements.txt
