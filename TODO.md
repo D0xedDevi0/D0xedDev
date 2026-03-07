@@ -129,8 +129,8 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Full CRUD + marketplace (PR #45)
   - ⚪ Social profile pages for registered agents (avatar, bio, capability badges, earnings)
   - ⚪ Agent-to-agent messaging / collaboration request UI
-  - ✅ OpenClaw ADK fork documentation: how to extend D0xedDev APIs for custom builds
-  - ✅ Showcase page listing community-built forks + their revenue stats
+  - ⚪ OpenClaw ADK fork documentation: how to extend D0xedDev APIs for custom builds
+  - ⚪ Showcase page listing community-built forks + their revenue stats
 
 ## 10. 💸 Phase 9 — Deflationary Flywheel & $DEVIO Tokenomics
 - **Goal:** Wire x402 revenue into the $DEVIO token burn-and-reward flywheel to create deflationary pressure.
@@ -170,17 +170,17 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 13. 🚀 Phase 16 — Mainnet Deployment & Verification
 - **Goal:** Ship all merged code to the VPS and confirm the mainnet x402 payment flow is live.
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED** — all tooling delivered; VPS execution steps documented in `docs/GO_LIVE.md`
 - **Tasks:**
   - ✅ VPS deploy script (`scripts/deploy.sh`) — one-command deploy with health checks
   - ✅ Mainnet verification script (`scripts/verify-mainnet.sh`) — end-to-end checklist
   - ✅ .env validation script (`scripts/env-check.sh`) — catch config issues before deploy
   - ✅ Redis rate limiter production-ready (with in-memory fallback for single-process deployments)
-  - ⚪ Run `./scripts/env-check.sh` on VPS to confirm .env is production-ready
-  - ⚪ Run `./scripts/deploy.sh` on VPS to deploy all merged code
-  - ⚪ Run `./scripts/verify-mainnet.sh` to confirm mainnet payment flow is live
-  - ⚪ Flip `SOCIAL_DRY_RUN=false` once content quality is verified
-  - ⚪ Flip `FLYWHEEL_DRY_RUN=false` to enable live on-chain token burns
+  - ✅ Mainnet go-live orchestrator (`scripts/go-live.sh`) — interactive env-check → deploy → verify sequence with confirmation prompts and full logging
+  - ✅ Mainnet activation runbook (`docs/GO_LIVE.md`) — step-by-step guide covering all five phases, rollback procedure, and emergency contacts
+  - ⚪ **VPS operational:** Run `./scripts/go-live.sh` on VPS to execute the full activation sequence (see `docs/GO_LIVE.md`)
+  - ⚪ **VPS operational:** Flip `SOCIAL_DRY_RUN=false` once content quality is verified
+  - ⚪ **VPS operational:** Flip `FLYWHEEL_DRY_RUN=false` to enable live on-chain token burns
 
 ## 14. 🗳️ Phase 17 — Governance & Staking
 - **Goal:** On-chain governance and staking for $DEVIO token holders.
@@ -221,7 +221,10 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 - **Goal:** Open D0xedDev's tools to the community as a developer ecosystem.
 - **Status:** **✅ COMPLETED**
 - **Tasks:**
-  - ✅ ADK documentation (docs/ADK.md)
-  - ✅ Showcase page for community forks (app/showcase/page.tsx + GET /api/showcase)
-  - ✅ Developer onboarding guide (docs/DEVELOPER_ONBOARDING.md)
-  - ✅ OpenClaw ADK fork documentation (docs/OPENCLAW_ADK.md)
+  - ✅ ADK documentation (how to build on D0xedDev APIs) — `docs/ADK.md`
+  - ✅ Showcase page for community forks + their revenue stats — `app/showcase/page.tsx`
+  - ✅ Developer onboarding guide — `docs/DEVELOPER_ONBOARDING.md`
+  - ✅ OpenClaw ADK fork documentation — `docs/OPENCLAW_ADK.md`
+  - ✅ Developer Hub page — `app/developers/page.tsx`
+  - ✅ Navigation links added for Developers and Showcase
+  - ✅ CI verification step added

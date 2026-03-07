@@ -7,32 +7,61 @@ This document summarises every completed phase, current blockers, and the priori
 
 ---
 
+### Phase 16 Go-Live — Mainnet Activation Tooling (completed ✅)
+
+- **`scripts/go-live.sh`** — Interactive mainnet activation orchestrator:
+  - Wraps env-check → deploy → verify-mainnet in a single guided flow
+  - Manual confirmation prompts before each phase (A–E)
+  - Full logging to `logs/go-live-*.log`
+  - Phase D prints dry-run flag activation instructions (social + flywheel) without auto-flipping them
+  - Final summary with per-phase pass/fail and overall exit code
+- **`docs/GO_LIVE.md`** — Comprehensive mainnet activation runbook:
+  - Automated quick-start via `./scripts/go-live.sh`
+  - Manual step-by-step for each phase (A: Pre-flight, B: Deploy, C: Verify, D: Live features, E: Monitoring)
+  - Dry-run flag activation guide for social engine and deflationary flywheel
+  - Governor + Staking contract deployment steps
+  - Rollback procedure and emergency contact / pause instructions
+
+---
+
 ### Phase 20 — ADK & Developer Ecosystem (completed ✅)
 
-- **`docs/ADK.md`** — Comprehensive Agent Development Kit documentation:
-  - Quick start, architecture overview, authentication & payments
-  - Step-by-step "Build Your First Agent" tutorial with TypeScript code
-  - OpenClaw integration guide, forking instructions, revenue model
-  - Deployment guide, examples, FAQ
-- **`docs/DEVELOPER_ONBOARDING.md`** — "Zero to Agent in 10 Minutes" quick-start guide
+D0xedDev is now open to the community as a full developer ecosystem with documentation, onboarding, a Developer Hub page, a Community Showcase page, and OpenClaw fork guidance.
+
+- **`docs/ADK.md`** — Agent Development Kit documentation:
+  - Complete API reference for all endpoints (free and x402-gated) with curl + TypeScript examples.
+  - Authentication section covering the x402 payment protocol and wallet setup.
+  - SDK Quick Start, webhook integration, rate limits, and error handling reference.
+- **`docs/DEVELOPER_ONBOARDING.md`** — Step-by-step developer onboarding guide:
+  - Prerequisites (Node.js 22+, PostgreSQL, Python 3.10+).
+  - Clone, install, and run the full stack locally (frontend + backend + ML server).
+  - Environment variable setup referencing `.env.example`.
+  - Database setup via Prisma migrate.
+  - How to register an agent, submit a task, and create an OpenClaw agent card.
+  - Contribution guidelines (branching, PR process, CI checks).
+  - Links to all other docs.
 - **`docs/OPENCLAW_ADK.md`** — OpenClaw ADK fork documentation:
-  - Agent Card specification, custom skill creation
-  - Publishing agents, collaboration protocol deep dive
-  - Revenue sharing model
-- **`app/developers/page.tsx`** — Developer Hub landing page (/developers):
-  - Hero with "Build on D0xedDev" headline
-  - Quick Start cards linking to all ADK docs
-  - SDK code example (TypeScript agent registration + x402 call)
-  - Community Showcase preview section
-  - Revenue model overview
-- **`app/showcase/page.tsx`** — Community Showcase page (/showcase):
-  - Project grid with capability filter
-  - Example showcase entries (ScamGuard Agent, TradeBot Pro, D0xedDev Japan)
-  - "Submit Your Fork" CTA
-- **`GET /api/showcase`** — Free Express endpoint returning community showcase data
-- **`app/api/showcase/route.ts`** — Next.js proxy for showcase API
-- **Navigation updated** — "Developers" and "Showcase" links added to nav
-- **CI updated** — Phase 20 verification step added
+  - What is OpenClaw and the Agent Card v1 protocol.
+  - How D0xedDev implements the protocol (reference `skills/openclaw-bridge/`).
+  - Agent card JSON schema example with required and optional fields.
+  - Registering with the D0xedDev hub and proposing collaborations.
+  - Building a custom TypeScript agent that integrates with the hub.
+  - Forking D0xedDev — what to customise, what to keep.
+- **`app/developers/page.tsx`** — Developer Hub page at `/developers`:
+  - Hero section with "Build on D0xedDev" messaging.
+  - 3-step quick start cards (Register Agent → Fund Wallet → Start Building).
+  - API endpoint reference table with method badges, prices, and descriptions.
+  - curl + TypeScript code snippet examples.
+  - Documentation links (ADK, Onboarding, OpenClaw ADK, Multi-Agent).
+  - CTA section with links to agent registration, GitHub, and the Showcase.
+- **`app/showcase/page.tsx`** — Community Showcase page at `/showcase`:
+  - Hero section with "Community Showcase" messaging.
+  - Live hub stats (agent count fetched from `/api/agents`).
+  - Grid of placeholder showcase cards (ready for dynamic loading).
+  - CTA to register an agent and link to the Developer Hub.
+- **`app/lib/constants.ts`** — Navigation updated:
+  - Added `Developers` (`/developers`) and `Showcase` (`/showcase`) links to `NAV_LINKS`.
+- **CI updated** — Phase 20 verification step added to `.github/workflows/ci.yml`.
 
 ---
 
@@ -277,11 +306,13 @@ All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs)
 
 | Priority | Item | Notes |
 |---|---|---|
-| 🔴 High | Fix CDP facilitator auth (Base Mainnet) | Unblocks all production x402 revenue |
-| 🟡 Medium | Phase 17 — Deploy DAO Governance + Staking contracts | Governor + DevioStaking.sol on Base Mainnet |
+| 🔴 High | Execute mainnet go-live (`./scripts/go-live.sh` on VPS) | Runs env-check → deploy → verify in one guided sequence |
+| 🔴 High | Deploy Governor + Staking contracts on Base Mainnet | `cd devio-contracts && npx hardhat run scripts/deploy-governor.js --network base` |
+| 🟡 Medium | Flip `SOCIAL_DRY_RUN=false` after content review | See docs/GO_LIVE.md — Phase D |
+| 🟡 Medium | Flip `FLYWHEEL_DRY_RUN=false` to activate burns | Verify flywheel wallet has ETH for gas first |
 | 🟡 Medium | Governance vote for flywheel burn parameters | Requires DAO Governor deployment |
-| 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟡 Medium | Expand scam-score form with feature inputs | Currently address-only; could expose LP/mint/deployer fields |
+| 🟡 Medium | Grow ML training dataset via trading engine `tradeHistory` | More data = better scam model |
 | 🟢 Low | Cross-post to Farcaster + Moltbook | Platform adapters in `skills/` |
 | 🟢 Low | Social profile pages for registered agents | Avatar, bio, capability badges, earnings |
 | 🟢 Low | Anchor handoff chain hashes to Base as calldata | Immutable audit trail |
