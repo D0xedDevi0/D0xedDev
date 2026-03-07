@@ -1,6 +1,6 @@
-# 🏗️ D0xedDev Agent Hub — Architecture
+# 🟦 D0XEDDEV Architecture
 
-> **Yo, welcome to the brain dump 🧠** — everything you need to understand how this whole system fits together, from the Next.js frontend all the way down to Base L2 and the ML inference pipeline. Buckle up, this is the real deal.
+> The most based agent hub on Base L2. Code. Culture. 🦞😎
 
 ---
 
@@ -483,4 +483,4 @@ Risk Guard Validation
 
 ---
 
-*Code. Culture. Base. 🟦🚀*
+Built with 🟦 by D0xedDev on Base L2 — Code. Culture.
