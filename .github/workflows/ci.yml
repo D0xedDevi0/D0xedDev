@@ -33,268 +33,330 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Verify Phase 6 page files exist
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          // Agent Directory page
-          const agents = readFileSync('app/agents/page.tsx', 'utf-8');
-          if (!agents.includes('AgentsPage')) throw new Error('AgentsPage not found in app/agents/page.tsx');
-          if (!agents.includes('/api/agents')) throw new Error('/api/agents fetch not found in agents page');
+            // Agent Directory page
+            const agents = readFileSync('app/agents/page.tsx', 'utf-8');
+            if (!agents.includes('AgentsPage')) throw new Error('AgentsPage not found in app/agents/page.tsx');
+            if (!agents.includes('/api/agents')) throw new Error('/api/agents fetch not found in agents page');
 
-          // Agent Directory proxy route
-          const agentsRoute = readFileSync('app/api/agents/route.ts', 'utf-8');
-          if (!agentsRoute.includes('GET')) throw new Error('GET handler not found in app/api/agents/route.ts');
-          if (!agentsRoute.includes('POST')) throw new Error('POST handler not found in app/api/agents/route.ts');
+            // Agent Directory proxy route
+            const agentsRoute = readFileSync('app/api/agents/route.ts', 'utf-8');
+            if (!agentsRoute.includes('GET')) throw new Error('GET handler not found in app/api/agents/route.ts');
+            if (!agentsRoute.includes('POST')) throw new Error('POST handler not found in app/api/agents/route.ts');
 
-          // Intel Hub page
-          const intel = readFileSync('app/intel/page.tsx', 'utf-8');
-          if (!intel.includes('IntelPage')) throw new Error('IntelPage not found in app/intel/page.tsx');
+            // Intel Hub page
+            const intel = readFileSync('app/intel/page.tsx', 'utf-8');
+            if (!intel.includes('IntelPage')) throw new Error('IntelPage not found in app/intel/page.tsx');
 
-          // API docs page
-          const apiPage = readFileSync('app/api/page.tsx', 'utf-8');
-          if (!apiPage.includes('ApiDocsPage')) throw new Error('ApiDocsPage not found in app/api/page.tsx');
-          if (!apiPage.includes('/api/agents')) throw new Error('/api/agents not listed in API docs page');
+            // API docs page
+            const apiPage = readFileSync('app/api/page.tsx', 'utf-8');
+            if (!apiPage.includes('ApiDocsPage')) throw new Error('ApiDocsPage not found in app/api/page.tsx');
+            if (!apiPage.includes('/api/agents')) throw new Error('/api/agents not listed in API docs page');
 
-          console.log('✅ All Phase 6 page and proxy files verified.');
-        "
+            console.log('✅ All Phase 6 page and proxy files verified.');
+          "
 
       - name: Verify Phase 7 revenue files exist
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          // Revenue dashboard page
-          const revenue = readFileSync('app/revenue/page.tsx', 'utf-8');
-          if (!revenue.includes('RevenuePage')) throw new Error('RevenuePage not found in app/revenue/page.tsx');
-          if (!revenue.includes('/api/revenue')) throw new Error('/api/revenue fetch not found in revenue page');
+            // Revenue dashboard page
+            const revenue = readFileSync('app/revenue/page.tsx', 'utf-8');
+            if (!revenue.includes('RevenuePage')) throw new Error('RevenuePage not found in app/revenue/page.tsx');
+            if (!revenue.includes('/api/revenue')) throw new Error('/api/revenue fetch not found in revenue page');
 
-          // Revenue proxy route
-          const revenueRoute = readFileSync('app/api/revenue/route.ts', 'utf-8');
-          if (!revenueRoute.includes('GET')) throw new Error('GET handler not found in app/api/revenue/route.ts');
+            // Revenue proxy route
+            const revenueRoute = readFileSync('app/api/revenue/route.ts', 'utf-8');
+            if (!revenueRoute.includes('GET')) throw new Error('GET handler not found in app/api/revenue/route.ts');
 
-          // Revenue route module (route handler lives here after refactor)
-          const revenueServer = readFileSync('devio-x402-server/routes/revenue.js', 'utf-8');
-          if (!revenueServer.includes('/revenue')) throw new Error('/revenue not found in devio-x402-server/routes/revenue.js');
-          if (!revenueServer.includes('revenueCache')) throw new Error('revenueCache not found in devio-x402-server/routes/revenue.js');
-          if (!revenueServer.includes('JsonRpcProvider')) throw new Error('JsonRpcProvider not found in devio-x402-server/routes/revenue.js');
+            // Revenue route module (route handler lives here after refactor)
+            const revenueServer = readFileSync('devio-x402-server/routes/revenue.js', 'utf-8');
+            if (!revenueServer.includes('/revenue')) throw new Error('/revenue not found in devio-x402-server/routes/revenue.js');
+            if (!revenueServer.includes('revenueCache')) throw new Error('revenueCache not found in devio-x402-server/routes/revenue.js');
+            if (!revenueServer.includes('JsonRpcProvider')) throw new Error('JsonRpcProvider not found in devio-x402-server/routes/revenue.js');
 
-          // Main server entry point registers the revenue route
-          const serverIndex = readFileSync('devio-x402-server/index.js', 'utf-8');
-          if (!serverIndex.includes('revenueRoutes')) throw new Error('revenueRoutes not registered in devio-x402-server/index.js');
+            // Main server entry point registers the revenue route
+            const serverIndex = readFileSync('devio-x402-server/index.js', 'utf-8');
+            if (!serverIndex.includes('revenueRoutes')) throw new Error('revenueRoutes not registered in devio-x402-server/index.js');
 
-          // Nav link in home page
-          const home = readFileSync('app/page.tsx', 'utf-8');
-          if (!home.includes('/revenue')) throw new Error('/revenue nav link not found in app/page.tsx');
+            // Nav link in home page
+            const home = readFileSync('app/page.tsx', 'utf-8');
+            if (!home.includes('/revenue')) throw new Error('/revenue nav link not found in app/page.tsx');
 
-          console.log('✅ All Phase 7 revenue files verified.');
-        "
+            console.log('✅ All Phase 7 revenue files verified.');
+          "
 
       - name: Verify registry API and hub-data wiring
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          // hub-data route must now use proxyX402Get to delegate to Express server (x402-gated)
-          const hubData = readFileSync('app/api/hub-data/route.ts', 'utf-8');
-          if (!hubData.includes('proxyX402Get')) throw new Error('proxyX402Get not found in hub-data route — must proxy to Express for x402 gating');
-          if (!hubData.includes('/api/hub-data')) throw new Error('/api/hub-data path not found in hub-data route');
+            // hub-data route must now use proxyX402Get to delegate to Express server (x402-gated)
+            const hubData = readFileSync('app/api/hub-data/route.ts', 'utf-8');
+            if (!hubData.includes('proxyX402Get')) throw new Error('proxyX402Get not found in hub-data route — must proxy to Express for x402 gating');
+            if (!hubData.includes('/api/hub-data')) throw new Error('/api/hub-data path not found in hub-data route');
 
-          // agent-intel route must also use proxyX402Get
-          const agentIntel = readFileSync('app/api/agent-intel/route.ts', 'utf-8');
-          if (!agentIntel.includes('proxyX402Get')) throw new Error('proxyX402Get not found in agent-intel route — must proxy to Express for x402 gating');
-          if (!agentIntel.includes('/api/agent-intel')) throw new Error('/api/agent-intel path not found in agent-intel route');
+            // agent-intel route must also use proxyX402Get
+            const agentIntel = readFileSync('app/api/agent-intel/route.ts', 'utf-8');
+            if (!agentIntel.includes('proxyX402Get')) throw new Error('proxyX402Get not found in agent-intel route — must proxy to Express for x402 gating');
+            if (!agentIntel.includes('/api/agent-intel')) throw new Error('/api/agent-intel path not found in agent-intel route');
 
-          // scam-score proxy route must exist and use proxyX402Post
-          const scamScore = readFileSync('app/api/scam-score/route.ts', 'utf-8');
-          if (!scamScore.includes('proxyX402Post')) throw new Error('proxyX402Post not found in scam-score route');
-          if (!scamScore.includes('/api/scam-score')) throw new Error('/api/scam-score path not found in scam-score route');
+            // scam-score proxy route must exist and use proxyX402Post
+            const scamScore = readFileSync('app/api/scam-score/route.ts', 'utf-8');
+            if (!scamScore.includes('proxyX402Post')) throw new Error('proxyX402Post not found in scam-score route');
+            if (!scamScore.includes('/api/scam-score')) throw new Error('/api/scam-score path not found in scam-score route');
 
-          // agents route must expose a GET handler that the hub-data route can proxy to
-          const agentsRoute = readFileSync('app/api/agents/route.ts', 'utf-8');
-          if (!agentsRoute.includes('GET')) throw new Error('GET handler not found in app/api/agents/route.ts');
-          if (!agentsRoute.includes('agentRegistry')) throw new Error('agentRegistry not used in app/api/agents/route.ts');
+            // agents route must expose a GET handler that the hub-data route can proxy to
+            const agentsRoute = readFileSync('app/api/agents/route.ts', 'utf-8');
+            if (!agentsRoute.includes('GET')) throw new Error('GET handler not found in app/api/agents/route.ts');
+            if (!agentsRoute.includes('agentRegistry')) throw new Error('agentRegistry not used in app/api/agents/route.ts');
 
-          // trading page must use PremiumDataSection for both premium sections
-          const tradingPage = readFileSync('app/trading/page.tsx', 'utf-8');
-          if (!tradingPage.includes('PremiumDataSection')) throw new Error('PremiumDataSection not used in trading page');
-          if (!tradingPage.includes('X402_ENDPOINTS.TRADING_POSITIONS')) throw new Error('X402_ENDPOINTS.TRADING_POSITIONS not used in trading page');
-          if (!tradingPage.includes('X402_ENDPOINTS.TRADING_SIGNALS')) throw new Error('X402_ENDPOINTS.TRADING_SIGNALS not used in trading page');
-          if (tradingPage.includes('fetchPremiumSection')) throw new Error('fetchPremiumSection still present — manual x402 logic was not removed');
-          if (tradingPage.includes('PaymentModal')) throw new Error('PaymentModal still present — manual payment state was not removed');
+            // trading page must use PremiumDataSection for both premium sections
+            const tradingPage = readFileSync('app/trading/page.tsx', 'utf-8');
+            if (!tradingPage.includes('PremiumDataSection')) throw new Error('PremiumDataSection not used in trading page');
+            if (!tradingPage.includes('X402_ENDPOINTS.TRADING_POSITIONS')) throw new Error('X402_ENDPOINTS.TRADING_POSITIONS not used in trading page');
+            if (!tradingPage.includes('X402_ENDPOINTS.TRADING_SIGNALS')) throw new Error('X402_ENDPOINTS.TRADING_SIGNALS not used in trading page');
+            if (tradingPage.includes('fetchPremiumSection')) throw new Error('fetchPremiumSection still present — manual x402 logic was not removed');
+            if (tradingPage.includes('PaymentModal')) throw new Error('PaymentModal still present — manual payment state was not removed');
 
-          // intel page must use PremiumDataSection and ScamScoreForm
-          const intelPage = readFileSync('app/intel/page.tsx', 'utf-8');
-          if (!intelPage.includes('PremiumDataSection')) throw new Error('PremiumDataSection not used in intel page');
-          if (!intelPage.includes('ScamScoreForm')) throw new Error('ScamScoreForm not found in intel page');
-          if (!intelPage.includes('X402_ENDPOINTS.HUB_DATA')) throw new Error('X402_ENDPOINTS.HUB_DATA not used in intel page');
-          if (!intelPage.includes('X402_ENDPOINTS.AGENT_INTEL')) throw new Error('X402_ENDPOINTS.AGENT_INTEL not used in intel page');
-          if (!intelPage.includes('ErrorBoundary')) throw new Error('ErrorBoundary not used in intel page');
+            // intel page must use PremiumDataSection and ScamScoreForm
+            const intelPage = readFileSync('app/intel/page.tsx', 'utf-8');
+            if (!intelPage.includes('PremiumDataSection')) throw new Error('PremiumDataSection not used in intel page');
+            if (!intelPage.includes('ScamScoreForm')) throw new Error('ScamScoreForm not found in intel page');
+            if (!intelPage.includes('X402_ENDPOINTS.HUB_DATA')) throw new Error('X402_ENDPOINTS.HUB_DATA not used in intel page');
+            if (!intelPage.includes('X402_ENDPOINTS.AGENT_INTEL')) throw new Error('X402_ENDPOINTS.AGENT_INTEL not used in intel page');
+            if (!intelPage.includes('ErrorBoundary')) throw new Error('ErrorBoundary not used in intel page');
 
-          // agents page must have inline agent detail modal
-          const agentsPage = readFileSync('app/agents/page.tsx', 'utf-8');
-          if (!agentsPage.includes('AgentDetailModal')) throw new Error('AgentDetailModal not found in agents page');
-          if (!agentsPage.includes('ErrorBoundary')) throw new Error('ErrorBoundary not used in agents page');
+            // agents page must have inline agent detail modal
+            const agentsPage = readFileSync('app/agents/page.tsx', 'utf-8');
+            if (!agentsPage.includes('AgentDetailModal')) throw new Error('AgentDetailModal not found in agents page');
+            if (!agentsPage.includes('ErrorBoundary')) throw new Error('ErrorBoundary not used in agents page');
 
-          console.log('✅ Registry API proxy and hub-data wiring verified.');
-        "
+            console.log('✅ Registry API proxy and hub-data wiring verified.');
+          "
 
       - name: Verify Phase 10 agent profiles + messaging files
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          // Free profile proxy route
-          const profileRoute = readFileSync('app/api/agents/[id]/profile/route.ts', 'utf-8');
-          if (!profileRoute.includes('GET')) throw new Error('GET not found in profile route');
-          if (!profileRoute.includes('/profile')) throw new Error('/profile path not found in profile route');
+            // Free profile proxy route
+            const profileRoute = readFileSync('app/api/agents/[id]/profile/route.ts', 'utf-8');
+            if (!profileRoute.includes('GET')) throw new Error('GET not found in profile route');
+            if (!profileRoute.includes('/profile')) throw new Error('/profile path not found in profile route');
 
-          // Messages proxy routes
-          const msgsRoute = readFileSync('app/api/agents/[id]/messages/route.ts', 'utf-8');
-          if (!msgsRoute.includes('GET')) throw new Error('GET not found in messages route');
-          if (!msgsRoute.includes('POST')) throw new Error('POST not found in messages route');
+            // Messages proxy routes
+            const msgsRoute = readFileSync('app/api/agents/[id]/messages/route.ts', 'utf-8');
+            if (!msgsRoute.includes('GET')) throw new Error('GET not found in messages route');
+            if (!msgsRoute.includes('POST')) throw new Error('POST not found in messages route');
 
-          const countRoute = readFileSync('app/api/agents/[id]/messages/count/route.ts', 'utf-8');
-          if (!countRoute.includes('GET')) throw new Error('GET not found in messages/count route');
+            const countRoute = readFileSync('app/api/agents/[id]/messages/count/route.ts', 'utf-8');
+            if (!countRoute.includes('GET')) throw new Error('GET not found in messages/count route');
 
-          const readRoute = readFileSync('app/api/messages/[id]/read/route.ts', 'utf-8');
-          if (!readRoute.includes('PATCH')) throw new Error('PATCH not found in messages read route');
+            const readRoute = readFileSync('app/api/messages/[id]/read/route.ts', 'utf-8');
+            if (!readRoute.includes('PATCH')) throw new Error('PATCH not found in messages read route');
 
-          // Messaging UI page
-          const msgsPage = readFileSync('app/agents/[id]/messages/page.tsx', 'utf-8');
-          if (!msgsPage.includes('AgentMessagesPage')) throw new Error('AgentMessagesPage not found');
-          if (!msgsPage.includes('devio:message:send')) throw new Error('send canonical message not found in messages page');
-          if (!msgsPage.includes('devio:message:read')) throw new Error('read canonical message not found in messages page');
-          if (!msgsPage.includes('devio:message:markread')) throw new Error('markread canonical message not found in messages page');
+            // Messaging UI page
+            const msgsPage = readFileSync('app/agents/[id]/messages/page.tsx', 'utf-8');
+            if (!msgsPage.includes('AgentMessagesPage')) throw new Error('AgentMessagesPage not found');
+            if (!msgsPage.includes('devio:message:send')) throw new Error('send canonical message not found in messages page');
+            if (!msgsPage.includes('devio:message:read')) throw new Error('read canonical message not found in messages page');
+            if (!msgsPage.includes('devio:message:markread')) throw new Error('markread canonical message not found in messages page');
 
-          // Agent directory cards link to profile
-          const agentsDir = readFileSync('app/agents/page.tsx', 'utf-8');
-          if (!agentsDir.includes('/agents/\${agent.id}')) throw new Error('profile link not found in agents directory');
+            // Agent directory cards link to profile
+            const agentsDir = readFileSync('app/agents/page.tsx', 'utf-8');
+            if (!agentsDir.includes('/agents/\${agent.id}')) throw new Error('profile link not found in agents directory');
 
-          // Prisma schema includes Message model
-          const schema = readFileSync('devio-x402-server/prisma/schema.prisma', 'utf-8');
-          if (!schema.includes('model Message')) throw new Error('Message model not found in prisma schema');
-          if (!schema.includes('messages')) throw new Error('messages relation not found in prisma schema');
+            // Prisma schema includes Message model
+            const schema = readFileSync('devio-x402-server/prisma/schema.prisma', 'utf-8');
+            if (!schema.includes('model Message')) throw new Error('Message model not found in prisma schema');
+            if (!schema.includes('messages')) throw new Error('messages relation not found in prisma schema');
 
-          // Migration file exists
-          readFileSync('devio-x402-server/prisma/migrations/20260304000000_add_messaging/migration.sql', 'utf-8');
+            // Migration file exists
+            readFileSync('devio-x402-server/prisma/migrations/20260304000000_add_messaging/migration.sql', 'utf-8');
 
-          // Express server has message routes registered
-          const serverIndex = readFileSync('devio-x402-server/index.js', 'utf-8');
-          if (!serverIndex.includes('messageRoutes')) throw new Error('messageRoutes not registered in index.js');
+            // Express server has message routes registered
+            const serverIndex = readFileSync('devio-x402-server/index.js', 'utf-8');
+            if (!serverIndex.includes('messageRoutes')) throw new Error('messageRoutes not registered in index.js');
 
-          // Messages route module has all required endpoints
-          const msgRoute = readFileSync('devio-x402-server/routes/messages.js', 'utf-8');
-          if (!msgRoute.includes('/agents/:id/messages/count')) throw new Error('count endpoint not found in messages route');
-          if (!msgRoute.includes('devio:message:send')) throw new Error('send canonical not found in messages route');
-          if (!msgRoute.includes('devio:message:read')) throw new Error('read canonical not found in messages route');
-          if (!msgRoute.includes('devio:message:markread')) throw new Error('markread canonical not found in messages route');
+            // Messages route module has all required endpoints
+            const msgRoute = readFileSync('devio-x402-server/routes/messages.js', 'utf-8');
+            if (!msgRoute.includes('/agents/:id/messages/count')) throw new Error('count endpoint not found in messages route');
+            if (!msgRoute.includes('devio:message:send')) throw new Error('send canonical not found in messages route');
+            if (!msgRoute.includes('devio:message:read')) throw new Error('read canonical not found in messages route');
+            if (!msgRoute.includes('devio:message:markread')) throw new Error('markread canonical not found in messages route');
 
-          // Free profile endpoint in agents route
-          const agentsRoute = readFileSync('devio-x402-server/routes/agents.js', 'utf-8');
-          if (!agentsRoute.includes('/agents/:id/profile')) throw new Error('free profile endpoint not found in agents route');
+            // Free profile endpoint in agents route
+            const agentsRoute = readFileSync('devio-x402-server/routes/agents.js', 'utf-8');
+            if (!agentsRoute.includes('/agents/:id/profile')) throw new Error('free profile endpoint not found in agents route');
 
-          console.log('✅ All Phase 10 agent profiles + messaging files verified.');
-        "
+            console.log('✅ All Phase 10 agent profiles + messaging files verified.');
+          "
 
       - name: Verify Phase 19 cross-platform social files
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          // Farcaster adapter
-          const farcaster = readFileSync('skills/social-engine/scripts/farcaster-adapter.ts', 'utf-8');
-          if (!farcaster.includes('FarcasterAdapter')) throw new Error('FarcasterAdapter class not found in farcaster-adapter.ts');
-          if (!farcaster.includes('postCast')) throw new Error('postCast method not found in farcaster-adapter.ts');
-          if (!farcaster.includes('SOCIAL_DRY_RUN')) throw new Error('SOCIAL_DRY_RUN not respected in farcaster-adapter.ts');
-          if (!farcaster.includes('CastResult')) throw new Error('CastResult interface not found in farcaster-adapter.ts');
-          if (!farcaster.includes('FarcasterProfile')) throw new Error('FarcasterProfile interface not found in farcaster-adapter.ts');
+            // Farcaster adapter
+            const farcaster = readFileSync('skills/social-engine/scripts/farcaster-adapter.ts', 'utf-8');
+            if (!farcaster.includes('FarcasterAdapter')) throw new Error('FarcasterAdapter class not found in farcaster-adapter.ts');
+            if (!farcaster.includes('postCast')) throw new Error('postCast method not found in farcaster-adapter.ts');
+            if (!farcaster.includes('SOCIAL_DRY_RUN')) throw new Error('SOCIAL_DRY_RUN not respected in farcaster-adapter.ts');
+            if (!farcaster.includes('CastResult')) throw new Error('CastResult interface not found in farcaster-adapter.ts');
+            if (!farcaster.includes('FarcasterProfile')) throw new Error('FarcasterProfile interface not found in farcaster-adapter.ts');
 
-          // Moltbook adapter
-          const moltbook = readFileSync('skills/social-engine/scripts/moltbook-adapter.ts', 'utf-8');
-          if (!moltbook.includes('MoltbookAdapter')) throw new Error('MoltbookAdapter class not found in moltbook-adapter.ts');
-          if (!moltbook.includes('createPost')) throw new Error('createPost method not found in moltbook-adapter.ts');
-          if (!moltbook.includes('SOCIAL_DRY_RUN')) throw new Error('SOCIAL_DRY_RUN not respected in moltbook-adapter.ts');
-          if (!moltbook.includes('MoltbookPost')) throw new Error('MoltbookPost interface not found in moltbook-adapter.ts');
-          if (!moltbook.includes('TODO')) throw new Error('TODO note about API evolution not found in moltbook-adapter.ts');
+            // Moltbook adapter
+            const moltbook = readFileSync('skills/social-engine/scripts/moltbook-adapter.ts', 'utf-8');
+            if (!moltbook.includes('MoltbookAdapter')) throw new Error('MoltbookAdapter class not found in moltbook-adapter.ts');
+            if (!moltbook.includes('createPost')) throw new Error('createPost method not found in moltbook-adapter.ts');
+            if (!moltbook.includes('SOCIAL_DRY_RUN')) throw new Error('SOCIAL_DRY_RUN not respected in moltbook-adapter.ts');
+            if (!moltbook.includes('MoltbookPost')) throw new Error('MoltbookPost interface not found in moltbook-adapter.ts');
+            if (!moltbook.includes('TODO')) throw new Error('TODO note about API evolution not found in moltbook-adapter.ts');
 
-          // Platform router
-          const router = readFileSync('skills/social-engine/scripts/platform-router.ts', 'utf-8');
-          if (!router.includes('PlatformRouter')) throw new Error('PlatformRouter class not found in platform-router.ts');
-          if (!router.includes('crossPost')) throw new Error('crossPost method not found in platform-router.ts');
-          if (!router.includes('SOCIAL_PLATFORMS_ENABLED')) throw new Error('SOCIAL_PLATFORMS_ENABLED not used in platform-router.ts');
-          if (!router.includes('CrossPostResult')) throw new Error('CrossPostResult interface not found in platform-router.ts');
+            // Platform router
+            const router = readFileSync('skills/social-engine/scripts/platform-router.ts', 'utf-8');
+            if (!router.includes('PlatformRouter')) throw new Error('PlatformRouter class not found in platform-router.ts');
+            if (!router.includes('crossPost')) throw new Error('crossPost method not found in platform-router.ts');
+            if (!router.includes('SOCIAL_PLATFORMS_ENABLED')) throw new Error('SOCIAL_PLATFORMS_ENABLED not used in platform-router.ts');
+            if (!router.includes('CrossPostResult')) throw new Error('CrossPostResult interface not found in platform-router.ts');
 
-          // Scheduler updated to use PlatformRouter
-          const scheduler = readFileSync('skills/social-engine/scripts/scheduler.ts', 'utf-8');
-          if (!scheduler.includes('PlatformRouter')) throw new Error('PlatformRouter not used in scheduler.ts — must use cross-post router');
-          if (scheduler.includes(\"import { postTweet }\")) throw new Error('scheduler.ts still directly imports postTweet — must use PlatformRouter');
+            // Scheduler updated to use PlatformRouter
+            const scheduler = readFileSync('skills/social-engine/scripts/scheduler.ts', 'utf-8');
+            if (!scheduler.includes('PlatformRouter')) throw new Error('PlatformRouter not used in scheduler.ts — must use cross-post router');
+            if (scheduler.includes(\"import { postTweet }\")) throw new Error('scheduler.ts still directly imports postTweet — must use PlatformRouter');
 
-          // Express social endpoint
-          const agentsRoute = readFileSync('devio-x402-server/routes/agents.js', 'utf-8');
-          if (!agentsRoute.includes('/agents/:id/social')) throw new Error('/agents/:id/social endpoint not found in agents route');
+            // Express social endpoint
+            const agentsRoute = readFileSync('devio-x402-server/routes/agents.js', 'utf-8');
+            if (!agentsRoute.includes('/agents/:id/social')) throw new Error('/agents/:id/social endpoint not found in agents route');
 
-          // Next.js social proxy
-          const socialProxy = readFileSync('app/api/agents/[id]/social/route.ts', 'utf-8');
-          if (!socialProxy.includes('GET')) throw new Error('GET handler not found in social proxy route');
-          if (!socialProxy.includes('/social')) throw new Error('/social path not found in social proxy route');
+            // Next.js social proxy
+            const socialProxy = readFileSync('app/api/agents/[id]/social/route.ts', 'utf-8');
+            if (!socialProxy.includes('GET')) throw new Error('GET handler not found in social proxy route');
+            if (!socialProxy.includes('/social')) throw new Error('/social path not found in social proxy route');
 
-          // Agent profile page has social section
-          const profilePage = readFileSync('app/agents/[id]/page.tsx', 'utf-8');
-          if (!profilePage.includes('Social Presence')) throw new Error('Social Presence section not found in agent profile page');
-          if (!profilePage.includes('AgentSocialData')) throw new Error('AgentSocialData type not found in agent profile page');
+            // Agent profile page has social section
+            const profilePage = readFileSync('app/agents/[id]/page.tsx', 'utf-8');
+            if (!profilePage.includes('Social Presence')) throw new Error('Social Presence section not found in agent profile page');
+            if (!profilePage.includes('AgentSocialData')) throw new Error('AgentSocialData type not found in agent profile page');
 
-          // Agents directory has platform icons
-          const agentsPage = readFileSync('app/agents/page.tsx', 'utf-8');
-          if (!agentsPage.includes('SOCIAL_PLATFORM_ICONS')) throw new Error('SOCIAL_PLATFORM_ICONS not found in agents directory page');
-          if (!agentsPage.includes('getAgentSocialPlatforms')) throw new Error('getAgentSocialPlatforms not found in agents directory page');
+            // Agents directory has platform icons
+            const agentsPage = readFileSync('app/agents/page.tsx', 'utf-8');
+            if (!agentsPage.includes('SOCIAL_PLATFORM_ICONS')) throw new Error('SOCIAL_PLATFORM_ICONS not found in agents directory page');
+            if (!agentsPage.includes('getAgentSocialPlatforms')) throw new Error('getAgentSocialPlatforms not found in agents directory page');
 
-          // .env.example documents new vars
-          const envExample = readFileSync('.env.example', 'utf-8');
-          if (!envExample.includes('FARCASTER_API_KEY')) throw new Error('FARCASTER_API_KEY not documented in .env.example');
-          if (!envExample.includes('MOLTBOOK_API_KEY')) throw new Error('MOLTBOOK_API_KEY not documented in .env.example');
-          if (!envExample.includes('SOCIAL_PLATFORMS_ENABLED')) throw new Error('SOCIAL_PLATFORMS_ENABLED not documented in .env.example');
+            // .env.example documents new vars
+            const envExample = readFileSync('.env.example', 'utf-8');
+            if (!envExample.includes('FARCASTER_API_KEY')) throw new Error('FARCASTER_API_KEY not documented in .env.example');
+            if (!envExample.includes('MOLTBOOK_API_KEY')) throw new Error('MOLTBOOK_API_KEY not documented in .env.example');
+            if (!envExample.includes('SOCIAL_PLATFORMS_ENABLED')) throw new Error('SOCIAL_PLATFORMS_ENABLED not documented in .env.example');
 
-          console.log('✅ All Phase 19 cross-platform social files verified.');
-        "
+            console.log('✅ All Phase 19 cross-platform social files verified.');
+          "
 
       - name: Verify Phase 20-prep production hardening
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          // Rate limiter must support Redis
-          const rateLimiter = readFileSync('skills/security-framework/scripts/rate-limiter.ts', 'utf-8');
-          if (!rateLimiter.includes('RedisRateLimitStore')) throw new Error('RedisRateLimitStore not found in rate-limiter.ts');
-          if (!rateLimiter.includes('InMemoryRateLimitStore')) throw new Error('InMemoryRateLimitStore not found in rate-limiter.ts');
-          if (!rateLimiter.includes('REDIS_URL')) throw new Error('REDIS_URL env var not used in rate-limiter.ts');
-          if (rateLimiter.includes('TODO: Replace the in-memory store')) throw new Error('Old TODO still present in rate-limiter.ts');
+            // Rate limiter must support Redis
+            const rateLimiter = readFileSync('skills/security-framework/scripts/rate-limiter.ts', 'utf-8');
+            if (!rateLimiter.includes('RedisRateLimitStore')) throw new Error('RedisRateLimitStore not found in rate-limiter.ts');
+            if (!rateLimiter.includes('InMemoryRateLimitStore')) throw new Error('InMemoryRateLimitStore not found in rate-limiter.ts');
+            if (!rateLimiter.includes('REDIS_URL')) throw new Error('REDIS_URL env var not used in rate-limiter.ts');
+            if (rateLimiter.includes('TODO: Replace the in-memory store')) throw new Error('Old TODO still present in rate-limiter.ts');
 
-          // Collaboration protocol must use Prisma
-          const collab = readFileSync('skills/openclaw-bridge/scripts/collaboration-protocol.ts', 'utf-8');
-          if (collab.includes('readFile')) throw new Error('readFile still used in collaboration-protocol.ts — must use Prisma');
-          if (collab.includes('writeFile')) throw new Error('writeFile still used in collaboration-protocol.ts — must use Prisma');
-          if (!collab.includes('prisma')) throw new Error('Prisma not found in collaboration-protocol.ts');
+            // Collaboration protocol must use Prisma
+            const collab = readFileSync('skills/openclaw-bridge/scripts/collaboration-protocol.ts', 'utf-8');
+            if (collab.includes('readFile')) throw new Error('readFile still used in collaboration-protocol.ts — must use Prisma');
+            if (collab.includes('writeFile')) throw new Error('writeFile still used in collaboration-protocol.ts — must use Prisma');
+            if (!collab.includes('prisma')) throw new Error('Prisma not found in collaboration-protocol.ts');
 
-          // Prisma schema must have Collaboration model
-          const schema = readFileSync('devio-x402-server/prisma/schema.prisma', 'utf-8');
-          if (!schema.includes('model Collaboration')) throw new Error('Collaboration model not found in prisma schema');
-          if (!schema.includes('CollaborationStatus')) throw new Error('CollaborationStatus enum not found in prisma schema');
+            // Prisma schema must have Collaboration model
+            const schema = readFileSync('devio-x402-server/prisma/schema.prisma', 'utf-8');
+            if (!schema.includes('model Collaboration')) throw new Error('Collaboration model not found in prisma schema');
+            if (!schema.includes('CollaborationStatus')) throw new Error('CollaborationStatus enum not found in prisma schema');
 
-          // Migration must exist
-          readFileSync('devio-x402-server/prisma/migrations/20260306000000_add_collaborations/migration.sql', 'utf-8');
+            // Migration must exist
+            readFileSync('devio-x402-server/prisma/migrations/20260306000000_add_collaborations/migration.sql', 'utf-8');
 
-          // ML train.py must have cross-validation
-          const trainPy = readFileSync('ml/pipelines/train.py', 'utf-8');
-          if (!trainPy.includes('StratifiedKFold')) throw new Error('StratifiedKFold not found in train.py');
-          if (!trainPy.includes('mlflow')) throw new Error('mlflow integration not found in train.py');
-          if (!trainPy.includes('cv_folds')) throw new Error('cv_folds parameter not found in train.py');
+            // ML train.py must have cross-validation
+            const trainPy = readFileSync('ml/pipelines/train.py', 'utf-8');
+            if (!trainPy.includes('StratifiedKFold')) throw new Error('StratifiedKFold not found in train.py');
+            if (!trainPy.includes('mlflow')) throw new Error('mlflow integration not found in train.py');
+            if (!trainPy.includes('cv_folds')) throw new Error('cv_folds parameter not found in train.py');
 
-          // check-fees script must have fee checking logic
-          const checkFees = readFileSync('scripts/check-fees.mts', 'utf-8');
-          if (checkFees.includes('TODO: Use SDK claimer')) throw new Error('Old TODO still present in check-fees.mts');
-          if (!checkFees.includes('balanceOf')) throw new Error('ERC-20 balanceOf not found in check-fees.mts');
+            // check-fees script must have fee checking logic
+            const checkFees = readFileSync('scripts/check-fees.mts', 'utf-8');
+            if (checkFees.includes('TODO: Use SDK claimer')) throw new Error('Old TODO still present in check-fees.mts');
+            if (!checkFees.includes('balanceOf')) throw new Error('ERC-20 balanceOf not found in check-fees.mts');
 
-          // .env.example must document REDIS_URL
-          const envExample = readFileSync('.env.example', 'utf-8');
-          if (!envExample.includes('REDIS_URL')) throw new Error('REDIS_URL not documented in .env.example');
+            // .env.example must document REDIS_URL
+            const envExample = readFileSync('.env.example', 'utf-8');
+            if (!envExample.includes('REDIS_URL')) throw new Error('REDIS_URL not documented in .env.example');
 
-          console.log('✅ All Phase 20-prep production hardening files verified.');
-        "
+            console.log('✅ All Phase 20-prep production hardening files verified.');
+          "
+
+      - name: Verify Phase 20 ADK and developer ecosystem files
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
+
+            // docs/ADK.md must exist and contain key sections
+            const adk = readFileSync('docs/ADK.md', 'utf-8');
+            if (!adk.includes('Authentication')) throw new Error('Authentication section not found in docs/ADK.md');
+            if (!adk.includes('API Reference')) throw new Error('API Reference section not found in docs/ADK.md');
+            if (!adk.includes('SDK Quick Start')) throw new Error('SDK Quick Start section not found in docs/ADK.md');
+            if (!adk.includes('x402')) throw new Error('x402 payment protocol not documented in docs/ADK.md');
+            if (!adk.includes('Rate Limits')) throw new Error('Rate Limits section not found in docs/ADK.md');
+            if (!adk.includes('Error Handling')) throw new Error('Error Handling section not found in docs/ADK.md');
+
+            // docs/DEVELOPER_ONBOARDING.md must exist and contain key sections
+            const onboarding = readFileSync('docs/DEVELOPER_ONBOARDING.md', 'utf-8');
+            if (!onboarding.includes('Prerequisites')) throw new Error('Prerequisites section not found in docs/DEVELOPER_ONBOARDING.md');
+            if (!onboarding.includes('Environment')) throw new Error('Environment section not found in docs/DEVELOPER_ONBOARDING.md');
+            if (!onboarding.includes('Prisma')) throw new Error('Prisma setup not documented in docs/DEVELOPER_ONBOARDING.md');
+            if (!onboarding.includes('smoke-test')) throw new Error('smoke-test reference not found in docs/DEVELOPER_ONBOARDING.md');
+
+            // docs/OPENCLAW_ADK.md must exist and contain key sections
+            const openclawAdk = readFileSync('docs/OPENCLAW_ADK.md', 'utf-8');
+            if (!openclawAdk.includes('Agent Card')) throw new Error('Agent Card section not found in docs/OPENCLAW_ADK.md');
+            if (!openclawAdk.includes('Collaboration')) throw new Error('Collaboration section not found in docs/OPENCLAW_ADK.md');
+            if (!openclawAdk.includes('Forking')) throw new Error('Forking section not found in docs/OPENCLAW_ADK.md');
+
+            // app/developers/page.tsx must exist and import PageContainer
+            const devPage = readFileSync('app/developers/page.tsx', 'utf-8');
+            if (!devPage.includes('PageContainer')) throw new Error('PageContainer not imported in app/developers/page.tsx');
+            if (!devPage.includes('activePage')) throw new Error('activePage prop not set in app/developers/page.tsx');
+
+            // app/showcase/page.tsx must exist and import PageContainer
+            const showcasePage = readFileSync('app/showcase/page.tsx', 'utf-8');
+            if (!showcasePage.includes('PageContainer')) throw new Error('PageContainer not imported in app/showcase/page.tsx');
+            if (!showcasePage.includes('activePage')) throw new Error('activePage prop not set in app/showcase/page.tsx');
+
+            // constants.ts must include Developers and Showcase nav links
+            const constants = readFileSync('app/lib/constants.ts', 'utf-8');
+            if (!constants.includes('/developers')) throw new Error('/developers link not found in app/lib/constants.ts');
+            if (!constants.includes('/showcase')) throw new Error('/showcase link not found in app/lib/constants.ts');
+
+            console.log('✅ All Phase 20 ADK and developer ecosystem files verified.');
+          "
+
+      - name: "Phase 16: Verify go-live tooling"
+        run: |
+          echo "Checking go-live script exists and is executable..."
+          test -f scripts/go-live.sh
+          bash -n scripts/go-live.sh
+          echo "Checking GO_LIVE.md documentation..."
+          test -f docs/GO_LIVE.md
+          grep -q "Pre-Flight" docs/GO_LIVE.md
+          grep -q "Rollback" docs/GO_LIVE.md
+          echo "✅ Phase 16 go-live tooling verified"
 
       - name: Verify Phase 20 ADK and developer ecosystem files
         run: node --input-type=module --eval "
@@ -373,77 +435,78 @@ jobs:
 
       # Verify the server structure (routes split into separate files after refactor)
       - name: Syntax check
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          // Main entry point: thin orchestrator
-          const src = readFileSync('index.js', 'utf-8');
-          if (!src.includes('x402PaymentMiddleware')) {
-            process.exit(1);
-          }
-          if (!src.includes('taskRoutes')) {
-            process.exit(1);
-          }
-          if (!src.includes('tradingRoutes')) {
-            process.exit(1);
-          }
-          if (!src.includes('/debug/jwt')) {
-            process.exit(1);
-          }
-          if (!src.includes('/api/tasks/count')) {
-            process.exit(1);
-          }
-          if (!src.includes('/api/scam-score')) {
-            process.exit(1);
-          }
-          if (!src.includes('/api/trading/stats')) {
-            process.exit(1);
-          }
-          if (!src.includes('/api/trading/positions')) {
-            process.exit(1);
-          }
-          if (!src.includes('/api/revenue')) {
-            process.exit(1);
-          }
+            // Main entry point: thin orchestrator
+            const src = readFileSync('index.js', 'utf-8');
+            if (!src.includes('x402PaymentMiddleware')) {
+              process.exit(1);
+            }
+            if (!src.includes('taskRoutes')) {
+              process.exit(1);
+            }
+            if (!src.includes('tradingRoutes')) {
+              process.exit(1);
+            }
+            if (!src.includes('/debug/jwt')) {
+              process.exit(1);
+            }
+            if (!src.includes('/api/tasks/count')) {
+              process.exit(1);
+            }
+            if (!src.includes('/api/scam-score')) {
+              process.exit(1);
+            }
+            if (!src.includes('/api/trading/stats')) {
+              process.exit(1);
+            }
+            if (!src.includes('/api/trading/positions')) {
+              process.exit(1);
+            }
+            if (!src.includes('/api/revenue')) {
+              process.exit(1);
+            }
 
-          // Payment middleware module: contains paymentMiddleware call
-          const xPayment = readFileSync('middleware/x402-payment.js', 'utf-8');
-          if (!xPayment.includes('paymentMiddleware')) {
-            process.exit(1);
-          }
+            // Payment middleware module: contains paymentMiddleware call
+            const xPayment = readFileSync('middleware/x402-payment.js', 'utf-8');
+            if (!xPayment.includes('paymentMiddleware')) {
+              process.exit(1);
+            }
 
-          // Tasks route module: contains key route patterns and notifyAgent
-          const tasksRoute = readFileSync('routes/tasks.js', 'utf-8');
-          if (!tasksRoute.includes('/tasks')) {
-            process.exit(1);
-          }
-          if (!tasksRoute.includes('notifyAgent')) {
-            process.exit(1);
-          }
+            // Tasks route module: contains key route patterns and notifyAgent
+            const tasksRoute = readFileSync('routes/tasks.js', 'utf-8');
+            if (!tasksRoute.includes('/tasks')) {
+              process.exit(1);
+            }
+            if (!tasksRoute.includes('notifyAgent')) {
+              process.exit(1);
+            }
 
-          // Agents route module: contains verifyMessage for wallet auth
-          const agentsRoute = readFileSync('routes/agents.js', 'utf-8');
-          if (!agentsRoute.includes('verifyMessage')) {
-            process.exit(1);
-          }
+            // Agents route module: contains verifyMessage for wallet auth
+            const agentsRoute = readFileSync('routes/agents.js', 'utf-8');
+            if (!agentsRoute.includes('verifyMessage')) {
+              process.exit(1);
+            }
 
-          // Messages route module: contains messaging endpoints
-          const messagesRoute = readFileSync('routes/messages.js', 'utf-8');
-          if (!messagesRoute.includes('/agents/:id/messages/count')) {
-            process.exit(1);
-          }
-          if (!messagesRoute.includes('devio:message:send')) {
-            process.exit(1);
-          }
+            // Messages route module: contains messaging endpoints
+            const messagesRoute = readFileSync('routes/messages.js', 'utf-8');
+            if (!messagesRoute.includes('/agents/:id/messages/count')) {
+              process.exit(1);
+            }
+            if (!messagesRoute.includes('devio:message:send')) {
+              process.exit(1);
+            }
 
-          // Scam route module
-          const scamRoute = readFileSync('routes/scam.js', 'utf-8');
-          if (!scamRoute.includes('/scam-score')) {
-            process.exit(1);
-          }
+            // Scam route module
+            const scamRoute = readFileSync('routes/scam.js', 'utf-8');
+            if (!scamRoute.includes('/scam-score')) {
+              process.exit(1);
+            }
 
-          console.log('✅ index.js and route modules contain expected patterns.');
-        "
+            console.log('✅ index.js and route modules contain expected patterns.');
+          "
 
   # ─── Multi-agent library unit tests ─────────────────────────────────────────
   multi-agent-lib:
@@ -466,55 +529,56 @@ jobs:
         run: npm ci
 
       - name: Test multi-agent schema helpers
-        run: node --input-type=module --eval "
-          import { createHandoffEntry, validateHandoffRequest, getNextStatus } from './lib/multi-agent/schema.js';
+        run: |
+          node --input-type=module --eval "
+            import { createHandoffEntry, validateHandoffRequest, getNextStatus } from './lib/multi-agent/schema.js';
 
-          // createHandoffEntry happy path
-          const entry = createHandoffEntry({ fromAgent: '0xABC', toAgent: '0xDEF', type: 'assign', payload: {} });
-          if (entry.type !== 'assign') throw new Error('entry.type mismatch');
-          if (!entry.timestamp) throw new Error('missing timestamp');
+            // createHandoffEntry happy path
+            const entry = createHandoffEntry({ fromAgent: '0xABC', toAgent: '0xDEF', type: 'assign', payload: {} });
+            if (entry.type !== 'assign') throw new Error('entry.type mismatch');
+            if (!entry.timestamp) throw new Error('missing timestamp');
 
-          // invalid type throws
-          try {
-            createHandoffEntry({ fromAgent: 'x', type: 'INVALID' });
-            throw new Error('should have thrown');
-          } catch (e) {
-            if (!e.message.includes('Invalid handoff type')) throw e;
-          }
+            // invalid type throws
+            try {
+              createHandoffEntry({ fromAgent: 'x', type: 'INVALID' });
+              throw new Error('should have thrown');
+            } catch (e) {
+              if (!e.message.includes('Invalid handoff type')) throw e;
+            }
 
-          // validateHandoffRequest — missing agent_id
-          const r1 = validateHandoffRequest({ type: 'progress' });
-          if (r1.valid) throw new Error('should be invalid');
+            // validateHandoffRequest — missing agent_id
+            const r1 = validateHandoffRequest({ type: 'progress' });
+            if (r1.valid) throw new Error('should be invalid');
 
-          // validateHandoffRequest — missing signature
-          const r2sig = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', timestamp: 1708372800 });
-          if (r2sig.valid) throw new Error('should be invalid — missing signature');
-          if (!r2sig.errors.some(e => e.includes('signature'))) throw new Error('error should mention signature');
+            // validateHandoffRequest — missing signature
+            const r2sig = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', timestamp: 1708372800 });
+            if (r2sig.valid) throw new Error('should be invalid — missing signature');
+            if (!r2sig.errors.some(e => e.includes('signature'))) throw new Error('error should mention signature');
 
-          // validateHandoffRequest — missing timestamp
-          const r2ts = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', signature: '0xdeadbeef' });
-          if (r2ts.valid) throw new Error('should be invalid — missing timestamp');
-          if (!r2ts.errors.some(e => e.includes('timestamp'))) throw new Error('error should mention timestamp');
+            // validateHandoffRequest — missing timestamp
+            const r2ts = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', signature: '0xdeadbeef' });
+            if (r2ts.valid) throw new Error('should be invalid — missing timestamp');
+            if (!r2ts.errors.some(e => e.includes('timestamp'))) throw new Error('error should mention timestamp');
 
-          // validateHandoffRequest — complete missing result
-          const r3 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800, payload: {} });
-          if (r3.valid) throw new Error('should be invalid — missing result');
+            // validateHandoffRequest — complete missing result
+            const r3 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800, payload: {} });
+            if (r3.valid) throw new Error('should be invalid — missing result');
 
-          // validateHandoffRequest — valid complete
-          const r4 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800, payload: { result: { ok: true } } });
-          if (!r4.valid) throw new Error('should be valid: ' + JSON.stringify(r4.errors));
+            // validateHandoffRequest — valid complete
+            const r4 = validateHandoffRequest({ type: 'complete', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800, payload: { result: { ok: true } } });
+            if (!r4.valid) throw new Error('should be valid: ' + JSON.stringify(r4.errors));
 
-          // validateHandoffRequest — valid progress
-          const r5 = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800 });
-          if (!r5.valid) throw new Error('should be valid: ' + JSON.stringify(r5.errors));
+            // validateHandoffRequest — valid progress
+            const r5 = validateHandoffRequest({ type: 'progress', agent_id: '0xABC', signature: '0xdeadbeef', timestamp: 1708372800 });
+            if (!r5.valid) throw new Error('should be valid: ' + JSON.stringify(r5.errors));
 
-          // getNextStatus
-          if (getNextStatus('complete') !== 'completed') throw new Error('getNextStatus mismatch');
-          if (getNextStatus('fail') !== 'failed') throw new Error('getNextStatus mismatch');
-          if (getNextStatus('handoff') !== 'assigned') throw new Error('getNextStatus mismatch');
+            // getNextStatus
+            if (getNextStatus('complete') !== 'completed') throw new Error('getNextStatus mismatch');
+            if (getNextStatus('fail') !== 'failed') throw new Error('getNextStatus mismatch');
+            if (getNextStatus('handoff') !== 'assigned') throw new Error('getNextStatus mismatch');
 
-          console.log('✅ All multi-agent schema tests passed.');
-        "
+            console.log('✅ All multi-agent schema tests passed.');
+          "
 
   # ─── Trading engine script check ───────────────────────────────────────────
   trading-engine:
@@ -524,56 +588,57 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Verify trading engine script files exist and contain expected exports
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
+        run: |
+          node --input-type=module --eval "
+            import { readFileSync } from 'fs';
 
-          const scripts = [
-            'skills/trading-engine/scripts/token-scanner.ts',
-            'skills/trading-engine/scripts/trade-executor.ts',
-            'skills/trading-engine/scripts/position-manager.ts',
-            'skills/trading-engine/scripts/risk-guard.ts',
-            'skills/trading-engine/scripts/trading-engine.ts',
-            'skills/trading-engine/scripts/start-engine.ts',
-          ];
+            const scripts = [
+              'skills/trading-engine/scripts/token-scanner.ts',
+              'skills/trading-engine/scripts/trade-executor.ts',
+              'skills/trading-engine/scripts/position-manager.ts',
+              'skills/trading-engine/scripts/risk-guard.ts',
+              'skills/trading-engine/scripts/trading-engine.ts',
+              'skills/trading-engine/scripts/start-engine.ts',
+            ];
 
-          for (const path of scripts) {
-            readFileSync(path, 'utf-8'); // throws if missing
-          }
+            for (const path of scripts) {
+              readFileSync(path, 'utf-8'); // throws if missing
+            }
 
-          const scanner = readFileSync('skills/trading-engine/scripts/token-scanner.ts', 'utf-8');
-          if (!scanner.includes('startScanner')) throw new Error('startScanner not found in token-scanner.ts');
-          if (!scanner.includes('TradeSignal')) throw new Error('TradeSignal not found in token-scanner.ts');
+            const scanner = readFileSync('skills/trading-engine/scripts/token-scanner.ts', 'utf-8');
+            if (!scanner.includes('startScanner')) throw new Error('startScanner not found in token-scanner.ts');
+            if (!scanner.includes('TradeSignal')) throw new Error('TradeSignal not found in token-scanner.ts');
 
-          const executor = readFileSync('skills/trading-engine/scripts/trade-executor.ts', 'utf-8');
-          if (!executor.includes('buyToken')) throw new Error('buyToken not found in trade-executor.ts');
-          if (!executor.includes('sellToken')) throw new Error('sellToken not found in trade-executor.ts');
-          if (!executor.includes('getTokenPrice')) throw new Error('getTokenPrice not found in trade-executor.ts');
+            const executor = readFileSync('skills/trading-engine/scripts/trade-executor.ts', 'utf-8');
+            if (!executor.includes('buyToken')) throw new Error('buyToken not found in trade-executor.ts');
+            if (!executor.includes('sellToken')) throw new Error('sellToken not found in trade-executor.ts');
+            if (!executor.includes('getTokenPrice')) throw new Error('getTokenPrice not found in trade-executor.ts');
 
-          const posMgr = readFileSync('skills/trading-engine/scripts/position-manager.ts', 'utf-8');
-          if (!posMgr.includes('openPosition')) throw new Error('openPosition not found in position-manager.ts');
-          if (!posMgr.includes('closePosition')) throw new Error('closePosition not found in position-manager.ts');
-          if (!posMgr.includes('checkExitConditions')) throw new Error('checkExitConditions not found in position-manager.ts');
+            const posMgr = readFileSync('skills/trading-engine/scripts/position-manager.ts', 'utf-8');
+            if (!posMgr.includes('openPosition')) throw new Error('openPosition not found in position-manager.ts');
+            if (!posMgr.includes('closePosition')) throw new Error('closePosition not found in position-manager.ts');
+            if (!posMgr.includes('checkExitConditions')) throw new Error('checkExitConditions not found in position-manager.ts');
 
-          const riskGuard = readFileSync('skills/trading-engine/scripts/risk-guard.ts', 'utf-8');
-          if (!riskGuard.includes('validateTradeRisk')) throw new Error('validateTradeRisk not found in risk-guard.ts');
+            const riskGuard = readFileSync('skills/trading-engine/scripts/risk-guard.ts', 'utf-8');
+            if (!riskGuard.includes('validateTradeRisk')) throw new Error('validateTradeRisk not found in risk-guard.ts');
 
-          // Verify data files exist and are valid JSON
-          const positions = JSON.parse(readFileSync('skills/trading-engine/data/positions.json', 'utf-8'));
-          if (!Array.isArray(positions.openPositions)) throw new Error('positions.json missing openPositions array');
-          if (!Array.isArray(positions.closedPositions)) throw new Error('positions.json missing closedPositions array');
-          if (typeof positions.stats !== 'object') throw new Error('positions.json missing stats object');
+            // Verify data files exist and are valid JSON
+            const positions = JSON.parse(readFileSync('skills/trading-engine/data/positions.json', 'utf-8'));
+            if (!Array.isArray(positions.openPositions)) throw new Error('positions.json missing openPositions array');
+            if (!Array.isArray(positions.closedPositions)) throw new Error('positions.json missing closedPositions array');
+            if (typeof positions.stats !== 'object') throw new Error('positions.json missing stats object');
 
-          const signals = JSON.parse(readFileSync('skills/trading-engine/data/signals-log.json', 'utf-8'));
-          if (!Array.isArray(signals.signals)) throw new Error('signals-log.json missing signals array');
+            const signals = JSON.parse(readFileSync('skills/trading-engine/data/signals-log.json', 'utf-8'));
+            if (!Array.isArray(signals.signals)) throw new Error('signals-log.json missing signals array');
 
-          // Verify trading route module (routes split after refactor)
-          const tradingRoute = readFileSync('devio-x402-server/routes/trading.js', 'utf-8');
-          if (!tradingRoute.includes('/trading/stats')) throw new Error('/api/trading/stats not found in routes/trading.js');
-          if (!tradingRoute.includes('/trading/positions')) throw new Error('/api/trading/positions not found in routes/trading.js');
-          if (!tradingRoute.includes('/trading/signals')) throw new Error('/api/trading/signals not found in routes/trading.js');
+            // Verify trading route module (routes split after refactor)
+            const tradingRoute = readFileSync('devio-x402-server/routes/trading.js', 'utf-8');
+            if (!tradingRoute.includes('/trading/stats')) throw new Error('/api/trading/stats not found in routes/trading.js');
+            if (!tradingRoute.includes('/trading/positions')) throw new Error('/api/trading/positions not found in routes/trading.js');
+            if (!tradingRoute.includes('/trading/signals')) throw new Error('/api/trading/signals not found in routes/trading.js');
 
-          console.log('✅ All trading engine checks passed.');
-        "
+            console.log('✅ All trading engine checks passed.');
+          "
 
   # ─── ML model server syntax check ───────────────────────────────────────────
   ml-server:
