@@ -1,38 +1,32 @@
-# ⚠️ Deprecated — Use `devio-contracts/` Instead
+# contracts/ — Deprecated Source Location
 
-> **Yo fam** 🟦 — these contract files are kept for reference only.
-> The canonical, deployable, tested contracts live in [`devio-contracts/`](../devio-contracts/).
->
-> - `baseline-originals/` — Original BaseLINE contracts (historical reference)
-> - `devio/` — Devio-branded rewrites (migrated to `devio-contracts/contracts/`)
-> - Root `.sol` files — Early drafts (canonical versions in `devio-contracts/contracts/`)
->
-> **All new development, testing, and deployment must use `devio-contracts/`.** 🦞
+> 🟦 **yo fam** — this directory is a legacy copy and is **no longer the canonical source of truth** for D0xedDev smart contracts.
 
-## Why This Directory Exists
+## 📍 Canonical contract source
 
-These files are preserved for audit trail and historical context. The `devio-contracts/` directory is the **Hardhat project** with:
+All Solidity contracts live in **[`devio-contracts/contracts/`](../devio-contracts/contracts/)**.
 
-- ✅ Compilation config (`hardhat.config.js`)
-- ✅ Deployment scripts (`scripts/deploy-*.js`)
-- ✅ Test suite (`test/`)
-- ✅ Verified, deployable bytecode
+That's the Hardhat project with:
+- compile scripts (`npx hardhat compile`)
+- deploy scripts (`devio-contracts/scripts/`)
+- unit tests (`devio-contracts/test/`)
+- `hardhat.config.js` (Solidity 0.8.26, optimizer on, Base Mainnet / Sepolia)
 
-## What NOT to Do
+## 🤔 Why does this directory still exist?
 
-- ❌ Do NOT deploy contracts from this directory
-- ❌ Do NOT edit `.sol` files here — edit the canonical versions in `devio-contracts/contracts/`
-- ❌ Do NOT reference these files in deployment pipelines
+Short answer: soft deprecation to avoid breaking any existing tooling that references `contracts/` directly.
 
-## Migration Reference
+The root-level files (`DEVIO.sol`, `DevioFlywheel.sol`, `DevioGovernor.sol`, `DevioStaking.sol`, `HandoffAnchor.sol`) are mirrors of the files in `devio-contracts/contracts/`. **Do not edit files here** — your changes will be overwritten or will silently diverge from the real source.
 
-| This directory | Canonical location |
-|---|---|
-| `DEVIO.sol` | `devio-contracts/contracts/DevioToken.sol` |
-| `DevioFlywheel.sol` | `devio-contracts/contracts/DevioFlywheel.sol` |
-| `DevioGovernor.sol` | `devio-contracts/contracts/DevioGovernor.sol` |
-| `DevioStaking.sol` | `devio-contracts/contracts/DevioStaking.sol` |
-| `HandoffAnchor.sol` | `devio-contracts/contracts/HandoffAnchor.sol` |
-| `devio/*.sol` (11 contracts) | `devio-contracts/contracts/` |
+## ✅ What to do
 
-Stay based, build in `devio-contracts/` 😎
+| Task | Command |
+|------|---------|
+| Compile contracts | `cd devio-contracts && npx hardhat compile` |
+| Run contract tests | `cd devio-contracts && npx hardhat test` |
+| Deploy to Base Mainnet | `cd devio-contracts && npx hardhat run scripts/deploy.js --network base` |
+| Deploy to Base Sepolia | `cd devio-contracts && npx hardhat run scripts/deploy.js --network baseSepolia` |
+
+## 🗑️ Future cleanup
+
+Once all tooling has been updated to reference `devio-contracts/contracts/` directly, this directory will be removed entirely. See the GitHub issue tracker for progress.

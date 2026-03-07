@@ -10,12 +10,6 @@ devio-wallet/node_modules/
 /.next/
 /out/
 
-# Hardhat / Foundry build artifacts
-devio-contracts/artifacts/
-devio-contracts/cache/
-contracts/artifacts/
-contracts/cache/
-
 # Build outputs
 /build
 
@@ -52,7 +46,14 @@ __pycache__/
 # TypeScript build info
 *.tsbuildinfo
 
-# Downloads cache
+# Contract build artifacts — use devio-contracts/ as the canonical Hardhat project.
+# devio-contracts/ has its own .gitignore, but add root-level patterns for safety.
+devio-contracts/artifacts/
+devio-contracts/cache/
+contracts/artifacts/
+contracts/cache/
+
+# Downloads directory (generated/served assets — keep out of git)
 downloads/
 
 # OS files

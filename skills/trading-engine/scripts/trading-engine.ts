@@ -24,6 +24,19 @@ import {
   recordSuccessfulTrade,
 } from './kill-switch.js';
 
+// ─── Kill-switch helpers ──────────────────────────────────────────────────────
+
+/**
+ * Synchronous env-var kill-switch.
+ * Set TRADING_KILL_SWITCH=true (and optionally restart the process) to halt
+ * all trading immediately. The check is re-evaluated on every scan and every
+ * monitor tick so operators can flip it without a process restart when the
+ * engine is run under PM2 with --update-env.
+ */
+function isKillSwitchActive(): boolean {
+  return process.env.TRADING_KILL_SWITCH === 'true';
+}
+
 // ─── Startup banner ───────────────────────────────────────────────────────────
 
 function printBanner(walletAddress: string): void {
@@ -33,6 +46,7 @@ function printBanner(walletAddress: string): void {
   const takeProfit = process.env.TAKE_PROFIT_PERCENT ?? '100';
   const stopLoss = process.env.STOP_LOSS_PERCENT ?? '50';
   const maxPositions = process.env.MAX_OPEN_POSITIONS ?? '3';
+  const killSwitch = isKillSwitchActive() ? 'ACTIVE — all trading halted' : 'inactive';
 
   const mode = isDryRun ? 'DRY RUN (paper trading)' : '🔴 LIVE TRADING';
   const shortAddr = `${walletAddress.slice(0, 10)}...${walletAddress.slice(-8)}`;
@@ -44,6 +58,7 @@ function printBanner(walletAddress: string): void {
 ╠════════════════════════════════════════════════╣
 ║  Wallet: ${shortAddr.padEnd(38)} ║
 ║  Mode: ${mode.padEnd(39)} ║
+║  Kill Switch: ${killSwitch.padEnd(32)} ║
 ║  Min Safety Score: ${(minScore + '/100').padEnd(27)} ║
 ║  ETH per trade: ${(ethPerTrade + ' ETH').padEnd(30)} ║
 ║  Take Profit: +${takeProfit}% | Stop Loss: -${(stopLoss + '%').padEnd(Math.max(1, 15 - takeProfit.length))} ║
@@ -54,6 +69,17 @@ function printBanner(walletAddress: string): void {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function startTradingEngine(): Promise<void> {
+  // 0. Env-var kill-switch — bail out immediately before touching any resources
+  if (isKillSwitchActive()) {
+    console.log(`
+╔════════════════════════════════════════════════╗
+║  🛑 TRADING KILL SWITCH ACTIVE                 ║
+║  All trading halted. Set TRADING_KILL_SWITCH   ║
+║  to 'false' and restart to resume.             ║
+╚════════════════════════════════════════════════╝`);
+    return;
+  }
+
   // 1. Setup provider and wallet
   const rpcUrl = `https://base-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`;
   const provider = new ethers.JsonRpcProvider(rpcUrl);
@@ -64,20 +90,24 @@ export async function startTradingEngine(): Promise<void> {
   }
   const wallet = new ethers.Wallet(privateKey, provider);
 
-  // 🛡️ Wallet isolation — ensure trading wallet is NOT the payment or admin wallet.
-  // Using the same wallet for trading and payments/admin is a critical safety hazard.
-  const paymentAddr = process.env.X402_PAYMENT_ADDRESS;
-  const adminAddr = process.env.ADMIN_WALLET;
-  if (paymentAddr && wallet.address.toLowerCase() === paymentAddr.toLowerCase()) {
+  // 🛡️ Wallet isolation check — trading wallet MUST be different from the payment
+  // and admin wallets to prevent cross-contamination of funds and privileges.
+  const normalizeAddress = (addr: string): string => addr.trim().toLowerCase();
+
+  const tradingAddress = normalizeAddress(wallet.address);
+  const paymentAddress = normalizeAddress(process.env.X402_PAYMENT_ADDRESS ?? '');
+  const adminAddress = normalizeAddress(process.env.ADMIN_WALLET ?? '');
+
+  if (paymentAddress && tradingAddress === paymentAddress) {
     throw new Error(
-      '❌ CRITICAL: TRADING_WALLET_PRIVATE_KEY resolves to the same address as X402_PAYMENT_ADDRESS! ' +
-      'Trading and payment wallets MUST be different. This is a safety requirement.'
+      '🛡️ SECURITY: Trading wallet MUST be different from X402_PAYMENT_ADDRESS. ' +
+      'Using the same wallet for trading and payment receipt is a critical security risk.',
     );
   }
-  if (adminAddr && wallet.address.toLowerCase() === adminAddr.toLowerCase()) {
+  if (adminAddress && tradingAddress === adminAddress) {
     throw new Error(
-      '❌ CRITICAL: TRADING_WALLET_PRIVATE_KEY resolves to the same address as ADMIN_WALLET! ' +
-      'Trading and admin wallets MUST be different. This is a safety requirement.'
+      '🛡️ SECURITY: Trading wallet MUST be different from ADMIN_WALLET. ' +
+      'Isolate trading funds from admin operations.',
     );
   }
 
@@ -87,6 +117,13 @@ export async function startTradingEngine(): Promise<void> {
   // 3. Position monitor loop — every 60 seconds
   const monitorInterval = setInterval(async () => {
     try {
+      // Check env-var kill-switch first — skip the iteration but keep the loop alive
+      // so operators can flip it back without restarting the process.
+      if (isKillSwitchActive()) {
+        console.log('[trading-engine] 🛑 Kill switch activated — skipping exit check');
+        return;
+      }
+
       // Check kill-switch before processing exits (allow sells, block new buys)
       const killed = await isKilled();
       if (killed) {
@@ -120,6 +157,12 @@ export async function startTradingEngine(): Promise<void> {
   // 4. Start scanner with buy signal callback
   startScanner(async (signal: TradeSignal) => {
     try {
+      // Check env-var kill-switch BEFORE any async work
+      if (isKillSwitchActive()) {
+        console.log('[trading-engine] 🛑 Kill switch activated — skipping buy signal');
+        return;
+      }
+
       // Check kill-switch BEFORE processing any buy signal
       const killed = await isKilled();
       if (killed) {
