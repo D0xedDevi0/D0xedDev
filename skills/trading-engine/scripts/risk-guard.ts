@@ -57,8 +57,8 @@ export async function validateTradeRisk(
   try {
     const balanceWei = await provider.getBalance(wallet.address);
     walletBalanceEth = parseFloat(ethers.formatEther(balanceWei));
-  } catch {
-    // Non-fatal: treat balance as 0 on error (will block trade safely)
+  } catch (err) {
+    console.warn('[risk-guard] Failed to fetch wallet balance, defaulting to 0:', (err as Error).message);
   }
 
   let store: PositionsStore | null = null;
@@ -66,8 +66,8 @@ export async function validateTradeRisk(
     const raw = await readFile(POSITIONS_PATH, 'utf-8');
     store = JSON.parse(raw) as PositionsStore;
     openPositionCount = store.openPositions.length;
-  } catch {
-    // Non-fatal: treat as empty state
+  } catch (err) {
+    console.warn('[risk-guard] Failed to read positions store, defaulting to empty state:', (err as Error).message);
   }
 
   // Calculate today's realized losses

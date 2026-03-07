@@ -42,7 +42,7 @@ validateEnv();
 
 // Precompile endpoint patterns once at startup for the flywheel hook middleware.
 const PRICED_ENDPOINT_PATTERNS = Object.entries(ENDPOINT_PRICING).map(([path, config]) => ({
-  regex: new RegExp(`^${path.replace('/:id', '/[^/]+')}$`),
+  regex: new RegExp(`^${path.replace(/\/:([^/]+)/g, '/[^/]+')}$`),
   method: config.method,
   config,
 }));
@@ -80,17 +80,25 @@ app.use(securityHeaders);
 // 🛡️ Body size limits — explicit defense-in-depth against large-payload DoS attacks.
 // 100kb covers all legitimate API payloads (agent registration, task submission, etc.).
 // URL-encoded bodies are only used by form submissions and are capped at 50kb.
-app.use(express.json({ limit: '100kb' }));
-app.use(express.urlencoded({ extended: false, limit: '50kb' }));
+// Both limits are tunable via environment variables for deployment-specific needs.
+const JSON_BODY_LIMIT = process.env.JSON_BODY_LIMIT || '100kb';
+const URL_BODY_LIMIT = process.env.URL_BODY_LIMIT || '50kb';
+app.use(express.json({ limit: JSON_BODY_LIMIT }));
+app.use(express.urlencoded({ extended: false, limit: URL_BODY_LIMIT }));
 
 // Set Sentry user context from wallet address when available
-app.use((req, _res, next) => {
+app.use((req, res, next) => {
   const wallet = req.body?.wallet || req.query?.wallet;
   if (wallet) {
     Sentry.setUser({ id: wallet });
   } else {
     Sentry.setUser({ id: 'anonymous' });
   }
+  // Clear user context when the response finishes to prevent leaking
+  // wallet identity between requests in shared server memory.
+  res.on('finish', () => {
+    Sentry.setUser(null);
+  });
   next();
 });
 
@@ -137,7 +145,10 @@ app.use((req, res, next) => {
           } else {
             console.warn(`[flywheel] ⚠️ x402 burn skipped: ${result.error}`);
           }
-        }).catch(() => {}); // never propagate errors
+        }).catch((err) => {
+          console.warn(`[flywheel] ❌ burn error: ${err.message}`);
+          Sentry.captureException(err);
+        }); // never propagate errors
       }
     });
   }
