@@ -10,6 +10,12 @@ devio-wallet/node_modules/
 /.next/
 /out/
 
+# Hardhat / Foundry build artifacts
+devio-contracts/artifacts/
+devio-contracts/cache/
+contracts/artifacts/
+contracts/cache/
+
 # Build outputs
 /build
 
@@ -46,3 +52,9 @@ __pycache__/
 # TypeScript build info
 *.tsbuildinfo
 
+# Downloads cache
+downloads/
+
+# OS files
+.DS_Store
+Thumbs.db
