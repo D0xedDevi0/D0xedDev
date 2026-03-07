@@ -64,6 +64,27 @@ export async function startTradingEngine(): Promise<void> {
   }
   const wallet = new ethers.Wallet(privateKey, provider);
 
+  // 🛡️ Wallet isolation check — trading wallet MUST be different from the payment
+  // and admin wallets to prevent cross-contamination of funds and privileges.
+  const normalizeAddress = (addr: string): string => addr.trim().toLowerCase();
+
+  const tradingAddress = normalizeAddress(wallet.address);
+  const paymentAddress = normalizeAddress(process.env.X402_PAYMENT_ADDRESS ?? '');
+  const adminAddress = normalizeAddress(process.env.ADMIN_WALLET ?? '');
+
+  if (paymentAddress && tradingAddress === paymentAddress) {
+    throw new Error(
+      '🛡️ SECURITY: Trading wallet MUST be different from X402_PAYMENT_ADDRESS. ' +
+      'Using the same wallet for trading and payment receipt is a critical security risk.',
+    );
+  }
+  if (adminAddress && tradingAddress === adminAddress) {
+    throw new Error(
+      '🛡️ SECURITY: Trading wallet MUST be different from ADMIN_WALLET. ' +
+      'Isolate trading funds from admin operations.',
+    );
+  }
+
   // 2. Print startup banner
   printBanner(wallet.address);
 
