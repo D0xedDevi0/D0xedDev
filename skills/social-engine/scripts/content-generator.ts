@@ -11,6 +11,7 @@ import {
   generateTweetPrompt,
   generateReplyPrompt,
 } from '../../../lib/persona-loader.js';
+import { filterContent } from './content-filter.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -25,19 +26,12 @@ export interface GeneratedContent {
 
 // ─── Safety filter ────────────────────────────────────────────────────────────
 
-const BLOCKED_PHRASES = [
-  'buy now',
-  'sell now',
-  '100x guaranteed',
-  'no risk',
-  'guaranteed profit',
-  'private key',
-  'seed phrase',
-];
-
+/**
+ * Run text through the full content safety + persona drift pipeline.
+ * Returns true if the content passed all filters.
+ */
 function passesContentSafety(text: string): boolean {
-  const lower = text.toLowerCase();
-  return !BLOCKED_PHRASES.some((phrase) => lower.includes(phrase));
+  return filterContent(text).passed;
 }
 
 // ─── Content generation ───────────────────────────────────────────────────────

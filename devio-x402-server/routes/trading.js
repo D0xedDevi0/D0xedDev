@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { readFile } from 'fs/promises';
+import { ethers } from 'ethers';
 import { checkRateLimit } from '../middleware/rate-limit.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -83,3 +84,92 @@ router.get('/trading/signals', async (req, res) => {
 });
 
 export default router;
+
+// ─── Kill-switch helpers ──────────────────────────────────────────────────────
+
+const KILL_SWITCH_PATH = resolve(__dirname, '../../skills/trading-engine/data/kill-switch.json');
+
+/** Trusted admin wallet that is permitted to toggle the kill-switch. */
+const TRUSTED_ADMIN_WALLET = (
+  process.env.TRUSTED_ADMIN_WALLET ?? '0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e'
+).toLowerCase();
+
+/**
+ * Verify that the request body contains a valid wallet signature from the
+ * trusted admin wallet.
+ * Expected body: { action, reason, message, signature }
+ * where `message` is the plaintext that was signed client-side.
+ *
+ * @returns The recovered signer address if valid, or null if verification fails.
+ */
+function verifyAdminSignature(body) {
+  try {
+    const { message, signature } = body;
+    if (!message || !signature) return null;
+    const recovered = ethers.verifyMessage(message, signature);
+    return recovered.toLowerCase() === TRUSTED_ADMIN_WALLET ? recovered : null;
+  } catch {
+    return null;
+  }
+}
+
+// GET /api/trading/kill-switch — free status endpoint
+router.get('/trading/kill-switch', async (req, res) => {
+  if (!checkRateLimit(req.ip)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  try {
+    const raw = await readFile(KILL_SWITCH_PATH, 'utf-8');
+    const status = JSON.parse(raw);
+    res.json({ status: 'success', data: status });
+  } catch {
+    res.json({
+      status: 'success',
+      data: { killed: false, reason: '', killedAt: '', killedBy: '' },
+    });
+  }
+});
+
+// POST /api/trading/kill-switch — activate or deactivate (admin-only, signature-gated)
+router.post('/trading/kill-switch', async (req, res) => {
+  if (!checkRateLimit(req.ip)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+
+  const { action, reason } = req.body ?? {};
+
+  if (!action || !['activate', 'deactivate'].includes(action)) {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Invalid action. Must be "activate" or "deactivate".',
+    });
+  }
+
+  // Verify wallet signature from trusted admin — returns recovered address or null
+  const signerAddress = verifyAdminSignature(req.body);
+  if (!signerAddress) {
+    return res.status(403).json({
+      status: 'error',
+      message: 'Forbidden: valid admin wallet signature required.',
+    });
+  }
+
+  try {
+    const { activateKillSwitch, deactivateKillSwitch, getKillSwitchStatus } = await import(
+      '../../skills/trading-engine/scripts/kill-switch.js'
+    );
+
+    if (action === 'activate') {
+      const activationReason = reason ?? 'Manual activation via API';
+      // Use the already-recovered signer address as the killedBy audit field
+      await activateKillSwitch(activationReason, signerAddress);
+    } else {
+      await deactivateKillSwitch();
+    }
+
+    const updatedStatus = await getKillSwitchStatus();
+    res.json({ status: 'success', data: updatedStatus });
+  } catch (err) {
+    res.status(500).json({ status: 'error', message: 'Failed to update kill-switch state.' });
+  }
+});
