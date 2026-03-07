@@ -16,6 +16,13 @@ import {
   getOpenPosition,
 } from './position-manager.js';
 import { validateTradeRisk } from './risk-guard.js';
+import {
+  isKilled,
+  getKillSwitchStatus,
+  checkCircuitBreakers,
+  recordFailedTrade,
+  recordSuccessfulTrade,
+} from './kill-switch.js';
 
 // ─── Startup banner ───────────────────────────────────────────────────────────
 
@@ -63,6 +70,12 @@ export async function startTradingEngine(): Promise<void> {
   // 3. Position monitor loop — every 60 seconds
   const monitorInterval = setInterval(async () => {
     try {
+      // Check kill-switch before processing exits (allow sells, block new buys)
+      const killed = await isKilled();
+      if (killed) {
+        console.log('🛑 [KILL-SWITCH] Position monitor running in sell-only mode — no new buys allowed.');
+      }
+
       await updatePositionPrices(provider);
       const toSell = await checkExitConditions(provider);
 
@@ -90,12 +103,23 @@ export async function startTradingEngine(): Promise<void> {
   // 4. Start scanner with buy signal callback
   startScanner(async (signal: TradeSignal) => {
     try {
+      // Check kill-switch BEFORE processing any buy signal
+      const killed = await isKilled();
+      if (killed) {
+        const status = await getKillSwitchStatus();
+        console.log(`🛑 [KILL-SWITCH] Trading halted: ${status.reason} | Signal for ${signal.tokenAddress} blocked.`);
+        return;
+      }
+
       // Validate portfolio-level risk
       const riskCheck = await validateTradeRisk(signal, wallet, provider);
       if (!riskCheck.approved) {
         console.log(
           `🚧 Trade BLOCKED by risk guard: ${riskCheck.reason} | Balance: ${riskCheck.walletBalanceEth.toFixed(4)} ETH | Open positions: ${riskCheck.openPositionCount}`,
         );
+
+        // Check circuit breakers using current P&L data
+        await checkCircuitBreakers(riskCheck.dailyLossEth, 0);
         return;
       }
 
@@ -103,12 +127,16 @@ export async function startTradingEngine(): Promise<void> {
       const result = await buyToken(signal, wallet);
       if (result.success) {
         openPosition(signal, result);
+        recordSuccessfulTrade();
         console.log(
           `📈 Position opened: ${result.tokenSymbol} | Tx: ${result.txHash}`,
         );
+      } else {
+        await recordFailedTrade();
       }
     } catch (err) {
       console.error('❌ onBuySignal handler error:', (err as Error).message);
+      await recordFailedTrade();
     }
   });
 }
