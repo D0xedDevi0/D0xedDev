@@ -55,7 +55,7 @@ All coordinated by ──────────► social-engine.ts   ← orch
 
 ```bash
 # SOCIAL_DRY_RUN is true by default
-npx tsx skills/social-engine/scripts/start-social.ts
+npx tsx skills/social-engine/scripts/start-engine.ts
 ```
 
 In dry-run mode the engine generates content via LLM and logs what it *would* post, but never calls the Twitter API.
@@ -71,7 +71,7 @@ In dry-run mode the engine generates content via LLM and logs what it *would* po
 # TWITTER_ACCESS_SECRET=...
 # TWITTER_BEARER_TOKEN=...
 # OPENROUTER_API_KEY=...
-npx tsx skills/social-engine/scripts/start-social.ts
+npx tsx skills/social-engine/scripts/start-engine.ts
 ```
 
 > ⚠️ **Always run in dry-run mode first.** Review generated content before enabling live posting.

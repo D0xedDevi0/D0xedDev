@@ -165,9 +165,19 @@ app.use(healthRoutes);
 
 // --- Utility / debug routes ---
 
-// GET /debug/jwt — diagnostic endpoint: inspect current JWT auth configuration
-// Only available when X402_NETWORK=mainnet (requiresAuth mode).
+// Sensitive JWT claims that must never be exposed, even in dev mode.
+// sub = wallet address (replay/forgery risk), jti = token ID (uniqueness anchor)
+const REDACTED_JWT_CLAIMS = new Set(['sub', 'jti']);
+
+// GET /debug/jwt — diagnostic endpoint: inspect current JWT auth configuration.
+// 🚫 PRODUCTION: always returns 404 — never expose key material in prod.
+// 🔍 DEV/TEST: returns sanitised diagnostics with sensitive claims redacted.
 app.get('/debug/jwt', async (_req, res) => {
+  // Gate: disabled in production — return 404 to avoid leaking any diagnostic info.
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(404).json({ status: 'not_found' });
+  }
+
   if (!networkConfig.requiresAuth) {
     return res.json({
       status: 'info',
@@ -206,14 +216,23 @@ app.get('/debug/jwt', async (_req, res) => {
         requestPath: urlObj.pathname,
         expiresIn: 60,
       });
-      // Return header + first 20 chars of payload only (never expose full token)
+      // Return header + redacted payload preview only (never expose full token).
+      // Sensitive claims (sub, jti) are stripped to prevent replay/forgery attacks.
       const parts = jwt.split('.');
+      const rawPayload = parts[1]
+        ? JSON.parse(Buffer.from(parts[1], 'base64url').toString())
+        : null;
+      const redactedPayload = rawPayload
+        ? Object.fromEntries(
+            Object.entries(rawPayload).map(([k, v]) =>
+              REDACTED_JWT_CLAIMS.has(k) ? [k, '[redacted]'] : [k, v]
+            )
+          )
+        : null;
       diag.jwtTest = {
         generated: true,
         header: parts[0] ? JSON.parse(Buffer.from(parts[0], 'base64url').toString()) : null,
-        payloadPreview: parts[1]
-          ? { ...JSON.parse(Buffer.from(parts[1], 'base64url').toString()) }
-          : null,
+        payloadPreview: redactedPayload,
       };
     } catch (err) {
       diag.jwtTest = { generated: false };
@@ -233,6 +252,22 @@ const authLine = networkConfig.requiresAuth
   ? '🔐 Auth: CDP JWT (ECDSA ES256)'
   : '🔓 Auth: None (public facilitator)';
 
+// Security status summary — built once at startup for the banner.
+const isProduction = process.env.NODE_ENV === 'production';
+const debugEndpointStatus = isProduction
+  ? '🚫 Debug endpoints: DISABLED (production mode)'
+  : '🔍 Debug endpoints: ENABLED (non-production — never expose in prod!)';
+const _rateLimitWindowRaw = Number(process.env.RATE_LIMIT_WINDOW_MS);
+const rateLimitWindow = process.env.RATE_LIMIT_WINDOW_MS && !isNaN(_rateLimitWindowRaw)
+  ? `${_rateLimitWindowRaw / 1000}s window`
+  : '60s window (default)';
+const rateLimitMax = process.env.RATE_LIMIT_MAX_REQUESTS || '20 req (default)';
+const rateLimiterStatus = `✅ Rate limiter: ON — ${rateLimitMax} / ${rateLimitWindow}`;
+const corsOrigins = process.env.CORS_ALLOWED_ORIGINS
+  ? process.env.CORS_ALLOWED_ORIGINS.split(',').map((o) => o.trim()).join(', ')
+  : 'localhost:3000, d0xeddev.com (defaults)';
+const corsStatus = `🌐 CORS origins: ${corsOrigins}`;
+
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`
 ══════════════════════════════════════════════
@@ -240,6 +275,12 @@ const server = app.listen(PORT, '0.0.0.0', () => {
 ══════════════════════════════════════════════
 ${authLine}
 🌐 Network: ${networkConfig.name}
+──────────────── Security Status ────────────
+${debugEndpointStatus}
+${rateLimiterStatus}
+✅ Env validation: PASSED
+${corsStatus}
+──────────────────────────────────────────────
 💰 GET /api/hub-data             → 0.01 USDC
 💰 GET /api/agent-intel          → 0.05 USDC
 💰 GET /api/trading/positions    → 0.02 USDC
@@ -266,7 +307,7 @@ ${authLine}
 🔐 GET /api/admin/audit-log      → Admin audit log (wallet-signed)
 🆓 GET /                        → Info
 🆓 GET /health                  → Health check
-🔍 GET /debug/jwt               → JWT auth diagnostics (mainnet only)
+🔍 GET /debug/jwt               → JWT diagnostics (dev only — 404 in production)
 🆓 GET /api/agent-card          → OpenClaw agent card
 🆓 POST /api/collaborate        → OpenClaw collaboration proposal
 🆓 GET /api/hub/stats           → Hub statistics (free)
