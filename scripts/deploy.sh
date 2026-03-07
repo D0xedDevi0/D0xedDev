@@ -7,16 +7,18 @@
 #   ./scripts/deploy.sh                   # Full deploy
 #   ./scripts/deploy.sh --skip-install    # Skip npm/pip install (faster restarts)
 #   ./scripts/deploy.sh --restart-only    # Only restart PM2 processes, no git pull
+#   ./scripts/deploy.sh --ci              # CI mode: structured JSON summaries
 #
 # This script:
-#   1. Pulls latest code from main (unless --restart-only)
-#   2. Installs/updates dependencies (unless --skip-install or --restart-only)
-#   3. Runs Prisma migrations
-#   4. Restarts all PM2 processes with zero downtime
-#   5. Runs health checks
-#   6. Outputs a coloured status summary
+#   1. Acquires deploy lock (prevents concurrent deploys)
+#   2. Pulls latest code from main (unless --restart-only)
+#   3. Installs/updates dependencies (unless --skip-install or --restart-only)
+#   4. Runs Prisma migrations
+#   5. Restarts all PM2 processes with zero downtime
+#   6. Runs comprehensive post-deploy verification
+#   7. Outputs a coloured status summary (or JSON in --ci mode)
 #
-# Logs everything to logs/deploy-YYYYMMDD-HHMMSS.log
+# Logs everything to logs/deploy/deploy-YYYYMMDD-HHMMSS.log
 
 set -euo pipefail
 
@@ -38,11 +40,13 @@ step()    { echo -e "\n${BOLD}${CYAN}▶ $*${NC}"; }
 # ── Flags ─────────────────────────────────────────────────
 SKIP_INSTALL=false
 RESTART_ONLY=false
+CI_MODE=false
 
 for arg in "$@"; do
   case $arg in
     --skip-install) SKIP_INSTALL=true ;;
     --restart-only) RESTART_ONLY=true ;;
+    --ci)           CI_MODE=true ;;
     *) warn "Unknown flag: $arg" ;;
   esac
 done
@@ -52,20 +56,35 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
+# ── Source deploy lock ────────────────────────────────────
+# shellcheck source=scripts/deploy-lock.sh
+source "$SCRIPT_DIR/deploy-lock.sh"
+
+# ── Acquire lock — released automatically on exit ────────
+acquire_deploy_lock
+trap 'release_deploy_lock' EXIT
+
 # ── Logging ───────────────────────────────────────────────
-mkdir -p logs
-LOG_FILE="logs/deploy-$(date +%Y%m%d-%H%M%S).log"
+mkdir -p logs/deploy
+LOG_FILE="logs/deploy/deploy-$(date +%Y%m%d-%H%M%S).log"
 # Tee all output to log file while still printing to terminal
 exec > >(tee -a "$LOG_FILE") 2>&1
 
-echo ""
-echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${CYAN}║  D0xedDev Agent Hub — VPS Deploy Script  ║${NC}"
-echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════╝${NC}"
-echo "  Started: $(date)"
-echo "  Log:     $LOG_FILE"
-echo "  Flags:   SKIP_INSTALL=$SKIP_INSTALL  RESTART_ONLY=$RESTART_ONLY"
-echo ""
+# ── Export commit SHA for Sentry release tracking ────────
+export GIT_COMMIT_SHA
+GIT_COMMIT_SHA="$(git rev-parse HEAD 2>/dev/null || echo 'unknown')"
+
+if [[ "$CI_MODE" == "false" ]]; then
+  echo ""
+  echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════╗${NC}"
+  echo -e "${BOLD}${CYAN}║  D0xedDev Agent Hub — VPS Deploy Script  ║${NC}"
+  echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════╝${NC}"
+  echo "  Started:  $(date)"
+  echo "  Commit:   ${GIT_COMMIT_SHA:0:12}"
+  echo "  Log:      $LOG_FILE"
+  echo "  Flags:    SKIP_INSTALL=$SKIP_INSTALL  RESTART_ONLY=$RESTART_ONLY  CI_MODE=$CI_MODE"
+  echo ""
+fi
 
 # ── Track pass/fail for summary ──────────────────────────
 ERRORS=()
@@ -88,6 +107,7 @@ if [[ "$RESTART_ONLY" == "false" ]]; then
   fi
 
   git pull origin main
+  GIT_COMMIT_SHA="$(git rev-parse HEAD)"
   success "Code updated to $(git rev-parse --short HEAD)"
 else
   info "Skipping git pull (--restart-only)"
@@ -186,29 +206,76 @@ else
   info "REDIS_URL not set — rate limiter using in-memory store"
 fi
 
-# ── Step 6: Status summary ────────────────────────────────
-step "Step 6: PM2 status"
+# ── Step 6: Post-deploy verification ────────────────────
+step "Step 6: Post-deploy verification"
+
+VERIFY_SCRIPT="$SCRIPT_DIR/verify-deploy.sh"
+VERIFY_FAILED=false
+if [[ -x "$VERIFY_SCRIPT" ]]; then
+  VERIFY_FLAGS="--expected-sha $GIT_COMMIT_SHA"
+  [[ "$CI_MODE" == "true" ]] && VERIFY_FLAGS="$VERIFY_FLAGS --json"
+
+  # shellcheck disable=SC2086
+  if "$VERIFY_SCRIPT" $VERIFY_FLAGS; then
+    success "Post-deploy verification passed ✓"
+  else
+    verify_exit=$?
+    if [[ "$verify_exit" -eq 2 ]]; then
+      warn "Verification passed with warnings — review output above"
+    else
+      error "Post-deploy verification FAILED"
+      error "Deployment is live but verification detected critical issues."
+      error "Do NOT auto-rollback — investigate manually:"
+      error "  pm2 logs --lines 100"
+      error "  ./scripts/verify-deploy.sh"
+      VERIFY_FAILED=true
+      ERRORS+=("Post-deploy verification failed — manual investigation required")
+    fi
+  fi
+else
+  warn "verify-deploy.sh not found or not executable — skipping verification"
+fi
+
+# ── Step 7: Status summary ────────────────────────────────
+step "Step 7: PM2 status"
 pm2 list 2>/dev/null || warn "Could not list PM2 processes"
 
 echo ""
-echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${CYAN}║             Deployment Summary           ║${NC}"
-echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════╝${NC}"
-echo "  Finished: $(date)"
-echo "  Commit:   $(git rev-parse --short HEAD 2>/dev/null || echo 'unknown')"
-echo "  Log:      $LOG_FILE"
-echo ""
+
+if [[ "$CI_MODE" == "true" ]]; then
+  # Structured JSON summary for CI
+  if [[ ${#ERRORS[@]} -eq 0 ]]; then
+    overall="success"
+  else
+    overall="failure"
+  fi
+  errors_json="["
+  for i in "${!ERRORS[@]}"; do
+    [[ $i -gt 0 ]] && errors_json+=","
+    escaped=$(printf '%s' "${ERRORS[$i]}" | sed 's/\\/\\\\/g; s/"/\\"/g')
+    errors_json+="\"${escaped}\""
+  done
+  errors_json+="]"
+  echo "{\"status\":\"${overall}\",\"commit\":\"${GIT_COMMIT_SHA}\",\"short_sha\":\"${GIT_COMMIT_SHA:0:12}\",\"log\":\"${LOG_FILE}\",\"errors\":${errors_json},\"timestamp\":\"$(date -u '+%Y-%m-%dT%H:%M:%SZ')\"}"
+else
+  echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════╗${NC}"
+  echo -e "${BOLD}${CYAN}║             Deployment Summary           ║${NC}"
+  echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════╝${NC}"
+  echo "  Finished: $(date)"
+  echo "  Commit:   $(git rev-parse --short HEAD 2>/dev/null || echo 'unknown')"
+  echo "  Log:      $LOG_FILE"
+  echo ""
+fi
 
 if [[ ${#ERRORS[@]} -eq 0 ]]; then
-  echo -e "  ${GREEN}${BOLD}✅ Deploy SUCCESSFUL — no errors${NC}"
+  [[ "$CI_MODE" == "false" ]] && echo -e "  ${GREEN}${BOLD}✅ Deploy SUCCESSFUL — no errors${NC}"
 else
-  echo -e "  ${RED}${BOLD}⚠️  Deploy completed with ${#ERRORS[@]} warning(s)/error(s):${NC}"
-  for err in "${ERRORS[@]}"; do
+  [[ "$CI_MODE" == "false" ]] && echo -e "  ${RED}${BOLD}⚠️  Deploy completed with ${#ERRORS[@]} warning(s)/error(s):${NC}"
+  [[ "$CI_MODE" == "false" ]] && for err in "${ERRORS[@]}"; do
     echo -e "    ${RED}✗${NC} $err"
   done
-  echo ""
-  echo -e "  ${YELLOW}Check the log file for details: $LOG_FILE${NC}"
+  [[ "$CI_MODE" == "false" ]] && echo "" && echo -e "  ${YELLOW}Check the log file for details: $LOG_FILE${NC}"
   # Exit with code 1 so CI/cron jobs know something went wrong
   exit 1
 fi
-echo ""
+[[ "$CI_MODE" == "false" ]] && echo ""
