@@ -1,8 +1,6 @@
-# 🟦 Contributing to D0xedDev Agent Hub
+# 🤝 Contributing to D0XEDDEV
 
-> **Yo fam! Welcome to the most based agent hub on Base 🟦😎🦞**
->
-> You're about to contribute to an open-source AI agent platform built on Base L2 — where cutting-edge tech meets authentic culture. Whether you're fixing a bug, shipping a feature, or improving docs, we're hyped you're here. Let's build something legendary together. LFG 🚀
+> Yo fam, welcome to the most based agent hub on Base L2. 🟦😎🦞
 
 ---
 
@@ -298,4 +296,4 @@ Don't be shy — the D0xedDev community is welcoming, technical, and always down
 
 ---
 
-*Code. Culture. Base. LFG 🟦🚀*
+*Built with 🟦 by D0xedDev on Base L2 — Charming all, censoring none. 🦞😎*
