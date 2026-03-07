@@ -39,6 +39,21 @@
 
 ---
 
+## 📚 Documentation
+
+| Document | Description |
+|---|---|
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | System architecture, diagrams, and data flows |
+| [DEPLOY.md](docs/DEPLOY.md) | Definitive deployment guide (one-command to production) |
+| [SECURITY.md](docs/SECURITY.md) | Full threat model and security practices |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute (branch naming, code style, PR process) |
+| [ADK.md](docs/ADK.md) | Agent Developer Kit — build your own agent in 10 min |
+| [PERSONA.md](docs/PERSONA.md) | Devio's complete character system and brand voice |
+| [TODO.md](docs/TODO.md) | Full roadmap with 20+ completed phases |
+| [TOKENOMICS.md](docs/TOKENOMICS.md) | $DEVIO token economics and distribution |
+
+---
+
 ## ✨ Features
 
 | Feature | Description |
