@@ -98,6 +98,29 @@ Responds with `HTTP 429` and a `Retry-After` header when the limit is exceeded.
 
 ---
 
+### `rate-limit.js` (server middleware)
+
+The Express server uses its own standalone rate-limiter middleware at `devio-x402-server/middleware/rate-limit.js`. This module is imported by `index.js` and must be cleaned up on graceful shutdown.
+
+| Export | Signature | Description |
+|--------|-----------|-------------|
+| `checkRateLimit` | `(ip, maxRequests?, windowMs?, res?) => boolean` | Check if an IP is within its rate-limit window. Returns `true` if allowed. |
+| `cleanupRateLimiter` | `() => void` | Stop the background cleanup timer and clear all rate-limit state. **Call this during graceful server shutdown** (e.g. in `SIGTERM`/`SIGINT` handlers) to avoid dangling timers and memory leaks. |
+
+**Usage in graceful shutdown**
+```js
+import { cleanupRateLimiter } from './middleware/rate-limit.js';
+
+process.on('SIGTERM', () => {
+  server.close(() => {
+    cleanupRateLimiter(); // stops background timer, clears state
+    process.exit(0);
+  });
+});
+```
+
+---
+
 ## Integration
 
 To use these utilities in the Express server (JavaScript), import from the compiled output or use `tsx`:

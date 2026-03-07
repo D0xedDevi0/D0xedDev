@@ -71,6 +71,8 @@ function detectPemKeyType(pem) {
 
 // --- Gracefully load CDP API key (env vars first, then JSON file) ---
 let cdpKey = null;
+/** Cached key type detected at startup — avoids re-scanning the PEM on every request. */
+let _cdpKeyType = 'unknown';
 if (networkConfig.requiresAuth) {
   if (process.env.CDP_JWT_API_KEY_NAME && process.env.CDP_JWT_API_KEY_SECRET) {
     const rawSecret = process.env.CDP_JWT_API_KEY_SECRET;
@@ -99,6 +101,7 @@ if (networkConfig.requiresAuth) {
   // --- Key type validation at startup ---
   if (cdpKey) {
     const keyType = detectPemKeyType(cdpKey.privateKey);
+    _cdpKeyType = keyType; // cache for use in createAuthHeaders hot path
     if (keyType === 'openssh' || keyType === 'ed25519') {
       console.error(`❌ STARTUP ERROR: CDP private key is ${keyType.toUpperCase()} — this will NOT work!`);
       console.error(`   The CDP x402 facilitator requires ECDSA P-256 (ES256) keys.`);
@@ -129,8 +132,8 @@ export const createAuthHeaders = async (method, url) => {
     throw new Error('CDP API key not loaded. Set CDP_JWT_API_KEY_NAME and CDP_JWT_API_KEY_SECRET environment variables.');
   }
 
-  // Validate PEM key format before attempting JWT generation
-  const keyType = detectPemKeyType(cdpKey.privateKey);
+  // Use the key type cached at startup — avoids redundant PEM scanning on every request.
+  const keyType = _cdpKeyType;
   if (keyType === 'openssh' || keyType === 'ed25519') {
     throw new Error(
       `CDP private key is ${keyType.toUpperCase()} — Ed25519 keys cause 401 Unauthorized errors! ` +
