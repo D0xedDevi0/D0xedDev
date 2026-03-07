@@ -65,7 +65,20 @@ if (networkConfig.requiresAuth) {
 
 // --- Core middleware ---
 app.use(corsMiddleware);
-app.use(express.json());
+
+// --- Security Headers ---
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '0'); // Disabled per modern recommendations — rely on CSP instead
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
+
+// Limit JSON body to 1MB to prevent large-payload DoS attacks
+app.use(express.json({ limit: '1mb' }));
 
 // Set Sentry user context from wallet address when available
 app.use((req, _res, next) => {
