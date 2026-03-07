@@ -12,7 +12,10 @@ import { generateJwt } from '@coinbase/cdp-sdk/auth';
 import { networkConfig, NETWORK, FACILITATOR_URL, payTo, cdpKey } from './config.js';
 import { corsMiddleware } from './middleware/cors.js';
 import { x402PaymentMiddleware } from './middleware/x402-payment.js';
+import { securityHeaders } from './middleware/security-headers.js';
 import { errorHandler } from './middleware/error-handler.js';
+import { cleanupRateLimiter } from './middleware/rate-limit.js';
+import { validateEnv } from './lib/env-validator.js';
 import agentRoutes from './routes/agents.js';
 import messageRoutes from './routes/messages.js';
 import taskRoutes from './routes/tasks.js';
@@ -31,6 +34,10 @@ import governanceRoutes from './routes/governance.js';
 import showcaseRoutes from './routes/showcase.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
+
+// 🛡️ Validate critical environment variables before doing anything else.
+// Fails fast with a descriptive error if any required var is missing or invalid.
+validateEnv();
 
 // Precompile endpoint patterns once at startup for the flywheel hook middleware.
 const PRICED_ENDPOINT_PATTERNS = Object.entries(ENDPOINT_PRICING).map(([path, config]) => ({
@@ -66,19 +73,14 @@ if (networkConfig.requiresAuth) {
 // --- Core middleware ---
 app.use(corsMiddleware);
 
-// --- Security Headers ---
-app.use((_req, res, next) => {
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('X-XSS-Protection', '0'); // Disabled per modern recommendations — rely on CSP instead
-  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
-  next();
-});
+// --- Security Headers (CSP, HSTS, X-Frame-Options, etc.) ---
+app.use(securityHeaders);
 
-// Limit JSON body to 1MB to prevent large-payload DoS attacks
-app.use(express.json({ limit: '1mb' }));
+// 🛡️ Body size limits — explicit defense-in-depth against large-payload DoS attacks.
+// 100kb covers all legitimate API payloads (agent registration, task submission, etc.).
+// URL-encoded bodies are only used by form submissions and are capped at 50kb.
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: false, limit: '50kb' }));
 
 // Set Sentry user context from wallet address when available
 app.use((req, _res, next) => {
@@ -231,7 +233,7 @@ const authLine = networkConfig.requiresAuth
   ? '🔐 Auth: CDP JWT (ECDSA ES256)'
   : '🔓 Auth: None (public facilitator)';
 
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`
 ══════════════════════════════════════════════
 🚀 D0xedDev x402 Server LIVE on port ${PORT}
@@ -281,3 +283,30 @@ ${authLine}
 ══════════════════════════════════════════════
   `);
 });
+
+// --- Graceful Shutdown ---
+function gracefulShutdown(signal) {
+  console.log(`\n⚠️  Received ${signal} — shutting down gracefully...`);
+
+  server.close((err) => {
+    if (err) {
+      console.error('❌ Error closing HTTP server:', err.message);
+      process.exit(1);
+    }
+
+    // Clean up rate limiter state and stop background timers
+    cleanupRateLimiter();
+
+    console.log('✅ Server shut down cleanly. Goodbye! 👋');
+    process.exit(0);
+  });
+
+  // Force-exit if shutdown takes longer than 10 seconds
+  setTimeout(() => {
+    console.error('❌ Graceful shutdown timed out — forcing exit.');
+    process.exit(1);
+  }, 10_000).unref();
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT',  () => gracefulShutdown('SIGINT'));

@@ -17,12 +17,23 @@ const UNISWAP_V3_POOL_ABI = [
 ];
 
 export class UniswapV3Oracle {
-  private poolAddress: string;
-  private provider: ethers.JsonRpcProvider;
-  private cache: { price: number; timestamp: number } | null = null;
-  private readonly cacheExpiry = 60_000; // 1 minute
+  /** @type {string} */
+  poolAddress;
 
-  constructor(poolAddress: string, rpcUrl: string) {
+  /** @type {ethers.JsonRpcProvider} */
+  provider;
+
+  /** @type {{ price: number; timestamp: number } | null} */
+  cache = null;
+
+  /** @type {number} */
+  cacheExpiry = 60_000; // 1 minute
+
+  /**
+   * @param {string} poolAddress  Uniswap V3 pool contract address
+   * @param {string} rpcUrl       JSON-RPC endpoint URL
+   */
+  constructor(poolAddress, rpcUrl) {
     this.poolAddress = poolAddress;
     this.provider = new ethers.JsonRpcProvider(rpcUrl);
   }
@@ -30,9 +41,9 @@ export class UniswapV3Oracle {
   /**
    * Get DEVIO price in USDC from the Uniswap V3 pool.
    * Caches the result for `cacheExpiry` ms to reduce RPC calls.
-   * @returns Price of 1 DEVIO in USDC
+   * @returns {Promise<number>} Price of 1 DEVIO in USDC
    */
-  async getPriceInUSDC(): Promise<number> {
+  async getPriceInUSDC() {
     const now = Date.now();
 
     if (this.cache && now - this.cache.timestamp < this.cacheExpiry) {
@@ -43,7 +54,7 @@ export class UniswapV3Oracle {
 
     // Determine token ordering so we can orient the price correctly.
     const [token0, sqrtData] = await Promise.all([pool.token0(), pool.slot0()]);
-    const sqrtPriceX96: bigint = sqrtData[0];
+    const sqrtPriceX96 = sqrtData[0];
 
     // sqrtPriceX96 = sqrt(price_raw) * 2^96, where price_raw = token1/token0 in raw amounts.
     // Use BigInt arithmetic to preserve precision (sqrtPriceX96 can exceed Number.MAX_SAFE_INTEGER).
@@ -71,7 +82,7 @@ export class UniswapV3Oracle {
   }
 
   /** Clear the price cache (useful for testing). */
-  clearCache(): void {
+  clearCache() {
     this.cache = null;
   }
 }

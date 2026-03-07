@@ -36,8 +36,26 @@ export const networkConfig = NETWORKS[networkType];
 export const NETWORK = networkConfig.caip2;
 export const FACILITATOR_URL = networkConfig.facilitator;
 
-export const payTo = process.env.X402_PAYMENT_ADDRESS || '0x23129c0472172D75bEd1e6dd061301796760Ecd9';
-export const ADMIN_WALLET = process.env.ADMIN_WALLET || '0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e';
+// 🛡️ Critical wallet addresses — no hardcoded fallbacks. Fail fast if misconfigured.
+// Note: ES module evaluation is hoisted, so these checks run before lib/env-validator.js
+// is invoked by index.js. They are the first line of defense for wallet misconfiguration.
+if (!process.env.X402_PAYMENT_ADDRESS) {
+  throw new Error(
+    '❌ X402_PAYMENT_ADDRESS environment variable is required. ' +
+    'Set it in your .env file to the payment recipient wallet address. ' +
+    'Never rely on a hardcoded fallback — misconfiguration should fail loudly.'
+  );
+}
+if (!process.env.ADMIN_WALLET) {
+  throw new Error(
+    '❌ ADMIN_WALLET environment variable is required. ' +
+    'Set it in your .env file to the admin wallet address. ' +
+    'Never rely on a hardcoded fallback — misconfiguration should fail loudly.'
+  );
+}
+
+export const payTo = process.env.X402_PAYMENT_ADDRESS;
+export const ADMIN_WALLET = process.env.ADMIN_WALLET;
 
 // --- Key type detection helper ---
 // Returns 'ec-explicit' | 'pkcs8' | 'openssh' | 'ed25519' | 'rsa' | 'unknown'
