@@ -1,0 +1,79 @@
+name: Sentry — Release Tracking
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Sentry environment"
+        required: false
+        default: "production"
+
+permissions:
+  contents: read
+
+jobs:
+  sentry-release:
+    name: Create Sentry Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history so Sentry can associate commits
+
+      - name: Check required secrets
+        id: check-secrets
+        run: |
+          missing=()
+          [[ -z "${{ secrets.SENTRY_AUTH_TOKEN }}" ]] && missing+=("SENTRY_AUTH_TOKEN")
+          [[ -z "${{ secrets.SENTRY_ORG }}"        ]] && missing+=("SENTRY_ORG")
+          [[ -z "${{ secrets.SENTRY_PROJECT }}"    ]] && missing+=("SENTRY_PROJECT")
+
+          if [[ ${#missing[@]} -gt 0 ]]; then
+            echo "⚠️  Sentry secrets not configured: ${missing[*]}"
+            echo "   Add them to Settings → Secrets and variables → Actions."
+            echo "   Required secrets: SENTRY_AUTH_TOKEN, SENTRY_ORG, SENTRY_PROJECT"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "✅ All Sentry secrets present"
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create Sentry release
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: getsentry/action-release@v1
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG:        ${{ secrets.SENTRY_ORG }}
+          SENTRY_PROJECT:    ${{ secrets.SENTRY_PROJECT }}
+        with:
+          environment:    ${{ inputs.environment || 'production' }}
+          version:        ${{ github.sha }}
+          finalize:       true
+          set_commits:    auto
+
+      - name: Write summary
+        if: always()
+        run: |
+          CONFIGURED="${{ steps.check-secrets.outputs.configured }}"
+          SHORT_SHA="${{ github.sha }}"
+          SHORT_SHA="${SHORT_SHA:0:8}"
+
+          echo "### 🔍 Sentry Release Tracking" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Field | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Commit | \`$SHORT_SHA\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Branch | \`${{ github.ref_name }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Environment | \`${{ inputs.environment || 'production' }}\` |" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$CONFIGURED" == "true" ]]; then
+            echo "| Status | ✅ Release created |" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "| Status | ⚠️ Skipped (secrets not configured) |" >> "$GITHUB_STEP_SUMMARY"
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "> **To enable:** Add \`SENTRY_AUTH_TOKEN\`, \`SENTRY_ORG\`, and \`SENTRY_PROJECT\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "> to *Settings → Secrets and variables → Actions*." >> "$GITHUB_STEP_SUMMARY"
+          fi

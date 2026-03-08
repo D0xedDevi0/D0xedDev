@@ -1,0 +1,243 @@
+name: Uptime Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # Every 15 minutes
+  workflow_dispatch:          # Allow manual trigger
+
+permissions:
+  contents: read
+  issues:   write             # Create / comment on uptime-alert issues
+
+jobs:
+  check-uptime:
+    name: Check Endpoints
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check endpoints
+        id: check
+        run: |
+          set +e   # Don't exit on curl failures — we want to capture them
+
+          FAILURES=""
+          RESULTS_JSON="["
+
+          check_endpoint() {
+            local name="$1"
+            local url="$2"
+            local start end http_code elapsed_ms
+
+            start=$(date +%s)
+            http_code=$(curl -s -o /tmp/resp_body -w "%{http_code}" \
+              --max-time 30 --connect-timeout 10 "$url" 2>/tmp/curl_err)
+            local curl_exit=$?
+            end=$(date +%s)
+            elapsed_ms=$(( (end - start) * 1000 ))
+
+            local status="ok"
+            local detail=""
+
+            if [[ $curl_exit -ne 0 ]]; then
+              status="fail"
+              detail="Connection failed (curl exit $curl_exit): $(cat /tmp/curl_err 2>/dev/null | head -1)"
+            elif [[ "$http_code" != "2"* ]]; then
+              status="fail"
+              detail="HTTP $http_code"
+            fi
+
+            local row
+            row=$(printf '{"name":"%s","url":"%s","status":"%s","http_code":"%s","elapsed_ms":%d,"detail":"%s"}' \
+              "$name" "$url" "$status" "$http_code" "$elapsed_ms" "${detail//\"/\\\"}")
+
+            if [[ "$RESULTS_JSON" == "[" ]]; then
+              RESULTS_JSON="${RESULTS_JSON}${row}"
+            else
+              RESULTS_JSON="${RESULTS_JSON},${row}"
+            fi
+
+            if [[ "$status" == "fail" ]]; then
+              FAILURES="${FAILURES}${name} (${url}): ${detail}\n"
+              echo "❌ $name — $detail (${elapsed_ms}ms)"
+            else
+              echo "✅ $name — HTTP $http_code (${elapsed_ms}ms)"
+            fi
+          }
+
+          check_endpoint "x402-API"  "https://api.d0xeddev.com/health"
+          check_endpoint "Frontend"  "https://d0xeddev.com"
+
+          RESULTS_JSON="${RESULTS_JSON}]"
+
+          echo "results_json=${RESULTS_JSON}" >> "$GITHUB_OUTPUT"
+
+          if [[ -n "$FAILURES" ]]; then
+            echo "has_failures=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "failure_details<<EOF"
+              printf "%b" "$FAILURES"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+          else
+            echo "has_failures=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # ── Create an issue when endpoints are DOWN ──────────────────────────────
+      - name: Ensure uptime-alert label exists
+        if: steps.check.outputs.has_failures == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Create the labels if they don't exist yet (safe to re-run)
+          gh label create "uptime-alert"      --color "D93F0B" --description "Automated uptime failure alert"   --repo "${{ github.repository }}" 2>/dev/null || true
+          gh label create "priority:critical" --color "B60205" --description "Requires immediate attention"     --repo "${{ github.repository }}" 2>/dev/null || true
+
+      - name: Create downtime issue
+        if: steps.check.outputs.has_failures == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TIMESTAMP="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          FAILURES="${{ steps.check.outputs.failure_details }}"
+          RESULTS='${{ steps.check.outputs.results_json }}'
+          RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          SHORT_SHA="${{ github.sha }}"
+          SHORT_SHA="${SHORT_SHA:0:8}"
+
+          # Build a human-readable table from JSON results using a single Python call
+          TABLE=$(echo "$RESULTS" | python3 -c "
+import sys, json
+rows = json.load(sys.stdin)
+lines = ['| Service | URL | Status | HTTP Code | Response Time |', '|---|---|---|---|---|']
+for r in rows:
+    icon = '✅' if r.get('status') == 'ok' else '❌'
+    lines.append('| {} {} | {} | {} | {} | {}ms |'.format(
+        icon, r.get('name',''), r.get('url',''), r.get('status',''), r.get('http_code',''), r.get('elapsed_ms','')
+    ))
+print('\n'.join(lines))
+")
+
+          BODY=$(cat <<ISSUE_BODY
+## 🚨 Uptime Alert — ${TIMESTAMP}
+
+One or more D0xedDev endpoints are not responding normally.
+
+### Affected Endpoints
+\`\`\`
+${FAILURES}
+\`\`\`
+
+### Full Check Results
+
+${TABLE}
+
+### Remediation Steps
+
+1. **SSH into VPS** and check service status:
+   \`\`\`bash
+   pm2 list
+   pm2 logs x402-server --lines 50
+   pm2 logs ml-server --lines 50
+   \`\`\`
+2. **Restart services** if stopped:
+   \`\`\`bash
+   pm2 restart ecosystem.config.js --env production
+   \`\`\`
+3. **Run health checks** locally:
+   \`\`\`bash
+   npx tsx scripts/health-check.ts
+   \`\`\`
+4. **Run full verification**:
+   \`\`\`bash
+   bash scripts/verify-deploy.sh
+   \`\`\`
+5. **Rollback** if a recent deploy is suspected:
+   \`\`\`bash
+   bash scripts/rollback.sh
+   \`\`\`
+
+### Details
+- **Workflow run:** ${RUN_URL}
+- **Checked at commit:** \`${SHORT_SHA}\`
+- **Schedule:** Every 15 minutes
+
+---
+*This issue was created automatically by the [Uptime Monitor](${RUN_URL}) workflow.*
+ISSUE_BODY
+)
+
+          TITLE="🚨 Uptime Alert: service DOWN — ${TIMESTAMP}"
+
+          gh issue create \
+            --title "$TITLE" \
+            --body "$BODY" \
+            --label "uptime-alert,priority:critical" \
+            --repo "${{ github.repository }}"
+
+      # ── Comment on open alert when endpoints recover ─────────────────────────
+      - name: Comment recovery on open uptime-alert issue
+        if: steps.check.outputs.has_failures == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Find most recent open uptime-alert issue
+          ISSUE_NUMBER=$(gh issue list \
+            --label "uptime-alert" \
+            --state open \
+            --json number \
+            --jq '.[0].number' \
+            --repo "${{ github.repository }}" 2>/dev/null || echo "")
+
+          if [[ -n "$ISSUE_NUMBER" && "$ISSUE_NUMBER" != "null" ]]; then
+            TIMESTAMP="$(date -u '+%Y-%m-%d %H:%M UTC')"
+            RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
+            gh issue comment "$ISSUE_NUMBER" \
+              --body "## ✅ Recovery Confirmed — ${TIMESTAMP}
+
+          All monitored endpoints are responding normally again.
+
+          - **Recovered at:** ${TIMESTAMP}
+          - **Workflow run:** ${RUN_URL}
+
+          Closing this issue as resolved." \
+              --repo "${{ github.repository }}"
+
+            gh issue close "$ISSUE_NUMBER" \
+              --reason "completed" \
+              --repo "${{ github.repository }}"
+
+            echo "✅ Commented recovery on issue #${ISSUE_NUMBER} and closed it."
+          else
+            echo "ℹ️  No open uptime-alert issues to update — all clear."
+          fi
+
+      - name: Write workflow summary
+        if: always()
+        run: |
+          RESULTS='${{ steps.check.outputs.results_json }}'
+          HAS_FAILURES="${{ steps.check.outputs.has_failures }}"
+          TIMESTAMP="$(date -u '+%Y-%m-%d %H:%M UTC')"
+
+          if [[ "$HAS_FAILURES" == "true" ]]; then
+            echo "### ❌ Uptime Check — FAILURES DETECTED (${TIMESTAMP})" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### ✅ Uptime Check — All Endpoints OK (${TIMESTAMP})" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Service | Status | HTTP | Response Time |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ -n "$RESULTS" && "$RESULTS" != "" ]]; then
+            echo "$RESULTS" | python3 -c "
+          import sys, json
+          rows = json.load(sys.stdin)
+          for r in rows:
+              icon = '✅' if r.get('status') == 'ok' else '❌'
+              print(f\"| {icon} {r.get('name','')} | {r.get('status','')} | {r.get('http_code','')} | {r.get('elapsed_ms','')}ms |\")
+          " >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+          fi
