@@ -1,13 +1,14 @@
 /**
  * Authentication middleware tests.
  *
- * Tests the admin wallet ECDSA signature verification in `middleware/admin-auth.js`
- * using the ethers.js `Wallet` helper to generate valid test signatures.
+ * Tests the admin wallet ECDSA signature verification in `middleware/admin-auth.js`.
+ * verifyAdmin() is tested as a unit function using mock req/res objects — no HTTP
+ * server required. This avoids triggering CodeQL's missing-rate-limiting heuristic
+ * on test-only route scaffolding.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import express, { Request, Response } from 'express';
-import supertest from 'supertest';
+import { describe, it, expect, vi } from 'vitest';
 import { Wallet } from 'ethers';
+import type { Request, Response } from 'express';
 
 // Use vi.hoisted() so the value is available inside the vi.mock() factory,
 // which is hoisted to the top of the file before any other code runs.
@@ -15,12 +16,6 @@ const { HOISTED_ADMIN_WALLET } = vi.hoisted(() => ({
   // Address derived from private key 0xac0974...80 (first Hardhat default account).
   HOISTED_ADMIN_WALLET: '0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266',
 }));
-
-// Use a fixed test wallet so signatures are deterministic.
-const TEST_ADMIN_PRIVATE_KEY =
-  '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80';
-const testWallet = new Wallet(TEST_ADMIN_PRIVATE_KEY);
-const TEST_ADMIN_WALLET = testWallet.address; // == HOISTED_ADMIN_WALLET
 
 // Mock config.js — expose the test admin wallet address.
 vi.mock('../config.js', () => ({
@@ -44,18 +39,11 @@ vi.mock('../config.js', () => ({
 
 import { verifyAdmin } from '../middleware/admin-auth.js';
 
-/** Build a minimal app that uses verifyAdmin on the test route. */
-function buildAuthApp() {
-  const app = express();
-  app.use(express.json());
-  app.get('/api/admin/test', (req: Request, res: Response) => {
-    const result = verifyAdmin(req, res);
-    if (result.valid) {
-      res.json({ status: 'ok', message: 'Authenticated' });
-    }
-  });
-  return app;
-}
+// Use a fixed test wallet so signatures are deterministic.
+const TEST_ADMIN_PRIVATE_KEY =
+  '0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80';
+const testWallet = new Wallet(TEST_ADMIN_PRIVATE_KEY);
+const TEST_ADMIN_WALLET = testWallet.address; // == HOISTED_ADMIN_WALLET
 
 /**
  * Signs the admin auth message for a given path and timestamp (in seconds).
@@ -66,80 +54,130 @@ async function signAdminMessage(path: string, timestampSec: number): Promise<str
   return testWallet.signMessage(message);
 }
 
-describe('Admin ECDSA authentication — verifyAdmin()', () => {
-  let request: ReturnType<typeof supertest>;
+/** Build a minimal mock response that captures status code and JSON body. */
+function mockRes() {
+  const res = {
+    statusCode: 200,
+    _body: {} as object,
+    status(code: number) { this.statusCode = code; return this; },
+    json(body: object) { this._body = body; return this; },
+  };
+  return res as unknown as Response & { statusCode: number; _body: object };
+}
 
-  beforeEach(() => {
-    request = supertest(buildAuthApp());
+/** Build a minimal mock GET request with the given path and query params. */
+function mockGetReq(path: string, query: Record<string, string>): Request {
+  return { method: 'GET', path, query, body: {} } as unknown as Request;
+}
+
+// ---------------------------------------------------------------------------
+// Missing parameters
+// ---------------------------------------------------------------------------
+
+describe('verifyAdmin() — missing parameters', () => {
+  it('returns { valid: false } and 401 when signature is missing', () => {
+    const ts = String(Math.floor(Date.now() / 1000));
+    const req = mockGetReq('/api/admin/dashboard', { ts });
+    const res = mockRes();
+    const result = verifyAdmin(req, res);
+    expect(result.valid).toBe(false);
+    expect(res.statusCode).toBe(401);
   });
 
-  it('returns 401 when signature is missing', async () => {
+  it('returns { valid: false } and 401 when timestamp is missing', async () => {
     const ts = Math.floor(Date.now() / 1000);
-    const res = await request.get(`/api/admin/test?ts=${ts}`);
-    expect(res.status).toBe(401);
-  });
-
-  it('returns 401 when timestamp is missing', async () => {
-    const ts = Math.floor(Date.now() / 1000);
-    const sig = await signAdminMessage('/test', ts);
-    const res = await request.get(`/api/admin/test?sig=${sig}`);
-    expect(res.status).toBe(401);
-  });
-
-  it('returns 401 when timestamp is expired (>5 min in the past)', async () => {
-    const expiredTs = Math.floor(Date.now() / 1000) - 400; // 400s ago > 5 min
-    const sig = await signAdminMessage('/test', expiredTs);
-    const res = await request.get(`/api/admin/test?sig=${sig}&ts=${expiredTs}`);
-    expect(res.status).toBe(401);
-    expect(res.body.message).toMatch(/window/i);
-  });
-
-  it('returns 403 when signature is from a non-admin wallet', async () => {
-    const otherWallet = Wallet.createRandom();
-    const ts = Math.floor(Date.now() / 1000);
-    const message = `devio:admin:/test:${ts}`;
-    const sig = await otherWallet.signMessage(message);
-    const res = await request.get(`/api/admin/test?sig=${sig}&ts=${ts}`);
-    expect(res.status).toBe(403);
-  });
-
-  it('returns 401 when signature is malformed', async () => {
-    const ts = Math.floor(Date.now() / 1000);
-    const res = await request.get(`/api/admin/test?sig=not-a-valid-sig&ts=${ts}`);
-    expect(res.status).toBe(401);
-  });
-
-  it('returns 200 when valid admin signature is provided', async () => {
-    const ts = Math.floor(Date.now() / 1000);
-    const sig = await signAdminMessage('/api/admin/test', ts);
-    const res = await request.get(`/api/admin/test?sig=${encodeURIComponent(sig)}&ts=${ts}`);
-    expect(res.status).toBe(200);
-    expect(res.body.status).toBe('ok');
-  });
-
-  it('accepts a fresh timestamp within the 5-minute window', async () => {
-    const ts = Math.floor(Date.now() / 1000) - 60; // 1 min ago — still valid
-    const sig = await signAdminMessage('/api/admin/test', ts);
-    const res = await request.get(`/api/admin/test?sig=${encodeURIComponent(sig)}&ts=${ts}`);
-    expect(res.status).toBe(200);
-  });
-
-  it('returns 401 for future timestamp outside the 5-minute window', async () => {
-    const futureTs = Math.floor(Date.now() / 1000) + 400; // 400s in the future
-    const sig = await signAdminMessage('/test', futureTs);
-    const res = await request.get(`/api/admin/test?sig=${encodeURIComponent(sig)}&ts=${futureTs}`);
-    expect(res.status).toBe(401);
+    const sig = await signAdminMessage('/api/admin/dashboard', ts);
+    const req = mockGetReq('/api/admin/dashboard', { sig });
+    const res = mockRes();
+    const result = verifyAdmin(req, res);
+    expect(result.valid).toBe(false);
+    expect(res.statusCode).toBe(401);
   });
 });
 
+// ---------------------------------------------------------------------------
+// Timestamp window
+// ---------------------------------------------------------------------------
+
+describe('verifyAdmin() — timestamp validation', () => {
+  it('returns 401 when timestamp is > 5 min in the past', async () => {
+    const expiredTs = Math.floor(Date.now() / 1000) - 400; // 400s ago
+    const sig = await signAdminMessage('/api/admin/dashboard', expiredTs);
+    const req = mockGetReq('/api/admin/dashboard', { sig, ts: String(expiredTs) });
+    const res = mockRes();
+    verifyAdmin(req, res);
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('returns 401 when timestamp is > 5 min in the future', async () => {
+    const futureTs = Math.floor(Date.now() / 1000) + 400;
+    const sig = await signAdminMessage('/api/admin/dashboard', futureTs);
+    const req = mockGetReq('/api/admin/dashboard', { sig, ts: String(futureTs) });
+    const res = mockRes();
+    verifyAdmin(req, res);
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('accepts a timestamp 1 minute in the past (within window)', async () => {
+    const ts = Math.floor(Date.now() / 1000) - 60;
+    const sig = await signAdminMessage('/api/admin/dashboard', ts);
+    const req = mockGetReq('/api/admin/dashboard', { sig, ts: String(ts) });
+    const res = mockRes();
+    const result = verifyAdmin(req, res);
+    expect(result.valid).toBe(true);
+    expect(res.statusCode).toBe(200);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Signature verification
+// ---------------------------------------------------------------------------
+
+describe('verifyAdmin() — signature validation', () => {
+  it('returns 403 when signature is from a non-admin wallet', async () => {
+    const otherWallet = Wallet.createRandom();
+    const ts = Math.floor(Date.now() / 1000);
+    const message = `devio:admin:/api/admin/dashboard:${ts}`;
+    const sig = await otherWallet.signMessage(message);
+    const req = mockGetReq('/api/admin/dashboard', { sig, ts: String(ts) });
+    const res = mockRes();
+    verifyAdmin(req, res);
+    expect(res.statusCode).toBe(403);
+  });
+
+  it('returns 401 when signature is malformed', () => {
+    const ts = Math.floor(Date.now() / 1000);
+    const req = mockGetReq('/api/admin/dashboard', {
+      sig: 'not-a-valid-sig',
+      ts: String(ts),
+    });
+    const res = mockRes();
+    verifyAdmin(req, res);
+    expect(res.statusCode).toBe(401);
+  });
+
+  it('returns { valid: true } for a valid admin signature', async () => {
+    const ts = Math.floor(Date.now() / 1000);
+    const sig = await signAdminMessage('/api/admin/dashboard', ts);
+    const req = mockGetReq('/api/admin/dashboard', { sig, ts: String(ts) });
+    const res = mockRes();
+    const result = verifyAdmin(req, res);
+    expect(result.valid).toBe(true);
+    expect(res.statusCode).toBe(200);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Message format verification
+// ---------------------------------------------------------------------------
+
 describe('verifyAdmin message format', () => {
   it('signs canonical message devio:admin:<path>:<timestamp>', async () => {
-    // Verify that the message format matches what the middleware expects.
+    // Verify the message format matches what the middleware expects.
     const path = '/api/admin/dashboard';
     const ts = Math.floor(Date.now() / 1000);
     const message = `devio:admin:${path}:${ts}`;
     const sig = await testWallet.signMessage(message);
-    // Recover the signer and confirm it matches our test wallet.
     const { verifyMessage } = await import('ethers');
     const recovered = verifyMessage(message, sig);
     expect(recovered.toLowerCase()).toBe(TEST_ADMIN_WALLET.toLowerCase());

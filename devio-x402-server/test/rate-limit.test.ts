@@ -80,7 +80,7 @@ describe('checkRateLimit() — unit', () => {
     const calls = (mockRes.setHeader as ReturnType<typeof vi.fn>).mock.calls;
     const remainingHeader = calls.find(([h]: [string]) => h === 'X-RateLimit-Remaining');
     expect(remainingHeader).toBeDefined();
-    // After 1 request: 10 - 1 = 9 remaining (header is set to remaining - 1 = 9)
+    // After the first request the header reflects how many requests remain in the window.
     expect(Number(remainingHeader![1])).toBeGreaterThanOrEqual(0);
   });
 

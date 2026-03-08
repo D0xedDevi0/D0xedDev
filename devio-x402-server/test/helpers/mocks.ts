@@ -99,27 +99,30 @@ export function createX402ExpressMock() {
  * header is present — used to test the payment-required flow.
  */
 export function createX402ExpressMock402() {
+  type MockReq = { headers: Record<string, string | undefined> };
+  type MockRes = { status: (c: number) => MockRes; json: (b: object) => void };
+  type MockNext = () => void;
+
   return {
     paymentMiddleware: vi.fn(
-      () =>
-        (req: { headers: Record<string, string | undefined> }, res: { status: (c: number) => { json: (b: object) => void } }, next: () => void) => {
-          if (!req.headers['x-payment']) {
-            res.status(402).json({
-              x402Version: 2,
-              error: 'Payment Required',
-              accepts: [
-                {
-                  scheme: 'exact',
-                  price: '$0.01',
-                  network: TEST_NETWORK_CONFIG.caip2,
-                  payTo: TEST_PAYMENT_ADDRESS,
-                },
-              ],
-            });
-            return;
-          }
-          next();
-        },
+      () => (req: MockReq, res: MockRes, next: MockNext) => {
+        if (!req.headers['x-payment']) {
+          res.status(402).json({
+            x402Version: 2,
+            error: 'Payment Required',
+            accepts: [
+              {
+                scheme: 'exact',
+                price: '$0.01',
+                network: TEST_NETWORK_CONFIG.caip2,
+                payTo: TEST_PAYMENT_ADDRESS,
+              },
+            ],
+          });
+          return;
+        }
+        next();
+      },
     ),
     x402ResourceServer: vi.fn().mockReturnValue({
       register: vi.fn().mockReturnThis(),
