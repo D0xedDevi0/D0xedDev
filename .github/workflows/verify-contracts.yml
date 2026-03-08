@@ -1,0 +1,162 @@
+name: Verify Contracts on Basescan
+
+on:
+  workflow_dispatch:
+    inputs:
+      network:
+        description: 'Target network'
+        required: true
+        default: 'base'
+        type: choice
+        options:
+          - base
+          - base-sepolia
+      devio_token_address:
+        description: 'DEVIO token address (overrides deployment file)'
+        required: false
+        default: ''
+      devio_flywheel_address:
+        description: 'DevioFlywheel address (overrides deployment file)'
+        required: false
+        default: ''
+      devio_governor_address:
+        description: 'DevioGovernor address (overrides deployment file)'
+        required: false
+        default: ''
+      devio_timelock_address:
+        description: 'DevioTimelock address (overrides deployment file)'
+        required: false
+        default: ''
+      devio_staking_address:
+        description: 'DevioStaking address (overrides deployment file)'
+        required: false
+        default: ''
+
+  push:
+    branches:
+      - main
+    paths:
+      - 'devio-contracts/contracts/**'
+      - 'devio-contracts/scripts/deploy-*.js'
+      - 'devio-contracts/deployments/**'
+
+jobs:
+  verify:
+    name: Verify on Basescan (${{ github.event.inputs.network || 'base' }})
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    defaults:
+      run:
+        working-directory: devio-contracts
+
+    env:
+      NETWORK: ${{ github.event.inputs.network || 'base' }}
+      BASESCAN_API_KEY: ${{ secrets.BASESCAN_API_KEY }}
+      BASE_RPC_URL: ${{ secrets.BASE_RPC_URL }}
+      ALCHEMY_API_KEY: ${{ secrets.ALCHEMY_API_KEY }}
+      # Per-contract address overrides from workflow inputs
+      DEVIO_TOKEN_ADDRESS: ${{ github.event.inputs.devio_token_address || '' }}
+      DEVIO_FLYWHEEL_ADDRESS: ${{ github.event.inputs.devio_flywheel_address || '' }}
+      DEVIO_GOVERNOR_ADDRESS: ${{ github.event.inputs.devio_governor_address || '' }}
+      DEVIO_TIMELOCK_ADDRESS: ${{ github.event.inputs.devio_timelock_address || '' }}
+      DEVIO_STAKING_ADDRESS: ${{ github.event.inputs.devio_staking_address || '' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: devio-contracts/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate BASESCAN_API_KEY is set
+        run: |
+          if [ -z "$BASESCAN_API_KEY" ]; then
+            echo "❌ BASESCAN_API_KEY secret is not configured in this repository."
+            echo "   Go to Settings → Secrets and variables → Actions → New repository secret."
+            exit 1
+          fi
+          echo "✅ BASESCAN_API_KEY is present"
+
+      - name: Seed Solidity compiler cache (offline build)
+        run: |
+          CACHE_DIR="$HOME/.cache/hardhat-nodejs/compilers-v2"
+          mkdir -p "$CACHE_DIR/linux-amd64" "$CACHE_DIR/wasm"
+
+          SOLC_VERSION=$(node -e "const s = require('solc'); const v = s.version(); const m = v.match(/(\d+\.\d+\.\d+)\+commit\.([a-f0-9]+)/); console.log(m[1] + '+commit.' + m[2]);")
+          SOLC_SHORT=$(node -e "const s = require('solc'); const v = s.version(); const m = v.match(/(\d+\.\d+\.\d+)/); console.log(m[1]);")
+
+          echo "Seeding compiler cache for solc $SOLC_VERSION"
+
+          WASM_FILE="soljson-v${SOLC_VERSION}.js"
+          cp node_modules/solc/soljson.js "$CACHE_DIR/wasm/$WASM_FILE"
+          cat > "$CACHE_DIR/wasm/list.json" << EOF
+          {
+            "builds": [
+              {
+                "path": "$WASM_FILE",
+                "version": "$SOLC_SHORT",
+                "longVersion": "$SOLC_VERSION",
+                "keccak256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "sha256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "urls": []
+              }
+            ],
+            "releases": { "$SOLC_SHORT": "$WASM_FILE" },
+            "latestRelease": "$SOLC_SHORT"
+          }
+          EOF
+
+          LINUX_FILE="solc-linux-amd64-v${SOLC_VERSION}"
+          touch "$CACHE_DIR/linux-amd64/$LINUX_FILE"
+          touch "$CACHE_DIR/linux-amd64/${LINUX_FILE}.does.not.work"
+          chmod +x "$CACHE_DIR/linux-amd64/$LINUX_FILE"
+          cat > "$CACHE_DIR/linux-amd64/list.json" << EOF
+          {
+            "builds": [
+              {
+                "path": "$LINUX_FILE",
+                "version": "$SOLC_SHORT",
+                "longVersion": "$SOLC_VERSION",
+                "keccak256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "sha256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "urls": []
+              }
+            ],
+            "releases": { "$SOLC_SHORT": "$LINUX_FILE" },
+            "latestRelease": "$SOLC_SHORT"
+          }
+          EOF
+
+      - name: Compile contracts
+        run: npx hardhat compile
+
+      - name: Run verification script
+        run: |
+          npx hardhat run scripts/verify-contracts.js --network "$NETWORK"
+
+      - name: Verification status badge
+        if: always()
+        run: |
+          if [ "${{ job.status }}" = "success" ]; then
+            echo "## ✅ Contract Verification Passed" >> "$GITHUB_STEP_SUMMARY"
+            echo "All configured contracts were verified on Basescan for network: **$NETWORK**" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## ❌ Contract Verification Failed" >> "$GITHUB_STEP_SUMMARY"
+            echo "One or more contracts failed verification on Basescan for network: **$NETWORK**" >> "$GITHUB_STEP_SUMMARY"
+            echo "Check the logs above for details." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Field | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|-------|-------|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Network | $NETWORK |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Triggered by | ${{ github.actor }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Commit | ${{ github.sha }} |" >> "$GITHUB_STEP_SUMMARY"

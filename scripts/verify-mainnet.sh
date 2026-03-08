@@ -192,6 +192,33 @@ else
   fail "Nginx proxy returned HTTP $NGINX_CODE (expected 200)"
 fi
 
+# ── Check 7: Basescan contract verification ──────────────
+step "Check 7: Basescan contract verification (Hardhat)"
+
+CONTRACTS_DIR="$REPO_ROOT/devio-contracts"
+
+if [[ ! -d "$CONTRACTS_DIR" ]]; then
+  warn "devio-contracts/ not found — skipping Basescan verification"
+elif ! command -v node &>/dev/null; then
+  warn "node not found in PATH — skipping Basescan verification"
+elif [[ -z "${BASESCAN_API_KEY:-}" ]]; then
+  warn "BASESCAN_API_KEY not set — skipping Basescan verification (set it in .env to enable)"
+else
+  (
+    cd "$CONTRACTS_DIR"
+    if [[ ! -d node_modules ]]; then
+      echo "    Installing devio-contracts dependencies..."
+      npm ci --silent 2>&1 | tail -5
+    fi
+    echo "    Running: npx hardhat run scripts/verify-contracts.js --network base"
+    if npx hardhat run scripts/verify-contracts.js --network base 2>&1; then
+      pass "Basescan contract verification completed ✓"
+    else
+      fail "Basescan contract verification failed — check output above for details"
+    fi
+  )
+fi
+
 # ── Summary ───────────────────────────────────────────────
 echo ""
 echo -e "${BOLD}${CYAN}╔════════════════════════════════════════════╗${NC}"
@@ -216,6 +243,7 @@ if [[ $TOTAL_FAILS -eq 0 ]]; then
   echo -e "  ${GREEN}Next steps:${NC}"
   echo "    • Monitor logs: pm2 logs"
   echo "    • Check revenue: https://d0xeddev.com/revenue"
+  echo "    • Check contracts: https://basescan.org"
   echo "    • Flip SOCIAL_DRY_RUN=false when content quality is verified"
   echo "    • Flip FLYWHEEL_DRY_RUN=false to enable live token burns"
 else

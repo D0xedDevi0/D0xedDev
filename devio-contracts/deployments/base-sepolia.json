@@ -1,0 +1,94 @@
+{
+  "network": "base-sepolia",
+  "chainId": 84532,
+  "deployedAt": "YYYY-MM-DD",
+  "contracts": {
+    "DEVIO": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<initialOwner>"],
+      "verified": false
+    },
+    "DevioFlywheel": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": [
+        "<devioTokenAddress>",
+        "<usdcAddress>",
+        "<aerodromeRouterAddress>",
+        "<aerodromeFactoryAddress>",
+        "<burnPercentageBps>"
+      ],
+      "verified": false
+    },
+    "DevioGovernor": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<devioTokenAddress>", "<timelockAddress>"],
+      "verified": false
+    },
+    "DevioTimelock": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<minDelaySeconds>", [], [], "<adminAddress>"],
+      "verified": false
+    },
+    "DevioStaking": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<devioTokenAddress>"],
+      "verified": false
+    },
+    "HandoffAnchor": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<initialOwner>"],
+      "verified": false
+    },
+    "DevioTokenFactory": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": [
+        "<creationFeeWei>",
+        "<maxPerCreator>",
+        "<aerodromeRouterAddress>",
+        "<wethAddress>",
+        "<lpLockDurationSeconds>"
+      ],
+      "verified": false
+    },
+    "DevioBadge": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<name>", "<symbol>", "<maxSupply>", "<mintPriceWei>", "<collectionURI>"],
+      "verified": false
+    },
+    "DevioLPLock": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<lpTokenAddress>", "<beneficiaryAddress>", "<unlockTimestamp>"],
+      "verified": false
+    },
+    "DevioMultisigVault": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": [["<signer1>", "<signer2>", "<signer3>"], "<threshold>"],
+      "verified": false
+    },
+    "DevioEmergencyShutdown": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<safeAddress>"],
+      "verified": false
+    },
+    "DevioExecutionGuard": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<maxAmountWei>", "<cooldownSeconds>"],
+      "verified": false
+    },
+    "DevioFallbackHandler": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<treasuryAddress>"],
+      "verified": false
+    },
+    "DevioRiskManager": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<dailyVolumeLimitWei>", "<perUserDailyLimitWei>"],
+      "verified": false
+    },
+    "DevioTreasuryManager": {
+      "address": "0x0000000000000000000000000000000000000000",
+      "constructorArgs": ["<multisigVaultAddress>"],
+      "verified": false
+    }
+  }
+}
