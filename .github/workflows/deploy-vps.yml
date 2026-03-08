@@ -1,0 +1,374 @@
+name: Deploy — VPS Production
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+    inputs:
+      skip_install:
+        description: "Skip npm/pip dependency install (faster restart)"
+        required: false
+        default: "false"
+        type: boolean
+      restart_only:
+        description: "Only restart PM2 processes (no git pull)"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: write   # needed to push deploy tags
+
+# Only allow one deployment at a time; cancel in-progress if a new push lands
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false   # queue, don't cancel, to avoid partial deploys
+
+jobs:
+  # ── Job 1: Pre-flight checks ──────────────────────────────
+  pre-flight:
+    name: Pre-flight
+    runs-on: ubuntu-latest
+    outputs:
+      commit_sha:   ${{ steps.meta.outputs.commit_sha }}
+      short_sha:    ${{ steps.meta.outputs.short_sha }}
+      deploy_tag:   ${{ steps.meta.outputs.deploy_tag }}
+      deploy_flags: ${{ steps.meta.outputs.deploy_flags }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate required secrets
+        run: |
+          missing=()
+          [[ -z "${{ secrets.SSH_PRIVATE_KEY }}"   ]] && missing+=("SSH_PRIVATE_KEY")
+          [[ -z "${{ secrets.VPS_HOST }}"          ]] && missing+=("VPS_HOST")
+          [[ -z "${{ secrets.VPS_USER }}"          ]] && missing+=("VPS_USER")
+          [[ -z "${{ secrets.VPS_DEPLOY_PATH }}"   ]] && missing+=("VPS_DEPLOY_PATH")
+
+          if [[ ${#missing[@]} -gt 0 ]]; then
+            echo "❌ Missing required secrets: ${missing[*]}"
+            echo "Add them to Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          echo "✅ All required secrets present"
+
+      - name: Validate branch
+        run: |
+          BRANCH="${{ github.ref_name }}"
+          if [[ "$BRANCH" != "main" && "${{ github.event_name }}" != "workflow_dispatch" ]]; then
+            echo "❌ Deployment only allowed from 'main' branch (current: $BRANCH)"
+            exit 1
+          fi
+          echo "✅ Branch check passed: $BRANCH"
+
+      - name: Capture deploy metadata
+        id: meta
+        run: |
+          COMMIT_SHA="${{ github.sha }}"
+          SHORT_SHA="${COMMIT_SHA:0:8}"
+          DEPLOY_TAG="deploy/$(date -u '+%Y-%m-%d-%H%M%S')"
+
+          # Build deploy flags based on inputs
+          DEPLOY_FLAGS="--ci"
+          if [[ "${{ inputs.skip_install }}" == "true" ]]; then
+            DEPLOY_FLAGS="$DEPLOY_FLAGS --skip-install"
+          fi
+          if [[ "${{ inputs.restart_only }}" == "true" ]]; then
+            DEPLOY_FLAGS="$DEPLOY_FLAGS --restart-only"
+          fi
+
+          echo "commit_sha=$COMMIT_SHA"   >> "$GITHUB_OUTPUT"
+          echo "short_sha=$SHORT_SHA"     >> "$GITHUB_OUTPUT"
+          echo "deploy_tag=$DEPLOY_TAG"   >> "$GITHUB_OUTPUT"
+          echo "deploy_flags=$DEPLOY_FLAGS" >> "$GITHUB_OUTPUT"
+
+          echo "### 🚀 Deploy Pre-flight" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Field | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Commit | \`$SHORT_SHA\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Branch | \`${{ github.ref_name }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Tag | \`$DEPLOY_TAG\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Flags | \`$DEPLOY_FLAGS\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Triggered by | ${{ github.actor }} (${{ github.event_name }}) |" >> "$GITHUB_STEP_SUMMARY"
+
+  # ── Job 2: Deploy ─────────────────────────────────────────
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    needs: pre-flight
+    environment: production
+    outputs:
+      deploy_log: ${{ steps.run-deploy.outputs.deploy_log }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add VPS to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Execute deploy script on VPS
+        id: run-deploy
+        run: |
+          DEPLOY_PATH="${{ secrets.VPS_DEPLOY_PATH }}"
+          FLAGS="${{ needs.pre-flight.outputs.deploy_flags }}"
+          COMMIT_SHA="${{ needs.pre-flight.outputs.commit_sha }}"
+
+          # Run deploy script on remote server; capture output
+          set +e
+          DEPLOY_LOG=$(ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "cd '$DEPLOY_PATH/current' && GIT_COMMIT_SHA='$COMMIT_SHA' bash scripts/deploy.sh '$FLAGS'" 2>&1)
+          DEPLOY_EXIT=$?
+          set -e
+
+          echo "$DEPLOY_LOG"
+
+          # Store last 500 chars for job summary (avoid output size limits)
+          DEPLOY_SUMMARY="${DEPLOY_LOG: -500}"
+          echo "deploy_log<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$DEPLOY_SUMMARY" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+          if [[ "$DEPLOY_EXIT" -ne 0 ]]; then
+            echo "❌ Deploy script exited with code $DEPLOY_EXIT"
+            exit "$DEPLOY_EXIT"
+          fi
+
+      - name: Tag commit as deployed
+        if: success()
+        run: |
+          DEPLOY_TAG="${{ needs.pre-flight.outputs.deploy_tag }}"
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$DEPLOY_TAG" -m "Production deploy of ${{ needs.pre-flight.outputs.short_sha }}"
+          git push origin "$DEPLOY_TAG"
+          echo "✅ Tagged: $DEPLOY_TAG"
+
+  # ── Job 3: Verify ─────────────────────────────────────────
+  verify:
+    name: Verify Deployment
+    runs-on: ubuntu-latest
+    needs: [pre-flight, deploy]
+    outputs:
+      verify_result: ${{ steps.verify.outputs.result }}
+      verify_json:   ${{ steps.verify.outputs.json }}
+
+    steps:
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Add VPS to known hosts
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: Run verification checks on VPS
+        id: verify
+        run: |
+          DEPLOY_PATH="${{ secrets.VPS_DEPLOY_PATH }}"
+          COMMIT_SHA="${{ needs.pre-flight.outputs.commit_sha }}"
+
+          set +e
+          VERIFY_JSON=$(ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "cd '$DEPLOY_PATH/current' && bash scripts/verify-deploy.sh --json --expected-sha '$COMMIT_SHA'" 2>&1)
+          VERIFY_EXIT=$?
+          set -e
+
+          echo "$VERIFY_JSON"
+
+          echo "json<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$VERIFY_JSON" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+
+          # Determine overall result — prefer JSON field; fall back to exit code
+          if echo "$VERIFY_JSON" | grep -q '"overall":"pass"'; then
+            echo "result=pass" >> "$GITHUB_OUTPUT"
+          elif echo "$VERIFY_JSON" | grep -q '"overall":"warn"'; then
+            echo "result=warn" >> "$GITHUB_OUTPUT"
+          elif [[ "$VERIFY_EXIT" -eq 2 ]]; then
+            echo "result=warn" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: x402 server health spot-check
+        run: |
+          ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "curl -sf --max-time 10 http://localhost:4020/health || (echo '❌ x402 health check failed' && exit 1)"
+          echo "✅ x402 server health OK"
+
+      - name: ML server health spot-check
+        continue-on-error: true
+        run: |
+          ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "curl -sf --max-time 10 http://localhost:5050/health && echo '✅ ML server health OK' || echo '⚠️ ML server not responding (non-critical)'"
+
+      - name: PM2 process status spot-check
+        run: |
+          ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "pm2 jlist 2>/dev/null | node --input-type=module --eval \"
+              let raw = '';
+              process.stdin.on('data', d => raw += d);
+              process.stdin.on('end', () => {
+                const list = JSON.parse(raw);
+                let allOnline = true;
+                for (const p of list.filter(x => ['x402-server','ml-server'].includes(x.name))) {
+                  const s = p.pm2_env.status;
+                  const online = s === 'online';
+                  console.log((online ? '✅' : '❌') + ' ' + p.name + ': ' + s);
+                  if (!online) allOnline = false;
+                }
+                process.exit(allOnline ? 0 : 1);
+              });
+            \""
+
+      - name: Check Nginx is active
+        continue-on-error: true
+        run: |
+          ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "systemctl is-active nginx && echo '✅ Nginx is active' || echo '⚠️ Nginx not active'"
+
+      - name: Check disk space
+        continue-on-error: true
+        run: |
+          ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "df -h / | awk 'NR==2{free=100-int(\$5); warn=(free<20)?\"⚠️\":\"✅\"; print warn\" Disk: \"free\"% free (\"\$5\" used)\"}'"
+
+      - name: Check SSL certificate
+        continue-on-error: true
+        run: |
+          ssh -o StrictHostKeyChecking=no \
+            "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
+            "echo | timeout 5 openssl s_client -connect api.d0xeddev.com:443 -servername api.d0xeddev.com 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2 | xargs -I{} bash -c 'days=\$(( ( \$(date -d \"{}\" +%s) - \$(date +%s) ) / 86400 )); [[ \$days -gt 30 ]] && echo \"✅ SSL cert valid for \${days} days\" || echo \"⚠️ SSL cert expires in \${days} days — renew soon\"'" || echo "⚠️ SSL check skipped (server may not be reachable)"
+
+      - name: Write verification summary
+        if: always()
+        run: |
+          RESULT="${{ steps.verify.outputs.result }}"
+          SHORT_SHA="${{ needs.pre-flight.outputs.short_sha }}"
+
+          case "$RESULT" in
+            pass) ICON="✅"; STATUS_MSG="All checks passed" ;;
+            warn) ICON="⚠️"; STATUS_MSG="Passed with warnings" ;;
+            *)    ICON="❌"; STATUS_MSG="Critical failures detected" ;;
+          esac
+
+          echo "### $ICON Verification Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Field | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Status | **$STATUS_MSG** |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Commit | \`$SHORT_SHA\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Tag | \`${{ needs.pre-flight.outputs.deploy_tag }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$RESULT" == "fail" ]]; then
+            echo "> ⚠️ **Rollback is NOT automatic.** Investigate manually:" >> "$GITHUB_STEP_SUMMARY"
+            echo "> \`\`\`bash" >> "$GITHUB_STEP_SUMMARY"
+            echo "> # SSH into VPS and check:" >> "$GITHUB_STEP_SUMMARY"
+            echo "> pm2 logs --lines 100" >> "$GITHUB_STEP_SUMMARY"
+            echo "> ./scripts/verify-deploy.sh" >> "$GITHUB_STEP_SUMMARY"
+            echo "> # If rollback needed:" >> "$GITHUB_STEP_SUMMARY"
+            echo "> ./scripts/rollback.sh" >> "$GITHUB_STEP_SUMMARY"
+            echo "> \`\`\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  # ── Job 4: Notify ─────────────────────────────────────────
+  notify:
+    name: Deployment Summary
+    runs-on: ubuntu-latest
+    needs: [pre-flight, deploy, verify]
+    if: always()
+
+    steps:
+      - name: Post deployment summary
+        run: |
+          DEPLOY_STATUS="${{ needs.deploy.result }}"
+          VERIFY_STATUS="${{ needs.verify.result }}"
+          VERIFY_RESULT="${{ needs.verify.outputs.verify_result }}"
+          SHORT_SHA="${{ needs.pre-flight.outputs.short_sha }}"
+          DEPLOY_TAG="${{ needs.pre-flight.outputs.deploy_tag }}"
+          TIMESTAMP="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+
+          # Determine overall pipeline status
+          if [[ "$DEPLOY_STATUS" == "success" && ("$VERIFY_RESULT" == "pass" || "$VERIFY_RESULT" == "warn") ]]; then
+            OVERALL_ICON="✅"
+            OVERALL_STATUS="SUCCEEDED"
+          elif [[ "$DEPLOY_STATUS" == "success" && "$VERIFY_STATUS" == "failure" ]]; then
+            OVERALL_ICON="❌"
+            OVERALL_STATUS="DEPLOYED BUT VERIFICATION FAILED"
+          elif [[ "$DEPLOY_STATUS" == "failure" ]]; then
+            OVERALL_ICON="❌"
+            OVERALL_STATUS="DEPLOY FAILED"
+          elif [[ "$DEPLOY_STATUS" == "cancelled" ]]; then
+            OVERALL_ICON="🚫"
+            OVERALL_STATUS="CANCELLED"
+          else
+            OVERALL_ICON="⚠️"
+            OVERALL_STATUS="UNKNOWN"
+          fi
+
+          echo "### $OVERALL_ICON Deployment $OVERALL_STATUS" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Field | Value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Commit | \`$SHORT_SHA\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Deploy Tag | \`$DEPLOY_TAG\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Timestamp | $TIMESTAMP |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Actor | ${{ github.actor }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Deploy | $DEPLOY_STATUS |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Verification | ${VERIFY_RESULT:-$VERIFY_STATUS} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$OVERALL_STATUS" != "SUCCEEDED" && "$OVERALL_STATUS" != "CANCELLED" ]]; then
+            echo "> **Action required:** Check the verify job logs above for details." >> "$GITHUB_STEP_SUMMARY"
+            echo "> To roll back: SSH into the VPS and run \`./scripts/rollback.sh\`" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          echo ""
+          echo "$OVERALL_ICON Deployment $OVERALL_STATUS"
+          echo "  Commit:     $SHORT_SHA"
+          echo "  Tag:        $DEPLOY_TAG"
+          echo "  Timestamp:  $TIMESTAMP"
+          echo "  Deploy:     $DEPLOY_STATUS"
+          echo "  Verify:     ${VERIFY_RESULT:-$VERIFY_STATUS}"
+
+      - name: Fail the workflow if critical issues found
+        if: needs.deploy.result == 'failure' || (needs.verify.result == 'failure' && needs.verify.outputs.verify_result == 'fail')
+        run: |
+          echo "❌ Deployment pipeline failed."
+          echo ""
+          if [[ "${{ needs.deploy.result }}" == "failure" ]]; then
+            echo "Deploy job failed — check the 'Deploy to VPS' job logs."
+          fi
+          if [[ "${{ needs.verify.outputs.verify_result }}" == "fail" ]]; then
+            echo "Verification detected critical failures — the service may be degraded."
+            echo ""
+            echo "Rollback instructions:"
+            echo "  ssh ${{ secrets.VPS_USER }}@<VPS_HOST>"
+            echo "  cd ${{ secrets.VPS_DEPLOY_PATH }}/current"
+            echo "  ./scripts/rollback.sh"
+          fi
+          exit 1
