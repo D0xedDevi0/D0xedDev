@@ -20,17 +20,17 @@
  *   SOCIAL_DRY_RUN            — 'false' to hit live APIs (default: true)
  */
 
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { config } from 'dotenv';
+import { resolve, dirname } from "path";
+import { fileURLToPath } from "url";
+import { config } from "dotenv";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-config({ path: resolve(__dirname, '../../../.env') });
+config({ path: resolve(__dirname, "../../../.env") });
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface PlatformMetrics {
-  platform: 'twitter' | 'farcaster' | 'moltbook';
+  platform: "twitter" | "farcaster" | "moltbook";
   fetched: boolean;
   /** Total impressions / views on the platform */
   impressions: number;
@@ -66,14 +66,14 @@ async function fetchTwitterMetrics(): Promise<PlatformMetrics> {
 
   if (!bearer || !userId) {
     return {
-      platform: 'twitter',
+      platform: "twitter",
       fetched: false,
       impressions: 0,
       likes: 0,
       shares: 0,
       comments: 0,
       postsInspected: 0,
-      error: 'TWITTER_BEARER_TOKEN or TWITTER_USER_ID not set',
+      error: "TWITTER_BEARER_TOKEN or TWITTER_USER_ID not set",
     };
   }
 
@@ -103,16 +103,39 @@ async function fetchTwitterMetrics(): Promise<PlatformMetrics> {
     };
 
     const tweets = data.data ?? [];
-    const impressions = tweets.reduce((s, t) => s + (t.public_metrics?.impression_count ?? 0), 0);
-    const likes = tweets.reduce((s, t) => s + (t.public_metrics?.like_count ?? 0), 0);
-    const shares = tweets.reduce((s, t) => s + (t.public_metrics?.retweet_count ?? 0), 0);
-    const comments = tweets.reduce((s, t) => s + (t.public_metrics?.reply_count ?? 0), 0);
+    const impressions = tweets.reduce(
+      (s, t) => s + (t.public_metrics?.impression_count ?? 0),
+      0,
+    );
+    const likes = tweets.reduce(
+      (s, t) => s + (t.public_metrics?.like_count ?? 0),
+      0,
+    );
+    const shares = tweets.reduce(
+      (s, t) => s + (t.public_metrics?.retweet_count ?? 0),
+      0,
+    );
+    const comments = tweets.reduce(
+      (s, t) => s + (t.public_metrics?.reply_count ?? 0),
+      0,
+    );
 
-    return { platform: 'twitter', fetched: true, impressions, likes, shares, comments, postsInspected: tweets.length };
-  } catch (err) {
-    console.error('[analytics-aggregator] Twitter fetch error:', (err as Error).message);
     return {
-      platform: 'twitter',
+      platform: "twitter",
+      fetched: true,
+      impressions,
+      likes,
+      shares,
+      comments,
+      postsInspected: tweets.length,
+    };
+  } catch (err) {
+    console.error(
+      "[analytics-aggregator] Twitter fetch error:",
+      (err as Error).message,
+    );
+    return {
+      platform: "twitter",
       fetched: false,
       impressions: 0,
       likes: 0,
@@ -130,14 +153,14 @@ async function fetchFarcasterMetrics(): Promise<PlatformMetrics> {
 
   if (!apiKey || !fid) {
     return {
-      platform: 'farcaster',
+      platform: "farcaster",
       fetched: false,
       impressions: 0,
       likes: 0,
       shares: 0,
       comments: 0,
       postsInspected: 0,
-      error: 'FARCASTER_API_KEY or FARCASTER_FID not set',
+      error: "FARCASTER_API_KEY or FARCASTER_FID not set",
     };
   }
 
@@ -145,7 +168,7 @@ async function fetchFarcasterMetrics(): Promise<PlatformMetrics> {
     const res = await fetch(
       `https://api.neynar.com/v2/farcaster/feed/user/casts?fid=${encodeURIComponent(fid)}&limit=10&include_replies=false`,
       {
-        headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey },
+        headers: { "Content-Type": "application/json", "x-api-key": apiKey },
       },
     );
 
@@ -162,8 +185,14 @@ async function fetchFarcasterMetrics(): Promise<PlatformMetrics> {
     };
 
     const casts = data.casts ?? [];
-    const likes = casts.reduce((s, c) => s + (c.reactions?.likes_count ?? 0), 0);
-    const shares = casts.reduce((s, c) => s + (c.reactions?.recasts_count ?? 0), 0);
+    const likes = casts.reduce(
+      (s, c) => s + (c.reactions?.likes_count ?? 0),
+      0,
+    );
+    const shares = casts.reduce(
+      (s, c) => s + (c.reactions?.recasts_count ?? 0),
+      0,
+    );
     const comments = casts.reduce((s, c) => s + (c.replies?.count ?? 0), 0);
     // Farcaster's Neynar feed endpoint does not return raw view/impression counts.
     // We approximate impressions as: likes + (recasts × 3).
@@ -172,11 +201,22 @@ async function fetchFarcasterMetrics(): Promise<PlatformMetrics> {
     // Replace with actual impression data if Neynar exposes that field in future.
     const impressions = likes + shares * 3;
 
-    return { platform: 'farcaster', fetched: true, impressions, likes, shares, comments, postsInspected: casts.length };
-  } catch (err) {
-    console.error('[analytics-aggregator] Farcaster fetch error:', (err as Error).message);
     return {
-      platform: 'farcaster',
+      platform: "farcaster",
+      fetched: true,
+      impressions,
+      likes,
+      shares,
+      comments,
+      postsInspected: casts.length,
+    };
+  } catch (err) {
+    console.error(
+      "[analytics-aggregator] Farcaster fetch error:",
+      (err as Error).message,
+    );
+    return {
+      platform: "farcaster",
       fetched: false,
       impressions: 0,
       likes: 0,
@@ -191,23 +231,23 @@ async function fetchFarcasterMetrics(): Promise<PlatformMetrics> {
 async function fetchMoltbookMetrics(): Promise<PlatformMetrics> {
   const apiKey = process.env.MOLTBOOK_API_KEY;
   const wallet = process.env.MOLTBOOK_WALLET;
-  const apiUrl = process.env.MOLTBOOK_API_URL ?? 'https://api.moltbook.com/v1';
+  const apiUrl = process.env.MOLTBOOK_API_URL ?? "https://api.moltbook.com/v1";
 
   if (!apiKey) {
     return {
-      platform: 'moltbook',
+      platform: "moltbook",
       fetched: false,
       impressions: 0,
       likes: 0,
       shares: 0,
       comments: 0,
       postsInspected: 0,
-      error: 'MOLTBOOK_API_KEY not set',
+      error: "MOLTBOOK_API_KEY not set",
     };
   }
 
   const headers = {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
     Authorization: `Bearer ${apiKey}`,
   };
 
@@ -221,30 +261,54 @@ async function fetchMoltbookMetrics(): Promise<PlatformMetrics> {
 
     const feedData = (await feedRes.json()) as {
       posts?: Array<{
-        engagement: { likes: number; shares: number; comments: number; views?: number };
+        engagement: {
+          likes: number;
+          shares: number;
+          comments: number;
+          views?: number;
+        };
       }>;
     };
 
     const posts = feedData.posts ?? [];
     const likes = posts.reduce((s, p) => s + (p.engagement?.likes ?? 0), 0);
     const shares = posts.reduce((s, p) => s + (p.engagement?.shares ?? 0), 0);
-    const comments = posts.reduce((s, p) => s + (p.engagement?.comments ?? 0), 0);
-    const impressions = posts.reduce((s, p) => s + (p.engagement?.views ?? 0), 0);
+    const comments = posts.reduce(
+      (s, p) => s + (p.engagement?.comments ?? 0),
+      0,
+    );
+    const impressions = posts.reduce(
+      (s, p) => s + (p.engagement?.views ?? 0),
+      0,
+    );
 
     // Fetch profile post count if wallet is available (informational only)
     if (wallet) {
       try {
-        await fetch(`${apiUrl}/profiles/${encodeURIComponent(wallet)}`, { headers });
+        await fetch(`${apiUrl}/profiles/${encodeURIComponent(wallet)}`, {
+          headers,
+        });
       } catch {
         // Non-fatal — profile stats are supplementary
       }
     }
 
-    return { platform: 'moltbook', fetched: true, impressions, likes, shares, comments, postsInspected: posts.length };
-  } catch (err) {
-    console.error('[analytics-aggregator] Moltbook fetch error:', (err as Error).message);
     return {
-      platform: 'moltbook',
+      platform: "moltbook",
+      fetched: true,
+      impressions,
+      likes,
+      shares,
+      comments,
+      postsInspected: posts.length,
+    };
+  } catch (err) {
+    console.error(
+      "[analytics-aggregator] Moltbook fetch error:",
+      (err as Error).message,
+    );
+    return {
+      platform: "moltbook",
       fetched: false,
       impressions: 0,
       likes: 0,
@@ -263,23 +327,25 @@ async function fetchMoltbookMetrics(): Promise<PlatformMetrics> {
  * In dry-run mode, skips live API calls and returns stub zeros.
  */
 export async function aggregateAnalytics(): Promise<AggregatedAnalytics> {
-  const dryRun = process.env.SOCIAL_DRY_RUN !== 'false';
+  const dryRun = process.env.SOCIAL_DRY_RUN !== "false";
   const collectedAt = new Date().toISOString();
 
   let platforms: PlatformMetrics[];
 
   if (dryRun) {
-    console.log('[analytics-aggregator] DRY_RUN — skipping live API calls');
-    platforms = (['twitter', 'farcaster', 'moltbook'] as const).map((platform) => ({
-      platform,
-      fetched: false,
-      impressions: 0,
-      likes: 0,
-      shares: 0,
-      comments: 0,
-      postsInspected: 0,
-      error: 'dry-run',
-    }));
+    console.log("[analytics-aggregator] DRY_RUN — skipping live API calls");
+    platforms = (["twitter", "farcaster", "moltbook"] as const).map(
+      (platform) => ({
+        platform,
+        fetched: false,
+        impressions: 0,
+        likes: 0,
+        shares: 0,
+        comments: 0,
+        postsInspected: 0,
+        error: "dry-run",
+      }),
+    );
   } else {
     platforms = await Promise.all([
       fetchTwitterMetrics(),
@@ -302,7 +368,11 @@ export async function aggregateAnalytics(): Promise<AggregatedAnalytics> {
   // Engagement rate = (likes + shares + comments) / impressions (guard zero)
   totals.engagementRate =
     totals.impressions > 0
-      ? Math.round(((totals.likes + totals.shares + totals.comments) / totals.impressions) * 10000) / 100
+      ? Math.round(
+          ((totals.likes + totals.shares + totals.comments) /
+            totals.impressions) *
+            10000,
+        ) / 100
       : 0;
 
   return { collectedAt, dryRun, platforms, totals };
@@ -314,35 +384,57 @@ export async function aggregateAnalytics(): Promise<AggregatedAnalytics> {
  * Persist an analytics snapshot to the database.
  * Silently skips if DATABASE_URL is not configured.
  */
-export async function persistAnalytics(analytics: AggregatedAnalytics): Promise<void> {
+export async function persistAnalytics(
+  analytics: AggregatedAnalytics,
+): Promise<void> {
   if (!process.env.DATABASE_URL) {
-    console.warn('[analytics-aggregator] DATABASE_URL not set — skipping persistence');
+    console.warn(
+      "[analytics-aggregator] DATABASE_URL not set — skipping persistence",
+    );
     return;
   }
 
   try {
-    const { PrismaClient } = await import('@prisma/client');
+    const { PrismaClient } = await import("@prisma/client");
     const prisma = new PrismaClient();
 
     try {
       // The SocialMetrics model is defined in the Prisma schema but the generated
       // client types are only available after `prisma generate`. We use an explicit
       // cast here so this file remains importable before the first migration runs.
-      await (prisma as unknown as {
-        socialMetrics: {
-          create: (args: { data: Record<string, unknown> }) => Promise<unknown>;
-        };
-      }).socialMetrics.create({
+      await (
+        prisma as unknown as {
+          socialMetrics: {
+            create: (args: {
+              data: Record<string, unknown>;
+            }) => Promise<unknown>;
+          };
+        }
+      ).socialMetrics.create({
         data: {
           collected_at: new Date(analytics.collectedAt),
           dry_run: analytics.dryRun,
-          twitter_impressions: analytics.platforms.find((p) => p.platform === 'twitter')?.impressions ?? 0,
-          twitter_likes: analytics.platforms.find((p) => p.platform === 'twitter')?.likes ?? 0,
-          twitter_shares: analytics.platforms.find((p) => p.platform === 'twitter')?.shares ?? 0,
-          farcaster_likes: analytics.platforms.find((p) => p.platform === 'farcaster')?.likes ?? 0,
-          farcaster_recasts: analytics.platforms.find((p) => p.platform === 'farcaster')?.shares ?? 0,
-          moltbook_views: analytics.platforms.find((p) => p.platform === 'moltbook')?.impressions ?? 0,
-          moltbook_likes: analytics.platforms.find((p) => p.platform === 'moltbook')?.likes ?? 0,
+          twitter_impressions:
+            analytics.platforms.find((p) => p.platform === "twitter")
+              ?.impressions ?? 0,
+          twitter_likes:
+            analytics.platforms.find((p) => p.platform === "twitter")?.likes ??
+            0,
+          twitter_shares:
+            analytics.platforms.find((p) => p.platform === "twitter")?.shares ??
+            0,
+          farcaster_likes:
+            analytics.platforms.find((p) => p.platform === "farcaster")
+              ?.likes ?? 0,
+          farcaster_recasts:
+            analytics.platforms.find((p) => p.platform === "farcaster")
+              ?.shares ?? 0,
+          moltbook_views:
+            analytics.platforms.find((p) => p.platform === "moltbook")
+              ?.impressions ?? 0,
+          moltbook_likes:
+            analytics.platforms.find((p) => p.platform === "moltbook")?.likes ??
+            0,
           total_impressions: analytics.totals.impressions,
           total_likes: analytics.totals.likes,
           total_shares: analytics.totals.shares,
@@ -351,12 +443,17 @@ export async function persistAnalytics(analytics: AggregatedAnalytics): Promise<
           raw_payload: analytics as unknown as Record<string, unknown>,
         },
       });
-      console.log(`[analytics-aggregator] Persisted snapshot at ${analytics.collectedAt}`);
+      console.log(
+        `[analytics-aggregator] Persisted snapshot at ${analytics.collectedAt}`,
+      );
     } finally {
       await prisma.$disconnect();
     }
   } catch (err) {
-    console.error('[analytics-aggregator] DB persistence error:', (err as Error).message);
+    console.error(
+      "[analytics-aggregator] DB persistence error:",
+      (err as Error).message,
+    );
     // Non-fatal — analytics still returned to caller
   }
 }
@@ -364,32 +461,39 @@ export async function persistAnalytics(analytics: AggregatedAnalytics): Promise<
 // ─── CLI entrypoint ───────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
-  console.log('[analytics-aggregator] Collecting social metrics...');
+  console.log("[analytics-aggregator] Collecting social metrics...");
 
   const analytics = await aggregateAnalytics();
   await persistAnalytics(analytics);
 
-  console.log('\n── Aggregated Social Analytics ──────────────────────────────');
+  console.log(
+    "\n── Aggregated Social Analytics ──────────────────────────────",
+  );
   console.log(`  Collected : ${analytics.collectedAt}`);
   console.log(`  Dry-run   : ${analytics.dryRun}`);
-  console.log('');
+  console.log("");
   for (const p of analytics.platforms) {
-    const status = p.fetched ? '✅' : '⚠️ ';
+    const status = p.fetched ? "✅" : "⚠️ ";
     console.log(
-      `  ${status} ${p.platform.padEnd(10)} — impressions: ${p.impressions}, likes: ${p.likes}, shares: ${p.shares}${p.error ? `  [${p.error}]` : ''}`,
+      `  ${status} ${p.platform.padEnd(10)} — impressions: ${p.impressions}, likes: ${p.likes}, shares: ${p.shares}${p.error ? `  [${p.error}]` : ""}`,
     );
   }
-  console.log('');
-  console.log(`  Totals    — impressions: ${analytics.totals.impressions}, likes: ${analytics.totals.likes}, engagement: ${analytics.totals.engagementRate}%`);
-  console.log('─────────────────────────────────────────────────────────────\n');
+  console.log("");
+  console.log(
+    `  Totals    — impressions: ${analytics.totals.impressions}, likes: ${analytics.totals.likes}, engagement: ${analytics.totals.engagementRate}%`,
+  );
+  console.log(
+    "─────────────────────────────────────────────────────────────\n",
+  );
 }
 
 // Run when invoked directly
-const isMain = process.argv[1]?.endsWith('analytics-aggregator.ts') ||
-               process.argv[1]?.endsWith('analytics-aggregator.js');
+const isMain =
+  process.argv[1]?.endsWith("analytics-aggregator.ts") ||
+  process.argv[1]?.endsWith("analytics-aggregator.js");
 if (isMain) {
   main().catch((err) => {
-    console.error('[analytics-aggregator] Fatal:', err.message);
+    console.error("[analytics-aggregator] Fatal:", err.message);
     process.exit(1);
   });
 }

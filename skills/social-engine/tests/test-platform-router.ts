@@ -8,14 +8,17 @@
  *   npx tsx skills/social-engine/tests/test-platform-router.ts
  */
 
-import assert from 'node:assert/strict';
+import assert from "node:assert/strict";
 
 // ─── Assertion helpers ────────────────────────────────────────────────────────
 
 let passed = 0;
 let failed = 0;
 
-async function test(name: string, fn: () => void | Promise<void>): Promise<void> {
+async function test(
+  name: string,
+  fn: () => void | Promise<void>,
+): Promise<void> {
   try {
     await fn();
     console.log(`  ✅  ${name}`);
@@ -30,7 +33,11 @@ async function test(name: string, fn: () => void | Promise<void>): Promise<void>
 // ─── Mock platform adapters ───────────────────────────────────────────────────
 
 // Mock results tracked across calls
-const mockCalls: Record<string, string[]> = { twitter: [], farcaster: [], moltbook: [] };
+const mockCalls: Record<string, string[]> = {
+  twitter: [],
+  farcaster: [],
+  moltbook: [],
+};
 let twitterShouldFail = false;
 let farcasterShouldFail = false;
 let moltbookShouldFail = false;
@@ -49,7 +56,7 @@ function resetMocks(): void {
 // thin subclass that overrides postTo() to call our mocks instead of
 // hitting real APIs.
 
-type Platform = 'twitter' | 'farcaster' | 'moltbook';
+type Platform = "twitter" | "farcaster" | "moltbook";
 
 interface PlatformConfig {
   platforms: Platform[];
@@ -100,7 +107,7 @@ const PLATFORM_CHAR_LIMITS: Record<Platform, number> = {
 function adaptContent(content: string, platform: Platform): string {
   const limit = PLATFORM_CHAR_LIMITS[platform];
   if (content.length <= limit) return content;
-  return content.slice(0, limit - 1) + '…';
+  return content.slice(0, limit - 1) + "…";
 }
 
 // Minimal stand-alone router that mirrors PlatformRouter but uses mocks
@@ -109,7 +116,7 @@ class MockPlatformRouter {
   readonly dryRun: boolean;
 
   constructor(config?: PlatformConfig & { dryRun?: boolean }) {
-    this.platforms = config?.platforms ?? ['twitter', 'farcaster', 'moltbook'];
+    this.platforms = config?.platforms ?? ["twitter", "farcaster", "moltbook"];
     this.dryRun = config?.dryRun ?? true;
   }
 
@@ -122,23 +129,34 @@ class MockPlatformRouter {
 
     if (this.dryRun) {
       mockCalls[platform].push(adapted);
-      return { platform, success: true, postId: `dry-${platform}-${Date.now()}` };
+      return {
+        platform,
+        success: true,
+        postId: `dry-${platform}-${Date.now()}`,
+      };
     }
 
     const shouldFail =
-      (platform === 'twitter' && twitterShouldFail) ||
-      (platform === 'farcaster' && farcasterShouldFail) ||
-      (platform === 'moltbook' && moltbookShouldFail);
+      (platform === "twitter" && twitterShouldFail) ||
+      (platform === "farcaster" && farcasterShouldFail) ||
+      (platform === "moltbook" && moltbookShouldFail);
 
     if (shouldFail) {
       return { platform, success: false, error: `Mock ${platform} API error` };
     }
 
     mockCalls[platform].push(adapted);
-    return { platform, success: true, postId: `mock-${platform}-${Date.now()}` };
+    return {
+      platform,
+      success: true,
+      postId: `mock-${platform}-${Date.now()}`,
+    };
   }
 
-  async crossPost(content: string, options?: CrossPostOptions): Promise<CrossPostResult> {
+  async crossPost(
+    content: string,
+    options?: CrossPostOptions,
+  ): Promise<CrossPostResult> {
     const results: PostResult[] = await Promise.all(
       this.platforms.map((platform) =>
         this.postTo(platform, content, options).then(
@@ -164,7 +182,7 @@ class MockPlatformRouter {
   }
 
   getStatus(): PlatformStatus[] {
-    const allPlatforms: Platform[] = ['twitter', 'farcaster', 'moltbook'];
+    const allPlatforms: Platform[] = ["twitter", "farcaster", "moltbook"];
     return allPlatforms.map((platform) => ({
       platform,
       enabled: this.platforms.includes(platform),
@@ -176,12 +194,15 @@ class MockPlatformRouter {
 // ─── Test runner ──────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
-  console.log('\n🧪  PlatformRouter tests\n');
+  console.log("\n🧪  PlatformRouter tests\n");
 
-  await test('crossPost in dry-run sends to all configured platforms', async () => {
+  await test("crossPost in dry-run sends to all configured platforms", async () => {
     resetMocks();
-    const router = new MockPlatformRouter({ platforms: ['twitter', 'farcaster', 'moltbook'], dryRun: true });
-    const result = await router.crossPost('Hello, world!');
+    const router = new MockPlatformRouter({
+      platforms: ["twitter", "farcaster", "moltbook"],
+      dryRun: true,
+    });
+    const result = await router.crossPost("Hello, world!");
     assert.equal(result.successCount, 3);
     assert.equal(result.failCount, 0);
     assert.equal(mockCalls.twitter.length, 1);
@@ -189,83 +210,113 @@ async function main(): Promise<void> {
     assert.equal(mockCalls.moltbook.length, 1);
   });
 
-  await test('crossPost routes only to configured platforms', async () => {
+  await test("crossPost routes only to configured platforms", async () => {
     resetMocks();
-    const router = new MockPlatformRouter({ platforms: ['twitter'], dryRun: true });
-    const result = await router.crossPost('Twitter only');
+    const router = new MockPlatformRouter({
+      platforms: ["twitter"],
+      dryRun: true,
+    });
+    const result = await router.crossPost("Twitter only");
     assert.equal(result.successCount, 1);
     assert.equal(result.results.length, 1);
-    assert.equal(result.results[0].platform, 'twitter');
+    assert.equal(result.results[0].platform, "twitter");
     assert.equal(mockCalls.farcaster.length, 0);
     assert.equal(mockCalls.moltbook.length, 0);
   });
 
-  await test('crossPost continues to other platforms when one fails', async () => {
+  await test("crossPost continues to other platforms when one fails", async () => {
     resetMocks();
     twitterShouldFail = true;
-    const router = new MockPlatformRouter({ platforms: ['twitter', 'farcaster', 'moltbook'], dryRun: false });
-    const result = await router.crossPost('Partial failure test');
-    assert.equal(result.successCount, 2, 'farcaster and moltbook should succeed');
-    assert.equal(result.failCount, 1, 'twitter should fail');
-    const twitterResult = result.results.find((r) => r.platform === 'twitter');
+    const router = new MockPlatformRouter({
+      platforms: ["twitter", "farcaster", "moltbook"],
+      dryRun: false,
+    });
+    const result = await router.crossPost("Partial failure test");
+    assert.equal(
+      result.successCount,
+      2,
+      "farcaster and moltbook should succeed",
+    );
+    assert.equal(result.failCount, 1, "twitter should fail");
+    const twitterResult = result.results.find((r) => r.platform === "twitter");
     assert.equal(twitterResult?.success, false);
-    assert.ok(twitterResult?.error?.includes('Mock twitter'));
+    assert.ok(twitterResult?.error?.includes("Mock twitter"));
   });
 
-  await test('crossPost in dry-run does not call live adapters', async () => {
+  await test("crossPost in dry-run does not call live adapters", async () => {
     resetMocks();
-    const router = new MockPlatformRouter({ platforms: ['twitter', 'farcaster', 'moltbook'], dryRun: true });
+    const router = new MockPlatformRouter({
+      platforms: ["twitter", "farcaster", "moltbook"],
+      dryRun: true,
+    });
     twitterShouldFail = true; // should be irrelevant in dry-run
-    const result = await router.crossPost('Dry run guard');
-    assert.equal(result.successCount, 3, 'all should succeed in dry-run regardless of fail flags');
+    const result = await router.crossPost("Dry run guard");
+    assert.equal(
+      result.successCount,
+      3,
+      "all should succeed in dry-run regardless of fail flags",
+    );
   });
 
-  await test('content is truncated to platform character limits', () => {
-    const long = 'a'.repeat(400);
-    assert.equal(adaptContent(long, 'twitter').length, 280);
-    assert.equal(adaptContent(long, 'farcaster').length, 320);
+  await test("content is truncated to platform character limits", () => {
+    const long = "a".repeat(400);
+    assert.equal(adaptContent(long, "twitter").length, 280);
+    assert.equal(adaptContent(long, "farcaster").length, 320);
     // moltbook limit is 1000 — 400 char string fits
-    assert.equal(adaptContent(long, 'moltbook').length, 400);
+    assert.equal(adaptContent(long, "moltbook").length, 400);
     // Ensure truncated content ends with ellipsis
-    assert.ok(adaptContent(long, 'twitter').endsWith('…'));
+    assert.ok(adaptContent(long, "twitter").endsWith("…"));
   });
 
-  await test('content within limit is not modified', () => {
-    const short = 'Base L2 is the future 🚀';
-    assert.equal(adaptContent(short, 'twitter'), short);
-    assert.equal(adaptContent(short, 'farcaster'), short);
-    assert.equal(adaptContent(short, 'moltbook'), short);
+  await test("content within limit is not modified", () => {
+    const short = "Base L2 is the future 🚀";
+    assert.equal(adaptContent(short, "twitter"), short);
+    assert.equal(adaptContent(short, "farcaster"), short);
+    assert.equal(adaptContent(short, "moltbook"), short);
   });
 
-  await test('getStatus reports all platforms', () => {
-    const router = new MockPlatformRouter({ platforms: ['twitter', 'farcaster'], dryRun: true });
+  await test("getStatus reports all platforms", () => {
+    const router = new MockPlatformRouter({
+      platforms: ["twitter", "farcaster"],
+      dryRun: true,
+    });
     const statuses = router.getStatus();
-    assert.equal(statuses.length, 3, 'should report all 3 known platforms');
-    const twitter = statuses.find((s) => s.platform === 'twitter');
-    const farcaster = statuses.find((s) => s.platform === 'farcaster');
-    const moltbook = statuses.find((s) => s.platform === 'moltbook');
+    assert.equal(statuses.length, 3, "should report all 3 known platforms");
+    const twitter = statuses.find((s) => s.platform === "twitter");
+    const farcaster = statuses.find((s) => s.platform === "farcaster");
+    const moltbook = statuses.find((s) => s.platform === "moltbook");
     assert.equal(twitter?.enabled, true);
     assert.equal(farcaster?.enabled, true);
-    assert.equal(moltbook?.enabled, false, 'moltbook not in configured platforms');
+    assert.equal(
+      moltbook?.enabled,
+      false,
+      "moltbook not in configured platforms",
+    );
   });
 
-  await test('getAggregatedStats returns correct counts', async () => {
-    const router = new MockPlatformRouter({ platforms: ['twitter', 'farcaster'], dryRun: true });
+  await test("getAggregatedStats returns correct counts", async () => {
+    const router = new MockPlatformRouter({
+      platforms: ["twitter", "farcaster"],
+      dryRun: true,
+    });
     const stats = await router.getAggregatedStats();
     assert.equal(stats.totalPlatforms, 2);
     assert.equal(stats.activePlatforms, 2);
     assert.equal(stats.dryRun, true);
   });
 
-  await test('crossPost result contains one result per platform', async () => {
+  await test("crossPost result contains one result per platform", async () => {
     resetMocks();
-    const router = new MockPlatformRouter({ platforms: ['twitter', 'farcaster', 'moltbook'], dryRun: true });
-    const result = await router.crossPost('Result length check');
+    const router = new MockPlatformRouter({
+      platforms: ["twitter", "farcaster", "moltbook"],
+      dryRun: true,
+    });
+    const result = await router.crossPost("Result length check");
     assert.equal(result.results.length, 3);
     const platforms = result.results.map((r) => r.platform);
-    assert.ok(platforms.includes('twitter'));
-    assert.ok(platforms.includes('farcaster'));
-    assert.ok(platforms.includes('moltbook'));
+    assert.ok(platforms.includes("twitter"));
+    assert.ok(platforms.includes("farcaster"));
+    assert.ok(platforms.includes("moltbook"));
   });
 
   // ─── Summary ────────────────────────────────────────────────────────────────
@@ -275,6 +326,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
-  console.error('Test runner failed:', err);
+  console.error("Test runner failed:", err);
   process.exit(1);
 });
