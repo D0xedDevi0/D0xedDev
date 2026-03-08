@@ -39,7 +39,6 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       video.removeEventListener("ended", onEnded);
       clearTimeout(timeout);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

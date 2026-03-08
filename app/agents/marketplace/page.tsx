@@ -83,7 +83,6 @@ function MarketplaceContent() {
 
   useEffect(() => {
     fetchMarketplace(initialCap || undefined).finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const filteredServices = services.filter((s) => {
@@ -262,7 +261,6 @@ function ServiceCard({ svc }: { svc: AgentService }) {
       <div className="flex items-start justify-between mb-4">
         <div className="w-12 h-12 bg-gradient-to-br from-base-blue/20 to-purple-500/20 rounded-xl flex items-center justify-center text-2xl border border-base-blue/20">
           {svc.avatarUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
             <img
               src={svc.avatarUrl}
               alt={svc.agentName}

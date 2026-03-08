@@ -250,12 +250,15 @@ def scam_score():
 def main() -> None:
     port = int(os.environ.get("ML_MODEL_SERVER_PORT", 5001))
     model_status = "✅ READY" if MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.train)"
-    retrain_status = "✅ READY" if RETRAIN_MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.retrain)"
-    print(f"🧠 D0xedDev ML Model Server")
+    retrain_status = (
+        "✅ READY" if RETRAIN_MODEL_PATH.exists()
+        else "⚠️  NOT TRAINED (run: python -m ml.pipelines.retrain)"
+    )
+    print("🧠 D0xedDev ML Model Server")
     print(f"   Port  : {port}")
     print(f"   Model : {model_status}")
     print(f"   Retrain model: {retrain_status}")
-    print(f"   Endpoints: GET /health  |  POST /predict  |  POST /api/scam-score")
+    print("   Endpoints: GET /health  |  POST /predict  |  POST /api/scam-score")
     app.run(host="0.0.0.0", port=port)
 
 

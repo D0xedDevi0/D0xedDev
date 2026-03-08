@@ -139,7 +139,7 @@ def train(
     precision = precision_score(y_test, y_pred, zero_division=0)
     recall = recall_score(y_test, y_pred, zero_division=0)
 
-    print(f"\n[train] === Evaluation Results ===")
+    print("\n[train] === Evaluation Results ===")
     print(f"  AUC:       {auc:.4f}" if not np.isnan(auc) else "  AUC:       N/A (single class in test)")
     print(f"  Precision: {precision:.4f}")
     print(f"  Recall:    {recall:.4f}")

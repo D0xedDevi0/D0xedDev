@@ -75,7 +75,7 @@ def _previous_best_auc(log: list[dict]) -> float:
     return max(e.get("roc_auc", 0.0) or 0.0 for e in saved_entries)
 
 
-def combine_datasets(baseline_path: pathlib.Path | str | None = None) -> "pd.DataFrame":
+def combine_datasets(baseline_path: pathlib.Path | str | None = None) -> "pd.DataFrame":  # noqa: F821
     """Combine live trade-history ETL data with the baseline CSV dataset.
 
     Parameters
@@ -204,7 +204,7 @@ def retrain_model(
     recall = float(recall_score(y_test, y_pred, zero_division=0))
     accuracy = float(model.score(X_test, y_test))
 
-    print(f"\n[retrain] === Evaluation Results ===")
+    print("\n[retrain] === Evaluation Results ===")
     if auc is not None:
         print(f"  ROC-AUC  : {auc:.4f}")
     else:

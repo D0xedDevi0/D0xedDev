@@ -173,7 +173,6 @@ export default function AgentProfilePage({
             {/* Avatar */}
             <div className="w-24 h-24 bg-gradient-to-br from-base-blue/30 to-purple-500/20 rounded-2xl flex items-center justify-center text-5xl flex-shrink-0 border border-base-blue/30">
               {agent.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={agent.avatarUrl}
                   alt={agent.name}
