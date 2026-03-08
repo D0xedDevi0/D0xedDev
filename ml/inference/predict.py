@@ -43,11 +43,15 @@ import pandas as pd
 from ml.features.feature_extractor import FEATURE_NAMES, extract_features
 
 _env_model_path = os.environ.get("ML_MODEL_PATH", "")
-DEFAULT_MODEL_PATH = (
-    pathlib.Path(_env_model_path)
-    if _env_model_path
-    else pathlib.Path(__file__).resolve().parents[1] / "models" / "model.joblib"
-)
+_MODELS_DIR = pathlib.Path(__file__).resolve().parents[1] / "models"
+
+if _env_model_path:
+    DEFAULT_MODEL_PATH = pathlib.Path(_env_model_path)
+else:
+    # Prefer the LightGBM model when present; fall back to baseline model.
+    _lgbm_path = _MODELS_DIR / "lgbm_model.joblib"
+    _baseline_path = _MODELS_DIR / "model.joblib"
+    DEFAULT_MODEL_PATH = _lgbm_path if _lgbm_path.exists() else _baseline_path
 
 _MODEL_VERSION = "v1.0"
 
@@ -187,7 +191,9 @@ def _create_flask_app(model_path: pathlib.Path):
 def run_server(model_path: pathlib.Path | None = None) -> None:
     """Start the Flask HTTP inference server on port 5050."""
     if model_path is None:
-        model_path = DEFAULT_MODEL_PATH
+        # Prefer LightGBM model over baseline at server startup
+        lgbm_path = _MODELS_DIR / "lgbm_model.joblib"
+        model_path = lgbm_path if lgbm_path.exists() else DEFAULT_MODEL_PATH
     port = int(os.environ.get("ML_INFERENCE_PORT", 5050))
     model_status = "✅ READY" if model_path.exists() else "⚠️  NOT TRAINED"
     print(f"🧠 D0XEDDEV ML Inference Server")

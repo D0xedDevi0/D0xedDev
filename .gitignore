@@ -59,3 +59,19 @@ downloads/
 # OS files
 .DS_Store
 Thumbs.db
+
+# MLflow tracking artifacts (generated at runtime)
+mlruns/
+mlflow.db
+
+# Pytest / coverage artifacts
+.coverage
+coverage.xml
+.pytest_cache/
+htmlcov/
+
+# ML model artifacts (trained at runtime — not checked in)
+ml/models/*.joblib
+ml/models/*.pkl
+ml/models/retrain_log.json
+ml/models/evaluation.json
