@@ -102,7 +102,8 @@ const PUBLIC_ENDPOINTS = [
 
 // ─── HTTP check ───────────────────────────────────────────────────────────────
 
-const timeoutMs = parseInt(String(values.timeout ?? '30'), 10) * 1000;
+const rawTimeout = parseInt(String(values.timeout ?? '30'), 10);
+const timeoutMs = (isNaN(rawTimeout) || rawTimeout <= 0 ? 30 : rawTimeout) * 1000;
 
 async function checkEndpoint(
   name: string,
@@ -139,64 +140,71 @@ async function checkEndpoint(
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-const checkLocal  = !values.public || values.local;
-const checkPublic = !values.local  || values.public;
+async function main() {
+  const checkLocal  = !values.public || values.local;
+  const checkPublic = !values.local  || values.public;
 
-const toCheck: Array<{ name: string; url: string; scope: 'local' | 'public' }> = [
-  ...(checkLocal  ? LOCAL_ENDPOINTS  : []),
-  ...(checkPublic ? PUBLIC_ENDPOINTS : []),
-];
+  const toCheck: Array<{ name: string; url: string; scope: 'local' | 'public' }> = [
+    ...(checkLocal  ? LOCAL_ENDPOINTS  : []),
+    ...(checkPublic ? PUBLIC_ENDPOINTS : []),
+  ];
 
-if (!values.json) {
-  process.stderr.write(`${BOLD}${CYAN}D0xedDev — Health Check Aggregator${NC}\n`);
-  process.stderr.write(`  Checking ${toCheck.length} endpoint(s)…  timeout=${timeoutMs}ms\n\n`);
-}
-
-const results = await Promise.all(
-  toCheck.map(({ name, url, scope }) => checkEndpoint(name, url, scope)),
-);
-
-const report: HealthReport = {
-  checked_at: new Date().toISOString(),
-  timeout_ms: timeoutMs,
-  results,
-  summary: {
-    total: results.length,
-    pass:  results.filter(r => r.status === 'pass').length,
-    fail:  results.filter(r => r.status === 'fail').length,
-    skip:  results.filter(r => r.status === 'skip').length,
-  },
-  overall: results.some(r => r.status === 'fail') ? 'fail' : 'pass',
-};
-
-// ─── Human-readable output (stderr) ─────────────────────────────────────────
-
-if (!values.json) {
-  for (const r of report.results) {
-    const icon   = r.status === 'pass' ? `${GREEN}[PASS]${NC}` : `${RED}[FAIL]${NC}`;
-    const timing = `${r.elapsed_ms}ms`;
-    const code   = r.http_code !== null ? `  HTTP ${r.http_code}` : '';
-    const detail = r.error ? `  — ${YELLOW}${r.error}${NC}` : '';
-    process.stderr.write(`  ${icon} ${r.name.padEnd(26)} ${timing.padStart(8)}${code}${detail}\n`);
+  if (!values.json) {
+    process.stderr.write(`${BOLD}${CYAN}D0xedDev — Health Check Aggregator${NC}\n`);
+    process.stderr.write(`  Checking ${toCheck.length} endpoint(s)…  timeout=${timeoutMs}ms\n\n`);
   }
 
-  process.stderr.write('\n');
+  const results = await Promise.all(
+    toCheck.map(({ name, url, scope }) => checkEndpoint(name, url, scope)),
+  );
 
-  if (report.overall === 'pass') {
-    process.stderr.write(`${GREEN}[OK]${NC}    All ${report.summary.total} endpoint(s) healthy.\n`);
-  } else {
-    process.stderr.write(`${RED}[FAIL]${NC}  ${report.summary.fail}/${report.summary.total} endpoint(s) failed.\n`);
+  const report: HealthReport = {
+    checked_at: new Date().toISOString(),
+    timeout_ms: timeoutMs,
+    results,
+    summary: {
+      total: results.length,
+      pass:  results.filter(r => r.status === 'pass').length,
+      fail:  results.filter(r => r.status === 'fail').length,
+      skip:  results.filter(r => r.status === 'skip').length,
+    },
+    overall: results.some(r => r.status === 'fail') ? 'fail' : 'pass',
+  };
+
+  // ─── Human-readable output (stderr) ─────────────────────────────────────────
+
+  if (!values.json) {
+    for (const r of report.results) {
+      const icon   = r.status === 'pass' ? `${GREEN}[PASS]${NC}` : `${RED}[FAIL]${NC}`;
+      const timing = `${r.elapsed_ms}ms`;
+      const code   = r.http_code !== null ? `  HTTP ${r.http_code}` : '';
+      const detail = r.error ? `  — ${YELLOW}${r.error}${NC}` : '';
+      process.stderr.write(`  ${icon} ${r.name.padEnd(26)} ${timing.padStart(8)}${code}${detail}\n`);
+    }
+
+    process.stderr.write('\n');
+
+    if (report.overall === 'pass') {
+      process.stderr.write(`${GREEN}[OK]${NC}    All ${report.summary.total} endpoint(s) healthy.\n`);
+    } else {
+      process.stderr.write(`${RED}[FAIL]${NC}  ${report.summary.fail}/${report.summary.total} endpoint(s) failed.\n`);
+    }
+
+    process.stderr.write('\n');
   }
 
-  process.stderr.write('\n');
+  // ─── JSON output (stdout, always) ────────────────────────────────────────────
+
+  if (values.json) {
+    console.log(JSON.stringify(report, null, 2));
+  }
+
+  // ─── Exit code ───────────────────────────────────────────────────────────────
+
+  process.exit(report.overall === 'pass' ? 0 : 1);
 }
 
-// ─── JSON output (stdout, always) ────────────────────────────────────────────
-
-if (values.json) {
-  console.log(JSON.stringify(report, null, 2));
-}
-
-// ─── Exit code ───────────────────────────────────────────────────────────────
-
-process.exit(report.overall === 'pass' ? 0 : 1);
+main().catch((e: unknown) => {
+  process.stderr.write(`${RED}[ERROR]${NC} Unexpected error: ${e instanceof Error ? e.message : String(e)}\n`);
+  process.exit(1);
+});

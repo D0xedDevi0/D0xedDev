@@ -17,11 +17,6 @@ jobs:
   sentry-release:
     name: Create Sentry Release
     runs-on: ubuntu-latest
-    # Skip entirely if the required secrets are not configured — never fail the workflow
-    if: |
-      vars.SENTRY_ORG != '' ||
-      secrets.SENTRY_AUTH_TOKEN != ''
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
