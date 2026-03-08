@@ -1,0 +1,109 @@
+name: Hardhat Tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'contracts/**'
+      - 'devio-contracts/**'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'contracts/**'
+      - 'devio-contracts/**'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Compile & Test Smart Contracts
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: devio-contracts
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: devio-contracts/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Seed Solidity compiler cache (offline build)
+        run: |
+          CACHE_DIR="$HOME/.cache/hardhat-nodejs/compilers-v2"
+          mkdir -p "$CACHE_DIR/linux-amd64" "$CACHE_DIR/wasm"
+
+          # Determine solc version from the installed package
+          SOLC_VERSION=$(node -e "const s = require('solc'); const v = s.version(); const m = v.match(/(\d+\.\d+\.\d+)\+commit\.([a-f0-9]+)/); console.log(m[1] + '+commit.' + m[2]);")
+          SOLC_SHORT=$(node -e "const s = require('solc'); const v = s.version(); const m = v.match(/(\d+\.\d+\.\d+)/); console.log(m[1]);")
+
+          echo "Seeding compiler cache for solc $SOLC_VERSION"
+
+          # Seed WASM cache (used as fallback when native binary is unavailable)
+          WASM_FILE="soljson-v${SOLC_VERSION}.js"
+          cp node_modules/solc/soljson.js "$CACHE_DIR/wasm/$WASM_FILE"
+          cat > "$CACHE_DIR/wasm/list.json" << EOF
+          {
+            "builds": [
+              {
+                "path": "$WASM_FILE",
+                "version": "$SOLC_SHORT",
+                "longVersion": "$SOLC_VERSION",
+                "keccak256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "sha256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "urls": []
+              }
+            ],
+            "releases": { "$SOLC_SHORT": "$WASM_FILE" },
+            "latestRelease": "$SOLC_SHORT"
+          }
+          EOF
+
+          # Seed linux-amd64 cache with a stub binary and .does.not.work marker
+          # so Hardhat falls through to the WASM compiler without internet access
+          LINUX_FILE="solc-linux-amd64-v${SOLC_VERSION}"
+          touch "$CACHE_DIR/linux-amd64/$LINUX_FILE"
+          touch "$CACHE_DIR/linux-amd64/${LINUX_FILE}.does.not.work"
+          chmod +x "$CACHE_DIR/linux-amd64/$LINUX_FILE"
+          cat > "$CACHE_DIR/linux-amd64/list.json" << EOF
+          {
+            "builds": [
+              {
+                "path": "$LINUX_FILE",
+                "version": "$SOLC_SHORT",
+                "longVersion": "$SOLC_VERSION",
+                "keccak256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "sha256": "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "urls": []
+              }
+            ],
+            "releases": { "$SOLC_SHORT": "$LINUX_FILE" },
+            "latestRelease": "$SOLC_SHORT"
+          }
+          EOF
+
+      - name: Compile contracts
+        run: npx hardhat compile
+
+      - name: Run tests
+        run: npx hardhat test
+
+      - name: Generate coverage report
+        if: success()
+        run: |
+          if npm list solidity-coverage --depth=0 2>/dev/null | grep -q solidity-coverage; then
+            npx hardhat coverage
+          else
+            echo "solidity-coverage not installed — skipping coverage report"
+          fi
+        continue-on-error: true

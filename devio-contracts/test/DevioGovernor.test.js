@@ -130,11 +130,15 @@ describe('DevioGovernor', function () {
     });
 
     it('should return zero voting power for undelegated holder', async function () {
-      const [, , undelegated] = await hre.ethers.getSigners();
+      // Use a fresh signer (index 7) that has not been used in beforeEach
+      const signers = await hre.ethers.getSigners();
+      const undelegated = signers[7];
       await mockToken.mint(undelegated.address, hre.ethers.parseEther('1000'));
       // No delegation call — votes should be zero
+      // Mine a block so the mint is in a past block (getPastVotes requires a past block)
+      await hre.network.provider.send('evm_mine');
       const blockNum = await hre.ethers.provider.getBlockNumber();
-      const vp = await governor.getVotes(undelegated.address, blockNum);
+      const vp = await governor.getVotes(undelegated.address, blockNum - 1);
       expect(vp).to.equal(0n);
     });
   });
@@ -185,13 +189,13 @@ describe('DevioGovernor', function () {
 
     it('should create a proposal in Pending state', async function () {
       // ProposalState.Pending = 0
-      expect(await governor.state(proposalId)).to.equal(0);
+      expect(await governor.state(proposalId)).to.equal(0n);
     });
 
     it('should transition to Active state after voting delay', async function () {
       await mineBlocks(VOTING_DELAY + 1);
       // ProposalState.Active = 1
-      expect(await governor.state(proposalId)).to.equal(1);
+      expect(await governor.state(proposalId)).to.equal(1n);
     });
 
     it('should allow casting For, Against, and Abstain votes', async function () {
@@ -219,7 +223,7 @@ describe('DevioGovernor', function () {
       await mineBlocks(VOTING_PERIOD + 1);
 
       // ProposalState.Succeeded = 4
-      expect(await governor.state(proposalId)).to.equal(4);
+      expect(await governor.state(proposalId)).to.equal(4n);
     });
 
     it('should be Defeated when Against votes exceed For votes', async function () {
@@ -232,7 +236,7 @@ describe('DevioGovernor', function () {
       await mineBlocks(VOTING_PERIOD + 1);
 
       // ProposalState.Defeated = 3
-      expect(await governor.state(proposalId)).to.equal(3);
+      expect(await governor.state(proposalId)).to.equal(3n);
     });
 
     it('should be Defeated when quorum is not reached', async function () {
@@ -252,7 +256,7 @@ describe('DevioGovernor', function () {
       await mineBlocks(VOTING_PERIOD + 1);
 
       // ProposalState.Defeated = 3 (quorum not met)
-      expect(await governor.state(proposalId)).to.equal(3);
+      expect(await governor.state(proposalId)).to.equal(3n);
     });
 
     it('should prevent double voting', async function () {
