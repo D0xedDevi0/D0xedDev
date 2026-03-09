@@ -48,6 +48,10 @@ except ImportError:
 MODEL_PATH = pathlib.Path(__file__).resolve().parent / "models" / "model.joblib"
 _MODELS_DIR = pathlib.Path(__file__).resolve().parent / "models"
 
+# LightGBM model — preferred over the baseline model when present.
+# Produced by ml/models/lightgbm_trainer.py or ml/pipelines/retrain.py.
+LGBM_MODEL_PATH = _MODELS_DIR / "lgbm_model.joblib"
+
 # Retrain-pipeline model paths (produced by ml/pipelines/retrain.py)
 RETRAIN_MODEL_PATH = _MODELS_DIR / "scam_model_latest.pkl"
 RETRAIN_SCALER_PATH = _MODELS_DIR / "scaler_latest.pkl"
@@ -104,12 +108,14 @@ def health():
     """Liveness probe — also reports whether the model artifact is present."""
     if _is_shutting_down:
         return jsonify({"status": "shutting_down", "service": "ml-inference"}), 503
+    active_model = LGBM_MODEL_PATH if LGBM_MODEL_PATH.exists() else MODEL_PATH
     return jsonify(
         {
             "status": "ok",
             "service": "ml-inference",
-            "model_ready": MODEL_PATH.exists(),
-            "model_path": str(MODEL_PATH),
+            "model_ready": active_model.exists(),
+            "model_path": str(active_model),
+            "lgbm_available": LGBM_MODEL_PATH.exists(),
         }
     )
 
@@ -155,7 +161,10 @@ def predict():
     if _is_shutting_down:
         return jsonify({"error": "Server is shutting down, please retry."}), 503
 
-    if not MODEL_PATH.exists():
+    # Prefer LightGBM model when available; fall back to baseline
+    active_model_path = LGBM_MODEL_PATH if LGBM_MODEL_PATH.exists() else MODEL_PATH
+
+    if not active_model_path.exists():
         return jsonify(
             {
                 "error": (
@@ -168,7 +177,7 @@ def predict():
     try:
         from ml.inference.predict import predict as ml_predict  # lazy import
 
-        score = ml_predict(data, model_path=MODEL_PATH)
+        score = ml_predict(data, model_path=active_model_path)
         verdict = "SCAM" if score >= 0.5 else "LEGIT"
         return jsonify(
             {
@@ -249,15 +258,24 @@ def scam_score():
 
 def main() -> None:
     port = int(os.environ.get("ML_MODEL_SERVER_PORT", 5001))
-    model_status = "✅ READY" if MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.train)"
+    active_model = LGBM_MODEL_PATH if LGBM_MODEL_PATH.exists() else MODEL_PATH
+    model_status = (
+        "✅ READY" if active_model.exists()
+        else "⚠️  NOT TRAINED (run: python -m ml.pipelines.train)"
+    )
+    lgbm_status = (
+        "✅ READY" if LGBM_MODEL_PATH.exists()
+        else "⚠️  NOT TRAINED (run: python -m ml.models.lightgbm_trainer)"
+    )
     retrain_status = (
         "✅ READY" if RETRAIN_MODEL_PATH.exists()
         else "⚠️  NOT TRAINED (run: python -m ml.pipelines.retrain)"
     )
     print("🧠 D0xedDev ML Model Server")
     print(f"   Port  : {port}")
-    print(f"   Model : {model_status}")
-    print(f"   Retrain model: {retrain_status}")
+    print(f"   Active model   : {active_model} [{model_status}]")
+    print(f"   LightGBM model : {lgbm_status}")
+    print(f"   Retrain model  : {retrain_status}")
     print("   Endpoints: GET /health  |  POST /predict  |  POST /api/scam-score")
     app.run(host="0.0.0.0", port=port)
 

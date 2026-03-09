@@ -1,0 +1,49 @@
+name: x402 Server Tests
+
+on:
+  push:
+    branches: ["main", "develop"]
+    paths:
+      - "devio-x402-server/**"
+      - ".github/workflows/x402-server-tests.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "devio-x402-server/**"
+      - ".github/workflows/x402-server-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: x402 Server Integration Tests
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: devio-x402-server
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: devio-x402-server/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-report
+          path: devio-x402-server/coverage/
+          retention-days: 7

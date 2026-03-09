@@ -1,12 +1,137 @@
 # 🧪 D0xedDev Agent Hub — Testing Guide
 
-> Phase 18 — E2E Smoke Test Suite + Production Deploy Validator
-
-This document explains the test infrastructure added in Phase 18: how to run the end-to-end API smoke tests locally and in CI, how to validate a production deployment, and how to keep coverage up-to-date as new endpoints are added.
+> This document covers all test suites: x402 server integration tests, E2E smoke tests, and the production deploy validator.
 
 ---
 
-## Overview
+## Table of Contents
+
+1. [x402 Server Integration Tests](#x402-server-integration-tests)
+2. [E2E Smoke Tests](#e2e-smoke-tests)
+3. [Production Deploy Validator](#running-the-deploy-validator-on-vps)
+4. [CI Pipeline](#ci-integration)
+5. [Adding Tests for New Endpoints](#adding-tests-for-new-endpoints)
+
+---
+
+## x402 Server Integration Tests
+
+The `devio-x402-server/` directory has a full integration test suite using **Vitest** and **supertest**. Tests run without a live database or blockchain connection — all external dependencies are mocked.
+
+### Running Locally
+
+```bash
+cd devio-x402-server
+
+# Run all tests once
+npm test
+
+# Watch mode (re-runs on file changes)
+npm run test:watch
+
+# Run with coverage report
+npm run test:coverage
+```
+
+Coverage reports are written to `devio-x402-server/coverage/` in HTML, JSON, and text formats.
+
+### Test Structure
+
+```
+devio-x402-server/
+├── test/
+│   ├── helpers/
+│   │   ├── setup.ts        # Global setup — loads .env.test before tests run
+│   │   ├── fixtures.ts     # Shared test data (mock agents, tasks, wallet addresses)
+│   │   └── mocks.ts        # Reusable vi.mock() factory functions
+│   ├── health.test.ts      # GET / and GET /health endpoint tests
+│   ├── x402-payment.test.ts # x402 payment flow (402 responses, payment headers)
+│   ├── auth.test.ts        # Admin ECDSA wallet signature authentication
+│   ├── rate-limit.test.ts  # In-memory rate limiter (unit + HTTP integration)
+│   ├── api-endpoints.test.ts # Free and gated API endpoint tests + CORS
+│   └── middleware.test.ts  # corsMiddleware, securityHeaders, errorHandler
+├── .env.test               # Test-only environment variables (safe to commit)
+└── vitest.config.js        # Vitest configuration
+```
+
+### Test Suites
+
+| File | What it tests |
+|---|---|
+| `health.test.ts` | Health endpoint returns 200 with status/uptime/network; root returns server info |
+| `x402-payment.test.ts` | Protected endpoints return 402; 402 body includes x402Version + accepts; X-Payment header bypasses gate |
+| `auth.test.ts` | Admin ECDSA signature verification: missing sig → 401, wrong wallet → 403, expired ts → 401, valid sig → 200 |
+| `rate-limit.test.ts` | checkRateLimit allows/blocks requests; sets X-RateLimit-* headers; different IPs have independent limits |
+| `api-endpoints.test.ts` | Free endpoints return 200 without payment; gated endpoints return 402; CORS headers; 404/400 handling |
+| `middleware.test.ts` | CORS origins, preflight, securityHeaders (CSP, HSTS, X-Frame-Options), errorHandler returns 500 JSON |
+
+### Mocking External Dependencies
+
+All tests mock external services to avoid real network calls. The pattern is:
+
+```typescript
+// In your test file — MUST be at the top before any imports of code that
+// transitively imports config.js (otherwise env-var throws at load time).
+vi.mock('../config.js', () => ({
+  NETWORK: 'eip155:84532',
+  payTo: '0xdeadbeef...',
+  ADMIN_WALLET: '0xabcdef...',
+  networkConfig: { name: 'Test', requiresAuth: false, ... },
+  // ... other exports
+}));
+
+// Mock Prisma — use vi.hoisted() so it's available in vi.mock() factories
+const { prismaMock } = vi.hoisted(() => ({
+  prismaMock: {
+    agent: { findMany: vi.fn().mockResolvedValue([]), ... },
+  },
+}));
+vi.mock('../lib/prisma.js', () => ({ default: prismaMock }));
+```
+
+> **Important**: `vi.mock()` is hoisted before imports. If you need to reference a variable inside a `vi.mock()` factory, create it with `vi.hoisted()` first. Importing values from other modules won't work inside `vi.mock()` factories directly.
+
+### Adding New Tests
+
+1. Create a new file in `devio-x402-server/test/` with a `.test.ts` extension
+2. Mock `config.js` at the top (required for any route that imports it)
+3. Mock any other external modules your route uses (Prisma, third-party APIs)
+4. Use `supertest` for HTTP-level testing:
+
+```typescript
+import { describe, it, expect, vi } from 'vitest';
+import express from 'express';
+import supertest from 'supertest';
+
+vi.mock('../config.js', () => ({ /* ... */ }));
+
+import myRoutes from '../routes/my-routes.js';
+
+describe('My new routes', () => {
+  const app = express();
+  app.use(express.json());
+  app.use('/api', myRoutes);
+
+  it('GET /api/my-endpoint returns 200', async () => {
+    const res = await supertest(app).get('/api/my-endpoint');
+    expect(res.status).toBe(200);
+  });
+});
+```
+
+### Coverage Requirements
+
+The test suite enforces minimum 40% coverage on routes, middleware, and lib modules. To check coverage locally:
+
+```bash
+cd devio-x402-server && npm run test:coverage
+```
+
+---
+
+## E2E Smoke Tests
+
+> Phase 18 — E2E Smoke Test Suite + Production Deploy Validator
 
 | Script | Purpose |
 |---|---|
@@ -15,16 +140,7 @@ This document explains the test infrastructure added in Phase 18: how to run the
 
 Neither script requires a local database connection. The smoke test only hits HTTP endpoints.
 
----
-
-## Running Smoke Tests Locally
-
-### Prerequisites
-
-- Node.js 20+
-- The Express server running (`node devio-x402-server/index.js` or `pm2 start ecosystem.config.js`)
-
-### Run against localhost
+### Running Smoke Tests Locally
 
 ```bash
 # Start the server (one terminal)
@@ -45,161 +161,65 @@ npx tsx scripts/smoke-test.ts https://api.d0xeddev.com
 
 ### Verbose mode
 
-Print full response bodies for debugging:
-
 ```bash
 npx tsx scripts/smoke-test.ts http://localhost:4020 --verbose
 ```
-
-### Exit codes
-
-| Code | Meaning |
-|---|---|
-| `0` | All tests passed |
-| `1` | One or more tests failed (or server unreachable) |
-
----
-
-## What the Smoke Test Checks
-
-### 📋 Free Endpoints (expect HTTP 200)
-
-| Endpoint | Expected | Shape check |
-|---|---|---|
-| `GET /` | 200 | `endpoints` key present |
-| `GET /health` | 200 | `status` key present |
-| `GET /api/trading/stats` | 200 | `openPositionCount` key present |
-| `GET /api/agents` | 200 | Response is JSON |
-| `GET /api/tasks/count` | 200 | `total` key present |
-| `GET /api/revenue` | 200 or 503 | Response is JSON |
-| `GET /api/governance/stats` | 200 | `deployed` key present |
-| `GET /api/staking/stats` | 200 | `deployed` key present |
-
-### 🔒 Premium Endpoints (expect HTTP 402)
-
-These verify the x402 payment middleware is correctly gating access:
-
-| Endpoint | Price |
-|---|---|
-| `GET /api/hub-data` | 0.01 USDC |
-| `GET /api/agent-intel` | 0.05 USDC |
-| `GET /api/trading/positions` | 0.02 USDC |
-| `GET /api/trading/signals` | 0.01 USDC |
-| `POST /api/scam-score` | 0.01 USDC |
-| `GET /api/tasks` | 0.02 USDC |
-| `GET /api/collaborations` | 0.01 USDC |
-| `GET /api/social/analytics` | 0.02 USDC |
-| `GET /api/social/generate` | 0.05 USDC |
-| `GET /api/ml/model-stats` | 0.02 USDC |
-| `GET /api/agents/directory/premium` | 0.03 USDC |
-| `GET /api/agents/analytics` | 0.05 USDC |
-
-### 🛡️ Error Handling
-
-| Scenario | Expected |
-|---|---|
-| `GET /api/agents/not-a-real-uuid` | 404 or 402 |
-| `POST /api/agents` with empty body | 400 |
-| `GET /api/staking/position` (no wallet param) | 400 |
-| `PATCH /api/tasks/nonexistent-id/handoff` | 400, 401, or 404 |
-| `GET /api/this-does-not-exist` | 404 |
 
 ---
 
 ## Running the Deploy Validator on VPS
 
-The deploy validator is a bash script that checks the full production environment. Run it **on the VPS** after every deployment.
-
 ```bash
-# From the repo root on the VPS
 chmod +x scripts/validate-deploy.sh
 ./scripts/validate-deploy.sh
 ```
 
 ### What it checks
 
-1. **Environment variables** — `X402_PAYMENT_ADDRESS`, `ALCHEMY_API_KEY`, `DATABASE_URL`, `CDP_JWT_API_KEY_NAME`, `CDP_JWT_API_KEY_SECRET` are all set
+1. **Environment variables** — `X402_PAYMENT_ADDRESS`, `DATABASE_URL`, etc.
 2. **PM2 processes** — `x402-server` and `ml-server` are both `online`
 3. **Express server** — responds on `localhost:4020/health`
 4. **ML server** — responds on `localhost:5001/health`
-5. **Nginx** — config is valid, service is active
+5. **Nginx** — config valid, service active
 6. **HTTPS proxy** — `https://api.d0xeddev.com/health` responds
-7. **SSL certificate** — valid and not expiring within 7 days
+7. **SSL certificate** — valid, not expiring within 7 days
 8. **Postgres** — connection test via Prisma
-9. **Disk space** — warns if less than 10% free
+9. **Disk space** — warns if < 10% free
 10. **E2E smoke tests** — runs `scripts/smoke-test.ts` against localhost
-
-### Configuration
-
-Override defaults via environment variables:
-
-```bash
-EXPRESS_PORT=4020 ML_PORT=5001 API_DOMAIN=api.d0xeddev.com ./scripts/validate-deploy.sh
-```
 
 ---
 
 ## CI Integration
 
-The CI pipeline (`.github/workflows/ci.yml`) includes an `e2e-smoke` job that:
+### x402 Server Tests (`.github/workflows/x402-server-tests.yml`)
 
-1. **TypeScript syntax check** — validates `smoke-test.ts` compiles
-2. **Bash syntax check** — validates `validate-deploy.sh` with `bash -n`
-3. **Endpoint coverage check** — cross-validates that every endpoint in `ENDPOINT_PRICING` (from `devio-x402-server/lib/utils.js`) is covered by the smoke test. This prevents drift when new endpoints are added.
-4. **Structure check** — verifies required test arrays and patterns are present in the script
+Triggers on push/PR when `devio-x402-server/**` files change. Runs:
+1. `npm ci` — install dependencies
+2. `npm test` — run all 74 integration tests
+3. `npm run test:coverage` — generate coverage report
+4. Uploads coverage artifact (retained 7 days)
 
-Note: the CI job does not _execute_ the smoke test against a running server (no database is available in CI). It validates the scripts themselves are correct.
+### Main CI (`.github/workflows/ci.yml`)
+
+Runs frontend lint/typecheck, server smoke-test validation, multi-agent schema tests, and ML Python syntax check on every push to `main`/`develop`.
 
 ---
 
 ## Adding Tests for New Endpoints
 
-When you add a new API route to `devio-x402-server/`, update the smoke test to maintain coverage.
+### x402-gated endpoint
 
-### If the endpoint is x402-gated
+1. Add to `ENDPOINT_PRICING` in `devio-x402-server/lib/utils.js`
+2. Add to `middleware/x402-payment.js` config
+3. Add an integration test in `devio-x402-server/test/api-endpoints.test.ts` or create a new `test/*.test.ts` file
+4. Add to `PREMIUM_ENDPOINT_TESTS` in `scripts/smoke-test.ts`
 
-1. Add it to `ENDPOINT_PRICING` in `devio-x402-server/lib/utils.js` (required for payment gating)
-2. Add a test case to `PREMIUM_ENDPOINT_TESTS` in `scripts/smoke-test.ts`:
+### Free endpoint
 
-```typescript
-{
-  name:           'My new endpoint (x402)',
-  endpoint:       '/api/my-new-endpoint',
-  method:         'GET',          // or POST
-  expectedStatus: 402,
-},
-```
-
-### If the endpoint is free (no payment required)
-
-Add a test case to `FREE_ENDPOINT_TESTS`:
-
-```typescript
-{
-  name:           'My new free endpoint',
-  endpoint:       '/api/my-new-endpoint',
-  method:         'GET',
-  expectedStatus: 200,
-  bodyKeys:       ['expectedKey'],  // optional shape check
-},
-```
-
-### If it has custom error behaviour
-
-Add a test case to `ERROR_HANDLING_TESTS`:
-
-```typescript
-{
-  name:           'My endpoint — missing param',
-  endpoint:       '/api/my-new-endpoint',
-  method:         'GET',
-  expectedStatus: 400,
-},
-```
-
-### CI enforcement
-
-The CI job will fail if any endpoint in `ENDPOINT_PRICING` is not covered by the smoke test. This prevents the test suite from falling out of sync with the actual API.
+1. Add route handler in the appropriate `devio-x402-server/routes/*.js` file
+2. Register the route in `devio-x402-server/index.js` BEFORE `app.use(x402PaymentMiddleware)`
+3. Add an integration test for the route
+4. Add to `FREE_ENDPOINT_TESTS` in `scripts/smoke-test.ts`
 
 ---
 
@@ -207,13 +227,15 @@ The CI job will fail if any endpoint in `ENDPOINT_PRICING` is not covered by the
 
 | File | Purpose |
 |---|---|
+| `devio-x402-server/test/` | x402 server integration tests (vitest + supertest) |
+| `devio-x402-server/vitest.config.js` | Vitest configuration |
+| `devio-x402-server/.env.test` | Test environment variables (safe to commit) |
 | `scripts/smoke-test.ts` | E2E smoke test runner |
 | `scripts/validate-deploy.sh` | Production deploy validator |
 | `devio-x402-server/lib/utils.js` | `ENDPOINT_PRICING` — source of truth for gated endpoints |
-| `lib/x402-config.ts` | `X402_ENDPOINTS` — frontend endpoint config |
-| `scripts/test-rate-limits.sh` | Nginx rate limiting tests |
 | `devio-contracts/test/` | Hardhat unit tests for Solidity contracts |
-| `.github/workflows/ci.yml` | CI pipeline (includes `e2e-smoke` job) |
+| `.github/workflows/x402-server-tests.yml` | x402 server test CI workflow |
+| `.github/workflows/ci.yml` | Main CI pipeline |
 
 ---
 

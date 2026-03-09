@@ -171,25 +171,40 @@ def retrain_model(
         )
 
     # --- 3. Fit ---
+    # Priority: LightGBM > XGBoost > RandomForest
     try:
-        from xgboost import XGBClassifier  # type: ignore  # noqa: PLC0415
+        import lightgbm as lgb  # type: ignore  # noqa: PLC0415
 
-        model = XGBClassifier(
+        model = lgb.LGBMClassifier(
             n_estimators=200,
             max_depth=4,
             learning_rate=0.1,
-            eval_metric="logloss",
-            random_state=random_state,
-        )
-        model_name = "XGBClassifier"
-    except ImportError:
-        model = RandomForestClassifier(
-            n_estimators=200,
-            max_depth=6,
-            random_state=random_state,
+            num_leaves=31,
             class_weight="balanced",
+            random_state=random_state,
+            verbosity=-1,
         )
-        model_name = "RandomForestClassifier"
+        model_name = "LGBMClassifier"
+    except ImportError:
+        try:
+            from xgboost import XGBClassifier  # type: ignore  # noqa: PLC0415
+
+            model = XGBClassifier(
+                n_estimators=200,
+                max_depth=4,
+                learning_rate=0.1,
+                eval_metric="logloss",
+                random_state=random_state,
+            )
+            model_name = "XGBClassifier"
+        except ImportError:
+            model = RandomForestClassifier(
+                n_estimators=200,
+                max_depth=6,
+                random_state=random_state,
+                class_weight="balanced",
+            )
+            model_name = "RandomForestClassifier"
 
     print(f"[retrain] Fitting {model_name} ...")
     model.fit(X_train, y_train)
