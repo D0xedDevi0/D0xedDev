@@ -191,7 +191,8 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Governance UI at /token/governance (full staking + DAO dashboard, PR this branch)
   - ✅ Deployment script (devio-contracts/scripts/deploy-governor.js)
   - ✅ Backend API (devio-x402-server/routes/governance.js — staking + governance stats endpoints)
-  - ⚪ Deploy contracts on Base Mainnet and set DEVIO_GOVERNOR_ADDRESS / DEVIO_STAKING_ADDRESS in .env
+  - ✅ Deploy tooling delivered: `scripts/deploy-mainnet.sh`, `devio-contracts/scripts/deploy-all.js`, `scripts/verify-contracts.sh`, `docs/TOKEN_LAUNCH.md` (Step 9)
+  - ⚪ Run `./scripts/deploy-mainnet.sh` on VPS to deploy contracts to Base Mainnet and set DEVIO_GOVERNOR_ADDRESS / DEVIO_STAKING_ADDRESS in .env
   - ⚪ Governance vote for flywheel burn parameters (requires live deployment)
 
 ## 15. 🧪 Phase 18 — E2E Smoke Test Suite + Production Deploy Validator
