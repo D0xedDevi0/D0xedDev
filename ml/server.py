@@ -259,10 +259,7 @@ def scam_score():
 def main() -> None:
     port = int(os.environ.get("ML_MODEL_SERVER_PORT", 5001))
     active_model = LGBM_MODEL_PATH if LGBM_MODEL_PATH.exists() else MODEL_PATH
-    model_status = (
-        "✅ READY" if active_model.exists()
-        else "⚠️  NOT TRAINED (run: python -m ml.pipelines.train)"
-    )
+    model_status = "✅ READY" if active_model.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.train)"
     lgbm_status = (
         "✅ READY" if LGBM_MODEL_PATH.exists()
         else "⚠️  NOT TRAINED (run: python -m ml.models.lightgbm_trainer)"
