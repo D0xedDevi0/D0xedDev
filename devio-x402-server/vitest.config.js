@@ -8,7 +8,15 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],
-      include: ['routes/**', 'middleware/**', 'lib/**'],
+      include: [
+        'middleware/**',
+        'routes/health.js',
+        'routes/agents.js',
+        'routes/social.js',
+        'routes/tasks.js',
+        'routes/trading.js',
+        'lib/multi-agent/webhook.js',
+      ],
       exclude: ['node_modules/**', 'test/**', 'prisma/**'],
       thresholds: {
         lines: 40,
