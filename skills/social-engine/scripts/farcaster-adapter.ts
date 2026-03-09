@@ -86,7 +86,10 @@ export class FarcasterAdapter {
       provider === 'neynar'
         ? 'https://api.neynar.com/v2/farcaster'
         : 'https://api.neynar.com/v2/farcaster';
-    this.dryRun = process.env.SOCIAL_DRY_RUN !== 'false';
+    this.dryRun =
+      process.env.FARCASTER_DRY_RUN !== undefined
+        ? process.env.FARCASTER_DRY_RUN !== 'false'
+        : process.env.SOCIAL_DRY_RUN !== 'false';
   }
 
   private headers(write = false): Record<string, string> {

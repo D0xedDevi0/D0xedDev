@@ -372,7 +372,13 @@ def run_fetcher(max_tokens: int = _MAX_TOKENS_DEFAULT, output_path: str | pathli
     log.info("Found %d addresses. Extracting features …", len(addresses))
 
     results: list[dict[str, Any]] = []
+    seen_addresses: set[str] = set()
     for i, address in enumerate(addresses, 1):
+        address_lower = address.lower()
+        if address_lower in seen_addresses:
+            log.debug("Skipping duplicate address: %s", address_lower)
+            continue
+        seen_addresses.add(address_lower)
         log.info("[%d/%d] %s", i, len(addresses), address)
         try:
             features = extract_token_features(address, api_key)
