@@ -18,6 +18,7 @@ import pathlib
 import tempfile
 
 import joblib
+import numpy as np  # noqa: F401
 import pandas as pd
 import pytest
 from sklearn.ensemble import RandomForestClassifier
@@ -85,7 +86,7 @@ def temp_dir() -> pathlib.Path:
 @pytest.fixture
 def mock_model(sample_df: pd.DataFrame):
     """Return a minimal trained RandomForestClassifier on sample data."""
-    from ml.features.feature_extractor import build_feature_matrix
+    from ml.features.feature_extractor import FEATURE_NAMES, build_feature_matrix  # noqa: F401
 
     X, y = build_feature_matrix(sample_df)
     clf = RandomForestClassifier(n_estimators=10, max_depth=3, random_state=0)

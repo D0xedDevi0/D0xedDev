@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 import pathlib
 
+import joblib  # noqa: F401
 import pytest
 
 
@@ -47,7 +48,7 @@ class TestHealthEndpoint:
 
     def test_health_body_has_status_ok(self, trained_model_path: pathlib.Path) -> None:
         client = _make_app(trained_model_path)
-        resp = client.get("/health")
+        data = resp = client.get("/health")  # noqa: F841
         body = json.loads(resp.data)
         assert body["status"] == "ok"
 
