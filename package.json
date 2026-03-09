@@ -11,7 +11,11 @@
     "contracts:deploy:devio": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base",
     "contracts:deploy:devio:testnet": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base-sepolia",
     "contracts:deploy:anchor": "cd devio-contracts && npx hardhat run ../scripts/deploy-anchor.js --network base",
-    "contracts:deploy:pool": "cd devio-contracts && npx hardhat run ../scripts/deploy-uniswap-pool.js --network base"
+    "contracts:deploy:pool": "cd devio-contracts && npx hardhat run ../scripts/deploy-uniswap-pool.js --network base",
+    "contracts:deploy:staking": "cd devio-contracts && npx hardhat run scripts/deploy-staking.js --network base",
+    "contracts:deploy:all": "cd devio-contracts && npx hardhat run scripts/deploy-all.js --network base",
+    "contracts:verify": "bash scripts/verify-contracts.sh",
+    "mainnet:launch": "bash scripts/deploy-mainnet.sh"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",
