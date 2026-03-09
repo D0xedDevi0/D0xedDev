@@ -260,14 +260,14 @@ def main() -> None:
     port = int(os.environ.get("ML_MODEL_SERVER_PORT", 5001))
     active_model = LGBM_MODEL_PATH if LGBM_MODEL_PATH.exists() else MODEL_PATH
     model_status = "✅ READY" if active_model.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.train)"
-    lgbm_status = "✅ READY" if LGBM_MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.models.lightgbm_trainer)"  # noqa: E501
-    retrain_status = "✅ READY" if RETRAIN_MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.retrain)"  # noqa: E501
-    print(f"🧠 D0xedDev ML Model Server")  # noqa: F541
+    lgbm_status = "✅ READY" if LGBM_MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.models.lightgbm_trainer)"
+    retrain_status = "✅ READY" if RETRAIN_MODEL_PATH.exists() else "⚠️  NOT TRAINED (run: python -m ml.pipelines.retrain)"
+    print(f"🧠 D0xedDev ML Model Server")
     print(f"   Port  : {port}")
     print(f"   Active model   : {active_model} [{model_status}]")
     print(f"   LightGBM model : {lgbm_status}")
     print(f"   Retrain model  : {retrain_status}")
-    print(f"   Endpoints: GET /health  |  POST /predict  |  POST /api/scam-score")  # noqa: F541
+    print(f"   Endpoints: GET /health  |  POST /predict  |  POST /api/scam-score")
     app.run(host="0.0.0.0", port=port)
 
 

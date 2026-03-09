@@ -1,0 +1,9 @@
+[flake8]
+# Exclude test files — they have intentional unused imports for fixtures
+exclude = tests
+
+# Per-file ignores for server.py startup banner
+#   E501: line too long (status message ternaries)
+#   F541: f-string without placeholders (startup banner)
+per-file-ignores =
+    server.py:E501,F541

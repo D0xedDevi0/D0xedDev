@@ -18,7 +18,7 @@ import pathlib
 
 import joblib
 import numpy as np
-import pytest  # noqa: F401
+import pytest
 
 from ml.pipelines.train import train
 
@@ -70,8 +70,8 @@ class TestTrainPipeline:
         self, minimal_df, temp_dir: pathlib.Path, capsys
     ) -> None:
         """When cv_folds * 2 > n_samples, CV is skipped gracefully."""
-        import tempfile  # noqa: F401
-        import pandas as pd  # noqa: F401
+        import tempfile
+        import pandas as pd
 
         csv_path = temp_dir / "small.csv"
         minimal_df.to_csv(csv_path, index=False)
