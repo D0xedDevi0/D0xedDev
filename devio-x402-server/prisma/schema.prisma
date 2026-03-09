@@ -142,3 +142,35 @@ model Collaboration {
 
   @@map("collaborations")
 }
+
+/// Periodic social analytics snapshots collected by the analytics-aggregator.
+model SocialMetrics {
+  id                  String   @id @default(uuid())
+  collected_at        DateTime @default(now())
+  dry_run             Boolean  @default(false)
+
+  // Twitter / X metrics
+  twitter_impressions Int      @default(0)
+  twitter_likes       Int      @default(0)
+  twitter_shares      Int      @default(0)
+
+  // Farcaster metrics
+  farcaster_likes     Int      @default(0)
+  farcaster_recasts   Int      @default(0)
+
+  // Moltbook metrics
+  moltbook_views      Int      @default(0)
+  moltbook_likes      Int      @default(0)
+
+  // Cross-platform totals
+  total_impressions   Int      @default(0)
+  total_likes         Int      @default(0)
+  total_shares        Int      @default(0)
+  total_comments      Int      @default(0)
+  engagement_rate     Float    @default(0)
+
+  /// Full aggregated analytics payload for future extensibility
+  raw_payload         Json?
+
+  @@map("social_metrics")
+}

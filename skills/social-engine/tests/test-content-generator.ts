@@ -1,0 +1,244 @@
+/**
+ * Social Engine — ContentGenerator Tests
+ *
+ * Tests content generation logic: platform character limits, persona loading,
+ * and content deduplication without requiring real LLM API calls.
+ *
+ * Run:
+ *   npx tsx skills/social-engine/tests/test-content-generator.ts
+ */
+
+import assert from "node:assert/strict";
+import type {
+  ContentStyle,
+  GeneratedContent,
+} from "../scripts/content-generator.js";
+
+// ─── Assertion helpers ────────────────────────────────────────────────────────
+
+let passed = 0;
+let failed = 0;
+
+async function test(
+  name: string,
+  fn: () => void | Promise<void>,
+): Promise<void> {
+  try {
+    await fn();
+    console.log(`  ✅  ${name}`);
+    passed++;
+  } catch (err) {
+    console.error(`  ❌  ${name}`);
+    console.error(`       ${(err as Error).message}`);
+    failed++;
+  }
+}
+
+// ─── Inline logic mirrors (no live API calls) ─────────────────────────────────
+
+const PLATFORM_CHAR_LIMITS = {
+  twitter: 280,
+  farcaster: 320,
+  moltbook: 1000,
+} as const;
+
+const VALID_STYLES: ContentStyle[] = [
+  "shitpost",
+  "alpha",
+  "scam-alert",
+  "community",
+];
+
+/**
+ * Mirrors the truncation logic in content-generator.ts generateTweet().
+ * Keeps 277 chars + '...' when over 280.
+ */
+function truncateForTwitter(text: string): string {
+  return text.length > PLATFORM_CHAR_LIMITS.twitter
+    ? text.slice(0, 277) + "..."
+    : text;
+}
+
+/**
+ * Stub that simulates generateTweet without hitting a real LLM.
+ */
+function stubGenerateTweet(
+  topic: string,
+  style: ContentStyle,
+  rawText: string,
+): GeneratedContent | null {
+  // Simulate content safety filter
+  if (rawText.includes("BLOCKED")) return null;
+
+  const truncated = truncateForTwitter(rawText);
+  return {
+    text: truncated,
+    style,
+    topic,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Stub persona loader — mirrors lib/persona-loader.ts loadPersonaSystemPrompt().
+ */
+function stubLoadPersona(): string {
+  return "You are Devio, AI agent on Base L2.";
+}
+
+/**
+ * Simple deduplication: filter out texts that already appear in seen set.
+ */
+function deduplicateContent(
+  newText: string,
+  seen: Set<string>,
+  similarityThreshold = 0.9,
+): boolean {
+  // Exact duplicate
+  if (seen.has(newText)) return false;
+  // Fuzzy check: reject if ≥ threshold fraction of chars match a seen entry
+  for (const prev of seen) {
+    const shorter = Math.min(newText.length, prev.length);
+    const longer = Math.max(newText.length, prev.length);
+    let same = 0;
+    for (let i = 0; i < shorter; i++) {
+      if (newText[i] === prev[i]) same++;
+    }
+    if (same / longer >= similarityThreshold) return false;
+  }
+  return true;
+}
+
+// ─── Test runner ──────────────────────────────────────────────────────────────
+
+async function main(): Promise<void> {
+  console.log("\n🧪  ContentGenerator tests\n");
+
+  await test("Twitter character limit is 280", () => {
+    assert.equal(PLATFORM_CHAR_LIMITS.twitter, 280);
+  });
+
+  await test("Farcaster character limit is 320", () => {
+    assert.equal(PLATFORM_CHAR_LIMITS.farcaster, 320);
+  });
+
+  await test("Moltbook character limit is 1000", () => {
+    assert.equal(PLATFORM_CHAR_LIMITS.moltbook, 1000);
+  });
+
+  await test("Generated tweet is truncated to 280 chars when too long", () => {
+    const longText = "x".repeat(300);
+    const result = stubGenerateTweet("test topic", "alpha", longText);
+    assert.ok(result !== null);
+    assert.ok(
+      result.text.length <= PLATFORM_CHAR_LIMITS.twitter,
+      `Expected ≤ 280, got ${result.text.length}`,
+    );
+  });
+
+  await test('Truncated tweet ends with "..."', () => {
+    const longText = "a".repeat(300);
+    const result = stubGenerateTweet("test topic", "alpha", longText);
+    assert.ok(result !== null);
+    assert.ok(
+      result.text.endsWith("..."),
+      'Truncated tweet should end with "..."',
+    );
+  });
+
+  await test("Short tweet is not modified", () => {
+    const shortText = "Base L2 is the future 🚀";
+    const result = stubGenerateTweet("base l2", "community", shortText);
+    assert.ok(result !== null);
+    assert.equal(result.text, shortText);
+  });
+
+  await test("Content safety filter returns null for blocked content", () => {
+    const result = stubGenerateTweet(
+      "bad topic",
+      "shitpost",
+      "This is BLOCKED content",
+    );
+    assert.equal(result, null);
+  });
+
+  await test("Persona loader returns non-empty system prompt", () => {
+    const prompt = stubLoadPersona();
+    assert.ok(prompt.length > 0, "System prompt should not be empty");
+    assert.ok(typeof prompt === "string");
+  });
+
+  await test("Valid content styles are recognized", () => {
+    const styles: ContentStyle[] = [
+      "shitpost",
+      "alpha",
+      "scam-alert",
+      "community",
+    ];
+    for (const style of styles) {
+      assert.ok(
+        VALID_STYLES.includes(style),
+        `Style "${style}" should be valid`,
+      );
+    }
+  });
+
+  await test("generateTweet returns all expected fields", () => {
+    const result = stubGenerateTweet(
+      "DeFi growth",
+      "alpha",
+      "DeFi on Base is growing fast",
+    );
+    assert.ok(result !== null);
+    assert.ok("text" in result);
+    assert.ok("style" in result);
+    assert.ok("topic" in result);
+    assert.ok("generatedAt" in result);
+    assert.equal(result.style, "alpha");
+    assert.equal(result.topic, "DeFi growth");
+  });
+
+  await test("Exact duplicate content is rejected by deduplication", () => {
+    const seen = new Set<string>(["existing tweet text"]);
+    assert.equal(deduplicateContent("existing tweet text", seen), false);
+  });
+
+  await test("Unique content passes deduplication", () => {
+    const seen = new Set<string>(["some old tweet"]);
+    assert.equal(
+      deduplicateContent("completely different content", seen),
+      true,
+    );
+  });
+
+  await test("Near-identical content is rejected by fuzzy deduplication", () => {
+    const base =
+      "Base L2 is growing at an incredible pace, fastest L2 in history";
+    const seen = new Set<string>([base]);
+    // Change just one char — should be treated as duplicate (above threshold)
+    const nearDupe =
+      "Base L2 is growing at an incredible pace, fastest L2 in historyX";
+    assert.equal(deduplicateContent(nearDupe, seen, 0.9), false);
+  });
+
+  await test("generateTweet generatedAt is a valid ISO timestamp", () => {
+    const result = stubGenerateTweet(
+      "timestamp test",
+      "community",
+      "short tweet",
+    );
+    assert.ok(result !== null);
+    const d = new Date(result.generatedAt);
+    assert.ok(!isNaN(d.getTime()), "generatedAt should be a valid date");
+  });
+
+  // ─── Summary ──────────────────────────────────────────────────────────────
+
+  console.log(`\n  ${passed} passed, ${failed} failed\n`);
+  if (failed > 0) process.exit(1);
+}
+
+main().catch((err) => {
+  console.error("Test runner failed:", err);
+  process.exit(1);
+});

@@ -132,7 +132,6 @@ export default function AgentMessagesPage({
     if (isOwner) {
       loadInbox();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOwner, page, unreadOnly]);
 
   const handleMarkRead = async (msgId: string) => {

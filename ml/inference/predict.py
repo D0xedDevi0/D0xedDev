@@ -38,7 +38,6 @@ import pathlib
 import sys
 
 import joblib
-import pandas as pd
 
 from ml.features.feature_extractor import FEATURE_NAMES, extract_features
 
@@ -196,10 +195,10 @@ def run_server(model_path: pathlib.Path | None = None) -> None:
         model_path = lgbm_path if lgbm_path.exists() else DEFAULT_MODEL_PATH
     port = int(os.environ.get("ML_INFERENCE_PORT", 5050))
     model_status = "✅ READY" if model_path.exists() else "⚠️  NOT TRAINED"
-    print(f"🧠 D0XEDDEV ML Inference Server")
+    print("🧠 D0XEDDEV ML Inference Server")
     print(f"   Port  : {port}")
     print(f"   Model : {model_status} ({model_path})")
-    print(f"   Endpoints: GET /health  |  POST /predict")
+    print("   Endpoints: GET /health  |  POST /predict")
     app = _create_flask_app(model_path)
     app.run(host="0.0.0.0", port=port)
 

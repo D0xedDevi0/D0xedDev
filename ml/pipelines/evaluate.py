@@ -111,7 +111,7 @@ def evaluate(
     report = classification_report(y_test, y_pred, zero_division=0, output_dict=True)
 
     # --- Print ---
-    print(f"\n[evaluate] === Evaluation Results ===")
+    print("\n[evaluate] === Evaluation Results ===")
     if auc is not None:
         print(f"  ROC-AUC  : {auc:.4f}")
     else:

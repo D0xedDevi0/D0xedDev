@@ -143,6 +143,23 @@ module.exports = {
       error_file: './logs/pm2/anchor-error.log',
       out_file: './logs/pm2/anchor-out.log',
     },
+
+    // ========== Social Analytics Aggregator (Every 6 hours) ==========
+    {
+      name: 'social-analytics',
+      script: 'npx',
+      args: 'tsx skills/social-engine/scripts/analytics-aggregator.ts',
+      cwd: '.',
+      interpreter: 'none',
+      cron_restart: '0 */6 * * *',
+      autorestart: false,
+      watch: false,
+      exec_mode: 'fork',
+      max_memory_restart: '256M',
+      error_file: './logs/pm2/social-analytics-error.log',
+      out_file: './logs/pm2/social-analytics-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+    },
   ],
 
   deploy: {
