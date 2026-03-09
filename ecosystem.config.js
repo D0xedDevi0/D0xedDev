@@ -144,6 +144,32 @@ module.exports = {
       out_file: './logs/pm2/anchor-out.log',
     },
 
+    // ========== Social Engine — Scheduler (posts to Twitter/Farcaster/Moltbook) ==========
+    {
+      name: 'social-engine',
+      script: 'npx',
+      args: 'tsx skills/social-engine/scripts/start-engine.ts',
+      cwd: '.',
+      interpreter: 'none',
+      exec_mode: 'fork',
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      max_restarts: 5,
+      min_uptime: '10s',
+      max_memory_restart: '256M',
+      env: {
+        NODE_ENV: 'production',
+        SOCIAL_DRY_RUN: 'true',
+        FARCASTER_DRY_RUN: 'true',
+        MOLTBOOK_DRY_RUN: 'true',
+      },
+      error_file: './logs/pm2/social-engine-error.log',
+      out_file: './logs/pm2/social-engine-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      merge_logs: true,
+    },
+
     // ========== Social Analytics Aggregator (Every 6 hours) ==========
     {
       name: 'social-analytics',

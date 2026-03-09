@@ -127,6 +127,20 @@ else
   info "SOCIAL_DRY_RUN=false — live Twitter posting enabled"
 fi
 
+if [[ "${FARCASTER_DRY_RUN:-true}" == "true" ]]; then
+  warn "FARCASTER_DRY_RUN=true — Farcaster cross-posts are simulated (no real casts)"
+  warn "  → Set FARCASTER_DRY_RUN=false in .env when ready to post live to Farcaster"
+else
+  info "FARCASTER_DRY_RUN=false — live Farcaster posting enabled"
+fi
+
+if [[ "${MOLTBOOK_DRY_RUN:-true}" == "true" ]]; then
+  warn "MOLTBOOK_DRY_RUN=true — Moltbook cross-posts are simulated (no real posts)"
+  warn "  → Set MOLTBOOK_DRY_RUN=false in .env when ready to post live to Moltbook"
+else
+  info "MOLTBOOK_DRY_RUN=false — live Moltbook posting enabled"
+fi
+
 # ── 5. Network check ──────────────────────────────────────
 echo ""
 echo -e "${BOLD}Network configuration:${NC}"
@@ -185,7 +199,19 @@ if [[ -f "$ENV_EXAMPLE" ]]; then
   fi
 fi
 
-# ── 8. Redis connectivity (optional) ─────────────────────
+# ── 8. ML / Basescan (optional) ──────────────────────────
+echo ""
+echo -e "${BOLD}ML / Basescan (optional):${NC}"
+
+BASESCAN_KEY="${BASESCAN_API_KEY:-}"
+if [[ -z "$BASESCAN_KEY" ]]; then
+  warn "BASESCAN_API_KEY not set — ML data pipeline cannot fetch live Basescan token data"
+  warn "  → Get a free key at https://basescan.org/myapikey and add BASESCAN_API_KEY to .env"
+else
+  pass "BASESCAN_API_KEY is set ✓"
+fi
+
+# ── 9. Redis connectivity (optional) ─────────────────────
 echo ""
 echo -e "${BOLD}Redis connectivity (optional):${NC}"
 

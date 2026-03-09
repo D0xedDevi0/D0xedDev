@@ -97,8 +97,19 @@ def _print_summary(stats_before: dict[str, int], stats_after: dict[str, int]) ->
 # Pipeline steps
 # ---------------------------------------------------------------------------
 
-def step_fetch(max_tokens: int) -> pathlib.Path:
-    """Run the Basescan fetcher and return the path to the raw output file."""
+def _find_latest_basescan_tokens_file() -> pathlib.Path | None:
+    """Return the most recent existing basescan-tokens-*.json file, or None."""
+    candidates = sorted(DATA_DIR.glob("basescan-tokens-*.json"), reverse=True)
+    return candidates[0] if candidates else None
+
+
+def step_fetch(max_tokens: int) -> pathlib.Path | None:
+    """Run the Basescan fetcher and return the path to the raw output file.
+
+    Returns None if the fetch fails *and* no existing fallback file is found.
+    A Basescan API failure will not abort the pipeline when a recent file
+    is already present in ml/data/ — the labeler will reprocess it.
+    """
     log.info("Step 1/3 — Fetching Basescan token data (max %d tokens) …", max_tokens)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     output_path = DATA_DIR / f"basescan-tokens-{today}.json"
@@ -112,8 +123,23 @@ def step_fetch(max_tokens: int) -> pathlib.Path:
     ]
     result = subprocess.run(cmd, check=False)
     if result.returncode != 0:
-        log.error("Basescan fetcher exited with code %d", result.returncode)
-        sys.exit(result.returncode)
+        log.error(
+            "Basescan fetcher exited with code %d — looking for a fallback file …",
+            result.returncode,
+        )
+        fallback = _find_latest_basescan_tokens_file()
+        if fallback:
+            log.warning(
+                "Basescan fetch failed; continuing with most recent existing file: %s",
+                fallback,
+            )
+            return fallback
+        log.error(
+            "No fallback basescan-tokens-*.json file found in %s. "
+            "Pipeline cannot continue without token data.",
+            DATA_DIR,
+        )
+        return None
     return output_path
 
 
@@ -184,6 +210,11 @@ def run_pipeline(
         log.info("Step 1/3 — Skipping fetch, using pre-fetched file: %s", raw_path)
     else:
         raw_path = step_fetch(max_tokens)
+        if raw_path is None:
+            log.error(
+                "Pipeline aborted: Basescan fetch failed and no fallback data is available."
+            )
+            sys.exit(1)
 
     # Step 2: Label
     step_label(raw_path)

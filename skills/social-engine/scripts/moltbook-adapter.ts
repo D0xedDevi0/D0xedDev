@@ -48,7 +48,10 @@ export class MoltbookAdapter {
   constructor() {
     this.apiUrl = process.env.MOLTBOOK_API_URL ?? 'https://api.moltbook.com/v1';
     this.apiKey = process.env.MOLTBOOK_API_KEY ?? '';
-    this.dryRun = process.env.SOCIAL_DRY_RUN !== 'false';
+    this.dryRun =
+      process.env.MOLTBOOK_DRY_RUN !== undefined
+        ? process.env.MOLTBOOK_DRY_RUN !== 'false'
+        : process.env.SOCIAL_DRY_RUN !== 'false';
   }
 
   private headers(): Record<string, string> {

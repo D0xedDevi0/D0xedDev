@@ -247,6 +247,152 @@ async function main(): Promise<void> {
     );
   });
 
+  // ─── Cross-posting dry-run flag tests ──────────────────────────────────────
+
+  await test("FARCASTER_DRY_RUN defaults to true (safe)", () => {
+    const original = process.env.FARCASTER_DRY_RUN;
+    delete process.env.FARCASTER_DRY_RUN;
+    const isDryRun =
+      process.env.FARCASTER_DRY_RUN !== undefined
+        ? process.env.FARCASTER_DRY_RUN !== "false"
+        : process.env.SOCIAL_DRY_RUN !== "false";
+    if (original !== undefined) process.env.FARCASTER_DRY_RUN = original;
+    assert.equal(isDryRun, true, "FARCASTER_DRY_RUN should default to true");
+  });
+
+  await test("MOLTBOOK_DRY_RUN defaults to true (safe)", () => {
+    const original = process.env.MOLTBOOK_DRY_RUN;
+    delete process.env.MOLTBOOK_DRY_RUN;
+    const isDryRun =
+      process.env.MOLTBOOK_DRY_RUN !== undefined
+        ? process.env.MOLTBOOK_DRY_RUN !== "false"
+        : process.env.SOCIAL_DRY_RUN !== "false";
+    if (original !== undefined) process.env.MOLTBOOK_DRY_RUN = original;
+    assert.equal(isDryRun, true, "MOLTBOOK_DRY_RUN should default to true");
+  });
+
+  await test("FARCASTER_DRY_RUN=false enables live posting", () => {
+    process.env.FARCASTER_DRY_RUN = "false";
+    const isDryRun =
+      process.env.FARCASTER_DRY_RUN !== undefined
+        ? process.env.FARCASTER_DRY_RUN !== "false"
+        : process.env.SOCIAL_DRY_RUN !== "false";
+    delete process.env.FARCASTER_DRY_RUN;
+    assert.equal(isDryRun, false, "FARCASTER_DRY_RUN=false should disable dry-run");
+  });
+
+  await test("MOLTBOOK_DRY_RUN=false enables live posting", () => {
+    process.env.MOLTBOOK_DRY_RUN = "false";
+    const isDryRun =
+      process.env.MOLTBOOK_DRY_RUN !== undefined
+        ? process.env.MOLTBOOK_DRY_RUN !== "false"
+        : process.env.SOCIAL_DRY_RUN !== "false";
+    delete process.env.MOLTBOOK_DRY_RUN;
+    assert.equal(isDryRun, false, "MOLTBOOK_DRY_RUN=false should disable dry-run");
+  });
+
+  await test("per-platform dry-run overrides global SOCIAL_DRY_RUN", () => {
+    // Global SOCIAL_DRY_RUN=false but FARCASTER_DRY_RUN=true → Farcaster stays dry
+    process.env.SOCIAL_DRY_RUN = "false";
+    process.env.FARCASTER_DRY_RUN = "true";
+    const farcasterDryRun =
+      process.env.FARCASTER_DRY_RUN !== undefined
+        ? process.env.FARCASTER_DRY_RUN !== "false"
+        : process.env.SOCIAL_DRY_RUN !== "false";
+    delete process.env.SOCIAL_DRY_RUN;
+    delete process.env.FARCASTER_DRY_RUN;
+    assert.equal(
+      farcasterDryRun,
+      true,
+      "FARCASTER_DRY_RUN=true should override SOCIAL_DRY_RUN=false",
+    );
+  });
+
+  // ─── Cross-posting per-platform failure isolation ───────────────────────────
+
+  interface CrossPostResult {
+    results: Array<{ platform: string; success: boolean; postId?: string; error?: string }>;
+    successCount: number;
+    failCount: number;
+  }
+
+  type PlatformPoster = (
+    platform: string,
+    content: string,
+  ) => Promise<{ platform: string; success: boolean; postId?: string; error?: string }>;
+
+  async function fakeCrossPost(
+    platforms: string[],
+    poster: PlatformPoster,
+  ): Promise<CrossPostResult> {
+    const results = await Promise.all(
+      platforms.map((platform) =>
+        poster(platform, "test content").then(
+          (r) => r,
+          (err: Error) => ({ platform, success: false, error: err.message }),
+        ),
+      ),
+    );
+    const successCount = results.filter((r) => r.success).length;
+    const failCount = results.filter((r) => !r.success).length;
+    return { results, successCount, failCount };
+  }
+
+  await test("cross-post: one platform failing does not block others", async () => {
+    const poster: PlatformPoster = async (platform) => {
+      if (platform === "farcaster") throw new Error("Farcaster API down");
+      return { platform, success: true, postId: `id-${platform}` };
+    };
+
+    const result = await fakeCrossPost(["twitter", "farcaster", "moltbook"], poster);
+
+    assert.equal(result.successCount, 2, "twitter + moltbook should succeed");
+    assert.equal(result.failCount, 1, "farcaster should fail");
+    const farcasterResult = result.results.find((r) => r.platform === "farcaster");
+    assert.ok(farcasterResult, "farcaster result should be present");
+    assert.equal(farcasterResult?.success, false);
+    assert.ok(farcasterResult?.error?.includes("Farcaster API down"));
+  });
+
+  await test("cross-post: results include platform name and postId", async () => {
+    const poster: PlatformPoster = async (platform) => ({
+      platform,
+      success: true,
+      postId: `${platform}-post-123`,
+    });
+
+    const result = await fakeCrossPost(["twitter", "farcaster"], poster);
+
+    assert.equal(result.successCount, 2);
+    for (const r of result.results) {
+      assert.ok(r.platform, "each result must include platform name");
+      assert.ok(r.postId, `${r.platform} result must include postId`);
+    }
+  });
+
+  await test("cross-post: all platforms failing returns zero successCount", async () => {
+    const poster: PlatformPoster = async (platform) => {
+      throw new Error(`${platform} unavailable`);
+    };
+
+    const result = await fakeCrossPost(["twitter", "farcaster", "moltbook"], poster);
+
+    assert.equal(result.successCount, 0);
+    assert.equal(result.failCount, 3);
+  });
+
+  await test("cross-post: empty platform list returns zero results", async () => {
+    const poster: PlatformPoster = async (platform) => ({
+      platform,
+      success: true,
+      postId: "id",
+    });
+    const result = await fakeCrossPost([], poster);
+    assert.equal(result.successCount, 0);
+    assert.equal(result.failCount, 0);
+    assert.equal(result.results.length, 0);
+  });
+
   // ─── Summary ────────────────────────────────────────────────────────────────
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

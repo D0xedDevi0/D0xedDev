@@ -153,7 +153,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Content generator + scheduler (PR #36, #43)
   - ✅ PM2 wiring + frontend social feed page (PR #43)
   - ✅ x402-gated social analytics endpoints (PR #43)
-  - ⚪ Cross-post to Farcaster + Moltbook via platform adapters in `skills/`
+  - ✅ Cross-post to Farcaster + Moltbook via platform adapters in `skills/`
 
 ## 12. 🔬 Phase 11 — ML Model Upgrades
 - **Goal:** Evolve the scam-prediction model from a baseline classifier to a production-grade pipeline.
@@ -165,7 +165,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ TypeScript ML bridge with graceful degradation (PR #44)
   - ✅ PM2 cron for nightly retraining (PR #21)
   - ✅ Cross-validation + MLflow experiment tracking (PR this branch)
-  - ⚪ Expand training dataset with live Basescan token data (automated pipeline)
+  - ✅ Expand training dataset with live Basescan token data (automated pipeline)
   - ⚪ Upgrade model: LightGBM or transformer-based token classifier
 
 ## 13. 🚀 Phase 16 — Mainnet Deployment & Verification
