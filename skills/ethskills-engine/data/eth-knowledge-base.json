@@ -1,0 +1,151 @@
+{
+  "version": "1.0.0",
+  "description": "Curated Ethereum and Base L2 developer knowledge base for the EthSkills engine",
+  "entries": [
+    {
+      "id": "evm-basics",
+      "title": "Ethereum Virtual Machine (EVM)",
+      "category": "core",
+      "summary": "The EVM is a stack-based virtual machine that executes smart contract bytecode. Every full node runs an identical copy, ensuring deterministic execution across the network.",
+      "keyFacts": [
+        "256-bit word size",
+        "Stack-based (not register-based)",
+        "Every opcode has a gas cost",
+        "Storage is a key/value map (256-bit → 256-bit)",
+        "Memory is a byte-addressed, ephemeral array"
+      ],
+      "tags": ["evm", "core", "solidity", "opcodes"]
+    },
+    {
+      "id": "gas-optimization",
+      "title": "Gas Optimization Techniques",
+      "category": "optimization",
+      "summary": "Gas is the fee paid for EVM computation. Minimizing gas costs makes contracts cheaper to use and more competitive.",
+      "keyFacts": [
+        "Use uint256 instead of smaller types unless packing structs",
+        "Pack multiple variables into a single storage slot",
+        "Use calldata instead of memory for read-only function parameters",
+        "Avoid loops over unbounded arrays in storage",
+        "Use events instead of storage for non-queryable data",
+        "Short-circuit with early reverts",
+        "Use custom errors instead of require strings (Solidity 0.8.4+)"
+      ],
+      "tags": ["gas", "optimization", "solidity", "advanced"]
+    },
+    {
+      "id": "reentrancy",
+      "title": "Reentrancy Vulnerabilities",
+      "category": "security",
+      "summary": "Reentrancy occurs when an external call re-enters the calling contract before state is updated. The DAO hack in 2016 exploited this pattern and drained $60M.",
+      "keyFacts": [
+        "Always follow Checks-Effects-Interactions pattern",
+        "Update state BEFORE making external calls",
+        "Use OpenZeppelin's ReentrancyGuard modifier",
+        "Be careful with low-level .call{value: ...}() calls",
+        "ERC-777 tokens can re-enter via tokensToSend hooks"
+      ],
+      "tags": ["security", "reentrancy", "vulnerability", "audit"]
+    },
+    {
+      "id": "base-l2",
+      "title": "Base L2 Overview",
+      "category": "base",
+      "summary": "Base is an Ethereum L2 built on the OP Stack by Coinbase. It offers low fees, fast finality, and EVM equivalence. It uses optimistic rollups with a 7-day challenge window.",
+      "keyFacts": [
+        "Chain ID: 8453 (mainnet), 84532 (Sepolia testnet)",
+        "Native currency: ETH",
+        "USDC contract: 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "Block time: ~2 seconds",
+        "Built on OP Stack (Optimism)",
+        "Fraud proof challenge window: 7 days",
+        "EVM equivalent — all Ethereum tooling works"
+      ],
+      "tags": ["base-l2", "layer2", "op-stack", "rollup"]
+    },
+    {
+      "id": "erc20",
+      "title": "ERC-20 Token Standard",
+      "category": "standards",
+      "summary": "ERC-20 is the fungible token standard on Ethereum. It defines a common interface (transfer, approve, transferFrom, balanceOf, allowance) enabling composability across DeFi protocols.",
+      "keyFacts": [
+        "6 required functions: totalSupply, balanceOf, transfer, transferFrom, approve, allowance",
+        "2 required events: Transfer, Approval",
+        "Approval + transferFrom pattern enables DEX trading",
+        "Use SafeERC20 to handle non-compliant tokens (missing return values)",
+        "USDC uses 6 decimals; most tokens use 18"
+      ],
+      "tags": ["erc20", "tokens", "standards", "defi"]
+    },
+    {
+      "id": "erc721",
+      "title": "ERC-721 NFT Standard",
+      "category": "standards",
+      "summary": "ERC-721 defines non-fungible tokens — each token has a unique ID and owner. Used for NFTs, badges, and unique on-chain assets.",
+      "keyFacts": [
+        "Each tokenId is unique",
+        "ownerOf(tokenId) returns the current owner",
+        "safeTransferFrom checks for ERC721Receiver",
+        "tokenURI(tokenId) should return JSON metadata",
+        "OpenZeppelin's ERC721 is the canonical implementation"
+      ],
+      "tags": ["erc721", "nft", "standards", "tokens"]
+    },
+    {
+      "id": "x402-protocol",
+      "title": "x402 Payment Protocol",
+      "category": "payments",
+      "summary": "x402 extends HTTP with a 402 Payment Required flow for stablecoin micropayments. A 402 response contains payment details; the client pays on-chain and retries with a receipt.",
+      "keyFacts": [
+        "Uses HTTP 402 status code (originally reserved for payments)",
+        "Payments settle on Base Mainnet in USDC",
+        "Facilitator verifies on-chain receipts before approving requests",
+        "x402-fetch library handles the 402 handshake automatically",
+        "Coinbase CDP provides JWT-authenticated facilitators",
+        "D0xedDev uses x402 for all premium API endpoints"
+      ],
+      "tags": ["x402", "payments", "usdc", "base-l2", "micropayments"]
+    },
+    {
+      "id": "access-control",
+      "title": "Access Control Patterns",
+      "category": "security",
+      "summary": "Proper access control prevents unauthorized users from calling privileged functions. Common patterns include Ownable, Role-Based Access Control (RBAC), and multi-sig.",
+      "keyFacts": [
+        "NEVER use tx.origin for authentication — use msg.sender",
+        "Ownable: single owner with transferOwnership",
+        "AccessControl: granular roles (MINTER_ROLE, ADMIN_ROLE)",
+        "TimelockController: adds delay to sensitive operations",
+        "Multi-sig: requires M-of-N signatures for critical actions"
+      ],
+      "tags": ["security", "access-control", "ownable", "rbac"]
+    },
+    {
+      "id": "defi-concepts",
+      "title": "DeFi Core Concepts",
+      "category": "defi",
+      "summary": "Decentralized Finance (DeFi) protocols replace traditional financial intermediaries with smart contracts. Key primitives include AMMs, lending pools, yield farming, and flash loans.",
+      "keyFacts": [
+        "AMM: Automated Market Maker (e.g., Uniswap, Aerodrome on Base)",
+        "Flash loans: uncollateralized loans repaid in the same transaction",
+        "Liquidity providers earn fees proportional to their share",
+        "Price oracle manipulation is a common attack vector",
+        "Use time-weighted average prices (TWAP) for oracle-resistant pricing"
+      ],
+      "tags": ["defi", "amm", "flash-loans", "yield", "dex"]
+    },
+    {
+      "id": "hardhat-workflow",
+      "title": "Hardhat Development Workflow",
+      "category": "tooling",
+      "summary": "Hardhat is the standard development environment for Solidity. It provides compilation, testing (Mocha/Chai), deployment scripts, and a local EVM node.",
+      "keyFacts": [
+        "npx hardhat compile — compile Solidity",
+        "npx hardhat test — run test suite",
+        "npx hardhat node — start local EVM fork",
+        "npx hardhat run scripts/deploy.js --network base-mainnet",
+        "hardhat-toolbox includes ethers.js, Chai matchers, and coverage"
+      ],
+      "tags": ["hardhat", "tooling", "testing", "deployment"]
+    }
+  ]
+}

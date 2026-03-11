@@ -487,6 +487,47 @@ export default function DevelopersPage() {
           </div>
         </div>
       </section>
+
+      {/* Learning Hub CTA */}
+      <section className="py-16 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="rounded-2xl border border-base-blue/30 bg-base-blue/5 p-8">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <span className="text-2xl">🎓</span>
+                  <span className="text-[12px] font-semibold text-base-blue uppercase tracking-wider">
+                    New: Developer Skills Hub
+                  </span>
+                </div>
+                <h3 className="text-xl font-black text-white mb-2">
+                  Learn to Build on Base L2
+                </h3>
+                <p className="text-[14px] text-white/50 max-w-lg">
+                  Structured learning quests, a curated tools directory, and developer docs — earn
+                  EthSkills Badge NFTs as you complete tracks from beginner to advanced.
+                </p>
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {["Your First Agent", "Scam Detection", "Smart Contract Security", "x402 Protocol"].map((quest) => (
+                    <span
+                      key={quest}
+                      className="px-2 py-0.5 rounded text-[11px] bg-white/5 border border-white/10 text-white/50"
+                    >
+                      {quest}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <Link
+                href="/learn"
+                className="flex-shrink-0 px-6 py-3 rounded-xl bg-base-blue text-white font-semibold text-[14px] hover:bg-base-blue/80 transition-colors whitespace-nowrap"
+              >
+                Explore Skills Hub →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
     </PageContainer>
   );
 }
