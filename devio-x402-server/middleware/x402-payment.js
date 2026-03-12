@@ -48,6 +48,11 @@ export const x402PaymentMiddleware = paymentMiddleware(
       description: 'D0xedDev OpenClaw - Collaboration Board',
       mimeType: 'application/json',
     },
+    'GET /api/contract-registry': {
+      accepts: [{ scheme: 'exact', price: '$0.01', network: NETWORK, payTo }],
+      description: 'D0xedDev Contract Registry - Deployed Addresses & Security Metadata',
+      mimeType: 'application/json',
+    },
     'GET /api/social/analytics': {
       accepts: [{ scheme: 'exact', price: '$0.02', network: NETWORK, payTo }],
       description: 'D0xedDev Social Engine - Engagement Analytics',
