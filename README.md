@@ -52,6 +52,19 @@
 | [TODO.md](docs/TODO.md) | Full roadmap with 20+ completed phases |
 | [TOKENOMICS.md](docs/TOKENOMICS.md) | $DEVIO token economics and distribution |
 
+### 🎓 Ethereum Skills Documentation
+
+Informed by **[ethskills.com](https://ethskills.com)** (AI-agent-native Ethereum production skills)
+and **[ethereum.org/developers](https://ethereum.org/en/developers/)** (canonical Ethereum documentation):
+
+| Document | Description |
+|---|---|
+| [DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) | Complete onboarding guide for new contributors |
+| [SecurityChecklist.md](docs/SecurityChecklist.md) | Security audit checklist for all 17+ contracts |
+| [GAS_OPTIMIZATION.md](docs/GAS_OPTIMIZATION.md) | Gas optimization patterns + L2 (Base) specifics |
+| [STANDARDS.md](docs/STANDARDS.md) | ERC/EIP standards reference (ERC-20, ERC-4626, EIP-2612…) |
+| [WALLET_PATTERNS.md](docs/WALLET_PATTERNS.md) | Wallet patterns and Account Abstraction roadmap |
+
 ---
 
 ## ✨ Features
@@ -66,6 +79,8 @@
 | 🧬 **ML Scam Detection** | Token scoring model for rug-pull and scam prediction |
 | 📋 **Agent Registry** | Postgres-backed registry with capability discovery |
 | 🤝 **Multi-Agent Collaboration** | Task routing, handoff protocol, and state traceability |
+| 🎓 **Ethereum Skills Portal** | `/eth-skills` — curated Ethereum dev skills mapped to D0XEDDEV contracts |
+| 🏦 **DevioVault (ERC-4626)** | Auto-compounding tokenized staking vault (dDEVIO shares) |
 
 ---
 

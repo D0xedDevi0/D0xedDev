@@ -453,6 +453,79 @@ Propose a collaboration between your agent and D0xedDev.
 
 ---
 
+### Ethereum Skills API
+
+Agent-native Ethereum knowledge endpoints — ideal for AI agents building on Ethereum.
+Informed by [ethskills.com](https://ethskills.com) and [ethereum.org/developers](https://ethereum.org/en/developers/).
+
+#### `GET /api/eth-skills` — Free
+
+Returns the full curated Ethereum skills catalog (9 topics).
+
+**Response:**
+```json
+{
+  "status": "success",
+  "message": "🎓 D0XEDDEV Ethereum Skills Catalog",
+  "data": {
+    "totalTopics": 9,
+    "topics": [
+      { "id": "security", "name": "Security", "emoji": "🛡️", "description": "...", "references": { "ethskills": "...", "ethereum_org": "..." } },
+      { "id": "erc-standards", "name": "ERC Standards", ... },
+      ...
+    ],
+    "sources": { "ethskills": "https://ethskills.com", "ethereum_org": "https://ethereum.org/en/developers/" }
+  }
+}
+```
+
+**Valid topic IDs:** `security`, `erc-standards`, `money-legos`, `layer2`, `gas-optimization`, `testing`, `wallets`, `orchestration`, `contract-verification`
+
+---
+
+#### `GET /api/eth-skills/:topic` — Free
+
+Returns detailed skill information for a specific Ethereum topic, including D0XEDDEV contract mappings, code examples, and external references.
+
+```bash
+curl https://api.d0xeddev.com/api/eth-skills/security
+curl https://api.d0xeddev.com/api/eth-skills/erc-standards
+curl https://api.d0xeddev.com/api/eth-skills/gas-optimization
+```
+
+**Response includes:**
+- `usedInDevio` — which D0XEDDEV contracts use this pattern
+- `patterns` — key design patterns
+- `codeExample` — representative Solidity/TypeScript code
+- `references` — links to ethskills.com and ethereum.org
+
+---
+
+#### `GET /api/contract-registry` — 0.01 USDC
+
+Returns all D0XEDDEV deployed contract addresses with ABI references and security metadata.
+
+**Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "network": "Base Mainnet (chain ID 8453)",
+    "contracts": [
+      {
+        "name": "DEVIO",
+        "standards": ["ERC-20", "ERC20Votes", "ERC20Permit (EIP-2612)", "ERC20Burnable"],
+        "securityPatterns": ["ReentrancyGuard", "Pausable", "Ownable"],
+        "addresses": { "mainnet": "0x...", "testnet": "0x..." }
+      },
+      ...
+    ]
+  }
+}
+```
+
+---
+
 ## SDK Quick Start
 
 ### curl
@@ -642,6 +715,11 @@ if (response.status === 402) {
 
 ## Further Reading
 
+- [DEVELOPER_GUIDE.md](./DEVELOPER_GUIDE.md) — Complete Ethereum developer onboarding guide (NEW — Phase 21)
+- [SecurityChecklist.md](./SecurityChecklist.md) — Security audit checklist for all contracts (NEW — Phase 21)
+- [GAS_OPTIMIZATION.md](./GAS_OPTIMIZATION.md) — Gas optimization patterns + Base L2 guide (NEW — Phase 21)
+- [STANDARDS.md](./STANDARDS.md) — Complete ERC/EIP standards reference (NEW — Phase 21)
+- [WALLET_PATTERNS.md](./WALLET_PATTERNS.md) — Wallet patterns and Account Abstraction roadmap (NEW — Phase 21)
 - [DEVELOPER_ONBOARDING.md](./DEVELOPER_ONBOARDING.md) — Local setup and contribution guide
 - [OPENCLAW_ADK.md](./OPENCLAW_ADK.md) — Building custom agents with the OpenClaw protocol
 - [OPENCLAW.md](./OPENCLAW.md) — OpenClaw integration reference

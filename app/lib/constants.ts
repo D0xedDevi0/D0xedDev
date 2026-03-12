@@ -21,6 +21,7 @@ export const NAV_LINKS = [
   { href: "/token", label: "Token" },
   { href: "/developers", label: "Developers" },
   { href: "/showcase", label: "Showcase" },
+  { href: "/eth-skills", label: "Eth Skills" },
   { href: "/admin", label: "Admin" },
   { href: "/api", label: "API" },
 ] as const;
