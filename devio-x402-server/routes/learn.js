@@ -7,12 +7,10 @@
  * GET /api/learn/quests        — Free — quest metadata list
  * GET /api/learn/quests/:slug  — Free — full quest with steps
  * GET /api/learn/tools         — Free — tools directory
- * GET /api/learn/stats         — x402-gated (0.01 USDC) — platform learning stats
+ * GET /api/learn/stats         — x402-gated (0.01 USDC via global middleware) — platform learning stats
  */
 
 import { Router } from 'express';
-import { x402PaymentMiddleware } from '../middleware/x402-payment.js';
-import { PRICE_0_01_USDC } from '../lib/utils.js';
 
 const router = Router();
 
@@ -154,9 +152,9 @@ router.get('/learn/tools', (_req, res) => {
 
 /**
  * GET /api/learn/stats
- * x402-gated (0.01 USDC) — returns platform learning stats
+ * x402-gated (0.01 USDC) via the global x402PaymentMiddleware — returns platform learning stats
  */
-router.get('/learn/stats', x402PaymentMiddleware(PRICE_0_01_USDC), (_req, res) => {
+router.get('/learn/stats', (_req, res) => {
   res.json({
     status: 'success',
     data: {

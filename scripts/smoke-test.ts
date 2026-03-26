@@ -306,6 +306,12 @@ const PREMIUM_ENDPOINT_TESTS: TestCase[] = [
     body:           { agentId: 'test' },
     expectedStatus: 402,
   },
+  {
+    name:           'Learn stats (x402)',
+    endpoint:       '/api/learn/stats',
+    method:         'GET',
+    expectedStatus: 402,
+  },
 ];
 
 const ERROR_HANDLING_TESTS: TestCase[] = [
