@@ -116,5 +116,17 @@ export function runEthSkillsSkill(action: SkillAction): SkillResponse {
         action: "quests_for_level",
         data: getQuestsForSkillLevel(action.skillLevel),
       };
+
+    default: {
+      const exhaustiveCheck: never = action;
+      return {
+        ...base,
+        action: "unknown_action",
+        data: {
+          error: "Unsupported action type for ethskills-engine skill.",
+          receivedType: (exhaustiveCheck as { type: string }).type,
+        },
+      };
+    }
   }
 }

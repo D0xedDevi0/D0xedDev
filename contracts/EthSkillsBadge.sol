@@ -47,7 +47,7 @@ contract EthSkillsBadge is ERC721, Ownable {
         require(!hasCompletedQuest[to][questId], "EthSkillsBadge: already completed");
 
         uint256 tokenId = _nextTokenId++;
-        _mint(to, tokenId);
+        _safeMint(to, tokenId);
 
         badges[tokenId] = Badge({
             questId: questId,

@@ -15,6 +15,7 @@ export default defineConfig({
         'routes/social.js',
         'routes/tasks.js',
         'routes/trading.js',
+        'routes/learn.js',
         'lib/multi-agent/webhook.js',
       ],
       exclude: ['node_modules/**', 'test/**', 'prisma/**'],

@@ -1,5 +1,5 @@
-import { QUEST_REGISTRY, getQuestsByDifficulty, getQuestsByTag } from "@/lib/quest-registry";
-import type { Quest } from "@/lib/quest-registry";
+import { QUEST_REGISTRY, getQuestsByDifficulty, getQuestsByTag } from "../../lib/quest-registry.js";
+import type { Quest } from "../../lib/quest-registry.js";
 
 export interface UserProfile {
   /** Self-reported skill level */

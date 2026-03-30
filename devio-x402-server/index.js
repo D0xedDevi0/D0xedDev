@@ -116,8 +116,6 @@ app.use('/api', messageRoutes);
 app.use('/api', governanceRoutes);
 // Community showcase — free endpoint, registered before x402 gate
 app.use('/api', showcaseRoutes);
-// Learn hub — free quests/tools endpoints registered before x402 gate (stats route handles its own payment)
-app.use('/api', learnRoutes);
 // OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
 // Note: GET /api/collaborations is NOT included here; it is registered after the gate.
 
@@ -174,6 +172,9 @@ app.use('/api', adminRoutes);
 app.use('/api', openclawRoutes);
 app.use('/api', socialRoutes);
 app.use('/api', marketplaceRoutes);
+// Learn hub routes — registered after x402 gate so GET /api/learn/stats is properly gated.
+// Free routes (/learn/quests, /learn/tools) are not in the x402 config and pass through automatically.
+app.use('/api', learnRoutes);
 
 // --- Health / info routes (GET / and GET /health) ---
 app.use(healthRoutes);

@@ -66,8 +66,11 @@ export default function ToolsPage() {
 
         {/* Stats */}
         <div className="flex flex-wrap gap-3 mb-8">
-          {CATEGORY_OPTIONS.filter((c) => c.value !== "all").map((cat) => {
-            const count = TOOLS_DIRECTORY.filter((t) => t.category === cat.value).length;
+          {CATEGORY_OPTIONS.map((cat) => {
+            const count =
+              cat.value === "all"
+                ? TOOLS_DIRECTORY.length
+                : TOOLS_DIRECTORY.filter((t) => t.category === cat.value).length;
             return (
               <button
                 key={cat.value}
