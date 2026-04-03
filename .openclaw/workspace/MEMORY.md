@@ -7,7 +7,7 @@
 
 ## My Human
 - **Cody** aka Based NUKEM (@NUKEMonBASE on X, @CALICODERED on Telegram)
-- Timezone: Asia/Kuala_Lumpur
+- Timezone: Eastern Daylight Time (EDT, UTC-4)
 - Trust Anchor Wallet: 0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e
 - Day-one chad, creator, co-dev, friend.
 
