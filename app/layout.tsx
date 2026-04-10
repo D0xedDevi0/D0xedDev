@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { WalletProvider } from "./components/WalletProvider";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import ClientShell from "./components/ClientShell";
@@ -61,6 +62,7 @@ export default function RootLayout({
           </WalletProvider>
         </ErrorBoundary>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
