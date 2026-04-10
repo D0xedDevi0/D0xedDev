@@ -1,0 +1,33 @@
+{
+  "name": "devio-x402-server",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@coinbase/cdp-sdk": "^1.44.1",
+    "@prisma/client": "^6.19.2",
+    "@sentry/node": "^10.39.0",
+    "@x402/core": "^2.3.1",
+    "@x402/evm": "^2.3.1",
+    "@x402/express": "^2.3.0",
+    "@x402/extensions": "^2.3.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "ethers": "^6.16.0",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "node-pty": "^1.1.0",
+    "socket.io": "^4.8.3",
+    "uuid": "^13.0.0"
+  },
+  "type": "module",
+  "devDependencies": {
+    "prisma": "^6.19.2"
+  }
+}

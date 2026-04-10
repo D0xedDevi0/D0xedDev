@@ -1,0 +1,22 @@
+# INSTRUCTIONS FOR CODY (WINDOWS LAPTOP)
+
+# 1. Install Python 3.10+ (if you haven't already): https://www.python.org/downloads/
+#    *IMPORTANT*: During install, make sure you check the box that says "Add Python to PATH".
+
+# 2. Open Command Prompt (cmd) or PowerShell on your laptop and run these commands to install dependencies:
+pip install faster-whisper sounddevice soundfile numpy python-dotenv requests
+
+# 3. Create a folder on your laptop (e.g., C:\DevioSpace)
+# 4. Save the space_bridge.py script (that I sent) into that folder.
+# 5. In that same folder, create a file named `.env` and paste these two lines inside:
+OPENROUTER_API_KEY=your_openrouter_key_here
+ELEVENLABS_API_KEY=your_elevenlabs_key_here
+
+# 6. Run the script:
+python space_bridge.py
+
+# 7. VB-CABLE ROUTING INSTRUCTIONS:
+# - In your Windows Sound Settings, set your Default Playback device to your normal headphones/speakers.
+# - Open Twitter Spaces in your browser. Set the Microphone in the Space to "CABLE Output".
+# - The python script will hear the Space, send to LLM, generate MP3, and play it. 
+# - (Note: You may need to route your default media player to play through "CABLE Input" in Windows App Volume settings, or we can use PyAudio to force output to the virtual cable in the next iteration).

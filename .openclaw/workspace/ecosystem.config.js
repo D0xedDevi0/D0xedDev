@@ -1,0 +1,142 @@
+/**
+ * ecosystem.config.js
+ * --------------------
+ * PM2 Ecosystem File — D0xedDev Agent Hub
+ *
+ * Manages processes:
+ *   1. x402-server      — Express / x402 payment API  (Node.js)
+ *   2. ml-server        — Flask ML inference server    (Python 3)
+ *   3. ml-retrain       — Nightly model retraining cron job
+ *   4. batch-payout-job — Daily agent commission payout cron job
+ *   5. anchor-handoff   — Anchor completed task handoff chains to Base L2
+ */
+
+module.exports = {
+  apps: [
+    // ========== Express / x402 API Server ==========
+    {
+      name: 'x402-server',
+      script: 'devio-x402-server/index.js',
+      instances: 1,
+      exec_mode: 'cluster',
+      env: {
+        NODE_ENV: 'production',
+      },
+      max_memory_restart: '500M',
+      error_file: './logs/pm2/x402-server-error.log',
+      out_file: './logs/pm2/x402-server-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      watch: false,
+      ignore_watch: ['node_modules', 'data', '.git'],
+      max_restarts: 5,
+      min_uptime: '10s',
+      merge_logs: true,
+    },
+
+    // ========== ML Inference Server ==========
+    {
+      name: 'ml-server',
+      script: 'ml/server.py',
+      interpreter: "python3",
+      // args: '-m ml.server', // script path is sufficient if cwd is correct
+      cwd: '.',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        FLASK_ENV: 'production',
+        PYTHONUNBUFFERED: '1',
+        ML_MODEL_SERVER_PORT: '5001',
+      },
+      max_memory_restart: '800M',
+      error_file: './logs/pm2/ml-server-error.log',
+      out_file: './logs/pm2/ml-server-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      watch: false,
+      ignore_watch: ['node_modules', '__pycache__', '.git', 'ml/models'],
+      max_restarts: 10,
+      min_uptime: '15s',
+      merge_logs: true,
+      autorestart: true,
+      listen_timeout: 3000,
+    },
+
+    // ========== ML Inference Server (port 5050 — TypeScript bridge) ==========
+    {
+      name: 'devio-ml-inference',
+      script: 'python3',
+      args: '-m ml.inference.predict',
+      cwd: '.',
+      interpreter: 'none',
+      env: {
+        FLASK_ENV: 'production',
+        ML_MODEL_PATH: 'ml/models/model.joblib',
+        ML_INFERENCE_PORT: '5050',
+        PYTHONUNBUFFERED: '1',
+      },
+      watch: false,
+      autorestart: true,
+      max_restarts: 5,
+      min_uptime: '10s',
+      exec_mode: 'fork',
+      error_file: './logs/pm2/ml-inference-error.log',
+      out_file: './logs/pm2/ml-inference-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      merge_logs: true,
+    },
+
+    // ========== ML Retrain Cron (2 AM daily) ==========
+    {
+      name: 'ml-retrain',
+      script: 'python3',
+      args: '-m ml.pipelines.retrain',
+      cwd: '.',
+      interpreter: 'none',
+      cron_restart: '0 2 * * *',
+      autorestart: false,
+      watch: false,
+      exec_mode: 'fork',
+      error_file: './logs/pm2/ml-retrain-error.log',
+      out_file: './logs/pm2/ml-retrain-out.log',
+    },
+
+    // ========== Agent Batch Payout Cron (2 AM daily) ==========
+    {
+      name: 'batch-payout-job',
+      script: 'scripts/batch-payout-cron.js',
+      instances: 1,
+      exec_mode: 'fork',
+      cron_restart: '0 2 * * *',
+      autorestart: false,
+      watch: false,
+      error_file: './logs/pm2/batch-payout-error.log',
+      out_file: './logs/pm2/batch-payout-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+    },
+
+    // ========== Anchor Handoff Chain (Every 4 hours) ==========
+    {
+      name: 'anchor-handoff',
+      script: 'npx',
+      args: 'tsx scripts/anchor-handoff-chain.ts batch 10',
+      cwd: '.',
+      interpreter: 'none',
+      cron_restart: '0 */4 * * *',
+      autorestart: false,
+      watch: false,
+      exec_mode: 'fork',
+      error_file: './logs/pm2/anchor-error.log',
+      out_file: './logs/pm2/anchor-out.log',
+    },
+  ],
+
+  deploy: {
+    production: {
+      user: 'ubuntu',
+      host: 'api.d0xeddev.com',
+      ref: 'origin/main',
+      repo: 'https://github.com/BasedNUKEM/D0XEDDEV.git',
+      path: '/data/.openclaw/workspace',
+      'post-deploy': 'npm install && pm2 reload ecosystem.config.js --env production',
+    },
+  },
+};

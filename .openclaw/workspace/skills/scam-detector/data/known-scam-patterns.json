@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-02-19",
+  "description": "Known scam patterns and rug pull signatures collected from Base Mainnet. Used to train the ML prediction model in Phase 3.",
+  "patterns": {
+    "honeypotSelectors": [
+      "description of what honeypot function signatures look like"
+    ],
+    "knownBadDeployers": [],
+    "rugPullSignatures": [
+      "no LP lock + deployer holds >20% + contract unverified"
+    ],
+    "safePatterns": [
+      "LP locked in DevioLPLock or equivalent",
+      "contract verified on Basescan",
+      "deployer wallet > 30 days old"
+    ]
+  },
+  "tradeHistory": []
+}

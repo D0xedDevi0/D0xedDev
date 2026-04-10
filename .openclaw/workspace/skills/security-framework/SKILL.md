@@ -1,0 +1,103 @@
+# Security Framework Skill
+
+Centralised security utilities for the D0xedDev Agent Hub platform.  
+All scripts are written in TypeScript (ethers v6) and live in `skills/security-framework/scripts/`.
+
+---
+
+## Scripts
+
+### `wallet-verifier.ts`
+
+Ethereum wallet signature verification backed by ethers v6.
+
+| Export | Signature | Description |
+|--------|-----------|-------------|
+| `verifyWalletSignature` | `(message, signature, expectedAddress) => boolean` | Recover the signer of `message` and compare to `expectedAddress` (case-insensitive). |
+| `createSignedMessage` | `(message, privateKey) => { signature, address }` | Sign `message` with a private key and return the signature + derived address. |
+| `verifyAgentIdentity` | `(agentId, signature, prismaClient) => Promise<boolean>` | Look up agent wallet from the database and verify the signature is from that wallet. |
+
+**Usage example**
+```ts
+import { verifyWalletSignature } from '../skills/security-framework/scripts/wallet-verifier';
+
+const ok = verifyWalletSignature(
+  'devio:agent:register:0xABC...:1712345678',
+  '0xsig...',
+  '0xABC...'
+);
+```
+
+---
+
+### `input-validator.ts`
+
+Input validation and sanitisation helpers.
+
+| Export | Signature | Description |
+|--------|-----------|-------------|
+| `validateEthAddress` | `(address) => boolean` | Validates and checksums an Ethereum address. |
+| `validateUuid` | `(id) => boolean` | Validates UUIDv4 format. |
+| `sanitizeString` | `(input, maxLength?) => string` | Strips HTML/script tags and enforces max length. |
+| `validatePricingUsdc` | `(amount) => boolean` | Must be > 0 with ≤ 6 decimal places. |
+| `validateCapabilities` | `(caps) => boolean` | Checks against the whitelist of known capability types. |
+| `validateAgentRegistration` | `(body) => { valid, errors }` | Composed validator for agent POST body. |
+
+**Known capability types** (whitelist)
+`trading`, `analysis`, `social`, `scam-detection`, `data-fetch`, `notification`, `governance`, `bridge`, `swap`, `nft`, `defi`, `other`
+
+---
+
+### `audit-logger.ts`
+
+Structured audit logging for mutations and security events.  
+Currently writes to `console` — future versions will persist to Postgres via Prisma.
+
+| Export | Signature | Description |
+|--------|-----------|-------------|
+| `logMutation` | `(action, actor, target, details) => void` | Log a state-changing operation (create, update, delete). |
+| `logSecurityEvent` | `(eventType, details) => void` | Log auth failures, rate-limit hits, invalid input, or suspicious activity. |
+| `logApiAccess` | `(method, path, ip, userAgent, statusCode) => void` | Log inbound API requests. |
+
+Every log entry includes a `requestId` (UUID v4) and ISO timestamp.
+
+**Event types for `logSecurityEvent`**
+`auth_failure` | `rate_limit` | `invalid_input` | `suspicious_activity`
+
+---
+
+### `rate-limiter.ts`
+
+In-memory rate limiter that returns Express middleware.
+
+| Export | Signature | Description |
+|--------|-----------|-------------|
+| `createRateLimiter` | `(options) => RequestHandler` | Create rate-limit middleware with configurable window and request cap. |
+| `cleanupExpiredEntries` | `() => void` | Remove stale window entries to prevent memory leaks; call periodically. |
+
+**Options**
+```ts
+interface RateLimiterOptions {
+  windowMs: number;           // Time window in milliseconds (e.g. 60_000)
+  maxRequests: number;        // Max requests per window per key
+  keyGenerator?: (req) => string; // Defaults to req.ip
+}
+```
+
+Responds with `HTTP 429` and a `Retry-After` header when the limit is exceeded.
+
+> **TODO:** Replace the in-memory store with Redis (e.g. `ioredis`) for multi-process / multi-instance deployments.
+
+---
+
+## Integration
+
+To use these utilities in the Express server (JavaScript), import from the compiled output or use `tsx`:
+
+```js
+// devio-x402-server/routes/agents.js
+import { validateAgentRegistration } from '../../skills/security-framework/scripts/input-validator.js';
+import { logMutation, logSecurityEvent } from '../../skills/security-framework/scripts/audit-logger.js';
+```
+
+Or see `devio-x402-server/lib/security-utils.js` for a pre-compiled JavaScript shim.

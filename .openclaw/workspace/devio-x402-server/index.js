@@ -1,0 +1,271 @@
+/**
+ * D0xedDev x402 Payment Server
+ * Monetizes the Agent Social Hub via x402 protocol on Base (Mainnet or Testnet)
+ *
+ * Set X402_NETWORK=testnet (default) for Base Sepolia with public facilitator.
+ * Set X402_NETWORK=mainnet for Base Mainnet with CDP JWT auth.
+ */
+
+import express from 'express';
+import * as Sentry from '@sentry/node';
+import { generateJwt } from '@coinbase/cdp-sdk/auth';
+import { networkConfig, NETWORK, FACILITATOR_URL, payTo, cdpKey } from './config.js';
+import { corsMiddleware } from './middleware/cors.js';
+import { x402PaymentMiddleware } from './middleware/x402-payment.js';
+import { dualTokenAuth } from './middleware/dual-token-auth.js';
+import { errorHandler } from './middleware/error-handler.js';
+import agentRoutes from './routes/agents.js';
+import taskRoutes from './routes/tasks.js';
+import tradingRoutes from './routes/trading.js';
+import revenueRoutes from './routes/revenue.js';
+import intelRoutes from './routes/intel.js';
+import scamRoutes from './routes/scam.js';
+import paymentRoutes from './routes/payments.js';
+import adminRoutes from './routes/admin.js';
+import healthRoutes from './routes/health.js';
+import openclawRoutes from './routes/openclaw.js';
+import socialRoutes from './routes/social.js';
+import mlRoutes from './routes/ml.js';
+import marketplaceRoutes from './routes/marketplace.js';
+import { triggerBurn } from './lib/flywheel-client.js';
+import { ENDPOINT_PRICING } from './lib/utils.js';
+
+// Precompile endpoint patterns once at startup for the flywheel hook middleware.
+const PRICED_ENDPOINT_PATTERNS = Object.entries(ENDPOINT_PRICING).map(([path, config]) => ({
+  regex: new RegExp(`^${path.replace('/:id', '/[^/]+')}$`),
+  method: config.method,
+  config,
+}));
+
+const app = express();
+const PORT = process.env.X402_SERVER_PORT || 4020;
+
+// --- Sentry Error Tracking ---
+Sentry.init({
+  dsn: process.env.SENTRY_DSN_BACKEND,
+  environment: process.env.NODE_ENV || 'production',
+  tracesSampleRate: 0.1,
+  release: process.env.GIT_COMMIT_SHA || 'unknown',
+  integrations: [
+    Sentry.expressIntegration(),
+  ],
+});
+
+console.log(`✨ D0xedDev x402 Server`);
+console.log(`💰 Payment recipient: ${payTo}`);
+console.log(`🔗 Network: ${networkConfig.name} (${NETWORK})`);
+console.log(`🏦 Facilitator: ${FACILITATOR_URL}`);
+if (networkConfig.requiresAuth) {
+  console.log(`🔐 Auth: JWT with ECDSA ES256`);
+} else {
+  console.log(`🔓 Auth: None (public facilitator)`);
+}
+
+// --- Core middleware ---
+app.use(corsMiddleware);
+app.use(express.json());
+
+// Set Sentry user context from wallet address when available
+app.use((req, _res, next) => {
+  const wallet = req.body?.wallet || req.query?.wallet || req.headers['x-payment-sender'];
+  if (wallet) {
+    Sentry.setUser({ id: wallet });
+  } else {
+    Sentry.setUser({ id: 'anonymous' });
+  }
+  next();
+});
+
+// --- Free routes registered before x402 payment gate ---
+// (x402 uses exact path matching, but we register these first to make the intent explicit)
+app.use('/api', revenueRoutes);
+app.use('/api', paymentRoutes);
+// OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
+// Note: GET /api/collaborations is NOT included here; it is registered after the gate.
+
+// --- Dual-Token Auth Middleware ---
+app.use(dualTokenAuth);
+
+// --- x402 Payment Middleware ---
+// Only gates the explicitly listed paths; all unlisted paths pass through.
+app.use((req, res, next) => {
+  if (req.x402Bypass) {
+    return next();
+  }
+  return x402PaymentMiddleware(req, res, next);
+});
+
+// --- Deflationary Flywheel Hook ---
+// For x402-protocol payments, fire-and-forget burn after successful payment verification.
+// x402/express sets the X-Payment-Response header when a payment is accepted.
+app.use((req, res, next) => {
+  const endpoint = req.path;
+  const match = PRICED_ENDPOINT_PATTERNS.find(({ regex, method }) =>
+    regex.test(endpoint) && req.method === method
+  );
+
+  if (match) {
+    const payerAddress = req.headers['x-payment-sender'] || req.query?.wallet || null;
+
+    res.on('finish', () => {
+      // Only trigger on successful responses for payment-gated endpoints
+      if (res.statusCode >= 200 && res.statusCode < 300 && payerAddress) {
+        // If it was bypassed via dual-token, triggerBurn was already called in routes/payments.js!
+        // We skip triggerBurn here if it's a bypass to avoid double-burning.
+        if (req.x402Bypass) return;
+
+        triggerBurn(payerAddress, match.config.usdc).then((result) => {
+          if (result.dryRun) {
+            console.log(`[flywheel] DRY RUN x402 burn: ${payerAddress} ${match.config.usdc} USDC (${endpoint})`);
+          } else if (result.success) {
+            console.log(`[flywheel] ✅ x402 burn tx: ${result.txHash} (${endpoint})`);
+          } else {
+            console.warn(`[flywheel] ⚠️ x402 burn skipped: ${result.error}`);
+          }
+        }).catch(() => {}); // never propagate errors
+      }
+    });
+  }
+
+  next();
+});
+
+// --- All remaining routes ---
+// Free sub-routes within each router (e.g. /api/trading/stats, /api/tasks/count) are
+// not in the payment config, so they pass through the gate above automatically.
+app.use('/api', tradingRoutes);
+app.use('/api', taskRoutes);
+app.use('/api', agentRoutes);
+app.use('/api', intelRoutes);
+app.use('/api', scamRoutes);
+app.use('/api', mlRoutes);
+app.use('/api', adminRoutes);
+// OpenClaw routes — all three endpoints registered here.
+// GET /api/agent-card and POST /api/collaborate are free (not in x402 config);
+// GET /api/collaborations is x402-gated (configured in middleware/x402-payment.js).
+app.use('/api', openclawRoutes);
+app.use('/api', socialRoutes);
+app.use('/api', marketplaceRoutes);
+
+// --- Health / info routes (GET / and GET /health) ---
+app.use(healthRoutes);
+
+// --- Utility / debug routes ---
+
+// GET /debug/jwt — diagnostic endpoint: inspect current JWT auth configuration
+// Only available when X402_NETWORK=mainnet (requiresAuth mode).
+app.get('/debug/jwt', async (_req, res) => {
+  if (!networkConfig.requiresAuth) {
+    return res.json({
+      status: 'info',
+      message: 'JWT auth is not active (testnet mode uses public facilitator).',
+      network: networkConfig.name,
+    });
+  }
+
+  const diag = {
+    network: networkConfig.name,
+    facilitator: FACILITATOR_URL,
+    keyLoaded: cdpKey !== null,
+    keyName: cdpKey ? cdpKey.name : null,
+    keyPemHeader: cdpKey
+      ? (
+        cdpKey.privateKey.includes('-----BEGIN EC PRIVATE KEY-----')
+          ? '-----BEGIN EC PRIVATE KEY-----'
+          : cdpKey.privateKey.includes('-----BEGIN PRIVATE KEY-----')
+            ? '-----BEGIN PRIVATE KEY-----'
+            : 'UNKNOWN (not a recognized PEM header)'
+      )
+      : null,
+    keyHasRealNewlines: cdpKey ? cdpKey.privateKey.includes('\n') : null,
+    jwtTest: null,
+    jwtError: null,
+  };
+
+  if (cdpKey) {
+    try {
+      const urlObj = new URL(FACILITATOR_URL);
+      const jwtToken = await generateJwt({
+        apiKeyId: cdpKey.name,
+        apiKeySecret: cdpKey.privateKey,
+        requestMethod: 'POST',
+        requestHost: urlObj.hostname,
+        requestPath: urlObj.pathname,
+        expiresIn: 60,
+      });
+      // Return header + first 20 chars of payload only (never expose full token)
+      const parts = jwtToken.split('.');
+      diag.jwtTest = {
+        generated: true,
+        header: parts[0] ? JSON.parse(Buffer.from(parts[0], 'base64url').toString()) : null,
+        payloadPreview: parts[1]
+          ? { ...JSON.parse(Buffer.from(parts[1], 'base64url').toString()) }
+          : null,
+      };
+    } catch (err) {
+      diag.jwtTest = { generated: false };
+      diag.jwtError = err.message;
+    }
+  }
+
+  res.json({ status: 'ok', diagnostics: diag });
+});
+
+// Sentry error handler must be registered after all routes
+Sentry.setupExpressErrorHandler(app);
+app.use(errorHandler);
+
+import { setupTerminal } from './terminal.js';
+
+// --- Start ---
+const authLine = networkConfig.requiresAuth
+  ? '🔐 Auth: CDP JWT (ECDSA ES256)'
+  : '🔓 Auth: None (public facilitator)';
+
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`
+══════════════════════════════════════════════
+🚀 D0xedDev x402 Server LIVE on port ${PORT}
+══════════════════════════════════════════════
+${authLine}
+🌐 Network: ${networkConfig.name}
+💰 GET /api/hub-data             → 0.01 USDC
+💰 GET /api/agent-intel          → 0.05 USDC
+💰 GET /api/trading/positions    → 0.02 USDC
+💰 GET /api/trading/signals      → 0.01 USDC
+💰 GET /api/agents/:id           → 0.01 USDC
+💰 GET /api/tasks                → 0.02 USDC
+💰 GET /api/tasks/:id            → 0.01 USDC
+💰 POST /api/scam-score          → 0.01 USDC
+💰 GET /api/ml/model-stats       → 0.02 USDC
+🆓 GET /api/trading/stats        → Trading stats
+🆓 GET /api/agents               → Public agent list (name, capabilities, status only)
+🆓 GET /api/agents/:id/earnings  → Agent earnings summary (public)
+🆓 POST /api/agents              → Register agent (wallet signature required)
+🆓 PATCH /api/agents/:id         → Update agent (wallet signature required)
+🆓 DELETE /api/agents/:id        → Delete agent (wallet signature required)
+🆓 POST /api/tasks               → Submit task (auto-routes)
+🆓 GET /api/tasks/count          → Task counts by status
+🆓 GET /api/revenue              → Revenue dashboard
+🆓 PATCH /api/tasks/:id/handoff  → Agent handoff (signed)
+🔐 GET /api/admin/dashboard      → Admin dashboard (wallet-signed)
+🔐 GET /api/admin/tasks          → Admin task list (wallet-signed)
+🔐 GET /api/admin/agents/health  → Admin agent health (wallet-signed)
+🔐 GET /api/admin/audit-log      → Admin audit log (wallet-signed)
+🆓 GET /                        → Info
+🆓 GET /health                  → Health check
+🔍 GET /debug/jwt               → JWT auth diagnostics (mainnet only)
+🆓 GET /api/agent-card          → OpenClaw agent card
+🆓 POST /api/collaborate        → OpenClaw collaboration proposal
+🆓 GET /api/hub/stats           → Hub statistics (free)
+💰 GET /api/collaborations      → OpenClaw collaboration board (0.01 USDC)
+💰 GET /api/social/analytics    → Social engine engagement analytics (0.02 USDC)
+💰 GET /api/social/generate     → On-demand tweet generation (0.05 USDC)
+💰 GET /api/agents/directory/premium → Full directory + private stats (0.03 USDC)
+💰 POST /api/agents/invoke      → Agent marketplace invocation (0.01 USDC)
+💰 GET /api/agents/analytics    → Hub analytics & network graph (0.05 USDC)
+══════════════════════════════════════════════
+  `);
+});
+
+setupTerminal(server);
