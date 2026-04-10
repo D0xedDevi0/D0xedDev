@@ -13,6 +13,28 @@
 
 module.exports = {
   apps: [
+    // ========== Trading Engine ==========
+    {
+      name: 'trading-engine',
+      script: 'npx',
+      args: 'tsx skills/trading-engine/scripts/start-engine.ts',
+      cwd: '.',
+      interpreter: 'none',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+        TRADING_DRY_RUN: 'true'
+      },
+      error_file: './logs/pm2/trading-engine-error.log',
+      out_file: './logs/pm2/trading-engine-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      watch: false,
+      max_restarts: 10,
+      min_uptime: '15s',
+      merge_logs: true,
+      autorestart: true,
+    },
     // ========== Express / x402 API Server ==========
     {
       name: 'x402-server',
