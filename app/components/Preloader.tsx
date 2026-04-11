@@ -5,7 +5,7 @@ import Image from "next/image";
 import { LOGO_URL } from "@/app/lib/constants";
 
 const LOADING_VIDEO =
-  "https://ik.imagekit.io/cgu27mrqq/D0XEDDEV_LOADING_SCREEN.mp4";
+  "https://ik.imagekit.io/cgu27mrqq/D0xed_Dev_loading_screen.mp4";
 const SESSION_KEY = "devio_preloaded";
 
 interface PreloaderProps {
@@ -58,23 +58,36 @@ export default function Preloader({ onComplete }: PreloaderProps) {
         overflow: "hidden",
       }}
     >
-      {/* Video */}
+      {/* Video Container with Sleek Border */}
       {!videoFailed && (
-        <video
-          ref={videoRef}
-          src={LOADING_VIDEO}
-          autoPlay
-          muted
-          playsInline
+        <div
           style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "contain",
+            position: "relative",
+            width: "90%",
+            maxWidth: "400px",
+            aspectRatio: "9/16",
+            border: "2px solid rgba(0, 82, 255, 0.6)",
+            boxShadow: "0 0 50px rgba(0, 82, 255, 0.4), inset 0 0 30px rgba(0, 82, 255, 0.3)",
+            borderRadius: "20px",
+            overflow: "hidden",
+            backgroundColor: "#00020a",
+            zIndex: 10,
           }}
-          onError={() => setVideoFailed(true)}
-        />
+        >
+          <video
+            ref={videoRef}
+            src={LOADING_VIDEO}
+            autoPlay
+            muted
+            playsInline
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+            onError={() => setVideoFailed(true)}
+          />
+        </div>
       )}
 
       {/* Static logo fallback (shown while video loads or if it fails) */}
