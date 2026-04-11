@@ -52,37 +52,43 @@
 
 /* Cards */
 .card {
-  background-color: rgb(17 24 39 / 0.6);
-  border: 1px solid rgb(31 41 55);
-  border-radius: 0.75rem;
+  background-color: #00020a;
+  border: 1px solid rgba(0, 82, 255, 0.4);
+  border-radius: 1rem;
   padding: 1.5rem;
-  backdrop-filter: blur(4px);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 20px rgba(0, 82, 255, 0.1);
 }
 .card-hover {
-  background-color: rgb(17 24 39 / 0.6);
-  border: 1px solid rgb(31 41 55);
-  border-radius: 0.75rem;
+  background-color: #00020a;
+  border: 1px solid rgba(0, 82, 255, 0.4);
+  border-radius: 1rem;
   padding: 1.5rem;
-  backdrop-filter: blur(4px);
-  transition: all 300ms;
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 20px rgba(0, 82, 255, 0.1);
+  transition: all 300ms ease-out;
 }
-.card-hover:hover { border-color: rgb(75 85 99); }
-.card-glow-blue { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(59 130 246 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(59, 130, 246, 0.1); }
-.card-glow-green { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(34 197 94 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(34, 197, 94, 0.1); }
-.card-glow-purple { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(168 85 247 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(168, 85, 247, 0.1); }
-.card-glow-cyan { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(6 182 212 / 0.3); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); box-shadow: 0 0 20px rgba(6, 182, 212, 0.1); }
+.card-hover:hover { 
+  border-color: rgba(0, 82, 255, 0.8);
+  box-shadow: 0 0 30px rgba(0, 82, 255, 0.3), inset 0 0 20px rgba(0, 82, 255, 0.2);
+  transform: translateY(-2px);
+}
+.card-glow-blue { background-color: #00020a; border: 1px solid rgba(0, 82, 255, 0.6); border-radius: 1rem; padding: 1.5rem; backdrop-filter: blur(8px); box-shadow: 0 0 30px rgba(0, 82, 255, 0.3), inset 0 0 20px rgba(0, 82, 255, 0.2); }
+.card-glow-green { background-color: #00020a; border: 1px solid rgb(34 197 94 / 0.6); border-radius: 1rem; padding: 1.5rem; backdrop-filter: blur(8px); box-shadow: 0 0 30px rgba(34, 197, 94, 0.3), inset 0 0 20px rgba(34, 197, 94, 0.2); }
+.card-glow-purple { background-color: #00020a; border: 1px solid rgb(168 85 247 / 0.6); border-radius: 1rem; padding: 1.5rem; backdrop-filter: blur(8px); box-shadow: 0 0 30px rgba(168, 85, 247, 0.3), inset 0 0 20px rgba(168, 85, 247, 0.2); }
+.card-glow-cyan { background-color: #00020a; border: 1px solid rgb(6 182 212 / 0.6); border-radius: 1rem; padding: 1.5rem; backdrop-filter: blur(8px); box-shadow: 0 0 30px rgba(6, 182, 212, 0.3), inset 0 0 20px rgba(6, 182, 212, 0.2); }
 
 /* Stat cards */
-.stat-card { background-color: rgb(17 24 39 / 0.6); border: 1px solid rgb(31 41 55); border-radius: 0.75rem; padding: 1.5rem; backdrop-filter: blur(4px); text-align: center; }
-.stat-value { font-size: 1.875rem; font-weight: 700; }
+.stat-card { background-color: #00020a; border: 1px solid rgba(0, 82, 255, 0.4); border-radius: 1rem; padding: 1.5rem; backdrop-filter: blur(8px); text-align: center; box-shadow: inset 0 0 20px rgba(0, 82, 255, 0.1); }
+.stat-value { font-size: 1.875rem; font-weight: 700; color: #00D4FF; text-shadow: 0 0 10px rgba(0, 212, 255, 0.5); }
 @media (min-width: 768px) { .stat-value { font-size: 2.25rem; } }
-.stat-label { color: rgb(156 163 175); font-size: 0.875rem; margin-top: 0.25rem; }
+.stat-label { color: rgba(255, 255, 255, 0.7); font-size: 0.875rem; margin-top: 0.25rem; letter-spacing: 0.05em; text-transform: uppercase; font-family: var(--font-mono); }
 
 /* Buttons */
-.btn-primary { background-color: rgb(37 99 235); color: #fff; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; transition: all 200ms; }
-.btn-primary:hover { background-color: rgb(59 130 246); }
-.btn-secondary { background-color: rgb(31 41 55); color: #fff; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid rgb(55 65 81); transition: all 200ms; }
-.btn-secondary:hover { background-color: rgb(55 65 81); }
+.btn-primary { background-color: rgba(0, 82, 255, 0.8); color: #fff; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid #0052FF; box-shadow: 0 0 15px rgba(0, 82, 255, 0.4); transition: all 200ms ease; text-transform: uppercase; letter-spacing: 0.05em; }
+.btn-primary:hover { background-color: #0052FF; box-shadow: 0 0 25px rgba(0, 82, 255, 0.6); transform: translateY(-1px); }
+.btn-secondary { background-color: rgba(0, 2, 10, 0.8); color: #fff; font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid rgba(0, 82, 255, 0.4); transition: all 200ms ease; text-transform: uppercase; letter-spacing: 0.05em; }
+.btn-secondary:hover { background-color: rgba(0, 82, 255, 0.2); border-color: rgba(0, 82, 255, 0.8); box-shadow: 0 0 15px rgba(0, 82, 255, 0.3); }
 .btn-danger { background-color: rgb(220 38 38 / 0.2); color: rgb(248 113 113); font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid rgb(239 68 68 / 0.3); transition: all 200ms; }
 .btn-danger:hover { background-color: rgb(220 38 38 / 0.4); }
 .btn-success { background-color: rgb(22 163 74 / 0.2); color: rgb(74 222 128); font-weight: 600; padding: 0.75rem 1.5rem; border-radius: 0.5rem; border: 1px solid rgb(34 197 94 / 0.3); transition: all 200ms; }
@@ -172,15 +178,16 @@ body {
 
 /* ── Glassmorphism card ─────────────────────────────────────────────── */
 .glass-card {
-  background: rgba(15,15,15,0.7);
-  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(0, 2, 10, 0.85);
+  border: 1px solid rgba(0, 82, 255, 0.4);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border-radius: 1rem;
+  box-shadow: inset 0 0 20px rgba(0, 82, 255, 0.1);
 }
 .glass-card:hover {
-  border-color: rgba(0,82,255,0.35);
-  box-shadow: 0 0 24px rgba(0,82,255,0.15);
+  border-color: rgba(0, 82, 255, 0.8);
+  box-shadow: 0 0 30px rgba(0, 82, 255, 0.3), inset 0 0 20px rgba(0, 82, 255, 0.2);
 }
 
 /* ── Bento grid ─────────────────────────────────────────────────────── */
