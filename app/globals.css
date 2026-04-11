@@ -123,38 +123,6 @@
 .status-dot-inactive { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background-color: rgb(75 85 99); }
 
 /* ── Tailwind v4 custom theme tokens ──────────────────────────────── */
-@theme {
-  --color-base-blue: #0052FF;
-  --color-base-blue-dark: #0041CC;
-  --color-base-blue-light: #3374FF;
-  --color-base-blue-electric: #0000ff;
-  --color-base-blue-neon: #0033ff;
-  --color-devio-primary: #0052FF;
-  --color-devio-secondary: #00D4FF;
-  --color-devio-accent: #FF3B57;
-  --color-devio-electric: #0000ff;
-
-  --background-image-gradient-base: linear-gradient(135deg, #0052FF 0%, #00D4FF 100%);
-  --background-image-gradient-electric: linear-gradient(135deg, #0000ff 0%, #0052FF 50%, #00D4FF 100%);
-
-  --animate-slide-up: slideUp 0.5s ease-out;
-  --animate-float: float 6s ease-in-out infinite;
-  --animate-glow-pulse: glowPulse 3s ease-in-out infinite;
-  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-
-  @keyframes slideUp {
-    0% { transform: translateY(20px); opacity: 0; }
-    100% { transform: translateY(0); opacity: 1; }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-12px); }
-  }
-  @keyframes glowPulse {
-    0%, 100% { box-shadow: 0 0 20px rgba(0, 0, 255, 0.4), 0 0 40px rgba(0, 82, 255, 0.2); }
-    50% { box-shadow: 0 0 40px rgba(0, 0, 255, 0.8), 0 0 80px rgba(0, 82, 255, 0.4); }
-  }
-}
 
 /* ── CSS custom properties ─────────────────────────────────────────── */
 :root {
