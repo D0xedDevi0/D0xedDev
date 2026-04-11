@@ -20,7 +20,9 @@
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",
     "@coinbase/cdp-sdk": "^1.44.1",
+    "@coinbase/onchainkit": "^1.1.2",
     "@sentry/nextjs": "^10.39.0",
+    "@tanstack/react-query": "^5.97.0",
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^2.0.0",
     "@x402/core": "^2.3.1",
@@ -35,7 +37,9 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "tailwind-merge": "^3.5.0",
-    "twitter-api-v2": "^1.29.0"
+    "twitter-api-v2": "^1.29.0",
+    "viem": "^2.47.12",
+    "wagmi": "^3.6.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",
