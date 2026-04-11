@@ -5,7 +5,7 @@ import Image from "next/image";
 import { LOGO_URL } from "@/app/lib/constants";
 
 const LOADING_VIDEO =
-  "https://ik.imagekit.io/cgu27mrqq/Devio_loadscreen.mp4?updatedAt=1770830532620";
+  "https://ik.imagekit.io/cgu27mrqq/D0XEDDEV_LOADING_SCREEN.mp4";
 const SESSION_KEY = "devio_preloaded";
 
 interface PreloaderProps {
