@@ -16,6 +16,7 @@ export const ENDPOINT_PRICING = {
   '/api/agents/directory/premium': { method: 'GET',  usdc: 0.03, description: 'Full agent directory with private stats & collaboration history' },
   '/api/agents/invoke':     { method: 'POST', usdc: 0.01, description: 'Agent marketplace invocation (proxies to target agent, 95/5 split)' },
   '/api/agents/analytics':  { method: 'GET',  usdc: 0.05, description: 'Hub analytics: registrations, top collaborators, network graph data' },
+  '/api/learn/stats':       { method: 'GET',  usdc: 0.01, description: 'Skills Hub learning stats: quests, tools, completion rates' },
 };
 
 // Map payment amount → endpoint label (best-guess from amount)

@@ -33,6 +33,7 @@ import mlRoutes from './routes/ml.js';
 import marketplaceRoutes from './routes/marketplace.js';
 import governanceRoutes from './routes/governance.js';
 import showcaseRoutes from './routes/showcase.js';
+import learnRoutes from './routes/learn.js';
 import ethSkillsRoutes from './routes/eth-skills.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
@@ -175,6 +176,9 @@ app.use('/api', adminRoutes);
 app.use('/api', openclawRoutes);
 app.use('/api', socialRoutes);
 app.use('/api', marketplaceRoutes);
+// Learn hub routes — registered after x402 gate so GET /api/learn/stats is properly gated.
+// Free routes (/learn/quests, /learn/tools) are not in the x402 config and pass through automatically.
+app.use('/api', learnRoutes);
 
 // --- Health / info routes (GET / and GET /health) ---
 app.use(healthRoutes);

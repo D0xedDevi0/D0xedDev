@@ -1,4 +1,5 @@
 export { default as agentRoutes } from './agents.js';
+export { default as learnRoutes } from './learn.js';
 export { default as taskRoutes } from './tasks.js';
 export { default as tradingRoutes } from './trading.js';
 export { default as revenueRoutes } from './revenue.js';

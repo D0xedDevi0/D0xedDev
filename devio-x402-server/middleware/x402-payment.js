@@ -78,6 +78,11 @@ export const x402PaymentMiddleware = paymentMiddleware(
       description: 'D0xedDev Agent Hub - Analytics & Network Graph Data',
       mimeType: 'application/json',
     },
+    'GET /api/learn/stats': {
+      accepts: [{ scheme: 'exact', price: '$0.01', network: NETWORK, payTo }],
+      description: 'D0xedDev Skills Hub - Platform Learning Stats',
+      mimeType: 'application/json',
+    },
   },
   x402Server,
 );

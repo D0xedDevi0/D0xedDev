@@ -20,6 +20,7 @@ export const NAV_LINKS = [
   { href: "/revenue", label: "Revenue" },
   { href: "/token", label: "Token" },
   { href: "/developers", label: "Developers" },
+  { href: "/learn", label: "Learn" },
   { href: "/showcase", label: "Showcase" },
   { href: "/eth-skills", label: "Eth Skills" },
   { href: "/admin", label: "Admin" },

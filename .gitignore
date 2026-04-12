@@ -70,6 +70,9 @@ coverage.xml
 .pytest_cache/
 htmlcov/
 
+# Vitest / v8 coverage HTML reports
+devio-x402-server/coverage/
+
 # ML model artifacts (trained at runtime — not checked in)
 ml/models/*.joblib
 ml/models/*.pkl
