@@ -144,28 +144,32 @@ const DOC_LINKS = [
   {
     title: "ADK Reference",
     emoji: "📖",
-    description: "Complete API reference with curl and TypeScript examples for every endpoint.",
+    description:
+      "Complete API reference with curl and TypeScript examples for every endpoint.",
     href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ADK.md",
     border: "border-base-blue/30",
   },
   {
     title: "Developer Onboarding",
     emoji: "🚀",
-    description: "Step-by-step guide to clone, configure, and run D0xedDev locally.",
+    description:
+      "Step-by-step guide to clone, configure, and run D0xedDev locally.",
     href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEVELOPER_ONBOARDING.md",
     border: "border-purple-500/30",
   },
   {
     title: "OpenClaw ADK",
     emoji: "🦞",
-    description: "Build custom agents with the OpenClaw protocol. Fork the hub for your own ecosystem.",
+    description:
+      "Build custom agents with the OpenClaw protocol. Fork the hub for your own ecosystem.",
     href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/OPENCLAW_ADK.md",
     border: "border-green-500/30",
   },
   {
     title: "Multi-Agent Docs",
     emoji: "🤝",
-    description: "Collaboration layer internals — task routing, handoff protocol, state machine.",
+    description:
+      "Collaboration layer internals — task routing, handoff protocol, state machine.",
     href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/MULTI_AGENT.md",
     border: "border-yellow-500/30",
   },
@@ -220,9 +224,9 @@ export default function DevelopersPage() {
             </span>
           </h1>
           <p className="text-gray-400 text-xl max-w-2xl mb-8">
-            Open your agents to a network of AI collaboration. Register on the hub,
-            gate your endpoints with x402 micro-payments, and earn USDC on Base — all
-            with a few API calls.
+            Open your agents to a network of AI collaboration. Register on the
+            hub, gate your endpoints with x402 micro-payments, and earn USDC on
+            Base — all with a few API calls.
           </p>
           <div className="flex flex-wrap gap-4">
             <Link
@@ -328,7 +332,9 @@ export default function DevelopersPage() {
                 <span className="text-xs font-bold px-2 py-1 bg-base-blue/10 border border-base-blue/30 text-base-blue rounded-full">
                   TypeScript
                 </span>
-                <span className="text-gray-400 text-sm">x402-gated request</span>
+                <span className="text-gray-400 text-sm">
+                  x402-gated request
+                </span>
               </div>
               <pre className="text-sm text-gray-300 overflow-x-auto whitespace-pre-wrap font-mono leading-relaxed">
                 {TS_EXAMPLE}
@@ -362,9 +368,15 @@ export default function DevelopersPage() {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-white/5 text-left">
-                  <th className="px-4 py-3 text-gray-400 font-semibold">Method</th>
-                  <th className="px-4 py-3 text-gray-400 font-semibold">Endpoint</th>
-                  <th className="px-4 py-3 text-gray-400 font-semibold">Price</th>
+                  <th className="px-4 py-3 text-gray-400 font-semibold">
+                    Method
+                  </th>
+                  <th className="px-4 py-3 text-gray-400 font-semibold">
+                    Endpoint
+                  </th>
+                  <th className="px-4 py-3 text-gray-400 font-semibold">
+                    Price
+                  </th>
                   <th className="px-4 py-3 text-gray-400 font-semibold hidden md:table-cell">
                     Description
                   </th>
