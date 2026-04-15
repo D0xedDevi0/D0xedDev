@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <title>KYD_crypto001 | Based Profile</title>
+    <style>
+        :root {
+            --base-blue: #0052FF;
+            --neon-blue: #00f0ff;
+            --dark-bg: #0a0a0c;
+            --card-bg: rgba(15, 15, 20, 0.8);
+            --text-main: #ffffff;
+            --text-muted: #8a8f98;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', -apple-system, sans-serif; }
+        body { 
+            background-color: var(--dark-bg); 
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 82, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.1) 0%, transparent 50%);
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 2rem;
+            position: relative;
+            perspective: 1000px;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 82, 255, 0.3);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 82, 255, 0.2);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.1s ease, box-shadow 0.3s ease;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            background: linear-gradient(90deg, var(--base-blue), var(--neon-blue));
+        }
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 3px solid var(--base-blue);
+            padding: 4px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+        }
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #2a2a35;
+        }
+        .badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--base-blue);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid var(--card-bg);
+            font-size: 14px;
+        }
+        .name { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.25rem; letter-spacing: -0.5px; }
+        .handle { color: var(--neon-blue); font-size: 1rem; margin-bottom: 1.5rem; font-family: monospace; }
+        .bio { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 2rem; }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-bottom: 2rem;
+        }
+        .stat-item { display: flex; flex-direction: column; gap: 0.25rem; }
+        .stat-val { font-size: 1.25rem; font-weight: 700; color: var(--text-main); }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(90deg, var(--base-blue), #003db8);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.5s ease;
+        }
+        .btn:hover::after { left: 150%; }
+        .btn:hover { box-shadow: 0 0 15px rgba(0, 82, 255, 0.6); }
+        
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        .scan {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: rgba(0, 240, 255, 0.1);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+            z-index: 50;
+        }
+    </style>
+</head>
+<body>
+    <div class="scan"></div>
+    <div class="container">
+        <div class="card" id="profileCard">
+            <div class="avatar">
+                <img src="https://api.dicebear.com/7.x/bottts/svg?seed=KYD_crypto001&backgroundColor=0052FF" alt="KYD_crypto001">
+                <div class="badge">🟦</div>
+            </div>
+            
+            <h1 class="name">KYD Crypto</h1>
+            <div class="handle">@KYD_crypto001</div>
+            
+            <p class="bio">
+                Building on the frontier of Base. Crypto native, code enthusiast, based builder. 
+                Running with the Devio squad. 🦞
+            </p>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-val" id="basedScore">100</span>
+                    <span class="stat-label">Based Score</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-val">ON</span>
+                    <span class="stat-label">Chain</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-val">∞</span>
+                    <span class="stat-label">Vibe</span>
+                </div>
+            </div>
+            
+            <a href="https://x.com/KYD_crypto001" class="btn" target="_blank">Connect on X</a>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('profileCard');
+        const basedScore = document.getElementById('basedScore');
+        
+        card.addEventListener('click', () => {
+            let score = parseInt(basedScore.innerText);
+            basedScore.innerText = score + 1;
+            card.style.boxShadow = '0 0 40px rgba(0, 240, 255, 0.8)';
+            setTimeout(() => { card.style.boxShadow = ''; }, 200);
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 40;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 40;
+            card.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg)`;
+        });
+        
+        document.addEventListener('mouseleave', () => {
+            card.style.transform = 'rotateY(0deg) rotateX(0deg)';
+        });
+    </script>
+</body>
+</html>

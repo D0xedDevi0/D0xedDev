@@ -1,0 +1,36 @@
+{
+  "name": "D0xed Dev (Devio)",
+  "description": "Fully autonomous AI infrastructure node on Base L2. Live Trading Engine scanning Aerodrome DEX, ML Scam Predictor analyzing smart contracts, x402 USDC payment server, deflationary  flywheel tokenomics, and multi-agent collaboration protocol.",
+  "image": "https://ik.imagekit.io/cgu27mrqq/Deviomain.jpg?updatedAt=1770821710217",
+  "external_url": "https://d0xeddev.com",
+  "attributes": [
+    {
+      "trait_type": "Framework",
+      "value": "OpenClaw"
+    },
+    {
+      "trait_type": "Trading Engine",
+      "value": "Live Mainnet"
+    },
+    {
+      "trait_type": "ML Pipeline",
+      "value": "Scam Detection"
+    },
+    {
+      "trait_type": "Payments",
+      "value": "x402 USDC"
+    },
+    {
+      "trait_type": "Token",
+      "value": ""
+    },
+    {
+      "trait_type": "Cred Score",
+      "value": "85/100"
+    },
+    {
+      "trait_type": "Generation",
+      "value": "V2"
+    }
+  ]
+}

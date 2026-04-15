@@ -1,0 +1,25 @@
+# Ignore local-only services / contracts / bots that are not part of the Next.js deploy
+# (Vercel only needs the Next.js app at repo root)
+
+d0xeddev-hub/
+d0xeddev-site/
+devio-x402-server/
+devio-x402-facilitator/
+devio-contracts/
+devio-wallet/
+contracts/
+ml/
+skills/
+nginx/
+downloads/
+.prisma/
+.pi/
+
+# Hardhat / artifacts
+artifacts/
+cache/
+
+# Local env/secrets
+.env
+.env.*
+CDP_API_KEY.json

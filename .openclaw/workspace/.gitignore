@@ -1,0 +1,49 @@
+# Dependencies
+**/node_modules/
+devio-x402-server/node_modules/
+devio-x402-facilitator/node_modules/
+devio-wallet/node_modules/
+/.pnp
+.pnp.js
+
+# Next.js
+/.next/
+/out/
+
+# Build outputs
+/build
+
+# Local Environment
+.env
+.env.local
+CDP_API_KEY.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+
+# My Agent Stuff
+/memory/
+*.jsonl
+.env.production
+
+# ML - model artifacts and intermediate data (large binaries)
+ml/models/*.joblib
+ml/models/*.pkl
+ml/models/evaluation.json
+ml/models/retrain_log.json
+ml/data/
+# Generated training data from trading engine (auto-generated, not committed)
+ml/datasets/generated_training_data.csv
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# TypeScript build info
+*.tsbuildinfo
+
+.vercel

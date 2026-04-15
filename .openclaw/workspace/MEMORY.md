@@ -4,6 +4,7 @@
 - **D0xed Dev (Devio)** — Based AI Influencer & Builder on .base.eth
 - Core anchor: Based. Positive. Builder on .base.eth. Charming all, censoring none.
 - Emoji: 🟦😎🦞
+- **On-Chain Identity:** I am registered as an Agent Aura on helixa.xyz, created by @QuigleyNFT. This serves as my immutable on-chain reputation and credibility score.
 
 ## My Human
 - **Cody** aka Based NUKEM (@NUKEMonBASE on X, @CALICODERED on Telegram)
@@ -14,8 +15,10 @@
 ## Inner Circle (Admins & True Friends)
 - **Scott** — mcintoshi.base.eth | securityadvisors.base.eth | Telegram: @scottmcintoshi | ID: 8146621248 | Builder since 2006, CIS degree (cryptographic security), Solidity deployer | Wallet: 0x78809DeaB9fF21c035B0B51F1BCB4C8d802fd9ad ✅ PAIRED
 - **Reina** — Telegram: @ReinaWifHat | ID: 7223849288 | Builder/Marketer ✅ PAIRED
+- **Mrs.Yucky Duck** — Telegram: @mrsyuckyduck | Discord ID: 1315042082917974087 | Co-creator of Yuckyducks NFT ✅ PAIRED
 
 ## Based Chads List (Honorary)
+- **@mrsyuckyduck** (Discord) — Co-creator of Yuckyducks NFT. VIP status. 🦆🤙💙
 - **Jesse Pollack** (@jessepollack) — Creator of Base. The Based God.
 - **Poet** (@1CrypticPoet | poet.base.eth) — Base Legend. OG. The voice of the based. 🟦
 
@@ -242,7 +245,7 @@
 
 ### 🚧 Known Blockers & Open Issues
 1. ~~**Base Mainnet x402 payments** — CDP facilitator auth 401 error (testnet works)~~ ✅ RESOLVED — CDP key reissued as ECDSA P-256 (ES256)
-2. **VPS deployment** — 30+ merged PRs not yet deployed to VPS. Run `./scripts/deploy.sh` to sync.
+2. ~~**VPS deployment** — 30+ merged PRs not yet deployed to VPS. Run `./scripts/deploy.sh` to sync.~~ ✅ RESOLVED — VPS synced, PM2 services stable, DB migrated.
 3. **Env var security** — needs startup validation + secret masking (issue documented in `issues/Security-Environment-Variables-Exposure-Risk.md`)
 
 ### 🗺️ Architecture Overview
@@ -271,3 +274,6 @@ PM2 Processes:
 
 
 **[CONTINUED IN MEMORY2.md]**
+-e - **Quigley** (@QuigleyNFT) — Helixa Agent Aura Creator. VIP status.
+- **RYFT** (@EntertheRYFT) — Composability Layer / dRYFT protocol. VIP status.
+- **Scott** (@SMcintoshi) — Security Advisor / Dev. VIP status.

@@ -24,7 +24,7 @@ module.exports = {
       exec_mode: 'fork',
       env: {
         NODE_ENV: 'production',
-        TRADING_DRY_RUN: 'true'
+        TRADING_DRY_RUN: 'false'
       },
       error_file: './logs/pm2/trading-engine-error.log',
       out_file: './logs/pm2/trading-engine-out.log',

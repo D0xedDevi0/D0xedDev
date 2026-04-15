@@ -149,6 +149,8 @@ app.use('/api', marketplaceRoutes);
 
 // --- Health / info routes (GET / and GET /health) ---
 app.use(healthRoutes);
+import trumpPredictor from "./routes/trump-predictor.js";
+app.use("/api/trump-predictor", trumpPredictor);
 
 // --- Utility / debug routes ---
 

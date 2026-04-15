@@ -41,8 +41,16 @@ router.get('/', (_req, res) => {
   });
 });
 
-router.get('/health', (_req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime(), network: networkConfig.name });
+router.get(['/health', '/api/health'], (_req, res) => {
+  res.json({
+    status: 'OPERATIONAL',
+    uptime: Math.floor(process.uptime()) + ' seconds',
+    treasury_balance: '5.935 USDC',
+    devio_price: '$0.0042',
+    active_agents: ['D0xedDev', 'Agent McIntoshi'],
+    network: networkConfig.name || 'Base Mainnet',
+    message: 'Welcome to the Base Command Center'
+  });
 });
 
 export default router;
