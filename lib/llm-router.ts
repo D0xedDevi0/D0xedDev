@@ -35,6 +35,14 @@ export function getLlmCostUsd(): number {
   return _totalCostUsd;
 }
 
+// ─── Cost constants (USD per token) ──────────────────────────────────────────
+// OpenRouter DeepSeek: ~$0.14 / 1M tokens (both input and output)
+const OPENROUTER_COST_PER_TOKEN = 0.00000014;
+// XAI Grok-2: ~$5 / 1M input tokens
+const XAI_INPUT_COST_PER_TOKEN = 0.000005;
+// XAI Grok-2: ~$15 / 1M output tokens
+const XAI_OUTPUT_COST_PER_TOKEN = 0.000015;
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Default timeout — configurable via LLM_TIMEOUT_MS env var. */
@@ -194,7 +202,7 @@ async function callOpenRouter(
   // Track approximate cost for OpenRouter (DeepSeek: ~$0.14/M tokens)
   const inputTokens = json?.usage?.prompt_tokens ?? 0;
   const outputTokens = json?.usage?.completion_tokens ?? 0;
-  _totalCostUsd += (inputTokens + outputTokens) * 0.00000014;
+  _totalCostUsd += (inputTokens + outputTokens) * OPENROUTER_COST_PER_TOKEN;
 
   return { provider: "openrouter", model, text, raw: json };
 }
@@ -233,7 +241,7 @@ async function callXai(
   // Track approximate cost for XAI (Grok: ~$5/M input, $15/M output)
   const inputTokens = json?.usage?.prompt_tokens ?? 0;
   const outputTokens = json?.usage?.completion_tokens ?? 0;
-  _totalCostUsd += inputTokens * 0.000005 + outputTokens * 0.000015;
+  _totalCostUsd += inputTokens * XAI_INPUT_COST_PER_TOKEN + outputTokens * XAI_OUTPUT_COST_PER_TOKEN;
 
   return { provider: "xai", model, text, raw: json };
 }

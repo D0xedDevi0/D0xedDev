@@ -3,6 +3,9 @@ import { checkRateLimit } from '../middleware/rate-limit.js';
 
 const router = Router();
 
+/** Base delay (ms) for exponential backoff on ML server retries. */
+const RETRY_BASE_DELAY_MS = 500;
+
 /**
  * Fetch from ML server with exponential retry (3 attempts).
  * Gracefully degrades to a neutral score when the server is unreachable.
@@ -31,7 +34,7 @@ async function fetchMlWithRetry(url, body, maxAttempts = 3) {
       // Don't retry on client errors (400-level)
       if (err.status && err.status >= 400 && err.status < 500) throw err;
       if (attempt < maxAttempts) {
-        const backoffMs = 500 * Math.pow(2, attempt - 1);
+        const backoffMs = RETRY_BASE_DELAY_MS * Math.pow(2, attempt - 1);
         await new Promise((r) => setTimeout(r, backoffMs));
       }
     }
