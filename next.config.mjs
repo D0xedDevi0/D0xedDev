@@ -26,10 +26,12 @@ export default withSentryConfig(nextConfig, {
   // Sentry organization and project (used for source map uploads)
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
-  // Suppress source map upload logs
-  silent: !process.env.CI,
-  // Automatically tree-shake Sentry logger statements to reduce bundle size
-  disableLogger: true,
+  // Suppress Sentry build logs when no auth token is available (nothing to upload)
+  silent: !process.env.SENTRY_AUTH_TOKEN,
   // Upload source maps to Sentry for readable stack traces
   widenClientFileUpload: true,
+  // Tree-shake Sentry logger statements to reduce bundle size
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+  },
 });
