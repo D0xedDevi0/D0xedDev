@@ -150,23 +150,6 @@ const CDP_WARNING: EnvRule[] = [
   { key: 'COINBASE_API_SECRET', description: 'Coinbase CDP API secret — CDP features disabled' },
 ];
 
-/**
- * Supabase — optional; Supabase-backed features disabled when absent.
- */
-const SUPABASE_WARNING: EnvRule[] = [
-  {
-    key: 'SUPABASE_URL',
-    description: 'Supabase project URL — Supabase features disabled',
-    validate: (v) => URL_RE.test(v),
-    hint: 'Must be a valid https:// URL (e.g. https://your-project.supabase.co)',
-  },
-  {
-    key: 'SUPABASE_SERVICE_ROLE_KEY',
-    description: 'Supabase service role key — Supabase server features disabled',
-    validate: (v) => /^sbp_/.test(v),
-    hint: 'Must start with sbp_ — get from Supabase dashboard → Settings → API',
-  },
-];
 
 /** Minimum length for auth secrets to be considered valid. */
 const MIN_AUTH_SECRET_LENGTH = 32;
@@ -270,7 +253,6 @@ export function validateEnvUnified(options: ValidateEnvOptions = {}): void {
   checkWarnings(ML_WARNING, warnings);
   checkWarnings(MONITORING_WARNING, warnings);
   checkWarnings(CDP_WARNING, warnings);
-  checkWarnings(SUPABASE_WARNING, warnings);
 
   // --- Log warnings (non-fatal) ---
   if (warnings.length > 0) {
