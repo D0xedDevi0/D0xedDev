@@ -1,6 +1,6 @@
 /**
  * Social Engine — Scheduler
- * Cron-based posting schedule with topic rotation and style variety.
+ * Cron-based posting schedule with data-driven topic selection.
  *
  * Post intervals and styles are controlled by env vars:
  *   SOCIAL_POST_INTERVAL_MINUTES (default: 60)
@@ -11,37 +11,12 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { generateTweet, ContentStyle } from './content-generator.js';
 import { PlatformRouter } from './platform-router.js';
+import { getNextTopic } from './topic-engine.js';
+import { circuitBreaker } from './circuit-breaker.js';
+import { killSwitch } from './kill-switch.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const POSTED_TWEETS_PATH = resolve(__dirname, '../data/posted-tweets.json');
-
-// ─── Topic + style rotation ───────────────────────────────────────────────────
-
-interface TopicEntry {
-  topic: string;
-  style: ContentStyle;
-}
-
-const TOPIC_ROTATION: TopicEntry[] = [
-  { topic: 'Base L2 growing faster than any other L2', style: 'community' },
-  { topic: 'Why on-chain AI agents are inevitable on Base', style: 'alpha' },
-  { topic: 'Building in public is the only way to build', style: 'shitpost' },
-  { topic: 'Aerodrome Finance ve(3,3) tokenomics deep dive', style: 'alpha' },
-  { topic: 'Latest rug pull patterns to watch for', style: 'scam-alert' },
-  { topic: 'x402 micropayments — pay-per-API on Base', style: 'alpha' },
-  { topic: 'GM to all the based builders out there', style: 'community' },
-  { topic: 'TypeScript is actually amazing for blockchain dev', style: 'shitpost' },
-  { topic: 'Base TVL milestones and what they mean', style: 'alpha' },
-  { topic: 'Why DeFi needs better scam detection AI', style: 'community' },
-];
-
-let topicIndex = 0;
-
-function nextTopic(): TopicEntry {
-  const entry = TOPIC_ROTATION[topicIndex % TOPIC_ROTATION.length];
-  topicIndex = (topicIndex + 1) % TOPIC_ROTATION.length;
-  return entry;
-}
 
 // ─── Posted tweets log ────────────────────────────────────────────────────────
 
@@ -50,6 +25,7 @@ interface PostedTweet {
   text: string;
   style: ContentStyle;
   topic: string;
+  source: string;
   postedAt: string;
   dryRun: boolean;
 }
@@ -77,9 +53,21 @@ async function appendPostedTweet(entry: PostedTweet): Promise<void> {
  * Generate and post a single scheduled tweet.
  */
 export async function runScheduledPost(): Promise<void> {
-  const { topic, style } = nextTopic();
+  // ── Kill switch check ──
+  if (killSwitch.isKilled()) {
+    console.log('[scheduler] Kill switch is active — skipping post');
+    return;
+  }
 
-  console.log(`[scheduler] Generating ${style} tweet about: "${topic}"`);
+  // ── Circuit breaker check ──
+  if (circuitBreaker.isTripped()) {
+    console.log('[scheduler] Circuit breaker is tripped — skipping post');
+    return;
+  }
+
+  const { topic, style, source } = await getNextTopic();
+
+  console.log(`[scheduler] Generating ${style} tweet about: "${topic}" (source: ${source})`);
 
   let content;
   try {
@@ -91,6 +79,7 @@ export async function runScheduledPost(): Promise<void> {
 
   if (!content) {
     console.warn('[scheduler] Content safety filter blocked the generated tweet.');
+    circuitBreaker.recordBlock();
     return;
   }
 
@@ -114,17 +103,20 @@ export async function runScheduledPost(): Promise<void> {
     return;
   }
 
+  circuitBreaker.recordSuccess();
+
   await appendPostedTweet({
     id: result.id,
     text: result.text,
     style,
     topic,
+    source,
     postedAt: new Date().toISOString(),
     dryRun: result.dryRun,
   });
 
   console.log(
-    `[scheduler] Posted (${result.dryRun ? 'DRY RUN' : 'LIVE'}) [${style}]: "${result.text}"`,
+    `[scheduler] Posted (${result.dryRun ? 'DRY RUN' : 'LIVE'}) [${style}] (${source}): "${result.text}"`,
   );
 }
 

@@ -1,0 +1,208 @@
+/**
+ * Social Engine — Topic Engine
+ * Data-driven topic selection replacing static TOPIC_ROTATION.
+ *
+ * Blends three sources:
+ *   1. TradingSignalSource  — topics derived from recent trading signals
+ *   2. EngagementWeightedSource — topics weighted by past engagement metrics
+ *   3. TrendingTopicSource — time-of-day + day-of-week topic heuristics
+ *
+ * Falls back to a static pool if all sources return empty.
+ */
+
+import { readFile } from 'fs/promises';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import type { ContentStyle } from './content-generator.js';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+const SIGNALS_LOG_PATH = resolve(
+  __dirname,
+  '../../trading-engine/data/signals-log.json',
+);
+const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+export interface TopicEntry {
+  topic: string;
+  style: ContentStyle;
+  source: string;
+}
+
+export interface TopicSource {
+  getTopics(): Promise<TopicEntry[]>;
+}
+
+// ─── Static fallback pool ─────────────────────────────────────────────────────
+
+const STATIC_FALLBACK: TopicEntry[] = [
+  { topic: 'Base L2 growing faster than any other L2', style: 'community', source: 'static' },
+  { topic: 'Why on-chain AI agents are inevitable on Base', style: 'alpha', source: 'static' },
+  { topic: 'Building in public is the only way to build', style: 'shitpost', source: 'static' },
+  { topic: 'Aerodrome Finance ve(3,3) tokenomics deep dive', style: 'alpha', source: 'static' },
+  { topic: 'Latest rug pull patterns to watch for', style: 'scam-alert', source: 'static' },
+  { topic: 'x402 micropayments — pay-per-API on Base', style: 'alpha', source: 'static' },
+  { topic: 'GM to all the based builders out there', style: 'community', source: 'static' },
+  { topic: 'TypeScript is actually amazing for blockchain dev', style: 'shitpost', source: 'static' },
+  { topic: 'Base TVL milestones and what they mean', style: 'alpha', source: 'static' },
+  { topic: 'Why DeFi needs better scam detection AI', style: 'community', source: 'static' },
+];
+
+// ─── Source: Trading Signals ──────────────────────────────────────────────────
+
+interface SignalEntry {
+  token?: string;
+  pair?: string;
+  signal?: string;
+  direction?: string;
+  timestamp?: string;
+}
+
+class TradingSignalSource implements TopicSource {
+  async getTopics(): Promise<TopicEntry[]> {
+    try {
+      const raw = await readFile(SIGNALS_LOG_PATH, 'utf-8');
+      const data = JSON.parse(raw);
+      const signals: SignalEntry[] = Array.isArray(data) ? data : data.signals ?? [];
+      if (signals.length === 0) return [];
+
+      // Use the most recent 5 signals
+      const recent = signals.slice(-5);
+      return recent.map((s) => {
+        const token = s.token ?? s.pair ?? 'unknown';
+        const direction = s.direction ?? s.signal ?? 'neutral';
+        return {
+          topic: `Trading signal: ${token} showing ${direction} momentum`,
+          style: 'alpha' as ContentStyle,
+          source: 'trading-signals',
+        };
+      });
+    } catch {
+      return [];
+    }
+  }
+}
+
+// ─── Source: Engagement Weighted ───────────────────────────────────────────────
+
+interface EngagementEntry {
+  topic?: string;
+  style?: ContentStyle;
+  likes?: number;
+  retweets?: number;
+  replies?: number;
+}
+
+class EngagementWeightedSource implements TopicSource {
+  async getTopics(): Promise<TopicEntry[]> {
+    try {
+      const raw = await readFile(ENGAGEMENT_LOG_PATH, 'utf-8');
+      const entries: EngagementEntry[] = JSON.parse(raw);
+      if (!Array.isArray(entries) || entries.length === 0) return [];
+
+      // Score each entry: likes + retweets*2 + replies*1.5
+      const scored = entries
+        .filter((e) => e.topic)
+        .map((e) => ({
+          topic: e.topic!,
+          style: (e.style ?? 'alpha') as ContentStyle,
+          score:
+            (e.likes ?? 0) + (e.retweets ?? 0) * 2 + (e.replies ?? 0) * 1.5,
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      // Take top 5 by engagement weight
+      return scored.slice(0, 5).map((s) => ({
+        topic: s.topic,
+        style: s.style,
+        source: 'engagement-weighted',
+      }));
+    } catch {
+      return [];
+    }
+  }
+}
+
+// ─── Source: Trending / Time-Aware ────────────────────────────────────────────
+
+class TrendingTopicSource implements TopicSource {
+  async getTopics(): Promise<TopicEntry[]> {
+    const now = new Date();
+    const hour = now.getUTCHours();
+    const day = now.getUTCDay(); // 0 = Sunday, 6 = Saturday
+    const isWeekend = day === 0 || day === 6;
+
+    if (isWeekend) {
+      return [
+        { topic: 'Weekend vibes — what are you building on Base?', style: 'community', source: 'trending-time' },
+        { topic: 'Saturday alpha drop for the real ones', style: 'alpha', source: 'trending-time' },
+        { topic: 'Touch grass but keep your nodes running', style: 'shitpost', source: 'trending-time' },
+      ];
+    }
+
+    // Morning: 5-12 UTC — GM / community
+    if (hour >= 5 && hour < 12) {
+      return [
+        { topic: 'GM to every builder shipping on Base today', style: 'community', source: 'trending-time' },
+        { topic: 'Morning alpha: on-chain AI agent opportunities', style: 'alpha', source: 'trending-time' },
+        { topic: 'Rise and grind — another day of building in public', style: 'community', source: 'trending-time' },
+      ];
+    }
+
+    // Afternoon: 12-17 UTC — alpha / analysis
+    if (hour >= 12 && hour < 17) {
+      return [
+        { topic: 'Midday alpha: Base DeFi ecosystem analysis', style: 'alpha', source: 'trending-time' },
+        { topic: 'New token launches on Base — scam or gem?', style: 'scam-alert', source: 'trending-time' },
+        { topic: 'x402 protocol adoption metrics update', style: 'alpha', source: 'trending-time' },
+      ];
+    }
+
+    // Evening: 17+ or before 5 UTC — alpha / shitpost
+    return [
+      { topic: 'Late night alpha for the degens who never sleep', style: 'alpha', source: 'trending-time' },
+      { topic: 'If you're reading this it's not too late to build on Base', style: 'shitpost', source: 'trending-time' },
+      { topic: 'Night crew checking in — what did I miss?', style: 'shitpost', source: 'trending-time' },
+    ];
+  }
+}
+
+// ─── Main export ──────────────────────────────────────────────────────────────
+
+const sources: TopicSource[] = [
+  new TradingSignalSource(),
+  new EngagementWeightedSource(),
+  new TrendingTopicSource(),
+];
+
+/**
+ * Get the next topic by blending all data sources.
+ * Falls back to the static pool if every source returns empty.
+ */
+export async function getNextTopic(): Promise<TopicEntry> {
+  const pool: TopicEntry[] = [];
+
+  for (const source of sources) {
+    try {
+      const topics = await source.getTopics();
+      pool.push(...topics);
+    } catch {
+      // Individual source failure is non-fatal
+    }
+  }
+
+  if (pool.length === 0) {
+    console.log('[topic-engine] All sources empty — using static fallback');
+    const idx = Math.floor(Math.random() * STATIC_FALLBACK.length);
+    return STATIC_FALLBACK[idx];
+  }
+
+  const idx = Math.floor(Math.random() * pool.length);
+  const selected = pool[idx];
+  console.log(
+    `[topic-engine] Selected topic from "${selected.source}": "${selected.topic}" [${selected.style}]`,
+  );
+  return selected;
+}
