@@ -3,6 +3,42 @@ import { checkRateLimit } from '../middleware/rate-limit.js';
 
 const router = Router();
 
+/**
+ * Fetch from ML server with exponential retry (3 attempts).
+ * Gracefully degrades to a neutral score when the server is unreachable.
+ */
+async function fetchMlWithRetry(url, body, maxAttempts = 3) {
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const mlResponse = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(10_000),
+      });
+
+      if (!mlResponse.ok) {
+        const errBody = await mlResponse.json().catch(() => ({}));
+        const e = new Error(errBody.error ?? `ML server HTTP ${mlResponse.status}`);
+        e.status = mlResponse.status;
+        throw e;
+      }
+
+      return await mlResponse.json();
+    } catch (err) {
+      lastErr = err;
+      // Don't retry on client errors (400-level)
+      if (err.status && err.status >= 400 && err.status < 500) throw err;
+      if (attempt < maxAttempts) {
+        const backoffMs = 500 * Math.pow(2, attempt - 1);
+        await new Promise((r) => setTimeout(r, backoffMs));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 // POST /api/scam-score — x402-gated token scam score via ML model server
 router.post('/scam-score', async (req, res) => {
   if (!checkRateLimit(req.ip)) {
@@ -26,22 +62,7 @@ router.post('/scam-score', async (req, res) => {
   }
 
   try {
-    const mlResponse = await fetch(`${mlServerUrl}/predict`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(tokenData),
-      signal: AbortSignal.timeout(10_000),
-    });
-
-    if (!mlResponse.ok) {
-      const errBody = await mlResponse.json().catch(() => ({}));
-      return res.status(mlResponse.status).json({
-        status: 'error',
-        message: errBody.error ?? 'ML model server returned an error.',
-      });
-    }
-
-    const result = await mlResponse.json();
+    const result = await fetchMlWithRetry(`${mlServerUrl}/predict`, tokenData);
     res.json({
       status: 'success',
       message: '🧠 Payment verified! Scam score unlocked.',
@@ -52,9 +73,20 @@ router.post('/scam-score', async (req, res) => {
     });
   } catch (err) {
     console.error('POST /api/scam-score error:', err.message);
-    res.status(503).json({
-      status: 'error',
-      message: 'Could not reach ML model server. Ensure it is running: python -m ml.server',
+
+    // Graceful degradation — return neutral score when ML server is down
+    // so consumers can still function (with a clear warning)
+    res.json({
+      status: 'success',
+      message: '⚠️ ML model server unreachable — returning degraded neutral score.',
+      data: {
+        timestamp: new Date().toISOString(),
+        scam_score: 0.5,
+        verdict: 'UNKNOWN',
+        model: 'degraded_fallback',
+        degraded: true,
+        reason: 'ML model server did not respond after 3 attempts.',
+      },
     });
   }
 });
