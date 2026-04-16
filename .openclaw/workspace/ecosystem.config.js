@@ -149,6 +149,29 @@ module.exports = {
       error_file: './logs/pm2/anchor-error.log',
       out_file: './logs/pm2/anchor-out.log',
     },
+
+    // ========== Social Engine (Twitter + Farcaster + Moltbook) ==========
+    {
+      name: 'social-engine',
+      script: 'npx',
+      args: 'tsx skills/social-engine/scripts/start-engine.ts',
+      cwd: '.',
+      interpreter: 'none',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+        SOCIAL_DRY_RUN: 'false'
+      },
+      error_file: './logs/pm2/social-engine-error.log',
+      out_file: './logs/pm2/social-engine-out.log',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      watch: false,
+      max_restarts: 10,
+      min_uptime: '15s',
+      merge_logs: true,
+      autorestart: true,
+    },
   ],
 
   deploy: {
