@@ -50,12 +50,23 @@ function defaultTimeoutMs(): number {
   return Number(process.env.LLM_TIMEOUT_MS) || 30_000;
 }
 
+/** Parse LLM_BUDGET_LIMIT_USD, treating absent/invalid as Infinity and 0 as 0. */
+function parseBudgetLimit(): number {
+  const raw = process.env.LLM_BUDGET_LIMIT_USD;
+  if (raw == null || raw.trim() === "") return Infinity;
+  const n = Number(raw);
+  return Number.isNaN(n) ? Infinity : n;
+}
+
 function isRetryable(err: any) {
   const status = err?.status ?? err?.response?.status;
   return (
     status === 429 ||
     (status >= 500 && status <= 599) ||
-    err?.code === "ETIMEDOUT"
+    err?.code === "ETIMEDOUT" ||
+    err?.name === "AbortError" ||
+    err?.name === "TimeoutError" ||
+    err?.code === "ABORT_ERR"
   );
 }
 
@@ -204,6 +215,14 @@ async function callOpenRouter(
   const outputTokens = json?.usage?.completion_tokens ?? 0;
   _totalCostUsd += (inputTokens + outputTokens) * OPENROUTER_COST_PER_TOKEN;
 
+  // Post-increment budget check (guards against concurrent overshoot)
+  const budgetCap = parseBudgetLimit();
+  if (_totalCostUsd >= budgetCap) {
+    console.warn(
+      `[llm-router] Budget limit reached after OpenRouter call: $${_totalCostUsd.toFixed(4)} / $${budgetCap.toFixed(2)}`,
+    );
+  }
+
   return { provider: "openrouter", model, text, raw: json };
 }
 
@@ -243,6 +262,14 @@ async function callXai(
   const outputTokens = json?.usage?.completion_tokens ?? 0;
   _totalCostUsd += inputTokens * XAI_INPUT_COST_PER_TOKEN + outputTokens * XAI_OUTPUT_COST_PER_TOKEN;
 
+  // Post-increment budget check (guards against concurrent overshoot)
+  const budgetCap = parseBudgetLimit();
+  if (_totalCostUsd >= budgetCap) {
+    console.warn(
+      `[llm-router] Budget limit reached after XAI call: $${_totalCostUsd.toFixed(4)} / $${budgetCap.toFixed(2)}`,
+    );
+  }
+
   return { provider: "xai", model, text, raw: json };
 }
 
@@ -273,11 +300,11 @@ export async function callLlmWithFallback(
   messages: LlmMessage[],
   opts: LlmCallOptions = {},
 ): Promise<LlmResponse> {
-  // Budget guard
-  const budgetLimit = Number(process.env.LLM_BUDGET_LIMIT_USD) || Infinity;
-  if (_totalCostUsd >= budgetLimit) {
+  // Budget guard — uses parseBudgetLimit() so budget=0 means "block all paid calls"
+  const effectiveBudget = parseBudgetLimit();
+  if (_totalCostUsd >= effectiveBudget) {
     throw new Error(
-      `LLM budget limit reached: $${_totalCostUsd.toFixed(4)} / $${budgetLimit.toFixed(2)}`,
+      `LLM budget limit reached: $${_totalCostUsd.toFixed(4)} / $${effectiveBudget.toFixed(2)}`,
     );
   }
 
@@ -306,8 +333,11 @@ export async function callLlmWithFallback(
       continue;
     }
 
-    // small retry loop per provider
-    const maxAttempts = Number(process.env.LLM_MAX_ATTEMPTS_PER_PROVIDER || 2);
+    // small retry loop per provider — clamp to min 1 and guard NaN
+    const rawAttempts = Number(process.env.LLM_MAX_ATTEMPTS_PER_PROVIDER ?? 2);
+    const maxAttempts = Number.isNaN(rawAttempts)
+      ? 2
+      : Math.max(1, Math.floor(rawAttempts));
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         return await callFn(messages, opts);

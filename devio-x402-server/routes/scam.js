@@ -77,6 +77,15 @@ router.post('/scam-score', async (req, res) => {
   } catch (err) {
     console.error('POST /api/scam-score error:', err.message);
 
+    // Propagate ML server client errors (4xx) back to the caller — these
+    // indicate bad input, not server unavailability.
+    if (err.status && err.status >= 400 && err.status < 500) {
+      return res.status(err.status).json({
+        status: 'error',
+        message: err.message || 'ML model server rejected the request.',
+      });
+    }
+
     // Graceful degradation — return neutral score when ML server is down
     // so consumers can still function (with a clear warning)
     res.json({
