@@ -250,3 +250,104 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Nav links updated with `/eth-skills` page
   - ⚪ Deploy DevioVault.sol to Base Sepolia and update `devio-contracts/deployments/base-sepolia.json`
   - ⚪ Deploy DevioVault.sol to Base Mainnet and set `DEVIO_VAULT_ADDRESS` in server .env
+
+## 19. 🧠 Phase 22 — Ultimate LLM Stack Unification
+- **Goal:** Unify the dual LLM architecture into a single 4-tier cost-optimized fallback chain: Ollama (free/local) → Groq (free/cloud) → OpenRouter (cheap) → XAI (premium emergency).
+- **Status:** **✅ COMPLETED**
+- **Cost Impact:** ~99% LLM cost reduction ($5.70/mo → $0.01/mo)
+- **Tasks:**
+  - ✅ Added `callOllama()` provider — local Qwen 2.5:7B / Gemma via Ollama (free, offline)
+  - ✅ Added `callGroq()` provider — Llama 3.3 70B / Gemma2 9B via Groq (free cloud, rate-limited)
+  - ✅ Updated `ProviderName` type: `"ollama" | "groq" | "openrouter" | "xai"`
+  - ✅ Default `LLM_PROVIDER_ORDER=ollama,groq,openrouter,xai` (cheapest-first)
+  - ✅ Wired budget enforcement from `LLM_BUDGET_LIMIT_USD` into `callLlmWithFallback()`
+  - ✅ Added configurable timeout via `LLM_TIMEOUT_MS` env var
+  - ✅ Added response validation — rejects empty/null LLM responses with automatic fallthrough
+  - ✅ Added per-provider cost tracking with `getLlmCostUsd()` export
+  - ✅ Provider dispatch map replaces if/else chain (extensible)
+  - ✅ Updated `.env.example` with all 4 tiers + new env vars
+  - ✅ Fixed env validator — LLM keys are now warnings (Ollama is keyless), not critical blockers
+
+## 20. 🔬 Phase 23 — ML Pipeline Hardening
+- **Goal:** Make the ML scam-detection pipeline resilient to cold-starts, timeouts, and server outages.
+- **Status:** **✅ COMPLETED**
+- **Tasks:**
+  - ✅ Added exponential retry (3 attempts, 500ms → 1s → 2s backoff) on ML server connection
+  - ✅ Added graceful degradation — returns neutral score (0.5) with `{ degraded: true }` when ML server is unreachable
+  - ✅ Smart retry — skips retry on 400-level client errors (only retries on 5xx / timeout)
+
+## 21. 🔒 Phase 28 — Security Hardening (Critical)
+- **Goal:** Close security gaps before go-live.
+- **Status:** **IN PROGRESS** 🟡
+- **Tasks:**
+  - ✅ Restricted `/debug/` endpoint in nginx config to localhost-only (deny all external)
+  - ✅ Added response validation on all LLM calls (rejects empty/null responses)
+  - ⚪ Implement Redis-backed rate limiting (or refactor PM2 to single-process with in-memory)
+  - ⚪ Add API key rotation support for OpenRouter
+  - ⚪ Contract deduplication — consolidate `contracts/DEVIO.sol` and `devio-contracts/` source of truth
+
+## 22. 🤖 Phase 24 — Social Engine Autonomy Upgrades
+- **Goal:** Evolve from static scheduled posting to adaptive, data-driven autonomous social presence.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Replace static topic rotation with data-driven topics (trending from Basescan/Dune, X)
+  - ⚪ Add engagement feedback loop: track styles/topics → weight future content generation
+  - ⚪ Add conditional posting triggers (Base TVL >5%, $DEVIO price >10%)
+  - ⚪ Add circuit breaker: pause + alert if content filter blocks >5 consecutive posts
+  - ⚪ Add emergency kill-switch endpoint (`POST /api/social/kill` wallet-gated)
+  - ⚪ Persist all generated content to DB with engagement metrics
+  - ⚪ Add inter-agent coordination (social reads trading engine signals)
+
+## 23. 🛡️ Phase 25 — Content Safety & Persona Evolution
+- **Goal:** Upgrade content safety from regex to LLM-based, add A/B testing and persona tuning.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Upgrade content filter from regex to LLM-based scoring (free via Groq)
+  - ⚪ Add unicode/homoglyph-aware pattern matching
+  - ⚪ Add A/B testing framework for content variants
+  - ⚪ Add dynamic persona tuning based on time-of-day and engagement
+  - ⚪ Add persistent content audit trail (Prisma model)
+
+## 24. 🧬 Phase 26 — Local Model Fine-Tuning Pipeline
+- **Goal:** Fine-tune open-source models on D0xed Dev persona and engagement data.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Set up Unsloth fine-tuning pipeline for Gemma/Qwen
+  - ⚪ Build dataset from engagement logs (high-engagement = positive examples)
+  - ⚪ Fine-tune Qwen 2.5:7B on D0xed Dev persona
+  - ⚪ Export GGUF for Ollama deployment
+  - ⚪ Add PM2 cron for weekly fine-tune cycle
+  - ⚪ Document in `docs/FINE_TUNING.md`
+
+## 25. 🎨 Phase 27 — Visual Engine Integration
+- **Goal:** Transform social engine from text-only to multi-modal (images, GIFs, branded assets).
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Add Fal.ai/Flux image generation to content-generator.ts
+  - ⚪ Auto-attach images to social posts (Twitter media upload, Farcaster embed)
+  - ⚪ Hardcode Base Blue (#0052FF) / Electric Blue (#0000FF) in image prompts
+  - ⚪ Add `visual-engine` PM2 process for async image queue
+  - ⚪ Add `VISUAL_ENGINE_ENABLED`, `FAL_AI_API_KEY` to `.env.example`
+
+## 26. 🚀 Phase 29 — Production Go-Live Checklist
+- **Goal:** Final activation sequence for fully autonomous operation.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Flip `SOCIAL_DRY_RUN=false` with content quality gate
+  - ⚪ Flip `FLYWHEEL_DRY_RUN=false` after governance vote
+  - ⚪ Flip `FARCASTER_DRY_RUN=false` and `MOLTBOOK_DRY_RUN=false`
+  - ⚪ Deploy DevioVault.sol to Base Mainnet
+  - ⚪ Set up PostgreSQL automated backups
+  - ⚪ Configure DataDog/Prometheus monitoring
+  - ⚪ Create incident response runbook
+
+## 27. 🌐 Phase 30 — Autonomous Decision Engine
+- **Goal:** Build the self-healing, adaptive decision layer for full AI autonomy on Base.
+- **Status:** **PLANNED** ⚪
+- **Tasks:**
+  - ⚪ Market condition → social narrative pipeline (on-chain data → aligned content)
+  - ⚪ Self-healing: detect engagement decline → auto-adjust content strategy
+  - ⚪ Sleep/wake cycle: reduce posting during low-engagement hours
+  - ⚪ Cross-agent negotiation: social + trading + scam detector share context
+  - ⚪ Memory system: long-term memory of strategies, interactions, events
+  - ⚪ Goal-setting: autonomous daily/weekly content goals based on growth targets

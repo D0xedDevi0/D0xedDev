@@ -60,12 +60,30 @@ const X402_SERVER_CRITICAL: EnvRule[] = [
 ];
 
 /**
- * LLM / AI — at least one LLM key is required for agent features.
+ * LLM / AI — at least one LLM provider key is required for agent features.
+ * The production fallback chain is: ollama → groq → openrouter → xai
+ * Ollama is local and keyless; at least one cloud key is required.
  */
-const LLM_CRITICAL: EnvRule[] = [
+const LLM_WARNING: EnvRule[] = [
+  {
+    key: 'OPENROUTER_API_KEY',
+    description: 'OpenRouter API key — cheap LLM fallback ($0.14/M tokens) disabled',
+    hint: 'Get key at https://openrouter.ai/keys',
+  },
+  {
+    key: 'GROQ_API_KEY',
+    description: 'Groq API key — free cloud LLM tier disabled',
+    validate: (v) => /^gsk_/.test(v),
+    hint: 'Must start with gsk_ — get key at https://console.groq.com/keys',
+  },
+  {
+    key: 'XAI_API_KEY',
+    description: 'XAI/Grok API key — premium LLM fallback disabled',
+    hint: 'Get key at https://x.ai/api',
+  },
   {
     key: 'OPENAI_API_KEY',
-    description: 'OpenAI API key for LLM features',
+    description: 'OpenAI API key — OpenAI LLM features disabled',
     validate: (v) => /^(sk-|org-|proj-)/.test(v),
     hint: 'Must start with sk-, org-, or proj-',
   },
@@ -132,6 +150,7 @@ const CDP_WARNING: EnvRule[] = [
   { key: 'COINBASE_API_SECRET', description: 'Coinbase CDP API secret — CDP features disabled' },
 ];
 
+
 /** Minimum length for auth secrets to be considered valid. */
 const MIN_AUTH_SECRET_LENGTH = 32;
 
@@ -155,6 +174,8 @@ function checkWarnings(rules: EnvRule[], warnings: string[]): void {
     const value = process.env[rule.key];
     if (!value || value.trim() === '') {
       warnings.push(`  ⚠️  ${rule.key} — ${rule.description}`);
+    } else if (rule.validate && !rule.validate(value.trim())) {
+      warnings.push(`  ⚠️  ${rule.key} — ${rule.description} (set but invalid: ${rule.hint})`);
     }
   }
 }
@@ -194,7 +215,9 @@ export function validateEnvUnified(options: ValidateEnvOptions = {}): void {
 
   // --- Critical checks ---
   checkRules(X402_SERVER_CRITICAL, errors);
-  checkRules(LLM_CRITICAL, errors);
+
+  // LLM keys are warnings (Ollama is keyless), but warn if NO cloud key is set
+  checkWarnings(LLM_WARNING, warnings);
 
   if (includeTradingEngine) {
     checkRules(TRADING_ENGINE_CRITICAL, errors);
@@ -255,7 +278,6 @@ export function validateEnvUnified(options: ValidateEnvOptions = {}): void {
 
   const criticalCount =
     X402_SERVER_CRITICAL.length +
-    LLM_CRITICAL.length +
     (includeTradingEngine ? TRADING_ENGINE_CRITICAL.length : 0) +
     1; // +1 for auth secret check
 

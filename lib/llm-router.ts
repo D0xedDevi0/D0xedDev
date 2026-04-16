@@ -19,27 +19,61 @@ export type LlmCallOptions = {
   traceId?: string;
 };
 
-type ProviderName = "openrouter" | "xai";
+// ─── Ultimate LLM Stack: Ollama (free/local) → Groq (free/cloud) → OpenRouter (cheap) → XAI (premium) ───
+type ProviderName = "ollama" | "groq" | "openrouter" | "xai";
 
 type ProviderConfig = {
   name: ProviderName;
   enabled: boolean;
 };
 
+// ─── Budget tracking (wired into callLlmWithFallback) ────────────────────────
+let _totalCostUsd = 0;
+
+/** Returns cumulative LLM spend tracked this process lifetime. */
+export function getLlmCostUsd(): number {
+  return _totalCostUsd;
+}
+
+// ─── Cost constants (USD per token) ──────────────────────────────────────────
+// OpenRouter DeepSeek: ~$0.14 / 1M tokens (both input and output)
+const OPENROUTER_COST_PER_TOKEN = 0.00000014;
+// XAI Grok-2: ~$5 / 1M input tokens
+const XAI_INPUT_COST_PER_TOKEN = 0.000005;
+// XAI Grok-2: ~$15 / 1M output tokens
+const XAI_OUTPUT_COST_PER_TOKEN = 0.000015;
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Default timeout — configurable via LLM_TIMEOUT_MS env var. */
+function defaultTimeoutMs(): number {
+  return Number(process.env.LLM_TIMEOUT_MS) || 30_000;
+}
+
+/** Parse LLM_BUDGET_LIMIT_USD, treating absent/invalid as Infinity and 0 as 0. */
+function parseBudgetLimit(): number {
+  const raw = process.env.LLM_BUDGET_LIMIT_USD;
+  if (raw == null || raw.trim() === "") return Infinity;
+  const n = Number(raw);
+  return Number.isNaN(n) ? Infinity : n;
+}
 
 function isRetryable(err: any) {
   const status = err?.status ?? err?.response?.status;
   return (
     status === 429 ||
     (status >= 500 && status <= 599) ||
-    err?.code === "ETIMEDOUT"
+    err?.code === "ETIMEDOUT" ||
+    err?.name === "AbortError" ||
+    err?.name === "TimeoutError" ||
+    err?.code === "ABORT_ERR"
   );
 }
 
-async function fetchJson(url: string, init: RequestInit, timeoutMs = 30_000) {
+async function fetchJson(url: string, init: RequestInit, timeoutMs?: number) {
+  const timeout = timeoutMs ?? defaultTimeoutMs();
   const ac = new AbortController();
-  const t = setTimeout(() => ac.abort(), timeoutMs);
+  const t = setTimeout(() => ac.abort(), timeout);
   try {
     const res = await fetch(url, { ...init, signal: ac.signal });
     const text = await res.text();
@@ -61,6 +95,86 @@ async function fetchJson(url: string, init: RequestInit, timeoutMs = 30_000) {
   }
 }
 
+/**
+ * Validate that the LLM response text is non-empty.
+ * Throws if the provider returned a blank/null response so we can fall through.
+ */
+function validateResponseText(text: string, provider: string): void {
+  if (!text || text.trim().length === 0) {
+    const e: any = new Error(`Empty response from ${provider}`);
+    e.status = 502;
+    throw e;
+  }
+}
+
+// ─── Ollama (Tier 0 — Free, Local) ──────────────────────────────────────────
+async function callOllama(
+  messages: LlmMessage[],
+  opts: LlmCallOptions,
+): Promise<LlmResponse> {
+  const model = opts.model || process.env.OLLAMA_MODEL || "qwen2.5:7b";
+  const baseUrl = process.env.OLLAMA_BASE_URL || "http://localhost:11434";
+
+  const json = await fetchJson(
+    `${baseUrl}/api/chat`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        options: {
+          temperature: opts.temperature ?? 0.7,
+          num_predict: opts.maxTokens,
+        },
+        stream: false,
+      }),
+    },
+    opts.timeoutMs,
+  );
+
+  const text = json?.message?.content ?? "";
+  validateResponseText(text, "ollama");
+  return { provider: "ollama", model, text, raw: json };
+}
+
+// ─── Groq (Tier 1 — Free Cloud, Rate-Limited) ──────────────────────────────
+async function callGroq(
+  messages: LlmMessage[],
+  opts: LlmCallOptions,
+): Promise<LlmResponse> {
+  const key = process.env.GROQ_API_KEY;
+  if (!key) throw new Error("GROQ_API_KEY missing");
+
+  const model =
+    opts.model || process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+
+  const json = await fetchJson(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: opts.temperature ?? 0.7,
+        max_tokens: opts.maxTokens,
+      }),
+    },
+    opts.timeoutMs,
+  );
+
+  const text = json?.choices?.[0]?.message?.content ?? "";
+  validateResponseText(text, "groq");
+  return { provider: "groq", model, text, raw: json };
+}
+
+// ─── OpenRouter (Tier 2 — Cheap Cloud, $0.14/M) ────────────────────────────
 async function callOpenRouter(
   messages: LlmMessage[],
   opts: LlmCallOptions,
@@ -94,9 +208,25 @@ async function callOpenRouter(
   );
 
   const text = json?.choices?.[0]?.message?.content ?? "";
+  validateResponseText(text, "openrouter");
+
+  // Track approximate cost for OpenRouter (DeepSeek: ~$0.14/M tokens)
+  const inputTokens = json?.usage?.prompt_tokens ?? 0;
+  const outputTokens = json?.usage?.completion_tokens ?? 0;
+  _totalCostUsd += (inputTokens + outputTokens) * OPENROUTER_COST_PER_TOKEN;
+
+  // Post-increment budget check (guards against concurrent overshoot)
+  const budgetCap = parseBudgetLimit();
+  if (_totalCostUsd >= budgetCap) {
+    console.warn(
+      `[llm-router] Budget limit reached after OpenRouter call: $${_totalCostUsd.toFixed(4)} / $${budgetCap.toFixed(2)}`,
+    );
+  }
+
   return { provider: "openrouter", model, text, raw: json };
 }
 
+// ─── XAI / Grok (Tier 3 — Premium, Emergency Only) ─────────────────────────
 async function callXai(
   messages: LlmMessage[],
   opts: LlmCallOptions,
@@ -125,16 +255,64 @@ async function callXai(
   );
 
   const text = json?.choices?.[0]?.message?.content ?? "";
+  validateResponseText(text, "xai");
+
+  // Track approximate cost for XAI (Grok: ~$5/M input, $15/M output)
+  const inputTokens = json?.usage?.prompt_tokens ?? 0;
+  const outputTokens = json?.usage?.completion_tokens ?? 0;
+  _totalCostUsd += inputTokens * XAI_INPUT_COST_PER_TOKEN + outputTokens * XAI_OUTPUT_COST_PER_TOKEN;
+
+  // Post-increment budget check (guards against concurrent overshoot)
+  const budgetCap = parseBudgetLimit();
+  if (_totalCostUsd >= budgetCap) {
+    console.warn(
+      `[llm-router] Budget limit reached after XAI call: $${_totalCostUsd.toFixed(4)} / $${budgetCap.toFixed(2)}`,
+    );
+  }
+
   return { provider: "xai", model, text, raw: json };
 }
 
+// ─── Provider dispatch map ──────────────────────────────────────────────────
+const PROVIDER_DISPATCH: Record<
+  ProviderName,
+  (messages: LlmMessage[], opts: LlmCallOptions) => Promise<LlmResponse>
+> = {
+  ollama: callOllama,
+  groq: callGroq,
+  openrouter: callOpenRouter,
+  xai: callXai,
+};
+
+/**
+ * Call LLM with full 4-tier fallback chain.
+ *
+ * Default order: ollama → groq → openrouter → xai
+ * Override via LLM_PROVIDER_ORDER env var (comma-separated).
+ *
+ * Includes:
+ *  - Per-provider retry with exponential backoff
+ *  - Budget enforcement via LLM_BUDGET_LIMIT_USD
+ *  - Response validation (rejects empty responses)
+ *  - Configurable timeout via LLM_TIMEOUT_MS
+ */
 export async function callLlmWithFallback(
   messages: LlmMessage[],
   opts: LlmCallOptions = {},
 ): Promise<LlmResponse> {
+  // Budget guard — uses parseBudgetLimit() so budget=0 means "block all paid calls"
+  const effectiveBudget = parseBudgetLimit();
+  if (_totalCostUsd >= effectiveBudget) {
+    throw new Error(
+      `LLM budget limit reached: $${_totalCostUsd.toFixed(4)} / $${effectiveBudget.toFixed(2)}`,
+    );
+  }
+
   const orderEnv = process.env.LLM_PROVIDER_ORDER;
   const order: ProviderName[] = (
-    orderEnv ? orderEnv.split(",") : ["openrouter", "xai"]
+    orderEnv
+      ? orderEnv.split(",")
+      : ["ollama", "groq", "openrouter", "xai"]
   )
     .map((s) => s.trim())
     .filter(Boolean) as ProviderName[];
@@ -149,14 +327,20 @@ export async function callLlmWithFallback(
   for (const p of providers) {
     if (!p.enabled) continue;
 
-    // small retry loop per provider
-    const maxAttempts = Number(process.env.LLM_MAX_ATTEMPTS_PER_PROVIDER || 2);
+    const callFn = PROVIDER_DISPATCH[p.name];
+    if (!callFn) {
+      console.warn(`[llm-router] Unknown provider: ${p.name}, skipping`);
+      continue;
+    }
+
+    // small retry loop per provider — clamp to min 1 and guard NaN
+    const rawAttempts = Number(process.env.LLM_MAX_ATTEMPTS_PER_PROVIDER ?? 2);
+    const maxAttempts = Number.isNaN(rawAttempts)
+      ? 2
+      : Math.max(1, Math.floor(rawAttempts));
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        if (p.name === "openrouter")
-          return await callOpenRouter(messages, opts);
-        if (p.name === "xai") return await callXai(messages, opts);
-        throw new Error(`Unknown provider: ${p.name}`);
+        return await callFn(messages, opts);
       } catch (err: any) {
         lastErr = err;
         const retry = isRetryable(err) && attempt < maxAttempts;
