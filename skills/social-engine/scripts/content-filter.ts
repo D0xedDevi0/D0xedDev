@@ -3,12 +3,17 @@
  *
  * Enhanced content safety filter for D0xedDev's social engine, fam.
  * Replaces the basic BLOCKED_PHRASES array in content-generator.ts with a
- * full regex-based pattern matcher, persona drift detection, and structured
- * audit logging — so we know exactly what got blocked and why fr fr.
+ * full regex-based pattern matcher, persona drift detection, homoglyph
+ * detection, optional LLM-powered evaluation, and structured audit logging —
+ * so we know exactly what got blocked and why fr fr.
  *
  * Exports:
- *   filterContent(text) → ContentFilterResult
+ *   filterContent(text)         → ContentFilterResult
+ *   filterContentEnhanced(text) → Promise<ContentFilterResult>
  */
+
+import { detectHomoglyphs } from './homoglyph-detector.js';
+import { evaluateContentWithLlm } from './llm-content-filter.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -115,11 +120,23 @@ export function filterContent(text: string): ContentFilterResult {
   const blockedPatterns: string[] = [];
   const warnings: string[] = [];
 
-  // 1. Regex-based blocked pattern scan
+  // 1. Homoglyph detection — normalize before regex scanning
+  const homoglyphResult = detectHomoglyphs(text);
+  const textForRegex = homoglyphResult.hasHomoglyphs
+    ? homoglyphResult.normalizedText
+    : text;
+
+  if (homoglyphResult.hasHomoglyphs) {
+    warnings.push(
+      `homoglyph_detected: ${homoglyphResult.substitutions.length} substitution(s) found`,
+    );
+  }
+
+  // 2. Regex-based blocked pattern scan (runs on normalized text)
   for (const { pattern, reason } of BLOCKED_PATTERNS) {
     // Reset lastIndex for global regexes to avoid stale state between calls
     pattern.lastIndex = 0;
-    if (pattern.test(text)) {
+    if (pattern.test(textForRegex)) {
       // Deduplicate reasons
       if (!blockedPatterns.includes(reason)) {
         blockedPatterns.push(reason);
@@ -127,13 +144,13 @@ export function filterContent(text: string): ContentFilterResult {
     }
   }
 
-  // 2. Persona drift score
+  // 3. Persona drift score (runs on original text to preserve emoji analysis)
   const personaDriftScore = computePersonaDriftScore(text);
   if (personaDriftScore > 0.5 && personaDriftScore <= 0.7) {
     warnings.push(`persona_drift_warning: score ${personaDriftScore.toFixed(2)} (threshold 0.7)`);
   }
 
-  // 3. Determine overall pass/fail
+  // 4. Determine overall pass/fail
   const driftBlocked = personaDriftScore > 0.7;
   const passed = blockedPatterns.length === 0 && !driftBlocked;
 
@@ -141,7 +158,7 @@ export function filterContent(text: string): ContentFilterResult {
     blockedPatterns.push('persona_drift');
   }
 
-  // 4. Structured audit log when blocked or has warnings
+  // 5. Structured audit log when blocked or has warnings
   if (!passed || warnings.length > 0) {
     console.log(JSON.stringify({
       event: 'content_filter',
@@ -155,4 +172,54 @@ export function filterContent(text: string): ContentFilterResult {
   }
 
   return { passed, text, blockedPatterns, personaDriftScore, warnings };
+}
+
+// ─── Enhanced filter with LLM evaluation ──────────────────────────────────────
+
+/**
+ * Enhanced content filter that layers LLM-powered safety evaluation on top
+ * of the existing regex + persona drift pipeline.
+ *
+ * Only invokes the LLM when `SOCIAL_LLM_FILTER_ENABLED=true` and the regex
+ * filter passed. LLM scores are mapped to: pass (<40), warning (40-70),
+ * block (>70).
+ *
+ * @param text  The raw LLM-generated text to evaluate.
+ * @returns     A `ContentFilterResult` with merged regex + LLM results.
+ */
+export async function filterContentEnhanced(text: string): Promise<ContentFilterResult> {
+  // Start with the synchronous regex + persona drift filter
+  const result = filterContent(text);
+
+  // Only run LLM evaluation if regex passed and feature is enabled
+  const llmEnabled = process.env.SOCIAL_LLM_FILTER_ENABLED === 'true';
+  if (!result.passed || !llmEnabled) {
+    return result;
+  }
+
+  const llmResult = await evaluateContentWithLlm(text);
+
+  // Structured audit log for LLM evaluation
+  console.log(JSON.stringify({
+    event: 'llm_content_filter',
+    score: llmResult.score,
+    safe: llmResult.safe,
+    reasoning: llmResult.reasoning,
+    categories: llmResult.categories,
+    contentPreview: text.slice(0, 100),
+    timestamp: new Date().toISOString(),
+  }));
+
+  // Map LLM score to filter actions
+  if (llmResult.score > 70) {
+    result.passed = false;
+    result.blockedPatterns.push('llm_safety_block');
+  } else if (llmResult.score >= 40) {
+    result.warnings.push(
+      `llm_safety_warning: score ${llmResult.score} — ${llmResult.reasoning}`,
+    );
+  }
+  // score < 40 — clean pass, no action needed
+
+  return result;
 }

@@ -1,9 +1,42 @@
 # 📦 D0xedDev Agent Hub — Handoff Summary
 
-> Last updated: March 2026  
+> Last updated: April 2026  
 > Author: D0xedDev 🦞💙😎
 
 This document summarises every completed phase, current blockers, and the prioritised next-steps backlog for anyone picking up this project.
+
+---
+
+### Phase 28 — Security Hardening (completed ✅)
+
+- **`lib/llm-router.ts`** — OpenRouter API key rotation via `OPENROUTER_API_KEYS` (comma-separated round-robin)
+- **`contracts/README.md`** — Documents `devio-contracts/contracts/` as canonical source of truth
+
+---
+
+### Phase 24 — Social Engine Autonomy (completed ✅)
+
+- **`skills/social-engine/scripts/topic-engine.ts`** — Data-driven topic selection:
+  - `TradingSignalSource` — reads trading engine signals for content topics
+  - `EngagementWeightedSource` — ranks by historical engagement performance
+  - `TrendingTopicSource` — time-aware topics (morning GM, evening alpha, weekend community)
+  - Falls back to static rotation when all dynamic sources fail
+- **`skills/social-engine/scripts/circuit-breaker.ts`** — Pauses posting after consecutive content filter blocks
+- **`skills/social-engine/scripts/kill-switch.ts`** — Emergency stop/revive state management
+- **`skills/social-engine/scripts/scheduler.ts`** — Replaced static rotation with topic engine + safety guards
+- **`devio-x402-server/routes/social.js`** — New endpoints:
+  - `POST /api/social/kill` — wallet-gated with replay protection
+  - `POST /api/social/revive` — wallet-gated, also resets circuit breaker
+  - `GET /api/social/status` — free health/status endpoint
+
+---
+
+### Phase 25 — Content Safety & Persona Evolution (completed ✅)
+
+- **`skills/social-engine/scripts/llm-content-filter.ts`** — LLM-powered safety scoring (0–100)
+- **`skills/social-engine/scripts/homoglyph-detector.ts`** — Unicode bypass detection (~90 character mappings)
+- **`skills/social-engine/scripts/ab-testing.ts`** — A/B testing framework with engagement tracking
+- **`skills/social-engine/scripts/content-filter.ts`** — `filterContentEnhanced()` adds optional LLM scoring
 
 ---
 

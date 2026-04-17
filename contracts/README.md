@@ -1,32 +1,24 @@
-# contracts/ — Deprecated Source Location
+# Solidity Contracts — Reference Copies
 
-> 🟦 **yo fam** — this directory is a legacy copy and is **no longer the canonical source of truth** for D0xedDev smart contracts.
+> ⚠️ **Source of truth**: [`devio-contracts/contracts/`](../devio-contracts/contracts/)
 
-## 📍 Canonical contract source
+The canonical Solidity source files live in `devio-contracts/contracts/` alongside
+the Hardhat project that compiles and deploys them.
 
-All Solidity contracts live in **[`devio-contracts/contracts/`](../devio-contracts/contracts/)**.
+The files in this directory are **reference copies** kept for easy browsing and
+GitHub code-search indexing. They may lag behind the Hardhat project. Always
+edit and compile from `devio-contracts/contracts/`.
 
-That's the Hardhat project with:
-- compile scripts (`npx hardhat compile`)
-- deploy scripts (`devio-contracts/scripts/`)
-- unit tests (`devio-contracts/test/`)
-- `hardhat.config.js` (Solidity 0.8.26, optimizer on, Base Mainnet / Sepolia)
+## Contracts
 
-## 🤔 Why does this directory still exist?
+| Contract | Purpose |
+|----------|---------|
+| `DEVIO.sol` | ERC-20 $DEVIO token |
+| `DevioFlywheel.sol` | Aerodrome swap-and-burn deflationary flywheel |
+| `DevioGovernor.sol` | On-chain DAO governance (Governor + Timelock) |
+| `DevioStaking.sol` | $DEVIO staking with reward distribution |
+| `EthSkillsBadge.sol` | Developer achievement NFT badges |
+| `HandoffAnchor.sol` | Multi-agent handoff chain anchoring |
 
-Short answer: soft deprecation to avoid breaking any existing tooling that references `contracts/` directly.
-
-The root-level files (`DEVIO.sol`, `DevioFlywheel.sol`, `DevioGovernor.sol`, `DevioStaking.sol`, `HandoffAnchor.sol`) are mirrors of the files in `devio-contracts/contracts/`. **Do not edit files here** — your changes will be overwritten or will silently diverge from the real source.
-
-## ✅ What to do
-
-| Task | Command |
-|------|---------|
-| Compile contracts | `cd devio-contracts && npx hardhat compile` |
-| Run contract tests | `cd devio-contracts && npx hardhat test` |
-| Deploy to Base Mainnet | `cd devio-contracts && npx hardhat run scripts/deploy.js --network base` |
-| Deploy to Base Sepolia | `cd devio-contracts && npx hardhat run scripts/deploy.js --network baseSepolia` |
-
-## 🗑️ Future cleanup
-
-Once all tooling has been updated to reference `devio-contracts/contracts/` directly, this directory will be removed entirely. See the GitHub issue tracker for progress.
+See [`devio-contracts/`](../devio-contracts/) for compilation, testing, and
+deployment tooling.

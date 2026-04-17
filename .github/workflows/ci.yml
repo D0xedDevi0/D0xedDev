@@ -416,6 +416,53 @@ jobs:
           grep -q "Rollback" docs/GO_LIVE.md
           echo "✅ Phase 16 go-live tooling verified"
 
+      - name: "Phase 24/25/28: Verify social autonomy, content safety, and security"
+        run: node --input-type=module --eval "
+          import { readFileSync } from 'fs';
+
+          // Phase 24 — Social Engine Autonomy
+          const te = readFileSync('skills/social-engine/scripts/topic-engine.ts', 'utf-8');
+          if (!te.includes('TradingSignalSource')) throw new Error('TradingSignalSource missing');
+          if (!te.includes('EngagementWeightedSource')) throw new Error('EngagementWeightedSource missing');
+          if (!te.includes('getNextTopic')) throw new Error('getNextTopic missing');
+
+          const cb = readFileSync('skills/social-engine/scripts/circuit-breaker.ts', 'utf-8');
+          if (!cb.includes('recordBlock')) throw new Error('recordBlock missing');
+          if (!cb.includes('isTripped')) throw new Error('isTripped missing');
+
+          const ks = readFileSync('skills/social-engine/scripts/kill-switch.ts', 'utf-8');
+          if (!ks.includes('export async function kill')) throw new Error('kill export missing');
+          if (!ks.includes('export async function revive')) throw new Error('revive export missing');
+
+          const sched = readFileSync('skills/social-engine/scripts/scheduler.ts', 'utf-8');
+          if (!sched.includes('getNextTopic')) throw new Error('scheduler not using topic engine');
+          if (!sched.includes('circuitBreaker')) throw new Error('scheduler not using circuit breaker');
+          if (!sched.includes('killSwitch')) throw new Error('scheduler not using kill switch');
+
+          const social = readFileSync('devio-x402-server/routes/social.js', 'utf-8');
+          if (!social.includes('/social/kill')) throw new Error('kill endpoint missing');
+          if (!social.includes('/social/revive')) throw new Error('revive endpoint missing');
+          if (!social.includes('/social/status')) throw new Error('status endpoint missing');
+
+          // Phase 25 — Content Safety
+          readFileSync('skills/social-engine/scripts/llm-content-filter.ts', 'utf-8');
+          readFileSync('skills/social-engine/scripts/homoglyph-detector.ts', 'utf-8');
+          readFileSync('skills/social-engine/scripts/ab-testing.ts', 'utf-8');
+
+          const cf = readFileSync('skills/social-engine/scripts/content-filter.ts', 'utf-8');
+          if (!cf.includes('filterContentEnhanced')) throw new Error('filterContentEnhanced missing');
+          if (!cf.includes('homoglyph')) throw new Error('homoglyph integration missing');
+
+          // Phase 28 — Security
+          const llm = readFileSync('lib/llm-router.ts', 'utf-8');
+          if (!llm.includes('getOpenRouterKey')) throw new Error('API key rotation missing');
+          if (!llm.includes('OPENROUTER_API_KEYS')) throw new Error('multi-key support missing');
+
+          readFileSync('contracts/README.md', 'utf-8');
+
+          console.log('✅ Phase 24/25/28 verified.');
+        "
+
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
