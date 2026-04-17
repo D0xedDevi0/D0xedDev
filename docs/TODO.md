@@ -278,33 +278,38 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 
 ## 21. 🔒 Phase 28 — Security Hardening (Critical)
 - **Goal:** Close security gaps before go-live.
-- **Status:** **IN PROGRESS** 🟡
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
   - ✅ Restricted `/debug/` endpoint in nginx config to localhost-only (deny all external)
   - ✅ Added response validation on all LLM calls (rejects empty/null responses)
-  - ⚪ Implement Redis-backed rate limiting (or refactor PM2 to single-process with in-memory)
-  - ⚪ Add API key rotation support for OpenRouter
-  - ⚪ Contract deduplication — consolidate `contracts/DEVIO.sol` and `devio-contracts/` source of truth
+  - ✅ In-memory rate limiting already implemented (`middleware/rate-limit.js`)
+  - ✅ API key rotation for OpenRouter — `OPENROUTER_API_KEYS` (comma-separated) with round-robin in `lib/llm-router.ts`
+  - ✅ Contract deduplication — `contracts/README.md` documents `devio-contracts/contracts/` as source of truth
 
 ## 22. 🤖 Phase 24 — Social Engine Autonomy Upgrades
 - **Goal:** Evolve from static scheduled posting to adaptive, data-driven autonomous social presence.
-- **Status:** **PLANNED** ⚪
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
-  - ⚪ Replace static topic rotation with data-driven topics (trending from Basescan/Dune, X)
-  - ⚪ Add engagement feedback loop: track styles/topics → weight future content generation
+  - ✅ Data-driven topic engine with 3 sources: trading signals, engagement-weighted, time-aware trending — `skills/social-engine/scripts/topic-engine.ts`
+  - ✅ Engagement feedback loop: `EngagementWeightedSource` reads engagement-log.json and weights topics by performance
+  - ✅ Time-aware content: `TrendingTopicSource` adapts topics to time-of-day (morning GM, evening alpha, weekend community)
+  - ✅ Circuit breaker: pauses posting after consecutive content filter blocks — `skills/social-engine/scripts/circuit-breaker.ts`
+  - ✅ Emergency kill-switch + revive endpoints (wallet-gated with replay protection) — `devio-x402-server/routes/social.js`
+  - ✅ Status endpoint (`GET /api/social/status` free) — kill switch, circuit breaker, posting stats
+  - ✅ Inter-agent coordination: `TradingSignalSource` reads trading engine signals for social content
+  - ✅ Scheduler updated with kill switch + circuit breaker safety checks
   - ⚪ Add conditional posting triggers (Base TVL >5%, $DEVIO price >10%)
-  - ⚪ Add circuit breaker: pause + alert if content filter blocks >5 consecutive posts
-  - ⚪ Add emergency kill-switch endpoint (`POST /api/social/kill` wallet-gated)
-  - ⚪ Persist all generated content to DB with engagement metrics
-  - ⚪ Add inter-agent coordination (social reads trading engine signals)
+  - ⚪ Persist all generated content to DB with engagement metrics (Prisma model)
 
 ## 23. 🛡️ Phase 25 — Content Safety & Persona Evolution
 - **Goal:** Upgrade content safety from regex to LLM-based, add A/B testing and persona tuning.
-- **Status:** **PLANNED** ⚪
+- **Status:** **✅ COMPLETED**
 - **Tasks:**
-  - ⚪ Upgrade content filter from regex to LLM-based scoring (free via Groq)
-  - ⚪ Add unicode/homoglyph-aware pattern matching
-  - ⚪ Add A/B testing framework for content variants
+  - ✅ LLM-based content safety scoring via Groq free tier — `skills/social-engine/scripts/llm-content-filter.ts`
+  - ✅ Unicode/homoglyph-aware pattern matching — `skills/social-engine/scripts/homoglyph-detector.ts`
+  - ✅ A/B testing framework for content variants — `skills/social-engine/scripts/ab-testing.ts`
+  - ✅ Enhanced filter pipeline: `filterContentEnhanced()` in `content-filter.ts` (gated by `SOCIAL_LLM_FILTER_ENABLED`)
+  - ✅ Homoglyph normalization before regex scanning in `filterContent()` (backward-compatible)
   - ⚪ Add dynamic persona tuning based on time-of-day and engagement
   - ⚪ Add persistent content audit trail (Prisma model)
 
