@@ -43,6 +43,33 @@ const XAI_INPUT_COST_PER_TOKEN = 0.000005;
 // XAI Grok-2: ~$15 / 1M output tokens
 const XAI_OUTPUT_COST_PER_TOKEN = 0.000015;
 
+// ─── OpenRouter API key rotation ────────────────────────────────────────────
+let _openrouterKeyIndex = 0;
+
+function getOpenRouterKey(): string {
+  const keys = process.env.OPENROUTER_API_KEYS;
+  if (keys) {
+    const keyList = keys.split(',').map(k => k.trim()).filter(Boolean);
+    if (keyList.length > 0) {
+      const key = keyList[_openrouterKeyIndex % keyList.length];
+      _openrouterKeyIndex = (_openrouterKeyIndex + 1) % keyList.length;
+      return key;
+    }
+  }
+  const single = process.env.OPENROUTER_API_KEY;
+  if (!single) throw new Error("OPENROUTER_API_KEY or OPENROUTER_API_KEYS missing");
+  return single;
+}
+
+/** Returns the number of configured OpenRouter API keys (for monitoring). */
+export function getOpenRouterKeyCount(): number {
+  const keys = process.env.OPENROUTER_API_KEYS;
+  if (keys) {
+    return keys.split(',').map(k => k.trim()).filter(Boolean).length;
+  }
+  return process.env.OPENROUTER_API_KEY ? 1 : 0;
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Default timeout — configurable via LLM_TIMEOUT_MS env var. */
@@ -179,8 +206,7 @@ async function callOpenRouter(
   messages: LlmMessage[],
   opts: LlmCallOptions,
 ): Promise<LlmResponse> {
-  const key = process.env.OPENROUTER_API_KEY;
-  if (!key) throw new Error("OPENROUTER_API_KEY missing");
+  const key = getOpenRouterKey();
 
   const model =
     opts.model || process.env.OPENROUTER_MODEL || "deepseek/deepseek-chat";
