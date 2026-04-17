@@ -151,7 +151,10 @@ function verifyAdminSignature(signature, timestamp, action) {
   const ts = typeof timestamp === 'number' ? timestamp : Number(timestamp);
   if (Number.isNaN(ts)) return { valid: false, reason: 'Invalid timestamp.' };
 
-  const age = Math.abs(Date.now() - ts);
+  const now = Date.now();
+  if (ts > now) return { valid: false, reason: 'Timestamp cannot be in the future.' };
+
+  const age = now - ts;
   if (age > REPLAY_WINDOW_MS) return { valid: false, reason: 'Timestamp expired (replay protection).' };
 
   try {
@@ -180,8 +183,9 @@ router.post('/social/kill', async (req, res) => {
 
   try {
     const { killSwitch } = await import('../../skills/social-engine/scripts/kill-switch.js');
-    killSwitch.kill();
-    res.json({ status: 'success', message: '🛑 Kill switch activated.', data: killSwitch.getStatus() });
+    await killSwitch.kill();
+    const status = await killSwitch.getStatus();
+    res.json({ status: 'success', message: '🛑 Kill switch activated.', data: status });
   } catch (err) {
     res.status(500).json({ status: 'error', message: 'Failed to activate kill switch.', detail: err.message });
   }
@@ -202,12 +206,14 @@ router.post('/social/revive', async (req, res) => {
   try {
     const { killSwitch } = await import('../../skills/social-engine/scripts/kill-switch.js');
     const { circuitBreaker } = await import('../../skills/social-engine/scripts/circuit-breaker.js');
-    killSwitch.revive();
-    circuitBreaker.reset();
+    await killSwitch.revive();
+    await circuitBreaker.reset();
+    const ksStatus = await killSwitch.getStatus();
+    const cbStatus = await circuitBreaker.getStatus();
     res.json({
       status: 'success',
       message: '✅ Kill switch deactivated, circuit breaker reset.',
-      data: { killSwitch: killSwitch.getStatus(), circuitBreaker: circuitBreaker.getStatus() },
+      data: { killSwitch: ksStatus, circuitBreaker: cbStatus },
     });
   } catch (err) {
     res.status(500).json({ status: 'error', message: 'Failed to revive.', detail: err.message });
@@ -237,12 +243,15 @@ router.get('/social/status', async (req, res) => {
       // No tweets yet — defaults are fine
     }
 
+    const ksStatus = await killSwitch.getStatus();
+    const cbStatus = await circuitBreaker.getStatus();
+
     res.json({
       status: 'success',
       data: {
         timestamp: new Date().toISOString(),
-        killSwitch: killSwitch.getStatus(),
-        circuitBreaker: circuitBreaker.getStatus(),
+        killSwitch: ksStatus,
+        circuitBreaker: cbStatus,
         posting: postingStats,
       },
     });

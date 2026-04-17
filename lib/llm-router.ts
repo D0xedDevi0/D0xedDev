@@ -49,7 +49,10 @@ let _openrouterKeyIndex = 0;
 function getOpenRouterKey(): string {
   const keys = process.env.OPENROUTER_API_KEYS;
   if (keys) {
-    const keyList = keys.split(',').map(k => k.trim()).filter(Boolean);
+    const keyList = keys
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean);
     if (keyList.length > 0) {
       const key = keyList[_openrouterKeyIndex % keyList.length];
       _openrouterKeyIndex = (_openrouterKeyIndex + 1) % keyList.length;
@@ -57,7 +60,8 @@ function getOpenRouterKey(): string {
     }
   }
   const single = process.env.OPENROUTER_API_KEY;
-  if (!single) throw new Error("OPENROUTER_API_KEY or OPENROUTER_API_KEYS missing");
+  if (!single)
+    throw new Error("OPENROUTER_API_KEY or OPENROUTER_API_KEYS missing");
   return single;
 }
 
@@ -65,7 +69,10 @@ function getOpenRouterKey(): string {
 export function getOpenRouterKeyCount(): number {
   const keys = process.env.OPENROUTER_API_KEYS;
   if (keys) {
-    return keys.split(',').map(k => k.trim()).filter(Boolean).length;
+    return keys
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean).length;
   }
   return process.env.OPENROUTER_API_KEY ? 1 : 0;
 }

@@ -11,12 +11,12 @@ import { circuitBreaker } from './circuit-breaker.js';
 
 // ─── Startup banner ───────────────────────────────────────────────────────────
 
-function printBanner(): void {
+async function printBanner(): Promise<void> {
   const isDryRun = process.env.SOCIAL_DRY_RUN !== 'false';
   const postInterval = process.env.SOCIAL_POST_INTERVAL_MINUTES ?? '60';
   const mode = isDryRun ? 'DRY RUN (no real posts)' : '🔴 LIVE POSTING';
-  const ksStatus = killSwitch.isKilled() ? '🛑 KILLED' : '✅ OK';
-  const cbStatus = circuitBreaker.isTripped() ? '⚡ TRIPPED' : '✅ OK';
+  const ksStatus = (await killSwitch.isKilled()) ? '🛑 KILLED' : '✅ OK';
+  const cbStatus = (await circuitBreaker.isTripped()) ? '⚡ TRIPPED' : '✅ OK';
 
   console.log(`
 ╔════════════════════════════════════════════════╗
@@ -34,7 +34,7 @@ function printBanner(): void {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function startSocialEngine(): Promise<void> {
-  printBanner();
+  await printBanner();
 
   // 1. Post an initial tweet to verify everything is working
   console.log('[social-engine] Running initial scheduled post...');

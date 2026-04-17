@@ -54,13 +54,13 @@ async function appendPostedTweet(entry: PostedTweet): Promise<void> {
  */
 export async function runScheduledPost(): Promise<void> {
   // ── Kill switch check ──
-  if (killSwitch.isKilled()) {
+  if (await killSwitch.isKilled()) {
     console.log('[scheduler] Kill switch is active — skipping post');
     return;
   }
 
   // ── Circuit breaker check ──
-  if (circuitBreaker.isTripped()) {
+  if (await circuitBreaker.isTripped()) {
     console.log('[scheduler] Circuit breaker is tripped — skipping post');
     return;
   }
@@ -79,7 +79,7 @@ export async function runScheduledPost(): Promise<void> {
 
   if (!content) {
     console.warn('[scheduler] Content safety filter blocked the generated tweet.');
-    circuitBreaker.recordBlock();
+    circuitBreaker.recordBlock().catch(console.error);
     return;
   }
 
@@ -103,7 +103,7 @@ export async function runScheduledPost(): Promise<void> {
     return;
   }
 
-  circuitBreaker.recordSuccess();
+  circuitBreaker.recordSuccess().catch(console.error);
 
   await appendPostedTweet({
     id: result.id,

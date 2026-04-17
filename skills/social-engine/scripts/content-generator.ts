@@ -11,7 +11,7 @@ import {
   generateTweetPrompt,
   generateReplyPrompt,
 } from '../../../lib/persona-loader.js';
-import { filterContent } from './content-filter.js';
+import { filterContent, filterContentEnhanced } from './content-filter.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -28,9 +28,16 @@ export interface GeneratedContent {
 
 /**
  * Run text through the full content safety + persona drift pipeline.
+ * Uses the enhanced LLM filter when SOCIAL_LLM_FILTER_ENABLED=true,
+ * otherwise falls back to the synchronous regex + persona drift filter.
  * Returns true if the content passed all filters.
  */
-function passesContentSafety(text: string): boolean {
+async function passesContentSafety(text: string): Promise<boolean> {
+  const llmEnabled = process.env.SOCIAL_LLM_FILTER_ENABLED === 'true';
+  if (llmEnabled) {
+    const result = await filterContentEnhanced(text);
+    return result.passed;
+  }
   return filterContent(text).passed;
 }
 
@@ -57,7 +64,7 @@ export async function generateTweet(
 
   const text = response.text.trim();
 
-  if (!passesContentSafety(text)) {
+  if (!(await passesContentSafety(text))) {
     console.warn(`[content-generator] Content safety filter blocked tweet: "${text}"`);
     return null;
   }
@@ -94,7 +101,7 @@ export async function generateReply(
 
   const text = response.text.trim();
 
-  if (!passesContentSafety(text)) {
+  if (!(await passesContentSafety(text))) {
     console.warn(`[content-generator] Content safety filter blocked reply: "${text}"`);
     return null;
   }
@@ -131,12 +138,18 @@ RULES:
     maxTokens: 600,
   });
 
-  const tweets = response.text
+  const rawTweets = response.text
     .split('---')
     .map((t) => t.trim())
-    .filter((t) => t.length > 0)
-    .filter(passesContentSafety)
-    .map((t) => (t.length > 280 ? t.slice(0, 277) + '...' : t));
+    .filter((t) => t.length > 0);
+
+  // Filter through async content safety checks
+  const tweets: string[] = [];
+  for (const t of rawTweets) {
+    if (await passesContentSafety(t)) {
+      tweets.push(t.length > 280 ? t.slice(0, 277) + '...' : t);
+    }
+  }
 
   return tweets.slice(0, tweetCount);
 }

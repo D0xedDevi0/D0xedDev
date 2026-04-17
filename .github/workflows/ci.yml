@@ -431,8 +431,8 @@ jobs:
           if (!cb.includes('isTripped')) throw new Error('isTripped missing');
 
           const ks = readFileSync('skills/social-engine/scripts/kill-switch.ts', 'utf-8');
-          if (!ks.includes('export function kill')) throw new Error('kill export missing');
-          if (!ks.includes('export function revive')) throw new Error('revive export missing');
+          if (!ks.includes('export async function kill')) throw new Error('kill export missing');
+          if (!ks.includes('export async function revive')) throw new Error('revive export missing');
 
           const sched = readFileSync('skills/social-engine/scripts/scheduler.ts', 'utf-8');
           if (!sched.includes('getNextTopic')) throw new Error('scheduler not using topic engine');

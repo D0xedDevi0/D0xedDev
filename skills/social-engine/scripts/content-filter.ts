@@ -12,7 +12,7 @@
  *   filterContentEnhanced(text) → Promise<ContentFilterResult>
  */
 
-import { normalizeHomoglyphs, detectHomoglyphs } from './homoglyph-detector.js';
+import { detectHomoglyphs } from './homoglyph-detector.js';
 import { evaluateContentWithLlm } from './llm-content-filter.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────

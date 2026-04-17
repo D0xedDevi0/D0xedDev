@@ -6,7 +6,7 @@
  *
  * Exports:
  *   selectVariant(textA, textB, style) → ContentVariant
- *   recordVariantResult(variantId, engagement) → void
+ *   recordVariantResult(variantId, variant, engagement) → void
  *   getABTestSummary() → Promise<ABTestSummary>
  */
 
@@ -117,35 +117,42 @@ export function selectVariant(
  * Record the engagement result for a variant. Appends to ab-results.json
  * in a fire-and-forget fashion — errors are logged but never thrown.
  *
+ * Writes are serialized through a module-level queue so concurrent calls do
+ * not race on the read-modify-write cycle and drop records.
+ *
  * @param variantId   The variant's unique ID from `selectVariant()`.
  * @param variant     Which variant this result is for ('A' or 'B').
  * @param engagement  Engagement metrics for this variant.
  */
+let resultWriteQueue: Promise<void> = Promise.resolve();
+
 export function recordVariantResult(
   variantId: string,
   variant: 'A' | 'B',
   engagement: { likes: number; shares: number; comments: number },
 ): void {
   // Fire-and-forget — we don't want to block the caller
-  void (async () => {
-    try {
-      const records = await readResults();
-      records.push({
-        variantId,
-        variant,
-        engagement,
-        recordedAt: new Date().toISOString(),
-      });
-      await writeResults(records);
-    } catch (err) {
-      console.log(JSON.stringify({
-        event: 'ab_test_record_error',
-        variantId,
-        error: err instanceof Error ? err.message : String(err),
-        timestamp: new Date().toISOString(),
-      }));
-    }
-  })();
+  resultWriteQueue = resultWriteQueue
+    .then(async () => {
+      try {
+        const records = await readResults();
+        records.push({
+          variantId,
+          variant,
+          engagement,
+          recordedAt: new Date().toISOString(),
+        });
+        await writeResults(records);
+      } catch (err) {
+        console.log(JSON.stringify({
+          event: 'ab_test_record_error',
+          variantId,
+          error: err instanceof Error ? err.message : String(err),
+          timestamp: new Date().toISOString(),
+        }));
+      }
+    })
+    .catch(() => undefined);
 }
 
 /**
@@ -178,19 +185,10 @@ export async function getABTestSummary(): Promise<ABTestSummary> {
   summary.averageEngagement.A = aRecords.length > 0 ? totalA / aRecords.length : 0;
   summary.averageEngagement.B = bRecords.length > 0 ? totalB / bRecords.length : 0;
 
-  // Compute wins by comparing paired results (if unpaired, skip)
-  // Simple heuristic: whichever variant has higher average engagement wins
-  if (summary.averageEngagement.A > summary.averageEngagement.B) {
-    summary.variantAWins = aRecords.length;
-    summary.variantBWins = 0;
-  } else if (summary.averageEngagement.B > summary.averageEngagement.A) {
-    summary.variantAWins = 0;
-    summary.variantBWins = bRecords.length;
-  } else {
-    // Tie
-    summary.variantAWins = aRecords.length;
-    summary.variantBWins = bRecords.length;
-  }
+  // Wins must be based on paired A/B results for the same test.
+  // The current record format does not provide a shared test identifier,
+  // so we cannot determine per-test winners from aggregate variant averages.
+  // Leave variantAWins / variantBWins at 0 until paired comparison data exists.
 
   return summary;
 }
