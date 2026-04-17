@@ -118,21 +118,21 @@ export function selectVariant(
  * in a fire-and-forget fashion — errors are logged but never thrown.
  *
  * @param variantId   The variant's unique ID from `selectVariant()`.
+ * @param variant     Which variant this result is for ('A' or 'B').
  * @param engagement  Engagement metrics for this variant.
  */
 export function recordVariantResult(
   variantId: string,
+  variant: 'A' | 'B',
   engagement: { likes: number; shares: number; comments: number },
 ): void {
   // Fire-and-forget — we don't want to block the caller
   void (async () => {
     try {
       const records = await readResults();
-      // Determine variant letter from existing records or default to unknown
-      const existingVariant = records.find((r) => r.variantId === variantId);
       records.push({
         variantId,
-        variant: existingVariant?.variant ?? 'A',
+        variant,
         engagement,
         recordedAt: new Date().toISOString(),
       });
