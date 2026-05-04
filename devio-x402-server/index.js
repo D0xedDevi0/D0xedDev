@@ -35,6 +35,7 @@ import governanceRoutes from './routes/governance.js';
 import showcaseRoutes from './routes/showcase.js';
 import learnRoutes from './routes/learn.js';
 import ethSkillsRoutes from './routes/eth-skills.js';
+import sponsorshipRoutes from './routes/sponsorships.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -120,6 +121,8 @@ app.use('/api', showcaseRoutes);
 // Eth-skills free endpoints (GET /api/eth-skills and GET /api/eth-skills/:topic)
 // registered before x402 gate; GET /api/contract-registry is gated after.
 app.use('/api', ethSkillsRoutes);
+// Sponsorship intake lane — free public endpoint with built-in filtering/rate-limiting.
+app.use('/api', sponsorshipRoutes);
 // OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
 // Note: GET /api/collaborations is NOT included here; it is registered after the gate.
 

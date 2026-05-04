@@ -118,6 +118,23 @@ const ENDPOINTS = [
     ],
   },
   {
+    group: "Screened Sponsorships",
+    routes: [
+      {
+        method: "GET",
+        path: "/api/sponsorships",
+        auth: "Free",
+        desc: "List screened sponsorship and community allocation submissions",
+      },
+      {
+        method: "POST",
+        path: "/api/sponsorships",
+        auth: "Free",
+        desc: "Submit a sponsorship / community allocation request for review",
+      },
+    ],
+  },
+  {
     group: "Revenue",
     routes: [
       {
@@ -161,7 +178,6 @@ const AUTH_COLOR = (auth: string) => {
 export default function ApiDocsPage() {
   return (
     <PageContainer activePage="api">
-
       {/* Header */}
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
@@ -270,6 +286,32 @@ export default function ApiDocsPage() {
       </section>
 
       {/* Quick-start */}
+      <section className="pb-12 px-4">
+        <div className="max-w-5xl mx-auto">
+          <div className="rounded-2xl border border-base-blue/30 bg-base-blue/5 p-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div>
+              <div className="text-[12px] font-semibold text-base-blue uppercase tracking-wider mb-2">
+                Screened sponsorship lane
+              </div>
+              <h3 className="text-xl font-black text-white mb-2">
+                Submit a sponsor or community allocation request
+              </h3>
+              <p className="text-sm text-white/60 max-w-2xl">
+                We accept legit Based sponsorships through a filtered review
+                pipeline with basic scam-risk and ecosystem-fit checks.
+              </p>
+            </div>
+            <Link
+              href="/sponsors"
+              className="flex-shrink-0 px-6 py-3 rounded-xl bg-base-blue text-white font-semibold text-[14px] hover:bg-base-blue/80 transition-colors whitespace-nowrap"
+            >
+              Open Sponsor Lane →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Quick-start */}
       <section className="pb-20 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
@@ -359,7 +401,6 @@ const data = await res.json();`}</pre>
           </div>
         </div>
       </section>
-
     </PageContainer>
   );
 }

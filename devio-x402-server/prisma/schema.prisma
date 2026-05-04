@@ -59,6 +59,32 @@ model Message {
   @@map("messages")
 }
 
+model SponsorshipSubmission {
+  id                           String   @id @default(uuid())
+  project_name                 String
+  token_address                String?
+  chain                        String
+  website                      String
+  twitter                      String?
+  telegram_or_discord          String?
+  team_contact                 String
+  request_type                 String
+  budget_or_allocation         String
+  lp_details                   String?
+  why_fit                      String
+  disclaimer_accepted          Boolean  @default(true)
+  screening_risk_level         String
+  screening_flags              Json?
+  screening_summary            String
+  screening_recommended_status String
+  status                       String   @default("submitted")
+  submitted_at                 DateTime @default(now())
+  created_at                   DateTime @default(now())
+  updated_at                   DateTime @updatedAt
+
+  @@map("sponsorship_submissions")
+}
+
 model AgentPayment {
   id                String            @id @default(uuid())
   agent_id          String

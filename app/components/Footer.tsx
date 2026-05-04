@@ -9,6 +9,7 @@ const DEVIO_CONTRACT =
 
 const FOOTER_LINKS = [
   { href: "https://d0xeddev.com", label: "d0xeddev.com", external: true },
+  { href: "/sponsors", label: "Based Sponsorships", external: false },
   { href: "https://x.com/D0xedDevi0", label: "Twitter / X", external: true },
   {
     href: "https://github.com/BasedNUKEM",
@@ -68,6 +69,11 @@ export default function Footer() {
           </button>
         </div>
 
+        <div className="rounded-xl border border-base-blue/20 bg-base-blue/5 px-4 py-3 text-xs text-white/65">
+          Open to screened Based sponsorships and community allocations. Review
+          is not endorsement.
+        </div>
+
         {/* Bottom row: tagline + copyright */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-2 pt-2 border-t border-white/5">
           <p className="text-gray-600 text-xs">
@@ -82,4 +88,3 @@ export default function Footer() {
     </footer>
   );
 }
-

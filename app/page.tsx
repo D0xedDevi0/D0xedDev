@@ -322,6 +322,12 @@ export default function Home() {
                 >
                   ENTER HUB
                 </Link>
+                <Link
+                  href="/sponsors"
+                  className="tap-scale hover-glow px-9 py-4 text-base-blue rounded-xl font-bold text-[15px] no-underline border border-base-blue/40 bg-base-blue/10"
+                >
+                  APPLY FOR SPONSOR REVIEW
+                </Link>
               </motion.div>
             </div>
 
@@ -487,6 +493,46 @@ export default function Home() {
 
       {/* ── LATEST FROM D0XED DEV ── */}
       <LatestTweets />
+
+      {/* ── SPONSORSHIP CTA ── */}
+      <section className="py-[80px] px-6 relative">
+        <div className="max-w-[1280px] mx-auto">
+          <div className="rounded-3xl border border-base-blue/30 bg-base-blue/5 p-8 md:p-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="max-w-3xl">
+              <div className="text-[11px] text-base-blue font-bold tracking-[0.2em] mb-3">
+                SCREENED PARTNER LANE
+              </div>
+              <h2 className="text-3xl md:text-4xl font-black mb-3 [font-family:var(--font-display)]">
+                OPEN TO LEGIT{" "}
+                <span className="text-base-blue">BASED SPONSORSHIPS</span>
+              </h2>
+              <p className="text-white/65 text-base leading-relaxed">
+                We accept community allocation and sponsorship requests through
+                a risk-screened review lane. Scam signals, malicious contract
+                behavior, weak liquidity structure, and farm-wallet nonsense get
+                filtered out first.
+              </p>
+              <p className="text-white/40 text-sm mt-3">
+                Review is not endorsement.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/sponsors"
+                className="tap-scale hover-glow px-8 py-4 bg-base-blue text-white rounded-xl font-extrabold text-[14px] no-underline border border-base-blue glow-base-strong"
+              >
+                APPLY NOW
+              </Link>
+              <Link
+                href="/developers"
+                className="tap-scale hover-glow px-8 py-4 text-base-blue rounded-xl font-bold text-[14px] no-underline border border-base-blue/40 bg-base-blue/10"
+              >
+                ECOSYSTEM FIT
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ── FOOTER ── */}
       <footer

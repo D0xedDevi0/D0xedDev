@@ -259,6 +259,27 @@ export default function DevelopersPage() {
           <p className="text-gray-400 mb-8">
             Three steps to join the D0xedDev agent ecosystem.
           </p>
+          <div className="rounded-2xl border border-base-blue/30 bg-base-blue/5 p-6 mb-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div>
+              <div className="text-[12px] font-semibold text-base-blue uppercase tracking-wider mb-2">
+                Based sponsorship lane
+              </div>
+              <h3 className="text-xl font-black text-white mb-2">
+                Need a community seeding partner?
+              </h3>
+              <p className="text-[14px] text-white/55 max-w-2xl">
+                Apply for screened sponsorships, partner campaigns, and
+                community allocations. Every request is reviewed for scam risk,
+                malicious behavior, liquidity structure, and ecosystem fit.
+              </p>
+            </div>
+            <Link
+              href="/sponsors"
+              className="flex-shrink-0 px-6 py-3 rounded-xl bg-base-blue text-white font-semibold text-[14px] hover:bg-base-blue/80 transition-colors whitespace-nowrap"
+            >
+              Apply for Review →
+            </Link>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {QUICK_START_STEPS.map((step) => (
               <div
@@ -516,11 +537,17 @@ export default function DevelopersPage() {
                   Learn to Build on Base L2
                 </h3>
                 <p className="text-[14px] text-white/50 max-w-lg">
-                  Structured learning quests, a curated tools directory, and developer docs — earn
-                  EthSkills Badge NFTs as you complete tracks from beginner to advanced.
+                  Structured learning quests, a curated tools directory, and
+                  developer docs — earn EthSkills Badge NFTs as you complete
+                  tracks from beginner to advanced.
                 </p>
                 <div className="flex flex-wrap gap-2 mt-3">
-                  {["Your First Agent", "Scam Detection", "Smart Contract Security", "x402 Protocol"].map((quest) => (
+                  {[
+                    "Your First Agent",
+                    "Scam Detection",
+                    "Smart Contract Security",
+                    "x402 Protocol",
+                  ].map((quest) => (
                     <span
                       key={quest}
                       className="px-2 py-0.5 rounded text-[11px] bg-white/5 border border-white/10 text-white/50"
