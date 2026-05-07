@@ -129,7 +129,7 @@ jobs:
           set +e
           DEPLOY_LOG=$(ssh -o StrictHostKeyChecking=no \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-            "cd '$DEPLOY_PATH/current' && GIT_COMMIT_SHA='$COMMIT_SHA' bash scripts/deploy.sh '$FLAGS'" 2>&1)
+            "cd '$DEPLOY_PATH' && GIT_COMMIT_SHA='$COMMIT_SHA' bash scripts/deploy.sh $FLAGS" 2>&1)
           DEPLOY_EXIT=$?
           set -e
 
@@ -187,7 +187,7 @@ jobs:
           set +e
           VERIFY_JSON=$(ssh -o StrictHostKeyChecking=no \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-            "cd '$DEPLOY_PATH/current' && bash scripts/verify-deploy.sh --json --expected-sha '$COMMIT_SHA'" 2>&1)
+            "cd '$DEPLOY_PATH' && bash scripts/verify-deploy.sh --json --expected-sha '$COMMIT_SHA'" 2>&1)
           VERIFY_EXIT=$?
           set -e
 
