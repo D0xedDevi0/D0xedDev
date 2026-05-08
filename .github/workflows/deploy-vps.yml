@@ -111,6 +111,10 @@ jobs:
             echo "❌ use_compose must be true or false"
             exit 1
           fi
+          if [[ "$USE_COMPOSE_INPUT" == "true" && ("${{ inputs.skip_install }}" == "true" || "${{ inputs.restart_only }}" == "true") ]]; then
+            echo "❌ skip_install/restart_only are only supported for legacy deploy mode (set use_compose=false)"
+            exit 1
+          fi
           if [[ "$COMPOSE_FILE_INPUT" == -* || ! "$COMPOSE_FILE_INPUT" =~ ^[A-Za-z0-9._/-]+$ || "$COMPOSE_FILE_INPUT" == /* || "$COMPOSE_FILE_INPUT" == *".."* || "$COMPOSE_FILE_INPUT" == *"//"* ]]; then
             echo "❌ Invalid compose_file: $COMPOSE_FILE_INPUT"
             exit 1
@@ -179,7 +183,7 @@ jobs:
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
 
           set +e
-          DEPLOY_LOG=$(ssh -o StrictHostKeyChecking=no \
+          DEPLOY_LOG=$(ssh \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "DEPLOY_PATH=$(printf %q \"$DEPLOY_PATH\") FLAGS=$(printf %q \"$FLAGS\") COMMIT_SHA=$(printf %q \"$COMMIT_SHA\") USE_COMPOSE=$(printf %q \"$USE_COMPOSE\") COMPOSE_FILE=$(printf %q \"$COMPOSE_FILE\") COMPOSE_PROJECT_NAME=$(printf %q \"$COMPOSE_PROJECT_NAME\") OPERATOR_PLANE_HEALTH_URL=$(printf %q \"$OPERATOR_PLANE_HEALTH_URL\") bash -s" <<'REMOTE_EOF'
               set -Eeuo pipefail
@@ -263,7 +267,7 @@ jobs:
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
 
           set +e
-          VERIFY_JSON=$(ssh -o StrictHostKeyChecking=no \
+          VERIFY_JSON=$(ssh \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "DEPLOY_PATH=$(printf %q \"$DEPLOY_PATH\") COMMIT_SHA=$(printf %q \"$COMMIT_SHA\") USE_COMPOSE=$(printf %q \"$USE_COMPOSE\") COMPOSE_FILE=$(printf %q \"$COMPOSE_FILE\") COMPOSE_PROJECT_NAME=$(printf %q \"$COMPOSE_PROJECT_NAME\") OPERATOR_PLANE_HEALTH_URL=$(printf %q \"$OPERATOR_PLANE_HEALTH_URL\") bash -s" <<'REMOTE_EOF'
               set -Eeuo pipefail
@@ -330,7 +334,7 @@ jobs:
 
       - name: x402 server health spot-check
         run: |
-          ssh -o StrictHostKeyChecking=no \
+          ssh \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "curl -sf --max-time 10 http://localhost:4020/health || (echo '❌ x402 health check failed' && exit 1)"
           echo "✅ x402 server health OK"
@@ -338,14 +342,14 @@ jobs:
       - name: ML server health spot-check
         continue-on-error: true
         run: |
-          ssh -o StrictHostKeyChecking=no \
+          ssh \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "curl -sf --max-time 10 http://localhost:5050/health && echo '✅ ML server health OK' || echo '⚠️ ML server not responding (non-critical)'"
 
       - name: PM2 process status spot-check
         continue-on-error: true
         run: |
-          ssh -o StrictHostKeyChecking=no \
+          ssh \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "pm2 jlist 2>/dev/null | node --input-type=module --eval \"
               let raw = '';
@@ -403,6 +407,9 @@ jobs:
           if [[ "$DEPLOY_STATUS" == "success" && "$VERIFY_STATUS" == "success" && ("$VERIFY_RESULT" == "pass" || "$VERIFY_RESULT" == "warn") ]]; then
             OVERALL_ICON="✅"
             OVERALL_STATUS="SUCCEEDED"
+          elif [[ "$DEPLOY_STATUS" == "success" && "$VERIFY_STATUS" == "failure" ]]; then
+            OVERALL_ICON="❌"
+            OVERALL_STATUS="DEPLOYED, VERIFICATION FAILED"
           elif [[ "$DEPLOY_STATUS" == "failure" ]]; then
             OVERALL_ICON="❌"
             OVERALL_STATUS="DEPLOY FAILED"

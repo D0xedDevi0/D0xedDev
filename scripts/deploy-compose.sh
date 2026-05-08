@@ -60,10 +60,19 @@ compose up -d
 
 echo ""
 echo "== Phase 4: Container + endpoint health checks =="
+set +e
 bash scripts/compose-health-check.sh \
   --project-name "$COMPOSE_PROJECT_NAME" \
   --compose-file "$COMPOSE_FILE" \
   --operator-health-url "${OPERATOR_PLANE_HEALTH_URL:-}"
+HEALTH_EXIT=$?
+set -e
+
+if [[ "$HEALTH_EXIT" -eq 1 ]]; then
+  exit 1
+elif [[ "$HEALTH_EXIT" -eq 2 ]]; then
+  echo "⚠️ Health check reported warning(s); continuing deploy"
+fi
 
 echo ""
 echo "✅ Deploy completed: ${COMPOSE_PROJECT_NAME}"

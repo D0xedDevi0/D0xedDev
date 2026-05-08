@@ -20,7 +20,7 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
 fi
 
 git fetch --prune "$REMOTE" "$BRANCH"
-git checkout "$BRANCH"
+git checkout -B "$BRANCH" "${REMOTE}/${BRANCH}"
 git reset --hard "${REMOTE}/${BRANCH}"
 
 if [[ -n "$EXPECTED_SHA" ]]; then
