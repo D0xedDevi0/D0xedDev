@@ -1,0 +1,21 @@
+services:
+  app:
+    image: ${APP_IMAGE:?APP_IMAGE must be set (pin to immutable digest/tag)}
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      APP_PLANE_ROLE: app-plane
+      OPERATOR_PLANE_URL: ${OPERATOR_PLANE_URL:-}
+    ports:
+      - "127.0.0.1:4020:4020"
+      - "127.0.0.1:5050:5050"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --max-time 5 http://localhost:4020/health >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    labels:
+      com.d0xeddev.plane: app
+      com.d0xeddev.service: x402-ml
