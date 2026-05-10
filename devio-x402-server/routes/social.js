@@ -40,7 +40,8 @@ router.get('/social/analytics', async (req, res) => {
     const topPosts = posts
       .filter((p) => p.engagement)
       .sort((a, b) => engagementScore(b.engagement) - engagementScore(a.engagement))
-      .slice(0, 5);
+      .slice(0, 5)
+      .map(({ learningPromptContext, schedulePromptContext, ...safePost }) => safePost);
 
     // Hourly distribution
     const hourlyDistribution = new Array(24).fill(0);

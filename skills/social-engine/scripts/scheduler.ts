@@ -14,6 +14,12 @@ import { PlatformRouter } from './platform-router.js';
 import { getNextTopic } from './topic-engine.js';
 import { circuitBreaker } from './circuit-breaker.js';
 import { killSwitch } from './kill-switch.js';
+import {
+  resolveScheduleContext,
+  inferScheduleBrief,
+  buildSchedulePromptContext,
+} from './social-strategy.js';
+import { refreshPerformanceMemory } from './social-learning.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const POSTED_TWEETS_PATH = resolve(__dirname, '../data/posted-tweets.json');
@@ -28,6 +34,11 @@ interface PostedTweet {
   source: string;
   postedAt: string;
   dryRun: boolean;
+  slotKey?: string;
+  audienceState?: string;
+  learningPromptContext?: string;
+  schedulePromptContext?: string;
+  platformPostIds?: Record<string, string>;
 }
 
 async function loadPostedTweets(): Promise<PostedTweet[]> {
@@ -65,13 +76,73 @@ export async function runScheduledPost(): Promise<void> {
     return;
   }
 
-  const { topic, style, source } = await getNextTopic();
+  const learning = await refreshPerformanceMemory({
+    fetchLiveMetrics: async () => {
+      const { getRecentTweetMetrics } = await import('./twitter-client.js');
+      const metrics = await getRecentTweetMetrics(10);
+      if (metrics.length === 0) {
+        return [];
+      }
 
-  console.log(`[scheduler] Generating ${style} tweet about: "${topic}" (source: ${source})`);
+      const postedTweets = await loadPostedTweets();
+      const postedById = new Map<string, PostedTweet>();
+      for (const entry of postedTweets) {
+        postedById.set(entry.id, entry);
+        if (entry.platformPostIds?.twitter) {
+          postedById.set(entry.platformPostIds.twitter, entry);
+        }
+      }
+
+      return metrics
+        .map((metric) => {
+          const posted = postedById.get(metric.tweetId);
+          if (!posted?.topic || !posted.style) {
+            return null;
+          }
+          return {
+            id: metric.tweetId,
+            topic: posted.topic,
+            style: posted.style,
+            createdAt: posted.postedAt,
+            source: posted.source,
+            text: posted.text,
+            metrics: {
+              impressions: metric.impressions,
+              likes: metric.likes,
+              shares: metric.shares,
+              replies: metric.replies,
+            },
+          };
+        })
+        .filter(Boolean);
+    },
+  });
+  const scheduleContext = resolveScheduleContext();
+  const scheduleBrief = inferScheduleBrief(scheduleContext);
+  const schedulePromptContext = buildSchedulePromptContext(
+    scheduleContext,
+    scheduleBrief,
+  );
+  const topicSelection = await getNextTopic({
+    preferredStyle: scheduleBrief.style,
+    avoidTopics: learning.insights.recommendations.avoidTopics,
+  });
+  const { topic, style, source } = topicSelection;
+
+  const compositePromptContext = [
+    schedulePromptContext,
+    `Learning context: ${learning.insights.promptContext}`,
+  ].join('\n\n');
+
+  console.log(
+    `[scheduler] Generating ${style} tweet about: "${topic}" (source: ${source}, slot: ${scheduleContext.slotKey})`,
+  );
 
   let content;
   try {
-    content = await generateTweet(topic, style);
+    content = await generateTweet(topic, style, {
+      promptContext: compositePromptContext,
+    });
   } catch (err) {
     console.error('[scheduler] Content generation failed:', (err as Error).message);
     return;
@@ -89,14 +160,20 @@ export async function runScheduledPost(): Promise<void> {
     const crossPostResult = await router.crossPost(content.text);
     // Use primary result (first successful platform, or first overall)
     const primary = crossPostResult.results.find((r) => r.success) ?? crossPostResult.results[0];
-    if (!primary) {
-      console.warn('[scheduler] No platforms were configured or available — skipping post.');
+    if (!primary || !primary.success || crossPostResult.successCount === 0) {
+      console.warn('[scheduler] Cross-post failed on all enabled platforms — skipping post log.');
       return;
     }
+    const platformPostIds = Object.fromEntries(
+      crossPostResult.results
+        .filter((entry) => entry.success && entry.postId)
+        .map((entry) => [entry.platform, entry.postId as string]),
+    );
     result = {
-      id: primary?.postId ?? `multi-${Date.now()}`,
+      id: primary.postId ?? `multi-${Date.now()}`,
       text: content.text,
       dryRun: process.env.SOCIAL_DRY_RUN !== 'false',
+      platformPostIds,
     };
   } catch (err) {
     console.error('[scheduler] Failed to cross-post:', (err as Error).message);
@@ -113,6 +190,11 @@ export async function runScheduledPost(): Promise<void> {
     source,
     postedAt: new Date().toISOString(),
     dryRun: result.dryRun,
+    slotKey: scheduleContext.slotKey,
+    audienceState: scheduleContext.audienceState,
+    learningPromptContext: learning.insights.promptContext,
+    schedulePromptContext,
+    platformPostIds: result.platformPostIds,
   });
 
   console.log(

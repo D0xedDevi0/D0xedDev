@@ -20,7 +20,17 @@ export async function GET() {
     posts = [];
   }
 
-  const recent = (posts as Record<string, unknown>[]).slice(-20).reverse();
+  const recent = (posts as Record<string, unknown>[])
+    .slice(-20)
+    .reverse()
+    .map((post) => {
+      const {
+        learningPromptContext: _learningPromptContext,
+        schedulePromptContext: _schedulePromptContext,
+        ...safePost
+      } = post;
+      return safePost;
+    });
 
   const now = Date.now();
 

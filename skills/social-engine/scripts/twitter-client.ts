@@ -26,6 +26,19 @@ export interface Tweet {
   createdAt?: string;
 }
 
+export interface TweetPerformanceMetrics {
+  tweetId: string;
+  impressions: number;
+  likes: number;
+  shares: number;
+  replies: number;
+}
+
+export interface TwitterIdentity {
+  userId?: string;
+  username?: string;
+}
+
 // ─── Client factory ───────────────────────────────────────────────────────────
 
 function isDryRun(): boolean {
@@ -56,6 +69,32 @@ function getBearerClient(): TwitterApi {
   const bearer = process.env.TWITTER_BEARER_TOKEN;
   if (!bearer) throw new Error('TWITTER_BEARER_TOKEN missing');
   return new TwitterApi(bearer);
+}
+
+function getConfiguredIdentity(): TwitterIdentity {
+  return {
+    userId: process.env.TWITTER_USER_ID || process.env.X_USER_ID,
+    username:
+      process.env.TWITTER_USERNAME || process.env.X_USERNAME || process.env.TWITTER_HANDLE,
+  };
+}
+
+export async function resolveTwitterIdentity(): Promise<TwitterIdentity> {
+  const configured = getConfiguredIdentity();
+  if (configured.userId && configured.username) {
+    return configured;
+  }
+
+  try {
+    const bearer = getBearerClient();
+    const me = await bearer.v2.me();
+    return {
+      userId: configured.userId ?? me.data.id,
+      username: configured.username ?? me.data.username,
+    };
+  } catch {
+    return configured;
+  }
 }
 
 // ─── Rate limit state ─────────────────────────────────────────────────────────
@@ -176,8 +215,11 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
   await checkRateLimit('mentions');
   const bearer = getBearerClient();
 
-  const me = await bearer.v2.me();
-  const handle = me.data.username;
+  const identity = await resolveTwitterIdentity();
+  const handle = identity.username;
+  if (!handle) {
+    throw new Error('Twitter username unavailable for mention search');
+  }
 
   const params: Record<string, string> = {
     query: `@${handle} -is:retweet`,
@@ -209,8 +251,13 @@ export async function getTimeline(count = 10): Promise<Tweet[]> {
   await checkRateLimit('timeline');
   const bearer = getBearerClient();
 
-  const me = await bearer.v2.me();
-  const timeline = await bearer.v2.userTimeline(me.data.id, {
+  const identity = await resolveTwitterIdentity();
+  const userId = identity.userId;
+  if (!userId) {
+    throw new Error('Twitter user id unavailable for timeline fetch');
+  }
+
+  const timeline = await bearer.v2.userTimeline(userId, {
     max_results: Math.min(count, 100),
     'tweet.fields': ['created_at', 'author_id'],
   });
@@ -227,4 +274,50 @@ export async function getTimeline(count = 10): Promise<Tweet[]> {
     authorId: t.author_id,
     createdAt: t.created_at,
   }));
+}
+
+export async function getRecentTweetMetrics(
+  count = 10,
+): Promise<TweetPerformanceMetrics[]> {
+  if (isDryRun()) {
+    return [];
+  }
+
+  try {
+    await checkRateLimit('tweet-metrics');
+    const bearer = getBearerClient();
+    const identity = await resolveTwitterIdentity();
+    const userId = identity.userId;
+    if (!userId) {
+      return [];
+    }
+
+    const timeline = await bearer.v2.userTimeline(userId, {
+      max_results: Math.min(count, 100),
+      'tweet.fields': ['public_metrics'],
+    });
+
+    updateRateLimit(
+      'tweet-metrics',
+      timeline.rateLimit?.remaining ?? 99,
+      (timeline.rateLimit?.reset ?? 0) * 1000,
+    );
+
+    return (timeline.data?.data ?? []).map((tweet: TweetV2 & {
+      public_metrics?: {
+        impression_count?: number;
+        like_count?: number;
+        retweet_count?: number;
+        reply_count?: number;
+      };
+    }) => ({
+      tweetId: tweet.id,
+      impressions: tweet.public_metrics?.impression_count ?? 0,
+      likes: tweet.public_metrics?.like_count ?? 0,
+      shares: tweet.public_metrics?.retweet_count ?? 0,
+      replies: tweet.public_metrics?.reply_count ?? 0,
+    }));
+  } catch {
+    return [];
+  }
 }
