@@ -22,6 +22,27 @@ export interface GeneratedContent {
   style: ContentStyle;
   topic: string;
   generatedAt: string;
+  promptContext?: string;
+}
+
+export interface GenerateTweetOptions {
+  promptContext?: string;
+  temperature?: number;
+  maxTokens?: number;
+}
+
+export function buildTweetPromptContext(
+  topic: string,
+  style: ContentStyle,
+  options: GenerateTweetOptions = {},
+): string {
+  const basePrompt = generateTweetPrompt(topic, style);
+  const trimmedContext = options.promptContext?.trim();
+  if (!trimmedContext) {
+    return basePrompt;
+  }
+
+  return `${basePrompt}\n\nEXTRA CONTEXT:\n${trimmedContext}`;
 }
 
 // ─── Safety filter ────────────────────────────────────────────────────────────
@@ -50,16 +71,17 @@ async function passesContentSafety(text: string): Promise<boolean> {
 export async function generateTweet(
   topic: string,
   style: ContentStyle,
+  options: GenerateTweetOptions = {},
 ): Promise<GeneratedContent | null> {
   const systemPrompt = loadPersonaSystemPrompt();
-  const userPrompt = generateTweetPrompt(topic, style);
+  const userPrompt = buildTweetPromptContext(topic, style, options);
 
   const response = await callLlmWithFallback([
     { role: 'system', content: systemPrompt },
     { role: 'user', content: userPrompt },
   ], {
-    temperature: 0.85,
-    maxTokens: 150,
+    temperature: options.temperature ?? 0.85,
+    maxTokens: options.maxTokens ?? 150,
   });
 
   const text = response.text.trim();
@@ -77,6 +99,7 @@ export async function generateTweet(
     style,
     topic,
     generatedAt: new Date().toISOString(),
+    promptContext: options.promptContext,
   };
 }
 
@@ -89,7 +112,12 @@ export async function generateReply(
   context?: string,
 ): Promise<string | null> {
   const systemPrompt = loadPersonaSystemPrompt();
-  const userPrompt = generateReplyPrompt(originalTweet, context);
+  const sanitizedOriginalTweet = originalTweet
+    .replace(/[\x00-\x1F\x7F]/g, ' ')
+    .replace(/[`{}<>]/g, '')
+    .slice(0, 400)
+    .trim();
+  const userPrompt = generateReplyPrompt(sanitizedOriginalTweet, context);
 
   const response = await callLlmWithFallback([
     { role: 'system', content: systemPrompt },

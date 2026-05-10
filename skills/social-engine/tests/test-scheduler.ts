@@ -117,12 +117,22 @@ const TOPIC_ROTATION = [
   { topic: "Building in public", style: "shitpost" },
 ];
 
-function createTopicCursor() {
+function createTopicCursor(
+  preferredStyle?: string,
+  avoidTopics: string[] = [],
+) {
   let index = 0;
+  const normalizedAvoid = avoidTopics.map((topic) => topic.toLowerCase());
+  const filtered = TOPIC_ROTATION.filter((entry) => {
+    if (preferredStyle && entry.style !== preferredStyle) return false;
+    return !normalizedAvoid.includes(entry.topic.toLowerCase());
+  });
+  const pool = filtered.length > 0 ? filtered : TOPIC_ROTATION;
+
   return {
     next() {
-      const entry = TOPIC_ROTATION[index % TOPIC_ROTATION.length];
-      index = (index + 1) % TOPIC_ROTATION.length;
+      const entry = pool[index % pool.length];
+      index = (index + 1) % pool.length;
       return entry;
     },
     reset() {
@@ -221,6 +231,17 @@ async function main(): Promise<void> {
       TOPIC_ROTATION.length,
       "All topics should appear once",
     );
+  });
+
+  await test("Topic cursor can prefer a target style", () => {
+    const cursor = createTopicCursor("alpha");
+    const first = cursor.next();
+    assert.equal(first.style, "alpha");
+  });
+
+  await test("Topic cursor can avoid recently fatigued topics", () => {
+    const cursor = createTopicCursor(undefined, ["Base L2 growing"]);
+    assert.notEqual(cursor.next().topic, "Base L2 growing");
   });
 
   await test("Topic rotation wraps around to first topic", () => {
@@ -379,6 +400,16 @@ async function main(): Promise<void> {
 
     assert.equal(result.successCount, 0);
     assert.equal(result.failCount, 3);
+  });
+
+  await test("cross-post failure should not be treated as a successful scheduler post", async () => {
+    const poster: PlatformPoster = async (platform) => {
+      throw new Error(`${platform} unavailable`);
+    };
+    const result = await fakeCrossPost(["twitter", "farcaster"], poster);
+    const primary = result.results.find((r) => r.success) ?? result.results[0];
+    const shouldLogSuccess = !!primary && primary.success && result.successCount > 0;
+    assert.equal(shouldLogSuccess, false);
   });
 
   await test("cross-post: empty platform list returns zero results", async () => {

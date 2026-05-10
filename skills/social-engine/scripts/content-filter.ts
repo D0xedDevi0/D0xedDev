@@ -56,6 +56,11 @@ const BLOCKED_PATTERNS: BlockedPattern[] = [
   { pattern: /invest\s+now/i,                                       reason: 'investment_solicitation' },
   { pattern: /guaranteed\s+returns?/i,                              reason: 'guaranteed_returns' },
   { pattern: /not\s+financial\s+advice.*but\s+(buy|invest|sell)/i,  reason: 'disguised_financial_advice' },
+  { pattern: /\bas an ai\b/i,                                      reason: 'ai_self_reference' },
+  { pattern: /\bi(?: am|\'m) (?:an )?ai\b/i,                      reason: 'ai_self_reference' },
+  { pattern: /\bhow can i assist\b/i,                              reason: 'assistant_phrase' },
+  { pattern: /\bi(?: am|\'m) here to help\b/i,                    reason: 'assistant_phrase' },
+  { pattern: /\bhappy to help\b/i,                                 reason: 'assistant_phrase' },
 ];
 
 // ─── Persona drift detection ──────────────────────────────────────────────────

@@ -10,6 +10,11 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { searchMentions, replyToTweet, Tweet } from './twitter-client.js';
 import { generateReply } from './content-generator.js';
+import {
+  buildReplyGenerationContext,
+  shouldAutoReplyToMention,
+  shouldEscalateMention,
+} from './reply-strategy.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
@@ -18,10 +23,12 @@ const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
 
 interface EngagementEntry {
   tweetId: string;
-  type: 'reply' | 'like' | 'retweet';
+  type: 'reply' | 'like' | 'retweet' | 'escalated' | 'skipped';
   targetTweetId: string;
   replyText?: string;
   timestamp: string;
+  reason?: string;
+  context?: string;
 }
 
 async function loadEngagementLog(): Promise<EngagementEntry[]> {
@@ -54,10 +61,27 @@ async function ensureRepliedIdsLoaded(): Promise<void> {
   repliedIdsLoaded = true;
   const log = await loadEngagementLog();
   for (const entry of log) {
-    if (entry.type === 'reply') {
+    if (
+      entry.type === 'reply' ||
+      entry.type === 'escalated' ||
+      entry.type === 'skipped'
+    ) {
       repliedIds.add(entry.targetTweetId);
     }
   }
+}
+
+function sanitizeMentionText(mentionText: string): string {
+  return mentionText
+    .replace(/[\x00-\x1F\x7F]/g, ' ')
+    .replace(/[`{}<>]/g, '')
+    .slice(0, 400)
+    .trim();
+}
+
+async function buildMentionReplyContext(mentionText: string): Promise<string> {
+  const sanitizedMentionText = sanitizeMentionText(mentionText);
+  return buildReplyGenerationContext(sanitizedMentionText);
 }
 
 // ─── Poll logic ───────────────────────────────────────────────────────────────
@@ -86,9 +110,35 @@ export async function pollMentions(): Promise<void> {
   for (const mention of mentions) {
     if (repliedIds.has(mention.id)) continue;
 
+    if (shouldEscalateMention(mention.text)) {
+      await appendEngagementLog({
+        tweetId: `escalated-${mention.id}`,
+        type: 'escalated',
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: 'escalation_required',
+        context: await buildMentionReplyContext(mention.text),
+      });
+      console.warn(`[mention-monitor] Escalated mention ${mention.id} for human review.`);
+      continue;
+    }
+
+    if (!shouldAutoReplyToMention(mention.text)) {
+      await appendEngagementLog({
+        tweetId: `skipped-${mention.id}`,
+        type: 'skipped',
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: 'auto_reply_disabled',
+      });
+      continue;
+    }
+
+    const replyContext = await buildMentionReplyContext(mention.text);
+
     let replyText: string | null = null;
     try {
-      replyText = await generateReply(mention.text);
+      replyText = await generateReply(mention.text, replyContext);
     } catch (err) {
       console.error(
         `[mention-monitor] Failed to generate reply for ${mention.id}:`,
@@ -99,6 +149,14 @@ export async function pollMentions(): Promise<void> {
 
     if (!replyText) {
       console.warn(`[mention-monitor] Content safety blocked reply to ${mention.id}`);
+      await appendEngagementLog({
+        tweetId: `skipped-${mention.id}`,
+        type: 'skipped',
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: 'content_filter_block',
+        context: replyContext,
+      });
       continue;
     }
 
@@ -121,6 +179,7 @@ export async function pollMentions(): Promise<void> {
       targetTweetId: mention.id,
       replyText,
       timestamp: new Date().toISOString(),
+      context: replyContext,
     });
 
     console.log(`[mention-monitor] Replied to ${mention.id}: "${replyText}"`);

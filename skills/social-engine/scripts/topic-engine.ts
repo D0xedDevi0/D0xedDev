@@ -31,6 +31,11 @@ export interface TopicEntry {
   source: string;
 }
 
+export interface TopicSelectionOptions {
+  preferredStyle?: ContentStyle;
+  avoidTopics?: string[];
+}
+
 export interface TopicSource {
   getTopics(): Promise<TopicEntry[]>;
 }
@@ -177,11 +182,32 @@ const sources: TopicSource[] = [
   new TrendingTopicSource(),
 ];
 
+function pickTopic(pool: TopicEntry[], options: TopicSelectionOptions = {}): TopicEntry {
+  const avoid = new Set((options.avoidTopics ?? []).map((topic) => topic.trim().toLowerCase()));
+
+  const styleFiltered = options.preferredStyle
+    ? pool.filter((entry) => entry.style === options.preferredStyle)
+    : pool;
+  const fatigueFiltered = styleFiltered.filter(
+    (entry) => !avoid.has(entry.topic.trim().toLowerCase()),
+  );
+
+  const candidatePool =
+    fatigueFiltered.length > 0
+      ? fatigueFiltered
+      : styleFiltered.length > 0
+        ? styleFiltered
+        : pool;
+
+  const idx = Math.floor(Math.random() * candidatePool.length);
+  return candidatePool[idx];
+}
+
 /**
  * Get the next topic by blending all data sources.
  * Falls back to the static pool if every source returns empty.
  */
-export async function getNextTopic(): Promise<TopicEntry> {
+export async function getNextTopic(options: TopicSelectionOptions = {}): Promise<TopicEntry> {
   const pool: TopicEntry[] = [];
 
   for (const source of sources) {
@@ -195,12 +221,14 @@ export async function getNextTopic(): Promise<TopicEntry> {
 
   if (pool.length === 0) {
     console.log('[topic-engine] All sources empty — using static fallback');
-    const idx = Math.floor(Math.random() * STATIC_FALLBACK.length);
-    return STATIC_FALLBACK[idx];
+    const selected = pickTopic(STATIC_FALLBACK, options);
+    console.log(
+      `[topic-engine] Selected fallback topic: "${selected.topic}" [${selected.style}]`,
+    );
+    return selected;
   }
 
-  const idx = Math.floor(Math.random() * pool.length);
-  const selected = pool[idx];
+  const selected = pickTopic(pool, options);
   console.log(
     `[topic-engine] Selected topic from "${selected.source}": "${selected.topic}" [${selected.style}]`,
   );

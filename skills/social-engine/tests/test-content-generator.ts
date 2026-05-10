@@ -9,9 +9,10 @@
  */
 
 import assert from "node:assert/strict";
-import type {
-  ContentStyle,
-  GeneratedContent,
+import {
+  buildTweetPromptContext,
+  type ContentStyle,
+  type GeneratedContent,
 } from "../scripts/content-generator.js";
 
 // ─── Assertion helpers ────────────────────────────────────────────────────────
@@ -66,6 +67,7 @@ function stubGenerateTweet(
   topic: string,
   style: ContentStyle,
   rawText: string,
+  promptContext?: string,
 ): GeneratedContent | null {
   // Simulate content safety filter
   if (rawText.includes("BLOCKED")) return null;
@@ -76,6 +78,7 @@ function stubGenerateTweet(
     style,
     topic,
     generatedAt: new Date().toISOString(),
+    promptContext,
   };
 }
 
@@ -194,8 +197,20 @@ async function main(): Promise<void> {
     assert.ok("style" in result);
     assert.ok("topic" in result);
     assert.ok("generatedAt" in result);
+    assert.ok("promptContext" in result);
     assert.equal(result.style, "alpha");
     assert.equal(result.topic, "DeFi growth");
+  });
+
+  await test("tweet prompt context appends schedule and learning hints", () => {
+    const prompt = buildTweetPromptContext("Base builders", "community", {
+      promptContext:
+        "Schedule slot: gmbm\nAudience state: builder_morning\nLearning: lean into community",
+    });
+
+    assert.match(prompt, /Schedule slot:\s*gmbm/);
+    assert.match(prompt, /builder_morning/);
+    assert.match(prompt, /Learning:\s*lean into community/i);
   });
 
   await test("Exact duplicate content is rejected by deduplication", () => {
