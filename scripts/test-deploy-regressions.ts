@@ -1,0 +1,63 @@
+import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const repoRoot = '/opt/data/D0XEDDEV-mainship';
+const workflow = readFileSync(join(repoRoot, '.github/workflows/deploy-vps.yml'), 'utf8');
+const composeHealth = readFileSync(join(repoRoot, 'scripts/compose-health-check.sh'), 'utf8');
+
+function countMatches(haystack: string, needle: string): number {
+  return haystack.split(needle).length - 1;
+}
+
+assert.ok(
+  countMatches(workflow, 'resolve_target_path() {') >= 2,
+  'deploy-vps workflow must define path normalization in both deploy and verify remote scripts',
+);
+
+assert.ok(
+  countMatches(workflow, 'TARGET_PATH="$(resolve_target_path "$DEPLOY_PATH" || true)"') >= 2,
+  'deploy-vps workflow must normalize DEPLOY_PATH in both deploy and verify remote scripts',
+);
+
+assert.ok(
+  countMatches(workflow, 'bash -l -s') >= 2,
+  'deploy-vps workflow must preserve login-shell environment loading in both remote scripts',
+);
+
+assert.ok(
+  countMatches(workflow, 'echo "📦 Resolved repo path: $TARGET_PATH"') >= 2,
+  'deploy-vps workflow must log the resolved repo path for diagnostics in both remote scripts',
+);
+
+assert.ok(
+  workflow.includes('cd "$TARGET_PATH"') && workflow.includes('bash scripts/verify-deploy.sh --json --expected-sha "$COMMIT_SHA"'),
+  'verify remote script must use the resolved TARGET_PATH before deployment verification',
+);
+
+assert.ok(
+  composeHealth.includes('LOG_TAIL_LINES=80'),
+  'compose-health-check must define a default log tail length',
+);
+
+assert.ok(
+  composeHealth.includes('COMPOSE_FAILURE_DIAGNOSTICS="${COMPOSE_FAILURE_DIAGNOSTICS:-false}"'),
+  'compose-health-check must default failure diagnostics to opt-in mode',
+);
+
+assert.ok(
+  composeHealth.includes('compose logs --tail "$LOG_TAIL_LINES" "$svc"'),
+  'compose-health-check must dump recent service logs when health checks fail',
+);
+
+assert.ok(
+  composeHealth.includes('COMPOSE_FAILURE_DIAGNOSTICS=true'),
+  'compose-health-check must explain how to opt in to failure diagnostics',
+);
+
+assert.ok(
+  composeHealth.includes('label=com.docker.compose.service=${svc}'),
+  'compose-health-check must scope fallback container log lookup to the compose service label',
+);
+
+console.log('deploy regression checks passed');
