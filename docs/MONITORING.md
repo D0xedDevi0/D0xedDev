@@ -293,7 +293,7 @@ npx tsx scripts/pm2-health-metrics.ts | curl -s -X POST https://your-metrics-sin
 
 ```bash
 # Add to crontab — emit metrics every 5 minutes to a log file
-*/5 * * * * cd /data/.openclaw/workspace/current && npx tsx scripts/pm2-health-metrics.ts >> /var/log/pm2-metrics.jsonl 2>/dev/null
+*/5 * * * * cd /data/.openclaw/workspace && npx tsx scripts/pm2-health-metrics.ts >> /var/log/pm2-metrics.jsonl 2>/dev/null
 ```
 
 ---
@@ -404,7 +404,7 @@ npx tsx scripts/health-check.ts --timeout 10
 
 ```bash
 # Add to crontab — check health every 5 minutes, log failures
-*/5 * * * * cd /data/.openclaw/workspace/current && npx tsx scripts/health-check.ts --json >> /var/log/health-check.jsonl 2>&1 || echo "HEALTH CHECK FAILED at $(date)" >> /var/log/health-failures.log
+*/5 * * * * cd /data/.openclaw/workspace && npx tsx scripts/health-check.ts --json >> /var/log/health-check.jsonl 2>&1 || echo "HEALTH CHECK FAILED at $(date)" >> /var/log/health-failures.log
 ```
 
 ---
