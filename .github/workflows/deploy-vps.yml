@@ -323,7 +323,7 @@ jobs:
                 exit 1
               fi
 
-              GIT_COMMIT_SHA="$COMMIT_SHA" bash scripts/deploy.sh $FLAGS
+              GIT_COMMIT_SHA="$COMMIT_SHA" SKIP_GIT_PULL="true" bash scripts/deploy.sh $FLAGS
             fi
           REMOTE
           )

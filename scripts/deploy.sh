@@ -41,6 +41,9 @@ step()    { echo -e "\n${BOLD}${CYAN}▶ $*${NC}"; }
 SKIP_INSTALL=false
 RESTART_ONLY=false
 CI_MODE=false
+# CI deploy workflow may hard-reset to exact commit before calling this script.
+# In that case we can safely skip git pull to avoid requiring VPS origin credentials.
+SKIP_GIT_PULL="${SKIP_GIT_PULL:-false}"
 
 for arg in "$@"; do
   case $arg in
@@ -93,22 +96,27 @@ ERRORS=()
 if [[ "$RESTART_ONLY" == "false" ]]; then
   step "Step 1: Pull latest code from main"
 
-  # Abort if working tree is dirty (uncommitted local changes)
-  if ! git diff --quiet || ! git diff --cached --quiet; then
-    error "Working tree is dirty. Please commit or stash changes before deploying."
-    error "  git stash        # to stash your changes"
-    error "  git status       # to see what's changed"
-    exit 1
-  fi
+  # CI fallback path: workflow already reset to target commit on VPS.
+  if [[ "$SKIP_GIT_PULL" == "true" ]]; then
+    info "Skipping git pull (SKIP_GIT_PULL=true; using pre-seeded commit)"
+  else
+    # Abort if working tree is dirty (uncommitted local changes)
+    if ! git diff --quiet || ! git diff --cached --quiet; then
+      error "Working tree is dirty. Please commit or stash changes before deploying."
+      error "  git stash        # to stash your changes"
+      error "  git status       # to see what's changed"
+      exit 1
+    fi
 
-  CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
-  if [[ "$CURRENT_BRANCH" != "main" ]]; then
-    warn "Not on main branch (currently on '$CURRENT_BRANCH'). Pulling origin/main anyway."
-  fi
+    CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
+    if [[ "$CURRENT_BRANCH" != "main" ]]; then
+      warn "Not on main branch (currently on '$CURRENT_BRANCH'). Pulling origin/main anyway."
+    fi
 
-  git pull origin main
-  GIT_COMMIT_SHA="$(git rev-parse HEAD)"
-  success "Code updated to $(git rev-parse --short HEAD)"
+    git pull origin main
+    GIT_COMMIT_SHA="$(git rev-parse HEAD)"
+    success "Code updated to $(git rev-parse --short HEAD)"
+  fi
 else
   info "Skipping git pull (--restart-only)"
 fi
