@@ -59,6 +59,17 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
+# ── Load environment from repo-local files (if present) ───
+# This keeps deploy/verify behavior consistent with runtime expectations.
+if [[ -f ".env" ]]; then
+  # shellcheck disable=SC1091
+  set -a; source .env; set +a
+fi
+if [[ -f "devio-x402-server/.env" ]]; then
+  # shellcheck disable=SC1091
+  set -a; source devio-x402-server/.env; set +a
+fi
+
 # ── Source deploy lock ────────────────────────────────────
 # shellcheck source=scripts/deploy-lock.sh
 source "$SCRIPT_DIR/deploy-lock.sh"
@@ -139,8 +150,23 @@ if [[ "$SKIP_INSTALL" == "false" && "$RESTART_ONLY" == "false" ]]; then
   elif command -v pip &>/dev/null; then
     pip install -r ml/requirements.txt --quiet
   else
-    warn "pip not found — skipping Python dependencies"
-    ERRORS+=("pip not found; ML dependencies not installed")
+    warn "pip not found — attempting to install python3-pip"
+    if command -v apt-get &>/dev/null; then
+      if [[ "$(id -u)" -eq 0 ]]; then
+        apt-get update -y && apt-get install -y python3-pip || true
+      elif command -v sudo &>/dev/null; then
+        sudo apt-get update -y && sudo apt-get install -y python3-pip || true
+      fi
+    fi
+
+    if command -v pip3 &>/dev/null; then
+      pip3 install -r ml/requirements.txt --quiet
+    elif command -v pip &>/dev/null; then
+      pip install -r ml/requirements.txt --quiet
+    else
+      warn "pip still not available — skipping Python dependencies"
+      ERRORS+=("pip not found; ML dependencies not installed")
+    fi
   fi
   success "Python ML dependencies installed"
 else
@@ -163,6 +189,17 @@ fi
 
 # ── Step 4: Reload PM2 processes ─────────────────────────
 step "Step 4: Reload PM2 processes (zero-downtime)"
+
+if ! command -v pm2 &>/dev/null; then
+  warn "pm2 not found — attempting global install"
+  if command -v npm &>/dev/null; then
+    if [[ "$(id -u)" -eq 0 ]]; then
+      npm install -g pm2 >/dev/null 2>&1 || true
+    elif command -v sudo &>/dev/null; then
+      sudo npm install -g pm2 >/dev/null 2>&1 || true
+    fi
+  fi
+fi
 
 if ! command -v pm2 &>/dev/null; then
   error "pm2 not found. Install globally: npm install -g pm2"

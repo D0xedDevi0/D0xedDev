@@ -335,6 +335,23 @@ jobs:
                 exit 1
               fi
 
+              if [[ -z "${DATABASE_URL:-}" ]]; then
+                if [[ -f ".env" ]]; then
+                  # shellcheck disable=SC1091
+                  set -a; source .env; set +a
+                fi
+                if [[ -z "${DATABASE_URL:-}" && -f "devio-x402-server/.env" ]]; then
+                  # shellcheck disable=SC1091
+                  set -a; source devio-x402-server/.env; set +a
+                fi
+              fi
+
+              if [[ -z "${DATABASE_URL:-}" ]]; then
+                echo "❌ DATABASE_URL is not set for legacy deploy mode"
+                echo "Set DATABASE_URL in .env or devio-x402-server/.env on VPS path: $TARGET_PATH"
+                exit 1
+              fi
+
               GIT_COMMIT_SHA="$COMMIT_SHA" SKIP_GIT_PULL="true" bash scripts/deploy.sh $FLAGS
             fi
           REMOTE
