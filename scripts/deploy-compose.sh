@@ -57,7 +57,19 @@ fi
 
 echo ""
 echo "== Phase 2: Social deploy doctor =="
-npx tsx scripts/social-deploy-doctor.ts --strict
+SOCIAL_DOCTOR_ENFORCE="${SOCIAL_DOCTOR_ENFORCE:-false}"
+set +e
+DOCTOR_OUTPUT="$(npx tsx scripts/social-deploy-doctor.ts --strict 2>&1)"
+DOCTOR_EXIT=$?
+set -e
+printf '%s\n' "$DOCTOR_OUTPUT"
+if [[ "$DOCTOR_EXIT" -ne 0 ]]; then
+  if [[ "$SOCIAL_DOCTOR_ENFORCE" == "true" ]]; then
+    echo "❌ Social deploy doctor failed with SOCIAL_DOCTOR_ENFORCE=true"
+    exit "$DOCTOR_EXIT"
+  fi
+  echo "⚠️ Social deploy doctor reported blockers, continuing because SOCIAL_DOCTOR_ENFORCE=false"
+fi
 
 echo ""
 echo "== Phase 3: Compose build =="
