@@ -221,12 +221,13 @@ jobs:
             COMPOSE_FILE="${5-${COMPOSE_FILE-}}"
             COMPOSE_PROJECT_NAME="${6-${COMPOSE_PROJECT_NAME-}}"
             OPERATOR_PLANE_HEALTH_URL="${7-${OPERATOR_PLANE_HEALTH_URL-}}"
-            GHCR_USERNAME="${8-${GHCR_USERNAME-}}"
-            GHCR_TOKEN="${9-${GHCR_TOKEN-}}"
-            # Guard against masked/truncated token forwarding edge-cases.
-            if [[ "$GHCR_TOKEN" == "***" || "$GHCR_TOKEN" == "" ]]; then
-              GHCR_TOKEN=""
-            fi
+
+            # Positional args >= 8 can be brittle with parameter-expansion defaults
+            # across shells/runners; assign them explicitly.
+            GHCR_USERNAME="${GHCR_USERNAME-}"
+            GHCR_TOKEN="${GHCR_TOKEN-}"
+            if [[ $# -ge 8 ]]; then GHCR_USERNAME="$8"; fi
+            if [[ $# -ge 9 ]]; then GHCR_TOKEN="$9"; fi
 
             resolve_target_path() {
               local input_path="$1"
