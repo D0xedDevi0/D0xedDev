@@ -190,7 +190,7 @@ jobs:
           DEPLOY_LOG=$(
             ssh \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
+              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" "${GITHUB_TOKEN}" \
               2>&1 <<'REMOTE'
             set -Eeuo pipefail
 
@@ -202,6 +202,7 @@ jobs:
             COMPOSE_FILE="${5-${COMPOSE_FILE-}}"
             COMPOSE_PROJECT_NAME="${6-${COMPOSE_PROJECT_NAME-}}"
             OPERATOR_PLANE_HEALTH_URL="${7-${OPERATOR_PLANE_HEALTH_URL-}}"
+            GITHUB_TOKEN="${8-${GITHUB_TOKEN-}}"
 
             resolve_target_path() {
               local input_path="$1"
