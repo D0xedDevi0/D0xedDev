@@ -175,8 +175,6 @@ jobs:
 
       - name: Execute deploy script on VPS
         id: run-deploy
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           DEPLOY_PATH="${{ secrets.VPS_DEPLOY_PATH }}"
           FLAGS="${{ needs.pre-flight.outputs.deploy_flags }}"
@@ -186,11 +184,19 @@ jobs:
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
 
+          # One-time recovery if VPS deploy dir lost git metadata (common after container/workdir resets).
+          # Seed the deploy path from this runner checkout so remote deploy can continue canonical git sync.
+          if ! ssh "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "test -d \"${DEPLOY_PATH}/.git\""; then
+            echo "⚠️ Missing .git at deploy path; seeding checkout from runner workspace"
+            tar -czf - --exclude='.env' --exclude='.env.*' --exclude='secrets' --exclude='secrets/*' . \
+              | ssh "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p \"${DEPLOY_PATH}\" && tar -xzf - -C \"${DEPLOY_PATH}\""
+          fi
+
           set +e
           DEPLOY_LOG=$(
             ssh \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" "${GITHUB_TOKEN}" \
+              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
               2>&1 <<'REMOTE'
             set -Eeuo pipefail
 
@@ -202,7 +208,6 @@ jobs:
             COMPOSE_FILE="${5-${COMPOSE_FILE-}}"
             COMPOSE_PROJECT_NAME="${6-${COMPOSE_PROJECT_NAME-}}"
             OPERATOR_PLANE_HEALTH_URL="${7-${OPERATOR_PLANE_HEALTH_URL-}}"
-            GITHUB_TOKEN="${8-${GITHUB_TOKEN-}}"
 
             resolve_target_path() {
               local input_path="$1"
@@ -243,15 +248,8 @@ jobs:
             # Recovery path: bootstrap missing checkout when deploy path exists but lacks .git
             if [[ -z "$TARGET_PATH" && -d "$DEPLOY_PATH" && ! -d "$DEPLOY_PATH/.git" ]]; then
               echo "⚠️ Deploy path exists but is not a git repo. Bootstrapping checkout at $DEPLOY_PATH"
-              if [[ -z "${GITHUB_TOKEN:-}" ]]; then
-                echo "❌ GITHUB_TOKEN is required to bootstrap a missing checkout at DEPLOY_PATH"
-                exit 1
-              fi
-              rm -rf "$DEPLOY_PATH"/* "$DEPLOY_PATH"/.[!.]* "$DEPLOY_PATH"/..?* 2>/dev/null || true
-              git clone --branch "${{ github.ref_name }}" --single-branch \
-                "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" \
-                "$DEPLOY_PATH"
-              TARGET_PATH="$DEPLOY_PATH"
+              echo "❌ DEPLOY_PATH bootstrap via token clone is disabled in workflow; seed step should have restored checkout."
+              exit 1
             fi
 
             if [[ -z "$TARGET_PATH" ]]; then
