@@ -283,7 +283,7 @@ jobs:
 
               GIT_COMMIT_SHA="$COMMIT_SHA" bash scripts/deploy.sh $FLAGS
             fi
-            REMOTE
+          REMOTE
           )
           DEPLOY_EXIT=$?
           set -e
@@ -377,9 +377,17 @@ jobs:
           VERIFY_JSON=$(
             ssh \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-              "DEPLOY_PATH=$(printf %q \"$DEPLOY_PATH\") COMMIT_SHA=$(printf %q \"$COMMIT_SHA\") USE_COMPOSE=$(printf %q \"$USE_COMPOSE\") COMPOSE_FILE=$(printf %q \"$COMPOSE_FILE\") COMPOSE_PROJECT_NAME=$(printf %q \"$COMPOSE_PROJECT_NAME\") OPERATOR_PLANE_HEALTH_URL=$(printf %q \"$OPERATOR_PLANE_HEALTH_URL\") bash -l -s" \
+              bash -l -s -- "${DEPLOY_PATH}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
               2>&1 <<'REMOTE'
             set -Eeuo pipefail
+
+            # Accept positional args (safer than complex printf quoting from the caller)
+            DEPLOY_PATH="${1:-$DEPLOY_PATH}"
+            COMMIT_SHA="${2:-$COMMIT_SHA}"
+            USE_COMPOSE="${3:-$USE_COMPOSE}"
+            COMPOSE_FILE="${4:-$COMPOSE_FILE}"
+            COMPOSE_PROJECT_NAME="${5:-$COMPOSE_PROJECT_NAME}"
+            OPERATOR_PLANE_HEALTH_URL="${6:-$OPERATOR_PLANE_HEALTH_URL}"
 
             resolve_target_path() {
               local input_path="$1"
@@ -461,7 +469,7 @@ jobs:
             else
               bash scripts/verify-deploy.sh --json --expected-sha "$COMMIT_SHA"
             fi
-            REMOTE
+          REMOTE
           )
           VERIFY_EXIT=$?
           set -e
