@@ -261,6 +261,10 @@ jobs:
             echo "__DEPLOY_INPUT_PATH__=$DEPLOY_PATH"
             echo "__RESOLVED_TARGET_PATH__=$TARGET_PATH"
             echo "📦 Resolved repo path: $TARGET_PATH"
+
+            # Seeded files may be owned by a different user after recovery copy; mark repo as safe for git operations.
+            git config --global --add safe.directory "$TARGET_PATH" || true
+
             cd "$TARGET_PATH"
 
             git fetch --prune origin "${{ github.ref_name }}"
