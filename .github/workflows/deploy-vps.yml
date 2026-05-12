@@ -175,6 +175,8 @@ jobs:
 
       - name: Execute deploy script on VPS
         id: run-deploy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           DEPLOY_PATH="${{ secrets.VPS_DEPLOY_PATH }}"
           FLAGS="${{ needs.pre-flight.outputs.deploy_flags }}"
@@ -236,6 +238,21 @@ jobs:
             }
 
             TARGET_PATH="$(resolve_target_path "$DEPLOY_PATH" || true)"
+
+            # Recovery path: bootstrap missing checkout when deploy path exists but lacks .git
+            if [[ -z "$TARGET_PATH" && -d "$DEPLOY_PATH" && ! -d "$DEPLOY_PATH/.git" ]]; then
+              echo "⚠️ Deploy path exists but is not a git repo. Bootstrapping checkout at $DEPLOY_PATH"
+              if [[ -z "${GITHUB_TOKEN:-}" ]]; then
+                echo "❌ GITHUB_TOKEN is required to bootstrap a missing checkout at DEPLOY_PATH"
+                exit 1
+              fi
+              rm -rf "$DEPLOY_PATH"/* "$DEPLOY_PATH"/.[!.]* "$DEPLOY_PATH"/..?* 2>/dev/null || true
+              git clone --branch "${{ github.ref_name }}" --single-branch \
+                "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" \
+                "$DEPLOY_PATH"
+              TARGET_PATH="$DEPLOY_PATH"
+            fi
+
             if [[ -z "$TARGET_PATH" ]]; then
               echo "❌ DEPLOY_PATH is not a git repo and no parent git repo found: $DEPLOY_PATH"
               ls -la "$DEPLOY_PATH" || true
