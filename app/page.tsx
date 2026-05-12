@@ -323,6 +323,12 @@ export default function Home() {
                   ENTER HUB
                 </Link>
                 <Link
+                  href="/revenue"
+                  className="tap-scale hover-glow px-9 py-4 text-white rounded-xl font-bold text-[15px] no-underline glass-card"
+                >
+                  VIEW REVENUE
+                </Link>
+                <Link
                   href="/sponsors"
                   className="tap-scale hover-glow px-9 py-4 text-base-blue rounded-xl font-bold text-[15px] no-underline border border-base-blue/40 bg-base-blue/10"
                 >

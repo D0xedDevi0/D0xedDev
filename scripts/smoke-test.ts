@@ -312,6 +312,12 @@ const PREMIUM_ENDPOINT_TESTS: TestCase[] = [
     method:         'GET',
     expectedStatus: 402,
   },
+  {
+    name:           'Contract registry (x402)',
+    endpoint:       '/api/contract-registry',
+    method:         'GET',
+    expectedStatus: 402,
+  },
 ];
 
 const ERROR_HANDLING_TESTS: TestCase[] = [
