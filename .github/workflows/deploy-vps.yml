@@ -184,8 +184,16 @@ jobs:
           COMPOSE_FILE="${{ needs.pre-flight.outputs.compose_file }}"
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
-          GHCR_USERNAME="${{ github.actor }}"
-          GHCR_TOKEN="${{ secrets.GITHUB_TOKEN }}"
+          GHCR_USERNAME="${{ secrets.GHCR_USERNAME }}"
+          GHCR_TOKEN="${{ secrets.GHCR_READ_TOKEN }}"
+          if [[ -z "$GHCR_USERNAME" ]]; then
+            GHCR_USERNAME="${{ github.actor }}"
+          fi
+          # IMPORTANT: secrets.GITHUB_TOKEN is usually empty unless manually set.
+          # github.token is the workflow-scoped token (packages:read via permissions).
+          if [[ -z "$GHCR_TOKEN" ]]; then
+            GHCR_TOKEN="${{ github.token }}"
+          fi
           SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 
           # Recovery: if deploy path lacks git metadata OR doesn't contain this commit,
@@ -215,6 +223,10 @@ jobs:
             OPERATOR_PLANE_HEALTH_URL="${7-${OPERATOR_PLANE_HEALTH_URL-}}"
             GHCR_USERNAME="${8-${GHCR_USERNAME-}}"
             GHCR_TOKEN="${9-${GHCR_TOKEN-}}"
+            # Guard against masked/truncated token forwarding edge-cases.
+            if [[ "$GHCR_TOKEN" == "***" || "$GHCR_TOKEN" == "" ]]; then
+              GHCR_TOKEN=""
+            fi
 
             resolve_target_path() {
               local input_path="$1"
