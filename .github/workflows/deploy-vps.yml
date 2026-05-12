@@ -193,13 +193,13 @@ jobs:
             set -Eeuo pipefail
 
             # Accept positional args (safer than complex printf quoting from the caller)
-            DEPLOY_PATH="${1:-$DEPLOY_PATH}"
-            FLAGS="${2:-$FLAGS}"
-            COMMIT_SHA="${3:-$COMMIT_SHA}"
-            USE_COMPOSE="${4:-$USE_COMPOSE}"
-            COMPOSE_FILE="${5:-$COMPOSE_FILE}"
-            COMPOSE_PROJECT_NAME="${6:-$COMPOSE_PROJECT_NAME}"
-            OPERATOR_PLANE_HEALTH_URL="${7:-$OPERATOR_PLANE_HEALTH_URL}"
+            DEPLOY_PATH="${1-${DEPLOY_PATH-}}"
+            FLAGS="${2-${FLAGS-}}"
+            COMMIT_SHA="${3-${COMMIT_SHA-}}"
+            USE_COMPOSE="${4-${USE_COMPOSE-}}"
+            COMPOSE_FILE="${5-${COMPOSE_FILE-}}"
+            COMPOSE_PROJECT_NAME="${6-${COMPOSE_PROJECT_NAME-}}"
+            OPERATOR_PLANE_HEALTH_URL="${7-${OPERATOR_PLANE_HEALTH_URL-}}"
 
             resolve_target_path() {
               local input_path="$1"
@@ -382,12 +382,12 @@ jobs:
             set -Eeuo pipefail
 
             # Accept positional args (safer than complex printf quoting from the caller)
-            DEPLOY_PATH="${1:-$DEPLOY_PATH}"
-            COMMIT_SHA="${2:-$COMMIT_SHA}"
-            USE_COMPOSE="${3:-$USE_COMPOSE}"
-            COMPOSE_FILE="${4:-$COMPOSE_FILE}"
-            COMPOSE_PROJECT_NAME="${5:-$COMPOSE_PROJECT_NAME}"
-            OPERATOR_PLANE_HEALTH_URL="${6:-$OPERATOR_PLANE_HEALTH_URL}"
+            DEPLOY_PATH="${1-${DEPLOY_PATH-}}"
+            COMMIT_SHA="${2-${COMMIT_SHA-}}"
+            USE_COMPOSE="${3-${USE_COMPOSE-}}"
+            COMPOSE_FILE="${4-${COMPOSE_FILE-}}"
+            COMPOSE_PROJECT_NAME="${5-${COMPOSE_PROJECT_NAME-}}"
+            OPERATOR_PLANE_HEALTH_URL="${6-${OPERATOR_PLANE_HEALTH_URL-}}"
 
             resolve_target_path() {
               local input_path="$1"
