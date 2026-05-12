@@ -51,15 +51,19 @@ if [[ ! -f "$COMPOSE_FILE" ]]; then
 fi
 
 echo ""
-echo "== Phase 2: Compose build =="
+echo "== Phase 2: Social deploy doctor =="
+npx tsx scripts/social-deploy-doctor.ts --strict
+
+echo ""
+echo "== Phase 3: Compose build =="
 compose build
 
 echo ""
-echo "== Phase 3: Compose up -d =="
+echo "== Phase 4: Compose up -d =="
 compose up -d
 
 echo ""
-echo "== Phase 4: Container + endpoint health checks =="
+echo "== Phase 5: Container + endpoint health checks =="
 set +e
 bash scripts/compose-health-check.sh \
   --project-name "$COMPOSE_PROJECT_NAME" \

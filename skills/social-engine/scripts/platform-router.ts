@@ -12,6 +12,7 @@
 import { postTweet } from './twitter-client.js';
 import { FarcasterAdapter } from './farcaster-adapter.js';
 import { MoltbookAdapter } from './moltbook-adapter.js';
+import { parseEnabledPlatforms, resolveTwitterEnv } from './social-runtime.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -80,13 +81,7 @@ export class PlatformRouter {
   private readonly dryRun: boolean;
 
   constructor(config?: PlatformConfig) {
-    const envPlatforms = process.env.SOCIAL_PLATFORMS_ENABLED ?? 'twitter';
-    const enabledPlatforms = envPlatforms
-      .split(',')
-      .map((p) => p.trim().toLowerCase() as Platform)
-      .filter((p): p is Platform =>
-        ['twitter', 'farcaster', 'moltbook'].includes(p),
-      );
+    const enabledPlatforms = parseEnabledPlatforms(process.env);
 
     this.platforms = config?.platforms ?? enabledPlatforms;
     this.farcaster = new FarcasterAdapter();
@@ -190,12 +185,15 @@ export class PlatformRouter {
 
       switch (platform) {
         case 'twitter':
-          configured = !!(
-            process.env.TWITTER_API_KEY &&
-            process.env.TWITTER_API_SECRET &&
-            process.env.TWITTER_ACCESS_TOKEN &&
-            process.env.TWITTER_ACCESS_SECRET
-          );
+          {
+            const twitter = resolveTwitterEnv(process.env);
+            configured = !!(
+              twitter.apiKey &&
+              twitter.apiSecret &&
+              twitter.accessToken &&
+              twitter.accessSecret
+            );
+          }
           break;
         case 'farcaster':
           configured = !!(

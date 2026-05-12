@@ -168,7 +168,7 @@ class TrendingTopicSource implements TopicSource {
     // Evening: 17+ or before 5 UTC — alpha / shitpost
     return [
       { topic: 'Late night alpha for the degens who never sleep', style: 'alpha', source: 'trending-time' },
-      { topic: 'If you're reading this it's not too late to build on Base', style: 'shitpost', source: 'trending-time' },
+      { topic: "If you're reading this it's not too late to build on Base", style: 'shitpost', source: 'trending-time' },
       { topic: 'Night crew checking in — what did I miss?', style: 'shitpost', source: 'trending-time' },
     ];
   }
