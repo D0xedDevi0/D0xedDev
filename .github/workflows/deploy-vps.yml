@@ -197,6 +197,7 @@ jobs:
               local candidate="$input_path"
               local depth
 
+              # Walk upward looking for a .git parent (bounded depth)
               for depth in 1 2 3 4 5 6; do
                 if [[ -d "$candidate/.git" ]]; then
                   printf '%s\n' "$candidate"
@@ -207,6 +208,20 @@ jobs:
                 fi
                 candidate="$(dirname "$candidate")"
               done
+
+              # Fallback: if the original input path is a directory that looks like an app plane
+              # (contains a compose file or deploy script), accept it as a valid target even without .git
+              if [[ -d "$input_path" ]]; then
+                # COMPOSE_FILE is injected into the remote environment by the caller
+                if [[ -n "$COMPOSE_FILE" && -f "$input_path/$COMPOSE_FILE" ]]; then
+                  printf '%s\n' "$input_path"
+                  return 0
+                fi
+                if [[ -f "$input_path/scripts/deploy-compose.sh" || -f "$input_path/scripts/deploy.sh" ]]; then
+                  printf '%s\n' "$input_path"
+                  return 0
+                fi
+              fi
 
               return 1
             }
@@ -362,6 +377,7 @@ jobs:
               local candidate="$input_path"
               local depth
 
+              # Walk upward looking for a .git parent (bounded depth)
               for depth in 1 2 3 4 5 6; do
                 if [[ -d "$candidate/.git" ]]; then
                   printf '%s\n' "$candidate"
@@ -372,6 +388,20 @@ jobs:
                 fi
                 candidate="$(dirname "$candidate")"
               done
+
+              # Fallback: if the original input path is a directory that looks like an app plane
+              # (contains a compose file or deploy script), accept it as a valid target even without .git
+              if [[ -d "$input_path" ]]; then
+                # COMPOSE_FILE is injected into the remote environment by the caller
+                if [[ -n "$COMPOSE_FILE" && -f "$input_path/$COMPOSE_FILE" ]]; then
+                  printf '%s\n' "$input_path"
+                  return 0
+                fi
+                if [[ -f "$input_path/scripts/deploy-compose.sh" || -f "$input_path/scripts/deploy.sh" ]]; then
+                  printf '%s\n' "$input_path"
+                  return 0
+                fi
+              fi
 
               return 1
             }
