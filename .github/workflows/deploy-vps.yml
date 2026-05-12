@@ -154,6 +154,8 @@ jobs:
     outputs:
       deploy_log: ${{ steps.run-deploy.outputs.deploy_log }}
       deploy_mode: ${{ steps.run-deploy.outputs.deploy_mode }}
+      deploy_path_input: ${{ steps.run-deploy.outputs.deploy_path_input }}
+      resolved_target_path: ${{ steps.run-deploy.outputs.resolved_target_path }}
 
     steps:
       - name: Checkout
@@ -216,6 +218,8 @@ jobs:
               exit 1
             fi
 
+            echo "__DEPLOY_INPUT_PATH__=$DEPLOY_PATH"
+            echo "__RESOLVED_TARGET_PATH__=$TARGET_PATH"
             echo "📦 Resolved repo path: $TARGET_PATH"
             cd "$TARGET_PATH"
 
@@ -262,7 +266,22 @@ jobs:
 
           echo "$DEPLOY_LOG"
 
-          if echo "$DEPLOY_LOG" | grep -q "== Phase 2: Compose build =="; then
+          DEPLOY_PATH_INPUT_LINE="$(printf '%s\n' "$DEPLOY_LOG" | grep '^__DEPLOY_INPUT_PATH__=' | tail -n1 || true)"
+          RESOLVED_TARGET_PATH_LINE="$(printf '%s\n' "$DEPLOY_LOG" | grep '^__RESOLVED_TARGET_PATH__=' | tail -n1 || true)"
+          DEPLOY_PATH_INPUT_VALUE="${DEPLOY_PATH_INPUT_LINE#__DEPLOY_INPUT_PATH__=}"
+          RESOLVED_TARGET_PATH_VALUE="${RESOLVED_TARGET_PATH_LINE#__RESOLVED_TARGET_PATH__=}"
+
+          if [[ -z "$DEPLOY_PATH_INPUT_VALUE" ]]; then
+            DEPLOY_PATH_INPUT_VALUE="$DEPLOY_PATH"
+          fi
+          if [[ -z "$RESOLVED_TARGET_PATH_VALUE" ]]; then
+            RESOLVED_TARGET_PATH_VALUE="unresolved"
+          fi
+
+          echo "deploy_path_input=$DEPLOY_PATH_INPUT_VALUE" >> "$GITHUB_OUTPUT"
+          echo "resolved_target_path=$RESOLVED_TARGET_PATH_VALUE" >> "$GITHUB_OUTPUT"
+
+          if [[ "$USE_COMPOSE" == "true" ]]; then
             echo "deploy_mode=compose" >> "$GITHUB_OUTPUT"
           else
             echo "deploy_mode=legacy" >> "$GITHUB_OUTPUT"
@@ -272,6 +291,15 @@ jobs:
           echo "deploy_log<<EOF" >> "$GITHUB_OUTPUT"
           echo "$DEPLOY_SUMMARY" >> "$GITHUB_OUTPUT"
           echo "EOF" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### 🧭 Deploy Path Resolution"
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Raw Deploy Path | $DEPLOY_PATH_INPUT_VALUE |"
+            echo "| Resolved Target Path | $RESOLVED_TARGET_PATH_VALUE |"
+            echo "| use_compose | $USE_COMPOSE |"
+          } >> "$GITHUB_STEP_SUMMARY"
 
           if [[ "$DEPLOY_EXIT" -ne 0 ]]; then
             echo "❌ Deploy script exited with code $DEPLOY_EXIT"
@@ -295,6 +323,8 @@ jobs:
     outputs:
       verify_result: ${{ steps.verify.outputs.result }}
       verify_json: ${{ steps.verify.outputs.json }}
+      verify_path_input: ${{ steps.verify.outputs.deploy_path_input }}
+      verify_resolved_target_path: ${{ steps.verify.outputs.resolved_target_path }}
 
     steps:
       - name: Set up SSH
@@ -353,6 +383,8 @@ jobs:
               exit 1
             fi
 
+            echo "__DEPLOY_INPUT_PATH__=$DEPLOY_PATH"
+            echo "__RESOLVED_TARGET_PATH__=$TARGET_PATH"
             echo "📦 Resolved repo path: $TARGET_PATH"
             cd "$TARGET_PATH"
 
@@ -396,6 +428,21 @@ jobs:
           set -e
 
           echo "$VERIFY_JSON"
+
+          VERIFY_PATH_INPUT_LINE="$(printf '%s\n' "$VERIFY_JSON" | grep '^__DEPLOY_INPUT_PATH__=' | tail -n1 || true)"
+          VERIFY_RESOLVED_TARGET_PATH_LINE="$(printf '%s\n' "$VERIFY_JSON" | grep '^__RESOLVED_TARGET_PATH__=' | tail -n1 || true)"
+          VERIFY_PATH_INPUT_VALUE="${VERIFY_PATH_INPUT_LINE#__DEPLOY_INPUT_PATH__=}"
+          VERIFY_RESOLVED_TARGET_PATH_VALUE="${VERIFY_RESOLVED_TARGET_PATH_LINE#__RESOLVED_TARGET_PATH__=}"
+
+          if [[ -z "$VERIFY_PATH_INPUT_VALUE" ]]; then
+            VERIFY_PATH_INPUT_VALUE="$DEPLOY_PATH"
+          fi
+          if [[ -z "$VERIFY_RESOLVED_TARGET_PATH_VALUE" ]]; then
+            VERIFY_RESOLVED_TARGET_PATH_VALUE="unresolved"
+          fi
+
+          echo "deploy_path_input=$VERIFY_PATH_INPUT_VALUE" >> "$GITHUB_OUTPUT"
+          echo "resolved_target_path=$VERIFY_RESOLVED_TARGET_PATH_VALUE" >> "$GITHUB_OUTPUT"
 
           echo "json<<EOF" >> "$GITHUB_OUTPUT"
           echo "$VERIFY_JSON" >> "$GITHUB_OUTPUT"
@@ -468,6 +515,8 @@ jobs:
           echo "| Commit | $SHORT_SHA |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Mode | ${{ needs.deploy.outputs.deploy_mode }} |" >> "$GITHUB_STEP_SUMMARY"
           echo "| Tag | ${{ needs.pre-flight.outputs.deploy_tag }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Raw Deploy Path | ${{ steps.verify.outputs.deploy_path_input }} |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Resolved Target Path | ${{ steps.verify.outputs.resolved_target_path }} |" >> "$GITHUB_STEP_SUMMARY"
 
   notify:
     name: Deployment Summary
@@ -510,6 +559,10 @@ jobs:
             echo "| Actor | ${{ github.actor }} |"
             echo "| Deploy | $DEPLOY_STATUS |"
             echo "| Verification | ${VERIFY_RESULT:-$VERIFY_STATUS} |"
+            echo "| Raw Deploy Path | ${{ needs.deploy.outputs.deploy_path_input }} |"
+            echo "| Resolved Target Path | ${{ needs.deploy.outputs.resolved_target_path }} |"
+            echo "| Verify Path Input | ${{ needs.verify.outputs.verify_path_input }} |"
+            echo "| Verify Resolved Path | ${{ needs.verify.outputs.verify_resolved_target_path }} |"
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Fail workflow if critical issues found
