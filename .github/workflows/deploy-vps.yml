@@ -176,7 +176,7 @@ jobs:
       - name: Execute deploy script on VPS
         id: run-deploy
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           DEPLOY_PATH="${{ secrets.VPS_DEPLOY_PATH }}"
           FLAGS="${{ needs.pre-flight.outputs.deploy_flags }}"
