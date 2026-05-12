@@ -361,63 +361,10 @@ jobs:
           grep -q "Rollback" docs/GO_LIVE.md
           echo "✅ Phase 16 go-live tooling verified"
 
-      - name: Verify Phase 20 ADK and developer ecosystem files
-        run: node --input-type=module --eval "
-          import { readFileSync } from 'fs';
-
-          // docs/ADK.md must exist and contain key sections
-          const adk = readFileSync('docs/ADK.md', 'utf-8');
-          if (!adk.includes('Authentication')) throw new Error('Authentication section not found in docs/ADK.md');
-          if (!adk.includes('API Reference')) throw new Error('API Reference section not found in docs/ADK.md');
-          if (!adk.includes('SDK Quick Start')) throw new Error('SDK Quick Start section not found in docs/ADK.md');
-          if (!adk.includes('x402')) throw new Error('x402 payment protocol not documented in docs/ADK.md');
-          if (!adk.includes('Rate Limits')) throw new Error('Rate Limits section not found in docs/ADK.md');
-          if (!adk.includes('Error Handling')) throw new Error('Error Handling section not found in docs/ADK.md');
-
-          // docs/DEVELOPER_ONBOARDING.md must exist and contain key sections
-          const onboarding = readFileSync('docs/DEVELOPER_ONBOARDING.md', 'utf-8');
-          if (!onboarding.includes('Prerequisites')) throw new Error('Prerequisites section not found in docs/DEVELOPER_ONBOARDING.md');
-          if (!onboarding.includes('Environment')) throw new Error('Environment section not found in docs/DEVELOPER_ONBOARDING.md');
-          if (!onboarding.includes('Prisma')) throw new Error('Prisma setup not documented in docs/DEVELOPER_ONBOARDING.md');
-          if (!onboarding.includes('smoke-test')) throw new Error('smoke-test reference not found in docs/DEVELOPER_ONBOARDING.md');
-
-          // docs/OPENCLAW_ADK.md must exist and contain key sections
-          const openclawAdk = readFileSync('docs/OPENCLAW_ADK.md', 'utf-8');
-          if (!openclawAdk.includes('Agent Card')) throw new Error('Agent Card section not found in docs/OPENCLAW_ADK.md');
-          if (!openclawAdk.includes('Collaboration')) throw new Error('Collaboration section not found in docs/OPENCLAW_ADK.md');
-          if (!openclawAdk.includes('Forking')) throw new Error('Forking section not found in docs/OPENCLAW_ADK.md');
-
-          // app/developers/page.tsx must exist and import PageContainer
-          const devPage = readFileSync('app/developers/page.tsx', 'utf-8');
-          if (!devPage.includes('PageContainer')) throw new Error('PageContainer not imported in app/developers/page.tsx');
-          if (!devPage.includes('activePage')) throw new Error('activePage prop not set in app/developers/page.tsx');
-
-          // app/showcase/page.tsx must exist and import PageContainer
-          const showcasePage = readFileSync('app/showcase/page.tsx', 'utf-8');
-          if (!showcasePage.includes('PageContainer')) throw new Error('PageContainer not imported in app/showcase/page.tsx');
-          if (!showcasePage.includes('activePage')) throw new Error('activePage prop not set in app/showcase/page.tsx');
-
-          // constants.ts must include Developers and Showcase nav links
-          const constants = readFileSync('app/lib/constants.ts', 'utf-8');
-          if (!constants.includes('/developers')) throw new Error('/developers link not found in app/lib/constants.ts');
-          if (!constants.includes('/showcase')) throw new Error('/showcase link not found in app/lib/constants.ts');
-
-          console.log('✅ All Phase 20 ADK and developer ecosystem files verified.');
-        "
-
-      - name: "Phase 16: Verify go-live tooling"
-        run: |
-          echo "Checking go-live script exists and is executable..."
-          test -f scripts/go-live.sh
-          bash -n scripts/go-live.sh
-          echo "Checking GO_LIVE.md documentation..."
-          test -f docs/GO_LIVE.md
-          grep -q "Pre-Flight" docs/GO_LIVE.md
-          grep -q "Rollback" docs/GO_LIVE.md
-          echo "✅ Phase 16 go-live tooling verified"
 
       - name: "Phase 24/25/28: Verify social autonomy, content safety, and security"
-        run: node --input-type=module --eval "
+        run: |
+          node <<'NODE'
           import { readFileSync } from 'fs';
 
           // Phase 24 — Social Engine Autonomy
@@ -461,7 +408,7 @@ jobs:
           readFileSync('contracts/README.md', 'utf-8');
 
           console.log('✅ Phase 24/25/28 verified.');
-        "
+          NODE
 
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:

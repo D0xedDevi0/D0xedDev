@@ -107,67 +107,72 @@ jobs:
           SHORT_SHA="${{ github.sha }}"
           SHORT_SHA="${SHORT_SHA:0:8}"
 
-          # Build a human-readable table from JSON results using a single Python call
-          TABLE=$(echo "$RESULTS" | python3 -c "
-import sys, json
-rows = json.load(sys.stdin)
-lines = ['| Service | URL | Status | HTTP Code | Response Time |', '|---|---|---|---|---|']
-for r in rows:
-    icon = '✅' if r.get('status') == 'ok' else '❌'
-    lines.append('| {} {} | {} | {} | {} | {}ms |'.format(
-        icon, r.get('name',''), r.get('url',''), r.get('status',''), r.get('http_code',''), r.get('elapsed_ms','')
-    ))
-print('\n'.join(lines))
-")
+          # Build a human-readable table from JSON results using Python (YAML-safe)
+          TABLE=$(RESULTS="$RESULTS" python3 <<'PY'
+          import json, os
+          rows = json.loads(os.environ.get('RESULTS', '[]'))
+          lines = ['| Service | URL | Status | HTTP Code | Response Time |', '|---|---|---|---|---|']
+          for r in rows:
+              icon = '✅' if r.get('status') == 'ok' else '❌'
+              lines.append('| {} {} | {} | {} | {} | {}ms |'.format(
+                  icon, r.get('name', ''), r.get('url', ''), r.get('status', ''), r.get('http_code', ''), r.get('elapsed_ms', '')
+              ))
+          print('\\n'.join(lines))
+          PY
+          )
 
-          BODY=$(cat <<ISSUE_BODY
-## 🚨 Uptime Alert — ${TIMESTAMP}
-
-One or more D0xedDev endpoints are not responding normally.
-
-### Affected Endpoints
-\`\`\`
-${FAILURES}
-\`\`\`
-
-### Full Check Results
-
-${TABLE}
-
-### Remediation Steps
-
-1. **SSH into VPS** and check service status:
-   \`\`\`bash
-   pm2 list
-   pm2 logs x402-server --lines 50
-   pm2 logs ml-server --lines 50
-   \`\`\`
-2. **Restart services** if stopped:
-   \`\`\`bash
-   pm2 restart ecosystem.config.js --env production
-   \`\`\`
-3. **Run health checks** locally:
-   \`\`\`bash
-   npx tsx scripts/health-check.ts
-   \`\`\`
-4. **Run full verification**:
-   \`\`\`bash
-   bash scripts/verify-deploy.sh
-   \`\`\`
-5. **Rollback** if a recent deploy is suspected:
-   \`\`\`bash
-   bash scripts/rollback.sh
-   \`\`\`
-
-### Details
-- **Workflow run:** ${RUN_URL}
-- **Checked at commit:** \`${SHORT_SHA}\`
-- **Schedule:** Every 15 minutes
-
----
-*This issue was created automatically by the [Uptime Monitor](${RUN_URL}) workflow.*
-ISSUE_BODY
-)
+          BODY=$(TIMESTAMP="$TIMESTAMP" FAILURES="$FAILURES" TABLE="$TABLE" RUN_URL="$RUN_URL" SHORT_SHA="$SHORT_SHA" python3 <<'PY'
+          import os
+          lines = [
+              f"## 🚨 Uptime Alert — {os.environ['TIMESTAMP']}",
+              "",
+              "One or more D0xedDev endpoints are not responding normally.",
+              "",
+              "### Affected Endpoints",
+              "```",
+              os.environ.get('FAILURES', '').rstrip(),
+              "```",
+              "",
+              "### Full Check Results",
+              "",
+              os.environ.get('TABLE', ''),
+              "",
+              "### Remediation Steps",
+              "",
+              "1. **SSH into VPS** and check service status:",
+              "   ```bash",
+              "   pm2 list",
+              "   pm2 logs x402-server --lines 50",
+              "   pm2 logs ml-server --lines 50",
+              "   ```",
+              "2. **Restart services** if stopped:",
+              "   ```bash",
+              "   pm2 restart ecosystem.config.js --env production",
+              "   ```",
+              "3. **Run health checks** locally:",
+              "   ```bash",
+              "   npx tsx scripts/health-check.ts",
+              "   ```",
+              "4. **Run full verification**:",
+              "   ```bash",
+              "   bash scripts/verify-deploy.sh",
+              "   ```",
+              "5. **Rollback** if a recent deploy is suspected:",
+              "   ```bash",
+              "   bash scripts/rollback.sh",
+              "   ```",
+              "",
+              "### Details",
+              f"- **Workflow run:** {os.environ['RUN_URL']}",
+              f"- **Checked at commit:** `{os.environ['SHORT_SHA']}`",
+              "- **Schedule:** Every 15 minutes",
+              "",
+              "---",
+              f"*This issue was created automatically by the [Uptime Monitor]({os.environ['RUN_URL']}) workflow.*",
+          ]
+          print('\\n'.join(lines))
+          PY
+          )
 
           TITLE="🚨 Uptime Alert: service DOWN — ${TIMESTAMP}"
 
