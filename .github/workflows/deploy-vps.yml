@@ -170,7 +170,7 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || echo "⚠️ ssh-keyscan failed; falling back to StrictHostKeyChecking=accept-new"
           chmod 600 ~/.ssh/known_hosts
 
       - name: Execute deploy script on VPS
@@ -183,18 +183,20 @@ jobs:
           COMPOSE_FILE="${{ needs.pre-flight.outputs.compose_file }}"
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
+          SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 
           # One-time recovery if VPS deploy dir lost git metadata (common after container/workdir resets).
           # Seed the deploy path from this runner checkout so remote deploy can continue canonical git sync.
-          if ! ssh "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "test -d \"${DEPLOY_PATH}/.git\""; then
+          if ! ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "test -d \"${DEPLOY_PATH}/.git\""; then
             echo "⚠️ Missing .git at deploy path; seeding checkout from runner workspace"
             tar -czf - --exclude='.env' --exclude='.env.*' --exclude='secrets' --exclude='secrets/*' . \
-              | ssh "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p \"${DEPLOY_PATH}\" && tar -xzf - -C \"${DEPLOY_PATH}\""
+              | ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p \"${DEPLOY_PATH}\" && tar -xzf - -C \"${DEPLOY_PATH}\""
           fi
 
           set +e
           DEPLOY_LOG=$(
             ssh \
+              ${SSH_OPTS} \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
               bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
               2>&1 <<'REMOTE'
@@ -380,7 +382,7 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || echo "⚠️ ssh-keyscan failed; falling back to StrictHostKeyChecking=accept-new"
           chmod 600 ~/.ssh/known_hosts
 
       - name: Run verification checks on VPS
@@ -392,10 +394,12 @@ jobs:
           COMPOSE_FILE="${{ needs.pre-flight.outputs.compose_file }}"
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
+          SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 
           set +e
           VERIFY_JSON=$(
             ssh \
+              ${SSH_OPTS} \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
               bash -l -s -- "${DEPLOY_PATH}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
               2>&1 <<'REMOTE'
@@ -529,7 +533,7 @@ jobs:
 
       - name: x402 server health spot-check
         run: |
-          ssh \
+          ssh -o StrictHostKeyChecking=accept-new \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "curl -sf --max-time 10 http://localhost:4020/health || (echo '❌ x402 health check failed' && exit 1)"
           echo "✅ x402 server health OK"
@@ -537,14 +541,14 @@ jobs:
       - name: ML server health spot-check
         continue-on-error: true
         run: |
-          ssh \
+          ssh -o StrictHostKeyChecking=accept-new \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "curl -sf --max-time 10 http://localhost:5050/health && echo '✅ ML server health OK' || echo '⚠️ ML server not responding (non-critical)'"
 
       - name: PM2 process status spot-check
         continue-on-error: true
         run: |
-          ssh \
+          ssh -o StrictHostKeyChecking=accept-new \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "pm2 jlist 2>/dev/null | node --input-type=module --eval \"
               let raw = '';
