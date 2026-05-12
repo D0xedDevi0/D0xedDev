@@ -33,6 +33,7 @@ on:
 
 permissions:
   contents: write
+  packages: read
 
 concurrency:
   group: deploy-production
@@ -94,14 +95,8 @@ jobs:
             DEPLOY_FLAGS="$DEPLOY_FLAGS --restart-only"
           fi
 
-          # Reliability-first default: on push-to-main use legacy deploy mode unless
-          # compose is explicitly chosen via workflow_dispatch.
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            USE_COMPOSE_INPUT="${{ inputs.use_compose }}"
-            if [[ -z "$USE_COMPOSE_INPUT" ]]; then
-              USE_COMPOSE_INPUT="true"
-            fi
-          else
+          USE_COMPOSE_INPUT="${{ inputs.use_compose }}"
+          if [[ -z "$USE_COMPOSE_INPUT" ]]; then
             USE_COMPOSE_INPUT="false"
           fi
           COMPOSE_FILE_INPUT="${{ inputs.compose_file }}"
@@ -189,6 +184,8 @@ jobs:
           COMPOSE_FILE="${{ needs.pre-flight.outputs.compose_file }}"
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
+          GHCR_USERNAME="${{ github.actor }}"
+          GHCR_TOKEN="${{ secrets.GITHUB_TOKEN }}"
           SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 
           # Recovery: if deploy path lacks git metadata OR doesn't contain this commit,
@@ -204,7 +201,7 @@ jobs:
             ssh \
               ${SSH_OPTS} \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
+              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" "${GHCR_USERNAME}" "${GHCR_TOKEN}" \
               2>&1 <<'REMOTE'
             set -Eeuo pipefail
 
@@ -216,6 +213,8 @@ jobs:
             COMPOSE_FILE="${5-${COMPOSE_FILE-}}"
             COMPOSE_PROJECT_NAME="${6-${COMPOSE_PROJECT_NAME-}}"
             OPERATOR_PLANE_HEALTH_URL="${7-${OPERATOR_PLANE_HEALTH_URL-}}"
+            GHCR_USERNAME="${8-${GHCR_USERNAME-}}"
+            GHCR_TOKEN="${9-${GHCR_TOKEN-}}"
 
             resolve_target_path() {
               local input_path="$1"
@@ -295,6 +294,16 @@ jobs:
                 echo "❌ use_compose=true but scripts/deploy-compose.sh is missing in $TARGET_PATH"
                 ls -la scripts || true
                 exit 1
+              fi
+
+              if [[ -n "$GHCR_USERNAME" && -n "$GHCR_TOKEN" ]]; then
+                if printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin >/dev/null 2>&1; then
+                  echo "✅ GHCR login succeeded for image pull"
+                else
+                  echo "⚠️ GHCR login failed; compose image pull may fail if image is private"
+                fi
+              else
+                echo "⚠️ GHCR credentials not provided; compose image pull may fail if image is private"
               fi
 
               APP_IMAGE_DEFAULT="ghcr.io/basednukem/d0xeddev-app:${COMMIT_SHA}"
