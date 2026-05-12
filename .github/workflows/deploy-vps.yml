@@ -269,11 +269,15 @@ jobs:
 
             cd "$TARGET_PATH"
 
-            git fetch --prune origin "${{ github.ref_name }}"
-            git checkout -B "${{ github.ref_name }}" "origin/${{ github.ref_name }}"
+            if git fetch --prune origin "${{ github.ref_name }}" && \
+               git checkout -B "${{ github.ref_name }}" "origin/${{ github.ref_name }}"; then
+              echo "✅ Remote git sync succeeded"
+            else
+              echo "⚠️ Remote git sync failed (likely missing GitHub credentials on VPS repo); falling back to local commit sync"
+            fi
 
             if ! git cat-file -e "${COMMIT_SHA}^{commit}" 2>/dev/null; then
-              echo "❌ Commit not found after fetch: $COMMIT_SHA"
+              echo "❌ Commit not available in local repo and remote fetch failed: $COMMIT_SHA"
               exit 1
             fi
 
