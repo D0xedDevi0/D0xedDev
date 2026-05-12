@@ -188,9 +188,18 @@ jobs:
           DEPLOY_LOG=$(
             ssh \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-              "DEPLOY_PATH=$(printf %q \"$DEPLOY_PATH\") FLAGS=$(printf %q \"$FLAGS\") COMMIT_SHA=$(printf %q \"$COMMIT_SHA\") USE_COMPOSE=$(printf %q \"$USE_COMPOSE\") COMPOSE_FILE=$(printf %q \"$COMPOSE_FILE\") COMPOSE_PROJECT_NAME=$(printf %q \"$COMPOSE_PROJECT_NAME\") OPERATOR_PLANE_HEALTH_URL=$(printf %q \"$OPERATOR_PLANE_HEALTH_URL\") bash -l -s" \
+              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
               2>&1 <<'REMOTE'
             set -Eeuo pipefail
+
+            # Accept positional args (safer than complex printf quoting from the caller)
+            DEPLOY_PATH="${1:-$DEPLOY_PATH}"
+            FLAGS="${2:-$FLAGS}"
+            COMMIT_SHA="${3:-$COMMIT_SHA}"
+            USE_COMPOSE="${4:-$USE_COMPOSE}"
+            COMPOSE_FILE="${5:-$COMPOSE_FILE}"
+            COMPOSE_PROJECT_NAME="${6:-$COMPOSE_PROJECT_NAME}"
+            OPERATOR_PLANE_HEALTH_URL="${7:-$OPERATOR_PLANE_HEALTH_URL}"
 
             resolve_target_path() {
               local input_path="$1"
