@@ -1,0 +1,36 @@
+name: SSH Probe — VPS Deploy Path
+
+on:
+  workflow_dispatch:
+    inputs: {}
+
+jobs:
+  probe:
+    name: Probe VPS deploy path
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Probe VPS path
+        run: |
+          set -euo pipefail
+          DEPLOY_PATH="${{ secrets.VPS_DEPLOY_PATH }}"
+          USER="${{ secrets.VPS_USER }}"
+          HOST="${{ secrets.VPS_HOST }}"
+
+          echo "== RUNNING SSH PROBE =="
+          # safe, quoted remote command assembled here-doc style
+          ssh "${USER}@${HOST}" bash -lc "\"echo 'REMOTE: DEPLOY_PATH=\\\"$DEPLOY_PATH\\\"' ; \
+            if [ -d '$DEPLOY_PATH' ]; then \
+              echo 'REMOTE: PATH_EXISTS'; ls -la '$DEPLOY_PATH'; \
+            else \
+              echo 'REMOTE: PATH_MISSING'; \
+            fi ; \
+            if git -C '$DEPLOY_PATH' rev-parse --show-toplevel >/dev/null 2>&1; then \
+              echo 'REMOTE: GIT_PRESENT'; git -C '$DEPLOY_PATH' rev-parse --show-toplevel ; \
+            else \
+              echo 'REMOTE: GIT_ABSENT'; git -C '$DEPLOY_PATH' rev-parse --show-toplevel 2>&1 || true; \
+            fi\""

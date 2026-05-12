@@ -15,6 +15,7 @@ import {
   shouldAutoReplyToMention,
   shouldEscalateMention,
 } from './reply-strategy.js';
+import { canPollTwitterMentions, getSocialRuntimeDiagnostics } from './social-runtime.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
@@ -91,6 +92,13 @@ async function buildMentionReplyContext(mentionText: string): Promise<string> {
  * Call this periodically (e.g., every 5 minutes via the scheduler).
  */
 export async function pollMentions(): Promise<void> {
+  if (!canPollTwitterMentions(getSocialRuntimeDiagnostics(process.env))) {
+    console.warn(
+      '[mention-monitor] Skipping poll — Twitter mention prerequisites are not ready.',
+    );
+    return;
+  }
+
   await ensureRepliedIdsLoaded();
   let mentions: Tweet[];
   try {

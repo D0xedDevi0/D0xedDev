@@ -2,14 +2,16 @@
  * Social Engine — Twitter Client
  * Twitter/X API v2 wrapper. Supports DRY_RUN mode for safe testing.
  *
- * Required env vars:
- *   TWITTER_API_KEY, TWITTER_API_SECRET
- *   TWITTER_ACCESS_TOKEN, TWITTER_ACCESS_SECRET
- *   TWITTER_BEARER_TOKEN
- *   SOCIAL_DRY_RUN=true (default: true — set to 'false' to post live)
+ * Supported env vars:
+ *   Canonical: TWITTER_API_KEY, TWITTER_API_SECRET,
+ *              TWITTER_ACCESS_TOKEN, TWITTER_ACCESS_SECRET,
+ *              TWITTER_BEARER_TOKEN, TWITTER_USER_ID, TWITTER_USERNAME
+ *   Aliases:   X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN,
+ *              X_ACCESS_SECRET, X_ACCESS_TOKEN_SECRET,
+ *              X_BEARER_TOKEN, X_USER_ID, X_USERNAME
  */
 
-import { TwitterApi, TweetV2PostTweetResult, TweetV2 } from 'twitter-api-v2';
+import { resolveTwitterEnv } from './social-runtime.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -39,24 +41,91 @@ export interface TwitterIdentity {
   username?: string;
 }
 
+interface TweetV2Like {
+  id: string;
+  text: string;
+  author_id?: string;
+  created_at?: string;
+  public_metrics?: {
+    impression_count?: number;
+    like_count?: number;
+    retweet_count?: number;
+    reply_count?: number;
+  };
+}
+
+interface TweetV2PostTweetResultLike {
+  data: {
+    id: string;
+    text: string;
+  };
+}
+
+interface TwitterApiLike {
+  v2: {
+    tweet: (
+      text: string,
+      options?: { reply?: { in_reply_to_tweet_id: string } },
+    ) => Promise<TweetV2PostTweetResultLike>;
+    me: () => Promise<{ data: { id: string; username: string } }>;
+    like: (userId: string, tweetId: string) => Promise<unknown>;
+    retweet: (userId: string, tweetId: string) => Promise<unknown>;
+    search: (
+      query: string,
+      options?: Record<string, unknown>,
+    ) => Promise<{
+      data?: { data?: TweetV2Like[] };
+      rateLimit?: { remaining?: number; reset?: number };
+    }>;
+    userTimeline: (
+      userId: string,
+      options?: Record<string, unknown>,
+    ) => Promise<{
+      data?: { data?: TweetV2Like[] };
+      rateLimit?: { remaining?: number; reset?: number };
+    }>;
+  };
+}
+
+type TwitterApiConstructor = new (config: unknown) => TwitterApiLike;
+
 // ─── Client factory ───────────────────────────────────────────────────────────
 
 function isDryRun(): boolean {
   return process.env.SOCIAL_DRY_RUN !== 'false';
 }
 
-function getClient(): TwitterApi {
-  const apiKey = process.env.TWITTER_API_KEY;
-  const apiSecret = process.env.TWITTER_API_SECRET;
-  const accessToken = process.env.TWITTER_ACCESS_TOKEN;
-  const accessSecret = process.env.TWITTER_ACCESS_SECRET;
+let twitterApiCtorPromise: Promise<TwitterApiConstructor> | null = null;
+
+async function getTwitterApiConstructor(): Promise<TwitterApiConstructor> {
+  if (!twitterApiCtorPromise) {
+    twitterApiCtorPromise = import('twitter-api-v2')
+      .then((mod) => mod.TwitterApi as unknown as TwitterApiConstructor)
+      .catch((err) => {
+        twitterApiCtorPromise = null;
+        throw new Error(
+          `twitter-api-v2 dependency unavailable: ${(err as Error).message}. Run npm install in the deploy workspace.`,
+        );
+      });
+  }
+
+  return twitterApiCtorPromise;
+}
+
+async function getClient(): Promise<TwitterApiLike> {
+  const twitter = resolveTwitterEnv();
+  const apiKey = twitter.apiKey;
+  const apiSecret = twitter.apiSecret;
+  const accessToken = twitter.accessToken;
+  const accessSecret = twitter.accessSecret;
 
   if (!apiKey || !apiSecret || !accessToken || !accessSecret) {
     throw new Error(
-      'Twitter credentials missing. Set TWITTER_API_KEY, TWITTER_API_SECRET, TWITTER_ACCESS_TOKEN, TWITTER_ACCESS_SECRET.',
+      'Twitter credentials missing. Set TWITTER_API_KEY/TWITTER_API_SECRET/TWITTER_ACCESS_TOKEN/TWITTER_ACCESS_SECRET or the matching X_* aliases.',
     );
   }
 
+  const TwitterApi = await getTwitterApiConstructor();
   return new TwitterApi({
     appKey: apiKey,
     appSecret: apiSecret,
@@ -65,17 +134,20 @@ function getClient(): TwitterApi {
   });
 }
 
-function getBearerClient(): TwitterApi {
-  const bearer = process.env.TWITTER_BEARER_TOKEN;
-  if (!bearer) throw new Error('TWITTER_BEARER_TOKEN missing');
+async function getBearerClient(): Promise<TwitterApiLike> {
+  const bearer = resolveTwitterEnv().bearerToken;
+  if (!bearer) {
+    throw new Error('TWITTER_BEARER_TOKEN missing (or X_BEARER_TOKEN alias)');
+  }
+  const TwitterApi = await getTwitterApiConstructor();
   return new TwitterApi(bearer);
 }
 
 function getConfiguredIdentity(): TwitterIdentity {
+  const twitter = resolveTwitterEnv();
   return {
-    userId: process.env.TWITTER_USER_ID || process.env.X_USER_ID,
-    username:
-      process.env.TWITTER_USERNAME || process.env.X_USERNAME || process.env.TWITTER_HANDLE,
+    userId: twitter.userId,
+    username: twitter.username,
   };
 }
 
@@ -86,7 +158,7 @@ export async function resolveTwitterIdentity(): Promise<TwitterIdentity> {
   }
 
   try {
-    const bearer = getBearerClient();
+    const bearer = await getBearerClient();
     const me = await bearer.v2.me();
     return {
       userId: configured.userId ?? me.data.id,
@@ -142,8 +214,8 @@ export async function postTweet(text: string): Promise<TweetResult> {
   }
 
   await checkRateLimit('tweet');
-  const client = getClient();
-  const result: TweetV2PostTweetResult = await client.v2.tweet(text);
+  const client = await getClient();
+  const result = await client.v2.tweet(text);
 
   updateRateLimit('tweet', 99, Date.now() + 15 * 60 * 1000);
   console.log(`[twitter-client] Posted tweet: ${result.data.id}`);
@@ -166,8 +238,8 @@ export async function replyToTweet(tweetId: string, text: string): Promise<Tweet
   }
 
   await checkRateLimit('tweet');
-  const client = getClient();
-  const result: TweetV2PostTweetResult = await client.v2.tweet(text, {
+  const client = await getClient();
+  const result = await client.v2.tweet(text, {
     reply: { in_reply_to_tweet_id: tweetId },
   });
 
@@ -186,7 +258,7 @@ export async function likeTweet(tweetId: string): Promise<void> {
   }
 
   await checkRateLimit('like');
-  const client = getClient();
+  const client = await getClient();
   const me = await client.v2.me();
   await client.v2.like(me.data.id, tweetId);
   console.log(`[twitter-client] Liked tweet: ${tweetId}`);
@@ -202,7 +274,7 @@ export async function retweet(tweetId: string): Promise<void> {
   }
 
   await checkRateLimit('retweet');
-  const client = getClient();
+  const client = await getClient();
   const me = await client.v2.me();
   await client.v2.retweet(me.data.id, tweetId);
   console.log(`[twitter-client] Retweeted: ${tweetId}`);
@@ -213,7 +285,7 @@ export async function retweet(tweetId: string): Promise<void> {
  */
 export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
   await checkRateLimit('mentions');
-  const bearer = getBearerClient();
+  const bearer = await getBearerClient();
 
   const identity = await resolveTwitterIdentity();
   const handle = identity.username;
@@ -221,22 +293,19 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
     throw new Error('Twitter username unavailable for mention search');
   }
 
-  const params: Record<string, string> = {
-    query: `@${handle} -is:retweet`,
-    max_results: '20',
-    'tweet.fields': 'created_at,author_id',
-  };
-  if (sinceId) params.since_id = sinceId;
-
-  const timeline = await bearer.v2.search(params.query, {
+  const timeline = await bearer.v2.search(`@${handle} -is:retweet`, {
     max_results: 20,
     since_id: sinceId,
     'tweet.fields': ['created_at', 'author_id'],
   });
 
-  updateRateLimit('mentions', timeline.rateLimit?.remaining ?? 99, (timeline.rateLimit?.reset ?? 0) * 1000);
+  updateRateLimit(
+    'mentions',
+    timeline.rateLimit?.remaining ?? 99,
+    (timeline.rateLimit?.reset ?? 0) * 1000,
+  );
 
-  return (timeline.data?.data ?? []).map((t: TweetV2) => ({
+  return (timeline.data?.data ?? []).map((t: TweetV2Like) => ({
     id: t.id,
     text: t.text,
     authorId: t.author_id,
@@ -249,7 +318,7 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
  */
 export async function getTimeline(count = 10): Promise<Tweet[]> {
   await checkRateLimit('timeline');
-  const bearer = getBearerClient();
+  const bearer = await getBearerClient();
 
   const identity = await resolveTwitterIdentity();
   const userId = identity.userId;
@@ -268,7 +337,7 @@ export async function getTimeline(count = 10): Promise<Tweet[]> {
     (timeline.rateLimit?.reset ?? 0) * 1000,
   );
 
-  return (timeline.data?.data ?? []).map((t: TweetV2) => ({
+  return (timeline.data?.data ?? []).map((t: TweetV2Like) => ({
     id: t.id,
     text: t.text,
     authorId: t.author_id,
@@ -285,7 +354,7 @@ export async function getRecentTweetMetrics(
 
   try {
     await checkRateLimit('tweet-metrics');
-    const bearer = getBearerClient();
+    const bearer = await getBearerClient();
     const identity = await resolveTwitterIdentity();
     const userId = identity.userId;
     if (!userId) {
@@ -303,14 +372,7 @@ export async function getRecentTweetMetrics(
       (timeline.rateLimit?.reset ?? 0) * 1000,
     );
 
-    return (timeline.data?.data ?? []).map((tweet: TweetV2 & {
-      public_metrics?: {
-        impression_count?: number;
-        like_count?: number;
-        retweet_count?: number;
-        reply_count?: number;
-      };
-    }) => ({
+    return (timeline.data?.data ?? []).map((tweet: TweetV2Like) => ({
       tweetId: tweet.id,
       impressions: tweet.public_metrics?.impression_count ?? 0,
       likes: tweet.public_metrics?.like_count ?? 0,

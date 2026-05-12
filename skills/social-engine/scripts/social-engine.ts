@@ -8,6 +8,11 @@ import { startScheduler, runScheduledPost } from './scheduler.js';
 import { startMentionMonitor } from './mention-monitor.js';
 import { killSwitch } from './kill-switch.js';
 import { circuitBreaker } from './circuit-breaker.js';
+import {
+  canPollTwitterMentions,
+  formatSocialRuntimeDiagnostics,
+  getSocialRuntimeDiagnostics,
+} from './social-runtime.js';
 
 // ─── Startup banner ───────────────────────────────────────────────────────────
 
@@ -31,10 +36,19 @@ async function printBanner(): Promise<void> {
 ╚════════════════════════════════════════════════╝`);
 }
 
+function printRuntimeDiagnostics(): ReturnType<typeof getSocialRuntimeDiagnostics> {
+  const diagnostics = getSocialRuntimeDiagnostics(process.env);
+  for (const line of formatSocialRuntimeDiagnostics(diagnostics)) {
+    console.log(line);
+  }
+  return diagnostics;
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function startSocialEngine(): Promise<void> {
   await printBanner();
+  const diagnostics = printRuntimeDiagnostics();
 
   // 1. Post an initial tweet to verify everything is working
   console.log('[social-engine] Running initial scheduled post...');
@@ -46,7 +60,13 @@ export async function startSocialEngine(): Promise<void> {
   startScheduler();
 
   // 3. Start mention monitoring
-  startMentionMonitor();
+  if (canPollTwitterMentions(diagnostics)) {
+    startMentionMonitor();
+  } else {
+    console.warn(
+      '[social-engine] Mention monitor disabled — Twitter read path is not fully configured or dependency is missing.',
+    );
+  }
 
   console.log('[social-engine] Running. Press Ctrl+C to stop.');
 }
