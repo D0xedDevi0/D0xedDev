@@ -185,10 +185,10 @@ jobs:
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
           SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 
-          # One-time recovery if VPS deploy dir lost git metadata (common after container/workdir resets).
-          # Seed the deploy path from this runner checkout so remote deploy can continue canonical git sync.
-          if ! ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "test -d \"${DEPLOY_PATH}/.git\""; then
-            echo "⚠️ Missing .git at deploy path; seeding checkout from runner workspace"
+          # Recovery: if deploy path lacks git metadata OR doesn't contain this commit,
+          # seed from runner workspace so remote deploy can proceed without VPS GitHub auth.
+          if ! ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "test -d \"${DEPLOY_PATH}/.git\" && git -C \"${DEPLOY_PATH}\" -c safe.directory=\"${DEPLOY_PATH}\" cat-file -e \"${COMMIT_SHA}^{commit}\" 2>/dev/null"; then
+            echo "⚠️ Deploy path missing target commit; seeding checkout from runner workspace"
             tar -czf - --exclude='.env' --exclude='.env.*' --exclude='secrets' --exclude='secrets/*' . \
               | ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p \"${DEPLOY_PATH}\" && tar -xzf - -C \"${DEPLOY_PATH}\""
           fi
