@@ -7,6 +7,7 @@ REMOTE="${DEPLOY_REMOTE:-${3:-origin}}"
 EXPECTED_SHA="${EXPECTED_SHA:-${4:-${GIT_COMMIT_SHA:-}}}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.yml}"
 COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-d0xeddev-app-plane}"
+SKIP_CANONICAL_SYNC="${SKIP_CANONICAL_SYNC:-false}"
 
 if [[ "$COMPOSE_FILE" == -* || ! "$COMPOSE_FILE" =~ ^[A-Za-z0-9._/-]+$ || "$COMPOSE_FILE" == /* || "$COMPOSE_FILE" == *".."* || "$COMPOSE_FILE" == *"//"* ]]; then
   echo "❌ Invalid compose file path: $COMPOSE_FILE" >&2
@@ -43,7 +44,11 @@ compose() {
 cd "$REPO_PATH"
 
 echo "== Phase 1: Canonical repo sync =="
-bash scripts/bootstrap-deploy.sh "$REPO_PATH" "$BRANCH" "$REMOTE" "$EXPECTED_SHA"
+if [[ "$SKIP_CANONICAL_SYNC" == "true" ]]; then
+  echo "⚠️ Skipping canonical repo sync (SKIP_CANONICAL_SYNC=true)"
+else
+  bash scripts/bootstrap-deploy.sh "$REPO_PATH" "$BRANCH" "$REMOTE" "$EXPECTED_SHA"
+fi
 
 if [[ ! -f "$COMPOSE_FILE" ]]; then
   echo "❌ Compose file not found after sync: $COMPOSE_FILE" >&2
