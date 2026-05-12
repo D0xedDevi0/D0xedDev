@@ -94,9 +94,15 @@ jobs:
             DEPLOY_FLAGS="$DEPLOY_FLAGS --restart-only"
           fi
 
-          USE_COMPOSE_INPUT="${{ inputs.use_compose }}"
-          if [[ -z "$USE_COMPOSE_INPUT" ]]; then
-            USE_COMPOSE_INPUT="true"
+          # Reliability-first default: on push-to-main use legacy deploy mode unless
+          # compose is explicitly chosen via workflow_dispatch.
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            USE_COMPOSE_INPUT="${{ inputs.use_compose }}"
+            if [[ -z "$USE_COMPOSE_INPUT" ]]; then
+              USE_COMPOSE_INPUT="true"
+            fi
+          else
+            USE_COMPOSE_INPUT="false"
           fi
           COMPOSE_FILE_INPUT="${{ inputs.compose_file }}"
           if [[ -z "$COMPOSE_FILE_INPUT" ]]; then
