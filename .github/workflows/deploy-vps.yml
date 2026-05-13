@@ -97,7 +97,11 @@ jobs:
 
           USE_COMPOSE_INPUT="${{ inputs.use_compose }}"
           if [[ -z "$USE_COMPOSE_INPUT" ]]; then
-            USE_COMPOSE_INPUT="true"
+            if [[ "${{ github.event_name }}" == "push" ]]; then
+              USE_COMPOSE_INPUT="false"
+            else
+              USE_COMPOSE_INPUT="true"
+            fi
           fi
           COMPOSE_FILE_INPUT="${{ inputs.compose_file }}"
           if [[ -z "$COMPOSE_FILE_INPUT" ]]; then
