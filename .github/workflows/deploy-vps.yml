@@ -194,6 +194,8 @@ jobs:
           if [[ -z "$GHCR_TOKEN" ]]; then
             GHCR_TOKEN="${{ github.token }}"
           fi
+          # Pass token as base64 to avoid shell/arg edge-cases over SSH positional args.
+          GHCR_TOKEN_B64="$(printf '%s' "$GHCR_TOKEN" | base64 -w0)"
           SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 
           # Recovery: if deploy path lacks git metadata OR doesn't contain this commit,
@@ -209,7 +211,7 @@ jobs:
             ssh \
               ${SSH_OPTS} \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" "${GHCR_USERNAME}" "${GHCR_TOKEN}" \
+              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" "${GHCR_USERNAME}" "${GHCR_TOKEN_B64}" \
               2>&1 <<'REMOTE'
             set -Eeuo pipefail
 
@@ -225,9 +227,13 @@ jobs:
             # Positional args >= 8 can be brittle with parameter-expansion defaults
             # across shells/runners; assign them explicitly.
             GHCR_USERNAME="${GHCR_USERNAME-}"
-            GHCR_TOKEN="${GHCR_TOKEN-}"
+            GHCR_TOKEN_B64="${GHCR_TOKEN_B64-}"
             if [[ $# -ge 8 ]]; then GHCR_USERNAME="$8"; fi
-            if [[ $# -ge 9 ]]; then GHCR_TOKEN="$9"; fi
+            if [[ $# -ge 9 ]]; then GHCR_TOKEN_B64="$9"; fi
+            GHCR_TOKEN=""
+            if [[ -n "$GHCR_TOKEN_B64" ]]; then
+              GHCR_TOKEN="$(printf '%s' "$GHCR_TOKEN_B64" | base64 -d 2>/dev/null || true)"
+            fi
 
             resolve_target_path() {
               local input_path="$1"
