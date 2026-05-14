@@ -33,16 +33,58 @@ on:
 
 permissions:
   contents: write
-  packages: read
+  packages: write
 
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 jobs:
+  build-compose-image:
+    name: Build compose app image
+    runs-on: ubuntu-latest
+    outputs:
+      image_ref: ${{ steps.meta.outputs.image_ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Capture image metadata
+        id: meta
+        run: |
+          IMAGE_REPO="ghcr.io/basednukem/d0xeddev-app"
+          IMAGE_REF="${IMAGE_REPO}:${GITHUB_SHA}"
+          echo "image_ref=$IMAGE_REF" >> "$GITHUB_OUTPUT"
+          {
+            echo "### 🏗️ Compose App Image"
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Image | $IMAGE_REF |"
+            echo "| Dockerfile | Dockerfile |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build and push compose app image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta.outputs.image_ref }}
+
   pre-flight:
     name: Pre-flight
     runs-on: ubuntu-latest
+    needs: build-compose-image
     outputs:
       commit_sha: ${{ steps.meta.outputs.commit_sha }}
       short_sha: ${{ steps.meta.outputs.short_sha }}
@@ -51,6 +93,8 @@ jobs:
       use_compose: ${{ steps.meta.outputs.use_compose }}
       compose_file: ${{ steps.meta.outputs.compose_file }}
       compose_project_name: ${{ steps.meta.outputs.compose_project_name }}
+      image_repo: ${{ steps.meta.outputs.image_repo }}
+      image_ref: ${{ steps.meta.outputs.image_ref }}
 
     steps:
       - name: Checkout
@@ -86,6 +130,8 @@ jobs:
           COMMIT_SHA="${{ github.sha }}"
           SHORT_SHA="${COMMIT_SHA:0:8}"
           DEPLOY_TAG="deploy/$(date -u '+%Y-%m-%d-%H%M%S')"
+          IMAGE_REPO="ghcr.io/basednukem/d0xeddev-app"
+          IMAGE_REF="${IMAGE_REPO}:${COMMIT_SHA}"
 
           DEPLOY_FLAGS="--ci"
           if [[ "${{ inputs.skip_install }}" == "true" ]]; then
@@ -132,6 +178,8 @@ jobs:
           echo "use_compose=$USE_COMPOSE_INPUT" >> "$GITHUB_OUTPUT"
           echo "compose_file=$COMPOSE_FILE_INPUT" >> "$GITHUB_OUTPUT"
           echo "compose_project_name=$COMPOSE_PROJECT_INPUT" >> "$GITHUB_OUTPUT"
+          echo "image_repo=$IMAGE_REPO" >> "$GITHUB_OUTPUT"
+          echo "image_ref=$IMAGE_REF" >> "$GITHUB_OUTPUT"
 
           {
             echo "### 🚀 Deploy Pre-flight"
@@ -144,7 +192,28 @@ jobs:
             echo "| use_compose | $USE_COMPOSE_INPUT |"
             echo "| compose_file | $COMPOSE_FILE_INPUT |"
             echo "| compose_project_name | $COMPOSE_PROJECT_INPUT |"
+            echo "| app_image | $IMAGE_REF |"
             echo "| Triggered by | ${{ github.actor }} (${{ github.event_name }}) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+
+      - name: Compose image availability gate
+        if: steps.meta.outputs.use_compose == 'true'
+        env:
+          EXPECTED_IMAGE: ${{ needs.build-compose-image.outputs.image_ref }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$EXPECTED_IMAGE" ]]; then
+            echo "❌ build-compose-image did not produce an image_ref"
+            exit 1
+          fi
+          echo "✅ Compose image built and pushed: $EXPECTED_IMAGE"
+          {
+            echo "### 📦 Compose Image Gate"
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Image | $EXPECTED_IMAGE |"
+            echo "| Status | ✅ built in build-compose-image job |"
           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:

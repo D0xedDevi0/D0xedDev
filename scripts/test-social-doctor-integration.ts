@@ -1,8 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const repoRoot = '/opt/data/D0XEDDEV-mainship';
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const doctorPath = join(repoRoot, 'scripts/social-deploy-doctor.ts');
 const deployComposePath = join(repoRoot, 'scripts/deploy-compose.sh');
 const packageJsonPath = join(repoRoot, 'package.json');
@@ -64,12 +65,12 @@ assert.ok(
 
 assert.ok(
   deployCompose.includes('npx tsx scripts/social-deploy-doctor.ts --strict'),
-  'deploy-compose must run the social deploy doctor in strict mode before compose build',
+  'deploy-compose must run the social deploy doctor in strict mode before pulling the immutable app image',
 );
 
 assert.ok(
-  deployCompose.includes('== Phase 3: Compose build ==') && deployCompose.includes('== Phase 4: Compose up -d =='),
-  'deploy-compose phases must shift after inserting the doctor preflight',
+  deployCompose.includes('== Phase 3: Compose pull ==') && deployCompose.includes('== Phase 4: Compose up -d =='),
+  'deploy-compose must pull the immutable image before bringing the app-plane up',
 );
 
 assert.ok(

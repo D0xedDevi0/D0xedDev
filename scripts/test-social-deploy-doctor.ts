@@ -1,8 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const repoRoot = '/opt/data/D0XEDDEV-mainship';
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const doctorPath = join(repoRoot, 'scripts/social-deploy-doctor.ts');
 const workflowPath = join(repoRoot, '.github/workflows/deploy-vps.yml');
 const doctor = readFileSync(doctorPath, 'utf8');
@@ -39,8 +40,8 @@ assert.ok(
 );
 
 assert.ok(
-  doctor.includes('twitter-api-v2') && doctor.includes('npm ls twitter-api-v2'),
-  'social deploy doctor must verify twitter-api-v2 dependency state',
+  doctor.includes('twitter-api-v2') && doctor.includes('runtimeDepsProvidedByImage') && doctor.includes('hostWorkspaceInstallRequired'),
+  'social deploy doctor must verify twitter-api-v2 dependency state via lockfile/image-aware checks',
 );
 
 assert.ok(

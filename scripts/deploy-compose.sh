@@ -72,8 +72,8 @@ if [[ "$DOCTOR_EXIT" -ne 0 ]]; then
 fi
 
 echo ""
-echo "== Phase 3: Compose build =="
-compose build
+echo "== Phase 3: Compose pull =="
+compose pull
 
 echo ""
 echo "== Phase 4: Compose up -d =="

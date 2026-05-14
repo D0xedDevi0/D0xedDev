@@ -1,0 +1,32 @@
+FROM node:20-bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PIP_BREAK_SYSTEM_PACKAGES=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       python3 \
+       python3-pip \
+       python3-venv \
+       curl \
+       ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY package.json package-lock.json ./
+COPY devio-x402-server/package.json ./devio-x402-server/package.json
+RUN npm ci
+RUN npm --prefix devio-x402-server ci
+
+COPY ml/requirements.txt ./ml/requirements.txt
+RUN pip3 install --no-cache-dir -r ml/requirements.txt
+
+COPY . .
+
+RUN npx prisma generate --schema devio-x402-server/prisma/schema.prisma
+
+EXPOSE 4020 5050
+
+CMD ["bash", "scripts/container/start-app-plane.sh"]

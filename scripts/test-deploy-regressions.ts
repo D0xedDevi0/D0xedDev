@@ -1,8 +1,9 @@
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const repoRoot = '/opt/data/D0XEDDEV-mainship';
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workflow = readFileSync(join(repoRoot, '.github/workflows/deploy-vps.yml'), 'utf8');
 const composeHealth = readFileSync(join(repoRoot, 'scripts/compose-health-check.sh'), 'utf8');
 
