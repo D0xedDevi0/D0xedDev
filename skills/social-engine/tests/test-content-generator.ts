@@ -11,6 +11,9 @@
 import assert from "node:assert/strict";
 import {
   buildTweetPromptContext,
+  cleanGeneratedSocialText,
+  isCompleteSocialSentence,
+  normalizeReplyText,
   type ContentStyle,
   type GeneratedContent,
 } from "../scripts/content-generator.js";
@@ -245,6 +248,25 @@ async function main(): Promise<void> {
     assert.ok(result !== null);
     const d = new Date(result.generatedAt);
     assert.ok(!isNaN(d.getTime()), "generatedAt should be a valid date");
+  });
+
+  await test("incomplete generated replies are rejected before posting", () => {
+    assert.equal(normalizeReplyText("energy received fam — keep"), null);
+    assert.equal(isCompleteSocialSentence("energy received fam — keep"), false);
+  });
+
+  await test("complete generated replies pass normalization", () => {
+    assert.equal(
+      normalizeReplyText("energy received fam — keep the Base signal loud. 🟦"),
+      "energy received fam — keep the Base signal loud. 🟦",
+    );
+  });
+
+  await test("generated social text strips labels, quotes, and extra lines", () => {
+    assert.equal(
+      cleanGeneratedSocialText('Reply: "gm fam. shipping now. 🟦"\nextra text'),
+      "gm fam. shipping now. 🟦",
+    );
   });
 
   // ─── Summary ──────────────────────────────────────────────────────────────

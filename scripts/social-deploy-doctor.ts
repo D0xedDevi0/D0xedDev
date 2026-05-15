@@ -3,11 +3,24 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { config as loadDotenv } from 'dotenv';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
 const strictMode = process.argv.includes('--strict');
 const VALID_STATUSES: Array<'ok' | 'warn' | 'fail'> = ['ok', 'warn', 'fail'];
+
+const dotenvCandidates = [
+  process.env.DOTENV_CONFIG_PATH,
+  join(repoRoot, '.env'),
+  resolve(repoRoot, '..', '.env'),
+].filter((value): value is string => Boolean(value));
+
+for (const envPath of dotenvCandidates) {
+  if (!existsSync(envPath)) continue;
+  loadDotenv({ path: envPath });
+  break;
+}
 
 const workflowPath = join(repoRoot, '.github/workflows/deploy-vps.yml');
 const socialRuntimePath = join(repoRoot, 'skills/social-engine/scripts/social-runtime.ts');
@@ -39,6 +52,10 @@ interface PresenceResult {
   present: boolean;
   presentKeys: string[];
   missingKeys: string[];
+}
+
+function isSocialDryRun(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.SOCIAL_DRY_RUN !== 'false';
 }
 
 function readTextIfExists(path: string): string {
@@ -187,21 +204,29 @@ function buildTwitterEnvCheck(env: NodeJS.ProcessEnv = process.env): CheckResult
       ? 'legacy-x'
       : 'missing';
 
-  const status: 'ok' | 'warn' | 'fail' = writeReady && readReady && identityReady
-    ? 'ok'
-    : writeReady || readReady || identityReady
-      ? 'warn'
+  const dryRun = isSocialDryRun(env);
+  const status: 'ok' | 'warn' | 'fail' = dryRun
+    ? identityReady
+      ? 'ok'
+      : 'warn'
+    : writeReady && readReady && identityReady
+      ? 'ok'
       : 'fail';
 
   return {
     status,
     summary:
       status === 'ok'
-        ? `Twitter env ready via ${aliasMode} naming`
+        ? dryRun
+          ? `Twitter dry-run readiness is satisfied via ${aliasMode} naming (identity present)`
+          : `Twitter env ready via ${aliasMode} naming`
         : status === 'warn'
-          ? `Twitter env partially configured via ${aliasMode} naming`
+          ? dryRun
+            ? `Twitter dry-run readiness is partial (identity missing) via ${aliasMode} naming`
+            : `Twitter env partially configured via ${aliasMode} naming`
           : 'Twitter env missing for write/read/identity',
     details: {
+      dryRun,
       aliasMode,
       writeReady,
       readReady,
@@ -381,18 +406,24 @@ function buildLlmCheck(ollama: CheckResult, env: NodeJS.ProcessEnv = process.env
     llmRouter.includes('ProviderName = "ollama" | "groq" | "openrouter" | "xai"') &&
     llmRouter.includes('XAI_API_KEY missing');
 
-  const status: 'ok' | 'warn' | 'fail' =
-    ollamaReady || cloudReady
+  const dryRun = isSocialDryRun(env);
+  const dryRunFallbackAvailable = contentGenerator.includes('buildDryRunFallbackTweet(') &&
+    contentGenerator.includes('buildDryRunFallbackReply(') &&
+    contentGenerator.includes('LLM unavailable in DRY_RUN');
+
+  const status: 'ok' | 'warn' | 'fail' = dryRun && dryRunFallbackAvailable
+    ? 'ok'
+    : ollamaReady || cloudReady
       ? xai || openrouter || groq || openai || anthropic
         ? 'ok'
         : 'warn'
       : 'fail';
 
   const blockers: string[] = [];
-  if (!ollamaReady && !cloudReady) {
+  if (!ollamaReady && !cloudReady && !(dryRun && dryRunFallbackAvailable)) {
     blockers.push('No reachable Ollama instance and no LLM API key configured for content generation.');
   }
-  if (!xai && !openrouter && !groq && !openai && !anthropic) {
+  if (!xai && !openrouter && !groq && !openai && !anthropic && !(dryRun && dryRunFallbackAvailable)) {
     blockers.push('No cloud LLM API key is configured; content generation depends on local Ollama being live.');
   }
 
@@ -400,12 +431,15 @@ function buildLlmCheck(ollama: CheckResult, env: NodeJS.ProcessEnv = process.env
     status,
     summary:
       status === 'ok'
-        ? 'At least one content-generation path is configured'
+        ? dryRun && dryRunFallbackAvailable
+          ? 'Dry-run content generation path is configured via deterministic fallback'
+          : 'At least one content-generation path is configured'
         : status === 'warn'
           ? 'LLM fallback is degraded; content generation may depend on a single path'
           : 'Content generation is blocked because no LLM path is ready',
     details: {
-      fallbackOrderDetected,
+      dryRun,
+      dryRunFallbackAvailable,
       providerEnv: {
         GROQ_API_KEY: groq,
         OPENROUTER_API_KEY: openrouter,
@@ -428,7 +462,9 @@ function buildBootBlockers(
   dependency: CheckResult,
   llm: CheckResult,
 ): CheckResult {
+  const dryRun = isSocialDryRun();
   const blockers: string[] = [];
+  const nonBlockingWarnings: string[] = [];
   const dependencyBlockers = Array.isArray(dependency.details?.blockers)
     ? (dependency.details?.blockers as string[])
     : [];
@@ -441,22 +477,33 @@ function buildBootBlockers(
       blockers.push(`Host dependency issue: ${dependencyBlockers.join('; ') || 'workspace install incomplete.'}`);
     }
   }
-  if (twitter.status === 'fail') {
-    blockers.push('Twitter write/read/identity env is missing.');
-  } else if (twitter.status === 'warn') {
-    blockers.push('Twitter env is only partially configured.');
-  }
-  if (llm.status === 'fail') {
-    blockers.push('No LLM provider path is ready for content generation.');
-  } else if (llm.status === 'warn') {
-    blockers.push('LLM fallback is degraded; a single provider outage may stop content generation.');
+  if (dryRun) {
+    if (twitter.status !== 'ok') {
+      nonBlockingWarnings.push('Twitter live write/read paths are incomplete (acceptable in dry-run).');
+    }
+    if (llm.status !== 'ok') {
+      nonBlockingWarnings.push('LLM live provider paths are incomplete (acceptable in dry-run with fallback).');
+    }
+  } else {
+    if (twitter.status === 'fail') {
+      blockers.push('Twitter write/read/identity env is missing.');
+    } else if (twitter.status === 'warn') {
+      blockers.push('Twitter env is only partially configured.');
+    }
+    if (llm.status === 'fail') {
+      blockers.push('No LLM provider path is ready for content generation.');
+    } else if (llm.status === 'warn') {
+      blockers.push('LLM fallback is degraded; a single provider outage may stop content generation.');
+    }
   }
 
   return {
     status: blockers.length === 0 ? 'ok' : blockers.length === 1 ? 'warn' : 'fail',
     summary: blockers.length === 0 ? 'No obvious social deploy blockers detected' : 'Social deploy blockers detected',
     details: {
+      dryRun,
       blockers,
+      nonBlockingWarnings,
     },
   };
 }

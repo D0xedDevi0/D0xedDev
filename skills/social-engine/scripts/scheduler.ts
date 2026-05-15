@@ -220,6 +220,8 @@ export function startScheduler(intervalMs?: number): NodeJS.Timeout {
     runScheduledPost().catch(console.error);
   }, ms);
 
-  if (timer.unref) timer.unref();
+  // Keep the production social engine alive by default. Tests or one-shot scripts
+  // can opt into unref so the interval does not hold the Node process open.
+  if (process.env.SOCIAL_TIMER_UNREF === 'true' && timer.unref) timer.unref();
   return timer;
 }

@@ -352,3 +352,4 @@ PM2 Processes:
 - **OpenClaw agent card** lives at `.openclaw/agent-card.json` and is served via `GET /api/agent-card`
 - **Security framework** provides reusable wallet verification, input validation, audit logging, and rate limiting
 - **CDP API keys MUST use ECDSA P-256 (ES256) — Ed25519 keys cause silent 401 failures** (root cause of the mainnet CDP auth blocker)
+Based Watchlist: **Quigley.eth** (@QuigleyNFT) — Helixa builder / D0xedDev Agent Aura creator; **Helixa** (@helixaxyz) — onchain agent reputation + Agent Aura verification platform.

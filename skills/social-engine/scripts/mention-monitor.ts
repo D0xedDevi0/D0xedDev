@@ -50,12 +50,21 @@ async function appendEngagementLog(entry: EngagementEntry): Promise<void> {
 }
 
 // Track the last mention ID seen so we don't re-process
-let lastSeenMentionId: string | undefined;
+let lastSeenMentionId: string | undefined = process.env.SOCIAL_LAST_SEEN_MENTION_ID;
+let lastSeenMentionIdLoaded = false;
 
 // Track already-replied tweet IDs — seeded from engagement log on first poll
 // to avoid re-replies after process restart.
 const repliedIds = new Set<string>();
 let repliedIdsLoaded = false;
+// Track whether a poll is already running so interval ticks cannot process the
+// same mention concurrently when generation/posting takes longer than the poll interval.
+let pollInFlight = false;
+
+// On cold start, avoid replying to an old backlog unless explicitly enabled.
+// The first successful poll seeds the cursor to the newest mention and only future
+// mentions are eligible for auto-reply.
+let coldStartSeeded = false;
 
 async function ensureRepliedIdsLoaded(): Promise<void> {
   if (repliedIdsLoaded) return;
@@ -68,6 +77,9 @@ async function ensureRepliedIdsLoaded(): Promise<void> {
       entry.type === 'skipped'
     ) {
       repliedIds.add(entry.targetTweetId);
+      if (!lastSeenMentionId && /^\d+$/.test(entry.targetTweetId)) {
+        lastSeenMentionId = entry.targetTweetId;
+      }
     }
   }
 }
@@ -78,6 +90,17 @@ function sanitizeMentionText(mentionText: string): string {
     .replace(/[`{}<>]/g, '')
     .slice(0, 400)
     .trim();
+}
+
+function isSameOrOlderTweetId(candidate: string, cursor: string): boolean {
+  if (!/^\d+$/.test(candidate) || !/^\d+$/.test(cursor)) {
+    return candidate === cursor;
+  }
+  try {
+    return BigInt(candidate) <= BigInt(cursor);
+  } catch {
+    return candidate === cursor;
+  }
 }
 
 async function buildMentionReplyContext(mentionText: string): Promise<string> {
@@ -92,6 +115,20 @@ async function buildMentionReplyContext(mentionText: string): Promise<string> {
  * Call this periodically (e.g., every 5 minutes via the scheduler).
  */
 export async function pollMentions(): Promise<void> {
+  if (pollInFlight) {
+    console.log('[mention-monitor] Previous poll still running; skipping overlapping tick.');
+    return;
+  }
+  pollInFlight = true;
+
+  try {
+    await pollMentionsOnce();
+  } finally {
+    pollInFlight = false;
+  }
+}
+
+async function pollMentionsOnce(): Promise<void> {
   if (!canPollTwitterMentions(getSocialRuntimeDiagnostics(process.env))) {
     console.warn(
       '[mention-monitor] Skipping poll — Twitter mention prerequisites are not ready.',
@@ -108,15 +145,32 @@ export async function pollMentions(): Promise<void> {
     return;
   }
 
-  if (mentions.length === 0) {
-    console.log('[mention-monitor] No new mentions.');
+  const activeCursor = lastSeenMentionId;
+  const freshMentions = activeCursor
+    ? mentions.filter((mention) => !isSameOrOlderTweetId(mention.id, activeCursor))
+    : mentions;
+
+  if (freshMentions.length === 0) {
+    console.log('[mention-monitor] No new mentions beyond cursor.');
+    coldStartSeeded = true;
     return;
   }
 
-  console.log(`[mention-monitor] Found ${mentions.length} new mention(s).`);
+  if (!coldStartSeeded && !lastSeenMentionId && process.env.SOCIAL_REPLY_TO_EXISTING_BACKLOG !== 'true') {
+    lastSeenMentionId = freshMentions[0].id;
+    coldStartSeeded = true;
+    console.log(
+      `[mention-monitor] Seeded cursor at latest mention ${lastSeenMentionId}; skipping ${freshMentions.length} existing mention(s).`,
+    );
+    return;
+  }
 
-  for (const mention of mentions) {
+  coldStartSeeded = true;
+  console.log(`[mention-monitor] Found ${freshMentions.length} new mention(s).`);
+
+  for (const mention of freshMentions) {
     if (repliedIds.has(mention.id)) continue;
+    repliedIds.add(mention.id);
 
     if (shouldEscalateMention(mention.text)) {
       await appendEngagementLog({
@@ -179,8 +233,6 @@ export async function pollMentions(): Promise<void> {
       continue;
     }
 
-    repliedIds.add(mention.id);
-
     await appendEngagementLog({
       tweetId: result.id,
       type: 'reply',
@@ -190,6 +242,7 @@ export async function pollMentions(): Promise<void> {
       context: replyContext,
     });
 
+    lastSeenMentionId = mention.id;
     console.log(`[mention-monitor] Replied to ${mention.id}: "${replyText}"`);
   }
 
@@ -215,6 +268,8 @@ export function startMentionMonitor(intervalMs = 5 * 60 * 1000): NodeJS.Timeout 
     pollMentions().catch(console.error);
   }, intervalMs);
 
-  if (timer.unref) timer.unref();
+  // Keep the production mention listener alive by default. Tests or one-shot
+  // scripts can opt into unref so the interval does not hold Node open.
+  if (process.env.SOCIAL_TIMER_UNREF === 'true' && timer.unref) timer.unref();
   return timer;
 }

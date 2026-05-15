@@ -9,6 +9,8 @@
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "social:doctor": "npx tsx scripts/social-deploy-doctor.ts",
     "social:doctor:strict": "npx tsx scripts/social-deploy-doctor.ts --strict",
+    "social:start": "npx tsx skills/social-engine/scripts/start-engine.ts",
+    "social:start:dry": "SOCIAL_DRY_RUN=true npx tsx skills/social-engine/scripts/start-engine.ts",
     "contracts:compile": "cd devio-contracts && npx hardhat compile",
     "contracts:deploy:devio": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base",
     "contracts:deploy:devio:testnet": "cd devio-contracts && npx hardhat run ../scripts/deploy-devio.js --network base-sepolia",

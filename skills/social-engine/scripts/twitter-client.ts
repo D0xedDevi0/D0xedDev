@@ -243,6 +243,12 @@ export async function replyToTweet(tweetId: string, text: string): Promise<Tweet
     reply: { in_reply_to_tweet_id: tweetId },
   });
 
+  if (result.data.text && !result.data.text.includes(text)) {
+    console.warn(
+      `[twitter-client] Posted reply text differs from requested text; possible platform-side truncation. requested=${text.length} returned=${result.data.text.length}`,
+    );
+  }
+
   updateRateLimit('tweet', 99, Date.now() + 15 * 60 * 1000);
   console.log(`[twitter-client] Replied to ${tweetId}: ${result.data.id}`);
   return { id: result.data.id, text: result.data.text, dryRun: false };

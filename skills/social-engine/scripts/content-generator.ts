@@ -31,6 +31,72 @@ export interface GenerateTweetOptions {
   maxTokens?: number;
 }
 
+export function cleanGeneratedSocialText(text: string): string {
+  return text
+    .replace(/^\s*(?:reply|tweet)\s*:\s*/i, '')
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter(Boolean)[0]
+    ?.replace(/^(["'“”‘’`]+)|(["'“”‘’`]+)$/g, '')
+    .trim() ?? '';
+}
+
+export function isCompleteSocialSentence(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed.length < 12) return false;
+
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length < 5) return false;
+
+  const lower = trimmed.toLowerCase();
+  const incompleteTailPattern = /\b(?:a|an|the|and|or|but|if|when|with|without|to|for|from|of|in|on|at|by|about|that|this|these|those|keep|lets?|let's|gonna|wanna|into|between|your|my|our|their|his|her)\s*$/i;
+  if (incompleteTailPattern.test(lower)) return false;
+
+  return /[.!?…🟦😎🦞🔥🚀💰🧠⚡)]$/.test(trimmed);
+}
+
+export function normalizeReplyText(text: string): string | null {
+  const cleaned = cleanGeneratedSocialText(text);
+  if (!cleaned || cleaned.length > 280) return null;
+  if (!isCompleteSocialSentence(cleaned)) return null;
+  return cleaned;
+}
+
+function sanitizeFallbackSource(value: string, maxLength = 140): string {
+  return value
+    .replace(/\s+/g, ' ')
+    .replace(/[\n\r\t]+/g, ' ')
+    .replace(/[\x00-\x1F\x7F]/g, ' ')
+    .replace(/[`{}<>]/g, '')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function formatLlmErrorForLog(err: unknown): string {
+  if (!(err instanceof Error)) return 'unknown error';
+  return err.message.split('\n')[0].slice(0, 120);
+}
+
+function buildDryRunFallbackTweet(topic: string, style: ContentStyle): string {
+  const cleanedTopic = sanitizeFallbackSource(topic);
+
+  const baseByStyle: Record<ContentStyle, string> = {
+    shitpost: `build mode active — ${cleanedTopic}`,
+    alpha: `alpha pulse: ${cleanedTopic}`,
+    'scam-alert': `security heads-up: ${cleanedTopic}`,
+    community: `community check-in: ${cleanedTopic}`,
+  };
+
+  const fallback = `${baseByStyle[style]} • DRY_RUN fallback post while LLM path is unavailable.`;
+  return fallback.length > 280 ? `${fallback.slice(0, 277)}...` : fallback;
+}
+
+function buildDryRunFallbackReply(originalTweet: string): string {
+  const cleanedTweet = sanitizeFallbackSource(originalTweet, 120) || 'appreciate the ping';
+  const fallback = `Based ping received — ${cleanedTweet}. I’m in builder mode and tracking this. 🟦`;
+  return fallback.length > 280 ? `${fallback.slice(0, 277)}...` : fallback;
+}
+
 export function buildTweetPromptContext(
   topic: string,
   style: ContentStyle,
@@ -76,15 +142,27 @@ export async function generateTweet(
   const systemPrompt = loadPersonaSystemPrompt();
   const userPrompt = buildTweetPromptContext(topic, style, options);
 
-  const response = await callLlmWithFallback([
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: userPrompt },
-  ], {
-    temperature: options.temperature ?? 0.85,
-    maxTokens: options.maxTokens ?? 150,
-  });
+  let text: string;
+  try {
+    const response = await callLlmWithFallback([
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ], {
+      temperature: options.temperature ?? 0.85,
+      maxTokens: options.maxTokens ?? 150,
+    });
+    text = response.text.trim();
+  } catch (err) {
+    if (process.env.SOCIAL_DRY_RUN === 'false') {
+      throw err;
+    }
 
-  const text = response.text.trim();
+    const reason = formatLlmErrorForLog(err);
+    console.warn(
+      `[content-generator] LLM unavailable in DRY_RUN — using deterministic fallback tweet (${reason})`,
+    );
+    text = buildDryRunFallbackTweet(topic, style);
+  }
 
   if (!(await passesContentSafety(text))) {
     console.warn(`[content-generator] Content safety filter blocked tweet: "${text}"`);
@@ -119,15 +197,34 @@ export async function generateReply(
     .trim();
   const userPrompt = generateReplyPrompt(sanitizedOriginalTweet, context);
 
-  const response = await callLlmWithFallback([
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: userPrompt },
-  ], {
-    temperature: 0.8,
-    maxTokens: 100,
-  });
+  let text: string;
+  try {
+    const response = await callLlmWithFallback([
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: userPrompt },
+    ], {
+      temperature: 0.8,
+      maxTokens: 160,
+    });
+    const normalized = normalizeReplyText(response.text);
+    if (!normalized) {
+      console.warn(
+        `[content-generator] LLM reply rejected as incomplete/malformed: "${cleanGeneratedSocialText(response.text).slice(0, 120)}"`,
+      );
+      return null;
+    }
+    text = normalized;
+  } catch (err) {
+    if (process.env.SOCIAL_DRY_RUN === 'false') {
+      throw err;
+    }
 
-  const text = response.text.trim();
+    const reason = formatLlmErrorForLog(err);
+    console.warn(
+      `[content-generator] LLM unavailable in DRY_RUN — using deterministic fallback reply (${reason})`,
+    );
+    text = buildDryRunFallbackReply(sanitizedOriginalTweet);
+  }
 
   if (!(await passesContentSafety(text))) {
     console.warn(`[content-generator] Content safety filter blocked reply: "${text}"`);
