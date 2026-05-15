@@ -16,6 +16,8 @@ import {
   shouldEscalateMention,
 } from './reply-strategy.js';
 import { canPollTwitterMentions, getSocialRuntimeDiagnostics } from './social-runtime.js';
+import { killSwitch } from './kill-switch.js';
+import { circuitBreaker } from './circuit-breaker.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
@@ -129,6 +131,15 @@ export async function pollMentions(): Promise<void> {
 }
 
 async function pollMentionsOnce(): Promise<void> {
+  if (await killSwitch.isKilled()) {
+    console.log('[mention-monitor] Kill switch is active — skipping mention poll.');
+    return;
+  }
+  if (await circuitBreaker.isTripped()) {
+    console.log('[mention-monitor] Circuit breaker is tripped — skipping mention poll.');
+    return;
+  }
+
   if (!canPollTwitterMentions(getSocialRuntimeDiagnostics(process.env))) {
     console.warn(
       '[mention-monitor] Skipping poll — Twitter mention prerequisites are not ready.',

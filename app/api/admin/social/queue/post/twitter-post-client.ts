@@ -17,6 +17,18 @@ function isDryRun(): boolean {
   return process.env.SOCIAL_DRY_RUN !== "false";
 }
 
+function liveWriteApproved(): boolean {
+  return process.env.SOCIAL_LIVE_POSTING_APPROVED === "APPROVE EXECUTION";
+}
+
+function assertLiveWriteApproved(): void {
+  if (isDryRun()) return;
+  if (liveWriteApproved()) return;
+  throw new Error(
+    "Live X/Twitter posting is locked. Required: SOCIAL_LIVE_POSTING_APPROVED=APPROVE EXECUTION.",
+  );
+}
+
 function getTwitterWriteConfig() {
   return {
     apiKey: process.env.TWITTER_API_KEY || process.env.X_API_KEY,
@@ -60,6 +72,8 @@ export async function replyToTweet(tweetId: string, text: string): Promise<Tweet
   if (isDryRun()) {
     return { id: `dry-${Date.now()}`, text, dryRun: true };
   }
+
+  assertLiveWriteApproved();
 
   const client = await getClient();
   const result = await client.v2.tweet(text, {

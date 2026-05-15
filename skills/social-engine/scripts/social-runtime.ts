@@ -30,6 +30,7 @@ export interface SocialRuntimeDiagnostics {
     enabled: boolean;
     dependencyAvailable: boolean;
     writeConfigured: boolean;
+    liveWriteApproved: boolean;
     readConfigured: boolean;
     identityConfigured: boolean;
     aliases: 'canonical' | 'legacy-x';
@@ -143,6 +144,7 @@ export function getSocialRuntimeDiagnostics(
       : dryRun;
   const dependencyAvailable =
     options.twitterDependencyAvailable ?? hasTwitterApiDependency();
+  const liveWriteApproved = env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION';
 
   return {
     cwd: options.cwd ?? process.cwd(),
@@ -157,6 +159,7 @@ export function getSocialRuntimeDiagnostics(
           twitter.accessToken &&
           twitter.accessSecret,
       ),
+      liveWriteApproved,
       readConfigured: Boolean(twitter.bearerToken),
       identityConfigured: Boolean(twitter.userId || twitter.username),
       aliases: twitter.usesLegacyAliases ? 'legacy-x' : 'canonical',
@@ -198,6 +201,7 @@ export function canStartLivePosting(
     diagnostics.twitter.enabled &&
       diagnostics.twitter.dependencyAvailable &&
       diagnostics.twitter.writeConfigured &&
+      diagnostics.twitter.liveWriteApproved &&
       diagnostics.twitter.readConfigured &&
       diagnostics.twitter.identityConfigured,
   );
@@ -213,6 +217,7 @@ export function formatSocialRuntimeDiagnostics(
     `[social-runtime] twitter dependency: ${diagnostics.twitter.dependencyAvailable ? 'ready' : 'missing'}`,
     `[social-runtime] twitter aliases: ${diagnostics.twitter.aliases}`,
     `[social-runtime] twitter write: ${diagnostics.twitter.writeConfigured ? 'ready' : 'missing'}`,
+    `[social-runtime] twitter live approval: ${diagnostics.twitter.liveWriteApproved ? 'approved' : 'locked'}`,
     `[social-runtime] twitter read: ${diagnostics.twitter.readConfigured ? 'ready' : 'missing'}`,
     `[social-runtime] twitter identity: ${diagnostics.twitter.identityConfigured ? 'ready' : 'missing'}`,
     `[social-runtime] farcaster: ${diagnostics.farcaster.enabled ? (diagnostics.farcaster.configured ? (diagnostics.farcaster.dryRun ? 'enabled-dry-run' : 'enabled-live') : 'enabled-unconfigured') : 'disabled'}`,

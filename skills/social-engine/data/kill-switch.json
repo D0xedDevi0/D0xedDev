@@ -1,4 +1,4 @@
 {
-  "killed": false,
-  "killedAt": null
+  "killed": true,
+  "killedAt": "phase14-emergency-guardrail"
 }

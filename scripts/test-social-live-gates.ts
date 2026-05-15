@@ -35,9 +35,19 @@ const fullWriteEnv = {
   TWITTER_ACCESS_TOKEN: 'token',
   TWITTER_ACCESS_SECRET: 'secret',
 };
-const writeDiagnostics = getSocialRuntimeDiagnostics(fullWriteEnv, {
+const writeDiagnosticsWithoutApproval = getSocialRuntimeDiagnostics(fullWriteEnv, {
   twitterDependencyAvailable: true,
 });
+assert.equal(canStartListenerOnly(writeDiagnosticsWithoutApproval), true);
+assert.equal(canStartLivePosting(writeDiagnosticsWithoutApproval), false);
+
+const writeDiagnostics = getSocialRuntimeDiagnostics(
+  {
+    ...fullWriteEnv,
+    SOCIAL_LIVE_POSTING_APPROVED: 'APPROVE EXECUTION',
+  },
+  { twitterDependencyAvailable: true },
+);
 assert.equal(canStartListenerOnly(writeDiagnostics), true);
 assert.equal(canStartLivePosting(writeDiagnostics), true);
 

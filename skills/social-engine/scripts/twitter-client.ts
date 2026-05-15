@@ -95,6 +95,18 @@ function isDryRun(): boolean {
   return process.env.SOCIAL_DRY_RUN !== 'false';
 }
 
+function liveWriteApproved(): boolean {
+  return process.env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION';
+}
+
+function assertLiveWriteApproved(action: string): void {
+  if (isDryRun()) return;
+  if (liveWriteApproved()) return;
+  throw new Error(
+    `Live X/Twitter posting is locked for ${action}. Required: SOCIAL_LIVE_POSTING_APPROVED=APPROVE EXECUTION.`,
+  );
+}
+
 let twitterApiCtorPromise: Promise<TwitterApiConstructor> | null = null;
 
 async function getTwitterApiConstructor(): Promise<TwitterApiConstructor> {
@@ -213,6 +225,8 @@ export async function postTweet(text: string): Promise<TweetResult> {
     return { id: `dry-${Date.now()}`, text, dryRun: true };
   }
 
+  assertLiveWriteApproved('tweet');
+
   await checkRateLimit('tweet');
   const client = await getClient();
   const result = await client.v2.tweet(text);
@@ -236,6 +250,8 @@ export async function replyToTweet(tweetId: string, text: string): Promise<Tweet
     );
     return { id: `dry-${Date.now()}`, text, dryRun: true };
   }
+
+  assertLiveWriteApproved('reply');
 
   await checkRateLimit('tweet');
   const client = await getClient();
