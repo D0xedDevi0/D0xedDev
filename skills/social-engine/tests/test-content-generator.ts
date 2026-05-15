@@ -263,10 +263,21 @@ async function main(): Promise<void> {
   });
 
   await test("generated social text strips labels, quotes, and extra lines", () => {
-    assert.equal(
-      cleanGeneratedSocialText('Reply: "gm fam. shipping now. 🟦"\nextra text'),
-      "gm fam. shipping now. 🟦",
-    );
+    const cleaned = cleanGeneratedSocialText('Reply: "based signal locked in. shipping the agent graph today. 🟦"\nextra junk');
+    assert.equal(cleaned, 'based signal locked in. shipping the agent graph today. 🟦');
+  });
+
+  await test('watchlist config exposes public handles and prompt context', async () => {
+    const { loadWatchlistConfig, flattenWatchlistHandles, buildWatchlistPromptContext } = await import('../scripts/watchlist.js');
+    const config = await loadWatchlistConfig();
+    const handles = flattenWatchlistHandles(config);
+    assert.ok(handles.includes('QuigleyNFT'));
+    assert.ok(handles.includes('helixaxyz'));
+    assert.ok(handles.includes('base'));
+    const context = buildWatchlistPromptContext(config);
+    assert.match(context, /Agent Aura/i);
+    assert.match(context, /@QuigleyNFT/);
+    assert.ok(!context.includes('8146621248'));
   });
 
   // ─── Summary ──────────────────────────────────────────────────────────────

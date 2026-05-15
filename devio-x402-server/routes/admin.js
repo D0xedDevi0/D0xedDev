@@ -1,10 +1,154 @@
 import { Router } from 'express';
+import { readFile } from 'fs/promises';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
 import prisma from '../lib/prisma.js';
 import { checkRateLimit } from '../middleware/rate-limit.js';
 import { verifyAdmin } from '../middleware/admin-auth.js';
 import { networkConfig } from '../config.js';
 
 const router = Router();
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const SOCIAL_DATA_DIR = resolve(__dirname, '../../skills/social-engine/data');
+const POSTED_TWEETS_PATH = resolve(SOCIAL_DATA_DIR, 'posted-tweets.json');
+const ENGAGEMENT_LOG_PATH = resolve(SOCIAL_DATA_DIR, 'engagement-log.json');
+const PERFORMANCE_MEMORY_PATH = resolve(SOCIAL_DATA_DIR, 'performance-memory.json');
+const WATCHLIST_PATH = resolve(SOCIAL_DATA_DIR, 'watchlist.json');
+const KILL_SWITCH_PATH = resolve(SOCIAL_DATA_DIR, 'kill-switch.json');
+const CIRCUIT_BREAKER_PATH = resolve(SOCIAL_DATA_DIR, 'circuit-breaker.json');
+
+async function readJsonFile(path, fallback) {
+  try {
+    return JSON.parse(await readFile(path, 'utf-8'));
+  } catch {
+    return fallback;
+  }
+}
+
+function asArray(value) {
+  return Array.isArray(value) ? value : [];
+}
+
+function toTime(value) {
+  const time = new Date(value ?? 0).getTime();
+  return Number.isFinite(time) ? time : 0;
+}
+
+function summarizeRecent(items, timestampKey, windowMs) {
+  const cutoff = Date.now() - windowMs;
+  return items.filter((item) => toTime(item[timestampKey]) >= cutoff);
+}
+
+function flattenWatchlistHandles(watchlist) {
+  const lanes = watchlist?.lanes && typeof watchlist.lanes === 'object' ? watchlist.lanes : {};
+  const handles = Object.values(lanes).flatMap((lane) => Array.isArray(lane?.handles) ? lane.handles : []);
+  return Array.from(new Set(handles.map((handle) => String(handle).replace(/^@/, '').trim()).filter(Boolean)));
+}
+
+function engagementTypeCounts(log) {
+  return log.reduce((acc, entry) => {
+    const type = entry?.type || 'unknown';
+    acc[type] = (acc[type] ?? 0) + 1;
+    return acc;
+  }, {});
+}
+
+// GET /api/admin/social/metrics — Cody/Scott private social metrics dashboard
+router.get('/admin/social/metrics', async (req, res) => {
+  if (!checkRateLimit(req.ip, 20, 60000)) {
+    return res.status(429).json({ status: 'error', message: 'Too many requests.' });
+  }
+  const auth = verifyAdmin(req, res);
+  if (!auth.valid) return;
+
+  try {
+    const [postsRaw, engagementRaw, performanceMemory, watchlist, killSwitch, circuitBreaker] = await Promise.all([
+      readJsonFile(POSTED_TWEETS_PATH, []),
+      readJsonFile(ENGAGEMENT_LOG_PATH, []),
+      readJsonFile(PERFORMANCE_MEMORY_PATH, {}),
+      readJsonFile(WATCHLIST_PATH, {}),
+      readJsonFile(KILL_SWITCH_PATH, {}),
+      readJsonFile(CIRCUIT_BREAKER_PATH, {}),
+    ]);
+
+    const posts = asArray(postsRaw);
+    const engagementLog = asArray(engagementRaw);
+    const posts24h = summarizeRecent(posts, 'postedAt', 24 * 60 * 60 * 1000);
+    const posts7d = summarizeRecent(posts, 'postedAt', 7 * 24 * 60 * 60 * 1000);
+    const engagement24h = summarizeRecent(engagementLog, 'timestamp', 24 * 60 * 60 * 1000);
+    const engagement7d = summarizeRecent(engagementLog, 'timestamp', 7 * 24 * 60 * 60 * 1000);
+    const latestPosts = posts
+      .slice()
+      .sort((a, b) => toTime(b.postedAt) - toTime(a.postedAt))
+      .slice(0, 10)
+      .map((post) => ({
+        tweetId: post.tweetId,
+        text: post.text,
+        style: post.style,
+        platform: post.platform ?? 'twitter',
+        dryRun: Boolean(post.dryRun),
+        postedAt: post.postedAt,
+      }));
+    const latestEngagement = engagementLog
+      .slice()
+      .sort((a, b) => toTime(b.timestamp) - toTime(a.timestamp))
+      .slice(0, 10)
+      .map((entry) => ({
+        tweetId: entry.tweetId,
+        type: entry.type,
+        targetTweetId: entry.targetTweetId,
+        replyText: entry.replyText,
+        reason: entry.reason,
+        timestamp: entry.timestamp,
+      }));
+
+    res.json({
+      status: 'success',
+      data: {
+        timestamp: new Date().toISOString(),
+        social: {
+          account: process.env.TWITTER_USERNAME ? `@${process.env.TWITTER_USERNAME.replace(/^@/, '')}` : '@D0xedDevi0',
+          dryRun: process.env.SOCIAL_DRY_RUN !== 'false',
+          schedulerEnabled: process.env.SOCIAL_ENABLE_SCHEDULED_POSTS === 'true',
+          listenerEnabled: process.env.SOCIAL_ENABLE_MENTION_LISTENER !== 'false',
+          pollIntervalMinutes: Number(process.env.SOCIAL_MENTION_POLL_INTERVAL_MINUTES ?? 3),
+        },
+        posting: {
+          total: posts.length,
+          live: posts.filter((p) => !p.dryRun).length,
+          dryRun: posts.filter((p) => p.dryRun).length,
+          posts24h: posts24h.length,
+          posts7d: posts7d.length,
+          lastPostAt: posts.length ? latestPosts[0]?.postedAt ?? null : null,
+          latest: latestPosts,
+        },
+        engagement: {
+          total: engagementLog.length,
+          last24h: engagement24h.length,
+          last7d: engagement7d.length,
+          byType: engagementTypeCounts(engagementLog),
+          byType24h: engagementTypeCounts(engagement24h),
+          latest: latestEngagement,
+        },
+        safety: {
+          killSwitch,
+          circuitBreaker,
+        },
+        watchlist: {
+          version: watchlist?.version ?? null,
+          updatedAt: watchlist?.updatedAt ?? null,
+          lanes: watchlist?.lanes ?? {},
+          handles: flattenWatchlistHandles(watchlist),
+          engagementPolicy: watchlist?.engagementPolicy ?? {},
+        },
+        learning: performanceMemory,
+      },
+    });
+  } catch (err) {
+    console.error('GET /api/admin/social/metrics error:', err.message);
+    res.status(500).json({ status: 'error', message: 'Failed to fetch social metrics.' });
+  }
+});
 
 // GET /api/admin/dashboard — aggregated stats overview
 router.get('/admin/dashboard', async (req, res) => {

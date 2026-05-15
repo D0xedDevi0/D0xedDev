@@ -31,6 +31,12 @@ export interface GenerateTweetOptions {
   maxTokens?: number;
 }
 
+export interface GenerateReplyOptions {
+  maxAttempts?: number;
+  retryTemperature?: number;
+  retryMaxTokens?: number;
+}
+
 export function cleanGeneratedSocialText(text: string): string {
   return text
     .replace(/^\s*(?:reply|tweet)\s*:\s*/i, '')
@@ -188,6 +194,7 @@ export async function generateTweet(
 export async function generateReply(
   originalTweet: string,
   context?: string,
+  options: GenerateReplyOptions = {},
 ): Promise<string | null> {
   const systemPrompt = loadPersonaSystemPrompt();
   const sanitizedOriginalTweet = originalTweet
@@ -199,21 +206,39 @@ export async function generateReply(
 
   let text: string;
   try {
-    const response = await callLlmWithFallback([
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ], {
-      temperature: 0.8,
-      maxTokens: 160,
-    });
-    const normalized = normalizeReplyText(response.text);
-    if (!normalized) {
+    const maxAttempts = Math.max(1, Math.min(options.maxAttempts ?? 2, 3));
+    let lastRejected = '';
+
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      const prompt =
+        attempt === 1
+          ? userPrompt
+          : `${userPrompt}\n\nRETRY REQUIRED:\nYour previous reply was incomplete or malformed: "${lastRejected.slice(0, 160)}"\nRewrite it as exactly ONE complete, natural X reply under 220 characters. No labels. No dangling ending.`;
+
+      const response = await callLlmWithFallback([
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: prompt },
+      ], {
+        temperature: attempt === 1 ? 0.8 : (options.retryTemperature ?? 0.65),
+        maxTokens: attempt === 1 ? 160 : (options.retryMaxTokens ?? 120),
+      });
+
+      const cleaned = cleanGeneratedSocialText(response.text);
+      const normalized = normalizeReplyText(cleaned);
+      if (normalized) {
+        text = normalized;
+        break;
+      }
+
+      lastRejected = cleaned || response.text;
       console.warn(
-        `[content-generator] LLM reply rejected as incomplete/malformed: "${cleanGeneratedSocialText(response.text).slice(0, 120)}"`,
+        `[content-generator] LLM reply attempt ${attempt}/${maxAttempts} rejected as incomplete/malformed: "${lastRejected.slice(0, 120)}"`,
       );
+    }
+
+    if (!text!) {
       return null;
     }
-    text = normalized;
   } catch (err) {
     if (process.env.SOCIAL_DRY_RUN === 'false') {
       throw err;
