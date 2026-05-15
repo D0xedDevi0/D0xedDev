@@ -5,13 +5,14 @@ const nextConfig = {
   reactStrictMode: true,
   
   // API endpoint configuration
+  // Keep Next app routes authoritative by default. Only proxy /api/* when an
+  // explicit external API origin is configured for that deployment.
   async rewrites() {
+    if (!process.env.NEXT_PUBLIC_API_URL) return [];
     return [
       {
         source: '/api/:path*',
-        destination: process.env.NEXT_PUBLIC_API_URL 
-          ? `${process.env.NEXT_PUBLIC_API_URL}/:path*`
-          : 'http://localhost:4020/api/:path*', // Fallback for local dev
+        destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
       },
     ];
   },
