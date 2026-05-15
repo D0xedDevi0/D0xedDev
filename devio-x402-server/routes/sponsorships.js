@@ -26,6 +26,12 @@ const SUSPICIOUS_KEYWORDS = [
   'private key',
 ];
 
+const SPONSORSHIP_REVIEW_STATES = ['submitted', 'screening', 'approved', 'rejected'];
+
+function normalizeReviewState(value) {
+  return SPONSORSHIP_REVIEW_STATES.includes(value) ? value : 'submitted';
+}
+
 function isLikelyUrl(value) {
   try {
     const url = new URL(value);
@@ -121,19 +127,20 @@ function screenSponsorshipPayload(body) {
   }
 
   const riskLevel = flags.length >= 4 ? 'high' : flags.length >= 2 ? 'medium' : 'low';
-  const recommendedStatus =
-    riskLevel === 'high' ? 'watchlist' : riskLevel === 'medium' ? 'submitted' : 'auto-screened';
+  const reviewState =
+    riskLevel === 'high' ? 'rejected' : riskLevel === 'medium' ? 'submitted' : 'screening';
 
   const summary =
     flags.length === 0
-      ? 'No obvious red flags detected. Submission can proceed to manual review.'
-      : `Screening flagged ${flags.length} item(s): ${flags.join('; ')}`;
+      ? 'No obvious red flags detected. Submission can proceed to manual screening. Review is not endorsement.'
+      : `Screening flagged ${flags.length} item(s): ${flags.join('; ')}. Review is not endorsement.`;
 
   return {
     riskLevel,
     flags,
     summary,
-    recommendedStatus,
+    recommendedStatus: reviewState,
+    reviewState,
   };
 }
 
@@ -190,7 +197,9 @@ router.get('/sponsorships', async (_req, res) => {
       },
     });
 
-    const data = submissions.map((s) => ({
+    const data = submissions.map((s) => {
+      const reviewState = normalizeReviewState(s.status);
+      return {
       id: s.id,
       projectName: s.project_name,
       tokenAddress: s.token_address ?? undefined,
@@ -204,7 +213,8 @@ router.get('/sponsorships', async (_req, res) => {
       lpDetails: s.lp_details ?? undefined,
       whyFit: s.why_fit,
       disclaimerAccepted: s.disclaimer_accepted,
-      status: s.status,
+      status: reviewState,
+      reviewState,
       submittedAt: s.submitted_at,
       screening: {
         riskLevel: s.screening_risk_level,
@@ -212,7 +222,8 @@ router.get('/sponsorships', async (_req, res) => {
         summary: s.screening_summary,
         recommendedStatus: s.screening_recommended_status,
       },
-    }));
+    };
+    });
 
     return res.json({ status: 'success', data, total: data.length });
   } catch (error) {
@@ -264,14 +275,19 @@ router.post('/sponsorships', async (req, res) => {
         screening_flags: screening.flags,
         screening_summary: screening.summary,
         screening_recommended_status: screening.recommendedStatus,
-        status: screening.recommendedStatus,
+        status: screening.reviewState,
       },
     });
 
     return res.status(201).json({
       status: 'accepted',
       submissionId: created.id,
+      reviewState: screening.reviewState,
       screening,
+      message:
+        screening.reviewState === 'rejected'
+          ? 'Submission received and rejected by automated safety screening. Review is not endorsement.'
+          : 'Submission received for review. Review is not endorsement and approval is discretionary.',
     });
   } catch (error) {
     console.error('POST /api/sponsorships error:', error?.message || error);

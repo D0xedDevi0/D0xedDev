@@ -1,26 +1,58 @@
 import { NextResponse } from "next/server";
+import {
+  FALLBACK_TRADING_STATS,
+  hasTradingStatsDataShape,
+  normalizeTradingStatsData,
+  type TradingStatsResponse,
+} from "@/app/lib/public-status";
 
 // Proxy to the x402 server's free trading stats endpoint.
-// Returns open position count + cumulative stats without requiring an x402 payment.
+// Always returns a public-safe, typed cockpit shape so the homepage/trading UI
+// can degrade gracefully when the upstream x402 server is unavailable.
 export async function GET() {
+  const updatedAt = new Date().toISOString();
   const apiBase =
     process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+
   try {
     const res = await fetch(`${apiBase}/api/trading/stats`, {
       next: { revalidate: 30 },
     });
+
     if (!res.ok) {
-      return NextResponse.json(
-        { status: "error", message: "Failed to fetch trading stats." },
-        { status: 502 },
-      );
+      const payload: TradingStatsResponse = {
+        status: "degraded",
+        updatedAt,
+        message: "Trading stats upstream returned a non-OK response.",
+        data: FALLBACK_TRADING_STATS,
+        source: "fallback",
+      };
+      return NextResponse.json(payload);
     }
-    const data = await res.json();
-    return NextResponse.json(data);
+
+    const upstream = await res.json();
+    const hasValidData = hasTradingStatsDataShape(upstream?.data);
+    const upstreamStatus =
+      upstream?.status === "success" && hasValidData ? "ready" : "degraded";
+    const payload: TradingStatsResponse = {
+      status: upstreamStatus,
+      updatedAt,
+      ...(upstreamStatus === "degraded"
+        ? { message: "Trading stats upstream returned an unexpected shape." }
+        : {}),
+      data: normalizeTradingStatsData(upstream?.data),
+      source: hasValidData ? "x402" : "fallback",
+    };
+
+    return NextResponse.json(payload);
   } catch {
-    return NextResponse.json(
-      { status: "error", message: "Could not reach x402 server." },
-      { status: 503 },
-    );
+    const payload: TradingStatsResponse = {
+      status: "degraded",
+      updatedAt,
+      message: "Could not reach x402 trading stats upstream.",
+      data: FALLBACK_TRADING_STATS,
+      source: "fallback",
+    };
+    return NextResponse.json(payload);
   }
 }

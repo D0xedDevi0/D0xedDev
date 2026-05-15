@@ -185,6 +185,24 @@ export function canPollTwitterMentions(
   );
 }
 
+export function canStartListenerOnly(
+  diagnostics: SocialRuntimeDiagnostics,
+): boolean {
+  return canPollTwitterMentions(diagnostics);
+}
+
+export function canStartLivePosting(
+  diagnostics: SocialRuntimeDiagnostics,
+): boolean {
+  return Boolean(
+    diagnostics.twitter.enabled &&
+      diagnostics.twitter.dependencyAvailable &&
+      diagnostics.twitter.writeConfigured &&
+      diagnostics.twitter.readConfigured &&
+      diagnostics.twitter.identityConfigured,
+  );
+}
+
 export function formatSocialRuntimeDiagnostics(
   diagnostics: SocialRuntimeDiagnostics,
 ): string[] {

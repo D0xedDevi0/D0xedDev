@@ -14,7 +14,27 @@ const REVIEW_STANDARDS = [
   "No seed phrase / private key collection.",
   "No guaranteed-return or instant-profit language.",
   "No blind token pushes to farm wallets.",
+  "Paid consideration never overrides safety review.",
   "Community-first projects beat mercenary extraction every time.",
+];
+
+const REVIEW_STATES = [
+  {
+    state: "submitted",
+    meaning: "Received and waiting for deeper manual context.",
+  },
+  {
+    state: "screening",
+    meaning: "Passed basic intake filters; still under manual review.",
+  },
+  {
+    state: "approved",
+    meaning: "Cleared for possible collaboration terms; still not endorsement.",
+  },
+  {
+    state: "rejected",
+    meaning: "Blocked by safety, legitimacy, or fit concerns.",
+  },
 ];
 
 const REQUEST_TYPES = [
@@ -77,6 +97,25 @@ export default function SponsorsPage() {
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              <div className="rounded-2xl border border-white/10 bg-black/40 p-6">
+                <h2 className="text-xl font-bold text-white mb-4">
+                  Review states
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {REVIEW_STATES.map(({ state, meaning }) => (
+                    <div
+                      key={state}
+                      className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
+                    >
+                      <div className="font-mono text-xs uppercase tracking-[0.18em] text-base-blue">
+                        {state}
+                      </div>
+                      <p className="mt-2 text-sm text-white/65">{meaning}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-black/40 p-6">

@@ -1,0 +1,441 @@
+export type CockpitDataStatus = "ready" | "degraded";
+
+export type SocialEngineMode = "active" | "dry-run" | "offline";
+
+export interface PublicStatusEnvelope {
+  status: CockpitDataStatus;
+  updatedAt: string;
+  message?: string;
+}
+
+export interface TokenHolderSummary {
+  address: string;
+  balance: string;
+  percentage: number;
+}
+
+export interface TokenStatsResponse extends PublicStatusEnvelope {
+  price: number;
+  marketCap: number;
+  fdv: number;
+  volume24h: number;
+  circulating: string;
+  totalSupply: string;
+  holders: number;
+  topHolders: TokenHolderSummary[];
+}
+
+export interface SocialStatusResponse extends PublicStatusEnvelope {
+  mode: SocialEngineMode;
+  lastPost: string | null;
+  postCount24h: number;
+  mentionCount24h: number;
+  schedulerInterval: number;
+  twitterConnected: boolean;
+}
+
+export interface PublicSocialPost {
+  id?: string;
+  text?: string;
+  style?: string;
+  topic?: string;
+  postedAt?: string;
+  dryRun?: boolean;
+  engagement?: { likes: number; retweets: number; replies: number };
+}
+
+export interface SocialFeedStats {
+  totalPosted: number;
+  postingActive: boolean;
+  nextPostIn: string;
+  dryRunMode: boolean;
+}
+
+export interface SocialFeedResponse extends PublicStatusEnvelope {
+  timestamp: string;
+  posts: PublicSocialPost[];
+  stats: SocialFeedStats;
+}
+
+export interface TradingStatsSummary {
+  totalTrades: number;
+  winRate: number;
+  totalPnlEth: number;
+}
+
+export interface TradingStatsData {
+  openPositionCount: number;
+  stats: TradingStatsSummary;
+}
+
+export interface TradingStatsResponse extends PublicStatusEnvelope {
+  data: TradingStatsData;
+  source: "x402" | "fallback";
+}
+
+export type TradingSignalOutcome = "BUY" | "CAUTION" | "BLOCK" | "AVOID";
+
+export interface PublicTradingSignal {
+  id: string;
+  pair: string;
+  tokenAddress: string;
+  poolAddress: string;
+  thesis: string;
+  outcome: TradingSignalOutcome;
+  riskScore: number;
+  safetyScore: number;
+  liquidityEth: number;
+  ageMinutes: number | null;
+  contractFlags: string[];
+  detectedAt: string;
+}
+
+export interface TradingSignalSummary {
+  total: number;
+  buy: number;
+  caution: number;
+  block: number;
+  averageSafetyScore: number;
+  invalidatedSignals: number;
+}
+
+export interface TradingSignalSafetyRail {
+  maxLossEth: number;
+  maxSlippageBps: number;
+  maxOpenPositions: number;
+  killSwitchEnabled: boolean;
+  liveExecutionEnabled: boolean;
+}
+
+export interface TradingSignalPerformance {
+  paperPnlEth: number;
+  winRate: number;
+  invalidatedSignals: number;
+  lessons: string[];
+}
+
+export interface TradingSignalIntelData {
+  timestamp: string;
+  mode: "paper" | "live-disabled";
+  signals: PublicTradingSignal[];
+  summary: TradingSignalSummary;
+  safety: TradingSignalSafetyRail;
+  performance: TradingSignalPerformance;
+}
+
+export interface TradingSignalsResponse extends PublicStatusEnvelope {
+  data: TradingSignalIntelData;
+  source: "local" | "fallback";
+}
+
+export const FALLBACK_TOKEN_STATS: Omit<
+  TokenStatsResponse,
+  "status" | "updatedAt" | "message"
+> = {
+  price: 0.0004,
+  marketCap: 160000,
+  fdv: 400000,
+  volume24h: 12500,
+  circulating: "400,000,000",
+  totalSupply: "1,000,000,000",
+  holders: 2547,
+  topHolders: [
+    {
+      address: "0x23129c047200000000000000000000000000dead",
+      balance: "100,000,000",
+      percentage: 10,
+    },
+    {
+      address: "0xUniswapPool000000000000000000000000pool",
+      balance: "100,000,000",
+      percentage: 10,
+    },
+  ],
+};
+
+export const FALLBACK_TRADING_STATS: TradingStatsData = {
+  openPositionCount: 0,
+  stats: { totalTrades: 0, winRate: 0, totalPnlEth: 0 },
+};
+
+export const FALLBACK_TRADING_SIGNAL_INTEL: TradingSignalIntelData = {
+  timestamp: new Date(0).toISOString(),
+  mode: "paper",
+  signals: [
+    {
+      id: "fallback-signal-base-safety",
+      pair: "WETH/USDC",
+      tokenAddress: "0x0000000000000000000000000000000000000000",
+      poolAddress: "0x0000000000000000000000000000000000000000",
+      thesis:
+        "Paper-mode scanner lane is ready; live execution remains disabled until audited guardrails and admin approval are green.",
+      outcome: "CAUTION",
+      riskScore: 55,
+      safetyScore: 45,
+      liquidityEth: 0,
+      ageMinutes: null,
+      contractFlags: ["fallback-data", "paper-mode-only"],
+      detectedAt: new Date(0).toISOString(),
+    },
+  ],
+  summary: {
+    total: 1,
+    buy: 0,
+    caution: 1,
+    block: 0,
+    averageSafetyScore: 45,
+    invalidatedSignals: 0,
+  },
+  safety: {
+    maxLossEth: 0.05,
+    maxSlippageBps: 500,
+    maxOpenPositions: 3,
+    killSwitchEnabled: true,
+    liveExecutionEnabled: false,
+  },
+  performance: {
+    paperPnlEth: 0,
+    winRate: 0,
+    invalidatedSignals: 0,
+    lessons: [
+      "Paper mode is the safe default until Cody/Scott approve live execution.",
+      "Low-liquidity or high-risk contract flags stay blocked instead of hidden.",
+      "Premium x402 unlocks deeper raw scanner receipts while public cockpit shows safe summaries.",
+    ],
+  },
+};
+
+export function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function asNumber(value: unknown, fallback = 0): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
+export function normalizePublicSocialPost(value: unknown): PublicSocialPost {
+  if (!isObject(value)) return {};
+
+  const engagement = isObject(value.engagement)
+    ? {
+        likes: asNumber(value.engagement.likes),
+        retweets: asNumber(value.engagement.retweets),
+        replies: asNumber(value.engagement.replies),
+      }
+    : undefined;
+
+  return {
+    ...(typeof value.id === "string" ? { id: value.id } : {}),
+    ...(typeof value.text === "string" ? { text: value.text } : {}),
+    ...(typeof value.style === "string" ? { style: value.style } : {}),
+    ...(typeof value.topic === "string" ? { topic: value.topic } : {}),
+    ...(typeof value.postedAt === "string" ? { postedAt: value.postedAt } : {}),
+    ...(typeof value.dryRun === "boolean" ? { dryRun: value.dryRun } : {}),
+    ...(engagement ? { engagement } : {}),
+  };
+}
+
+export function hasTradingStatsDataShape(value: unknown): boolean {
+  if (!isObject(value)) return false;
+  if (typeof value.openPositionCount !== "number") return false;
+  if (!isObject(value.stats)) return false;
+
+  return (
+    typeof value.stats.totalTrades === "number" &&
+    typeof value.stats.winRate === "number" &&
+    typeof value.stats.totalPnlEth === "number"
+  );
+}
+
+export function normalizeTradingStatsData(value: unknown): TradingStatsData {
+  if (!isObject(value)) return FALLBACK_TRADING_STATS;
+
+  const stats = isObject(value.stats) ? value.stats : {};
+  return {
+    openPositionCount: asNumber(
+      value.openPositionCount,
+      FALLBACK_TRADING_STATS.openPositionCount,
+    ),
+    stats: {
+      totalTrades: asNumber(
+        stats.totalTrades,
+        FALLBACK_TRADING_STATS.stats.totalTrades,
+      ),
+      winRate: asNumber(stats.winRate, FALLBACK_TRADING_STATS.stats.winRate),
+      totalPnlEth: asNumber(
+        stats.totalPnlEth,
+        FALLBACK_TRADING_STATS.stats.totalPnlEth,
+      ),
+    },
+  };
+}
+
+export function normalizeTradingSignal(value: unknown): PublicTradingSignal {
+  const fallback = FALLBACK_TRADING_SIGNAL_INTEL.signals[0];
+  if (!isObject(value)) return fallback;
+
+  const tokenAddress = stringOr(value.tokenAddress, fallback.tokenAddress);
+  const poolAddress = stringOr(value.poolAddress, fallback.poolAddress);
+  const safetyScore = clamp(asNumber(value.safetyScore, fallback.safetyScore), 0, 100);
+  const outcome = normalizeSignalOutcome(value.outcome, value.riskProfile);
+  const liquidityEth = asNumber(value.initialLiquidityEth, 0);
+  const detectedAt = stringOr(value.detectedAt, fallback.detectedAt);
+  const contractFlags = normalizeContractFlags(value.riskProfile);
+  const riskScore = Math.round(100 - safetyScore);
+
+  return {
+    id: `${tokenAddress.slice(0, 10)}-${poolAddress.slice(0, 10)}-${Date.parse(detectedAt) || 0}`,
+    pair: "WETH/USDC",
+    tokenAddress,
+    poolAddress,
+    thesis: buildSignalThesis(outcome, safetyScore, liquidityEth, contractFlags),
+    outcome,
+    riskScore,
+    safetyScore,
+    liquidityEth,
+    ageMinutes: ageMinutesFromIso(detectedAt),
+    contractFlags,
+    detectedAt,
+  };
+}
+
+export function summarizeTradingSignals(
+  signals: PublicTradingSignal[],
+): TradingSignalSummary {
+  const total = signals.length;
+  const buy = signals.filter((signal) => signal.outcome === "BUY").length;
+  const caution = signals.filter((signal) => signal.outcome === "CAUTION").length;
+  const block = signals.filter(
+    (signal) => signal.outcome === "BLOCK" || signal.outcome === "AVOID",
+  ).length;
+  const averageSafetyScore = total
+    ? Math.round(signals.reduce((sum, signal) => sum + signal.safetyScore, 0) / total)
+    : 0;
+
+  return {
+    total,
+    buy,
+    caution,
+    block,
+    averageSafetyScore,
+    invalidatedSignals: block,
+  };
+}
+
+export function normalizeTradingSignalIntel(value: unknown): TradingSignalIntelData {
+  if (!isObject(value)) return FALLBACK_TRADING_SIGNAL_INTEL;
+
+  const signals = Array.isArray(value.signals)
+    ? value.signals.map(normalizeTradingSignal).slice(-10).reverse()
+    : FALLBACK_TRADING_SIGNAL_INTEL.signals;
+  const summary = summarizeTradingSignals(signals);
+
+  return {
+    timestamp: stringOr(value.timestamp, new Date().toISOString()),
+    mode: "paper",
+    signals,
+    summary,
+    safety: {
+      maxLossEth: asNumber(value.maxLossEth, FALLBACK_TRADING_SIGNAL_INTEL.safety.maxLossEth),
+      maxSlippageBps: asNumber(
+        value.maxSlippageBps,
+        FALLBACK_TRADING_SIGNAL_INTEL.safety.maxSlippageBps,
+      ),
+      maxOpenPositions: asNumber(
+        value.maxOpenPositions,
+        FALLBACK_TRADING_SIGNAL_INTEL.safety.maxOpenPositions,
+      ),
+      killSwitchEnabled: true,
+      liveExecutionEnabled: false,
+    },
+    performance: {
+      paperPnlEth: asNumber(value.paperPnlEth, 0),
+      winRate: asNumber(value.winRate, 0),
+      invalidatedSignals: summary.invalidatedSignals,
+      lessons: buildTradingLessons(summary),
+    },
+  };
+}
+
+export function hasTradingSignalIntelShape(value: unknown): boolean {
+  if (!isObject(value)) return false;
+  return (
+    typeof value.timestamp === "string" &&
+    Array.isArray(value.signals) &&
+    isObject(value.summary) &&
+    isObject(value.safety) &&
+    isObject(value.performance)
+  );
+}
+
+function normalizeSignalOutcome(
+  outcome: unknown,
+  riskProfile: unknown,
+): TradingSignalOutcome {
+  const candidate = typeof outcome === "string" ? outcome.toUpperCase() : "";
+  if (isTradingSignalOutcome(candidate)) return candidate;
+  if (isObject(riskProfile)) {
+    const recommendation =
+      typeof riskProfile.recommendation === "string"
+        ? riskProfile.recommendation.toUpperCase()
+        : "";
+    if (isTradingSignalOutcome(recommendation)) return recommendation;
+  }
+  return "CAUTION";
+}
+
+function isTradingSignalOutcome(value: string): value is TradingSignalOutcome {
+  return (
+    value === "BUY" ||
+    value === "CAUTION" ||
+    value === "BLOCK" ||
+    value === "AVOID"
+  );
+}
+
+function normalizeContractFlags(riskProfile: unknown): string[] {
+  if (!isObject(riskProfile) || !Array.isArray(riskProfile.flags)) return [];
+  return riskProfile.flags
+    .filter(isObject)
+    .filter((flag) => flag.detected === true)
+    .map((flag) => stringOr(flag.description, "risk flag"))
+    .filter(Boolean)
+    .slice(0, 5);
+}
+
+function buildSignalThesis(
+  outcome: TradingSignalOutcome,
+  safetyScore: number,
+  liquidityEth: number,
+  contractFlags: string[],
+): string {
+  if (outcome === "BUY") {
+    return `High-confidence paper signal: ${safetyScore}/100 safety with ${liquidityEth.toFixed(2)} ETH initial liquidity. Still requires guardrail review before live execution.`;
+  }
+  if (outcome === "BLOCK" || outcome === "AVOID") {
+    return `Blocked by safety filter: ${contractFlags[0] ?? "risk score exceeded threshold"}. Public cockpit keeps this visible as an invalidated signal.`;
+  }
+  return `Watchlist-only signal: ${safetyScore}/100 safety score with ${contractFlags.length ? contractFlags.join(", ") : "limited confidence context"}. Keep in paper mode.`;
+}
+
+function buildTradingLessons(summary: TradingSignalSummary): string[] {
+  return [
+    `${summary.block} unsafe/noisy signal${summary.block === 1 ? "" : "s"} filtered before execution.`,
+    `${summary.caution} watchlist signal${summary.caution === 1 ? "" : "s"} held for more evidence instead of apeing blind.`,
+    "Live execution remains disabled until audited guardrails and explicit admin approval are verified.",
+  ];
+}
+
+function ageMinutesFromIso(value: string): number | null {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return null;
+  return Math.max(0, Math.round((Date.now() - timestamp) / 60_000));
+}
+
+function stringOr(value: unknown, fallback: string): string {
+  return typeof value === "string" && value.trim() ? value.trim() : fallback;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}

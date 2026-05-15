@@ -1,0 +1,248 @@
+import { readFile, writeFile } from "fs/promises";
+import { dirname } from "path";
+import { mkdir } from "fs/promises";
+
+export type ReplyQueueStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "regenerated"
+  | "unsafe"
+  | "posted";
+
+export type ReplyQueueAction = Exclude<ReplyQueueStatus, "pending">;
+export type PersistedReplyQueueStatus = Exclude<ReplyQueueStatus, "posted">;
+
+export interface ReplyQueueItem {
+  id: string;
+  mentionId: string;
+  mentionAuthor: string;
+  mentionText: string;
+  proposedReply: string;
+  riskFlags: string[];
+  styleTag: string;
+  confidence: number;
+  status: ReplyQueueStatus;
+  createdAt: string;
+  updatedAt: string;
+  source?: string;
+}
+
+export interface ReplyQueueReceipt {
+  id: string;
+  queueItemId: string;
+  action: ReplyQueueStatus;
+  actor: string;
+  note?: string;
+  previousReply?: string;
+  finalReply?: string;
+  platformPostId?: string;
+  createdAt: string;
+}
+
+export interface ReplyQueueFile {
+  items: ReplyQueueItem[];
+  receipts: ReplyQueueReceipt[];
+}
+
+export const VALID_REPLY_QUEUE_ACTIONS: ReplyQueueAction[] = [
+  "approved",
+  "rejected",
+  "regenerated",
+  "unsafe",
+  "posted",
+];
+
+export function createEmptyReplyQueue(): ReplyQueueFile {
+  return { items: [], receipts: [] };
+}
+
+export function isReplyQueueAction(value: string): value is ReplyQueueAction {
+  return VALID_REPLY_QUEUE_ACTIONS.includes(value as ReplyQueueAction);
+}
+
+export function normalizeReplyQueue(value: unknown): ReplyQueueFile {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return createEmptyReplyQueue();
+  }
+
+  const raw = value as Partial<ReplyQueueFile>;
+  const items = Array.isArray(raw.items)
+    ? raw.items.filter(isReplyQueueItem).map(normalizeItem)
+    : [];
+  const receipts = Array.isArray(raw.receipts)
+    ? raw.receipts.filter(isReplyQueueReceipt).map(normalizeReceipt)
+    : [];
+
+  return { items, receipts };
+}
+
+export async function readReplyQueue(path: string): Promise<ReplyQueueFile> {
+  try {
+    const raw = await readFile(path, "utf-8");
+    return normalizeReplyQueue(JSON.parse(raw));
+  } catch {
+    return createEmptyReplyQueue();
+  }
+}
+
+export async function writeReplyQueue(
+  path: string,
+  queue: ReplyQueueFile,
+): Promise<void> {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(queue, null, 2)}\n`);
+}
+
+export function summarizeReplyQueue(queue: ReplyQueueFile) {
+  const counts = queue.items.reduce<Record<string, number>>((acc, item) => {
+    acc[item.status] = (acc[item.status] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return {
+    total: queue.items.length,
+    pending: counts.pending ?? 0,
+    approved: counts.approved ?? 0,
+    rejected: counts.rejected ?? 0,
+    unsafe: counts.unsafe ?? 0,
+    regenerated: counts.regenerated ?? 0,
+    posted: counts.posted ?? 0,
+    receipts: queue.receipts.length,
+  };
+}
+
+export function applyReplyQueueAction(
+  queue: ReplyQueueFile,
+  input: {
+    id: string;
+    action: ReplyQueueAction;
+    actor: string;
+    note?: string;
+    proposedReply?: string;
+    now?: string;
+  },
+): { queue: ReplyQueueFile; item: ReplyQueueItem; receipt: ReplyQueueReceipt } {
+  const itemIndex = queue.items.findIndex((item) => item.id === input.id);
+  if (itemIndex === -1) {
+    throw new Error("Reply queue item not found.");
+  }
+
+  const now = input.now ?? new Date().toISOString();
+  const existing = queue.items[itemIndex];
+  const previousReply = existing.proposedReply;
+  const finalReply =
+    input.action === "regenerated"
+      ? cleanString(input.proposedReply) || previousReply
+      : existing.proposedReply;
+  const nextStatus: ReplyQueueStatus = input.action === "posted" ? existing.status : input.action;
+
+  const item: ReplyQueueItem = {
+    ...existing,
+    proposedReply: finalReply,
+    status: nextStatus,
+    updatedAt: now,
+  };
+
+  const receipt: ReplyQueueReceipt = {
+    id: `${input.id}-${input.action}-${Date.parse(now) || Date.now()}`,
+    queueItemId: input.id,
+    action: input.action,
+    actor: input.actor,
+    ...(cleanString(input.note) ? { note: cleanString(input.note) } : {}),
+    ...(previousReply !== finalReply ? { previousReply } : {}),
+    finalReply,
+    createdAt: now,
+  };
+
+  const nextQueue: ReplyQueueFile = {
+    items: queue.items.map((queueItem, index) =>
+      index === itemIndex ? item : queueItem,
+    ),
+    receipts: [receipt, ...queue.receipts],
+  };
+
+  return { queue: nextQueue, item, receipt };
+}
+
+function isReplyQueueItem(value: unknown): value is ReplyQueueItem {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const item = value as Partial<ReplyQueueItem>;
+  return (
+    typeof item.id === "string" &&
+    typeof item.mentionId === "string" &&
+    typeof item.mentionAuthor === "string" &&
+    typeof item.mentionText === "string" &&
+    typeof item.proposedReply === "string"
+  );
+}
+
+function isReplyQueueReceipt(value: unknown): value is ReplyQueueReceipt {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const receipt = value as Partial<ReplyQueueReceipt>;
+  return (
+    typeof receipt.id === "string" &&
+    typeof receipt.queueItemId === "string" &&
+    typeof receipt.action === "string" &&
+    typeof receipt.actor === "string" &&
+    typeof receipt.createdAt === "string"
+  );
+}
+
+function normalizeItem(item: ReplyQueueItem): ReplyQueueItem {
+  const now = new Date().toISOString();
+  return {
+    id: item.id,
+    mentionId: item.mentionId,
+    mentionAuthor: item.mentionAuthor,
+    mentionText: item.mentionText,
+    proposedReply: item.proposedReply,
+    riskFlags: Array.isArray(item.riskFlags)
+      ? item.riskFlags.map(String).filter(Boolean)
+      : [],
+    styleTag: typeof item.styleTag === "string" ? item.styleTag : "community",
+    confidence:
+      typeof item.confidence === "number" && Number.isFinite(item.confidence)
+        ? Math.max(0, Math.min(1, item.confidence))
+        : 0,
+    status: isReplyQueueStatus(item.status) ? item.status : "pending",
+    createdAt: typeof item.createdAt === "string" ? item.createdAt : now,
+    updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : now,
+    ...(typeof item.source === "string" ? { source: item.source } : {}),
+  };
+}
+
+function normalizeReceipt(receipt: ReplyQueueReceipt): ReplyQueueReceipt {
+  return {
+    id: receipt.id,
+    queueItemId: receipt.queueItemId,
+    action: isReplyQueueStatus(receipt.action) ? receipt.action : "rejected",
+    actor: receipt.actor,
+    ...(typeof receipt.note === "string" ? { note: receipt.note } : {}),
+    ...(typeof receipt.previousReply === "string"
+      ? { previousReply: receipt.previousReply }
+      : {}),
+    ...(typeof receipt.finalReply === "string"
+      ? { finalReply: receipt.finalReply }
+      : {}),
+    ...(typeof receipt.platformPostId === "string"
+      ? { platformPostId: receipt.platformPostId }
+      : {}),
+    createdAt: receipt.createdAt,
+  };
+}
+
+function isReplyQueueStatus(value: unknown): value is ReplyQueueStatus {
+  return (
+    value === "pending" ||
+    value === "approved" ||
+    value === "rejected" ||
+    value === "regenerated" ||
+    value === "unsafe" ||
+    value === "posted"
+  );
+}
+
+function cleanString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}

@@ -3,72 +3,47 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import NavBar from "@/app/components/NavBar";
+import type {
+  SocialFeedResponse,
+  SocialStatusResponse,
+} from "@/app/lib/public-status";
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
-const TWITTER_HANDLE =
-  process.env.NEXT_PUBLIC_TWITTER_HANDLE ?? "D0xedDevi0";
+const TWITTER_HANDLE = process.env.NEXT_PUBLIC_TWITTER_HANDLE ?? "D0xedDevi0";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-interface PostedTweet {
-  id: string;
-  text: string;
-  style: "shitpost" | "alpha" | "scam-alert" | "community";
-  topic: string;
-  postedAt: string;
-  dryRun: boolean;
-  engagement?: { likes: number; retweets: number; replies: number };
-}
-
-interface FeedStats {
-  totalPosted: number;
-  postingActive: boolean;
-  nextPostIn: string;
-  dryRunMode: boolean;
-}
-
-interface FeedResponse {
-  timestamp: string;
-  posts: PostedTweet[];
-  stats: FeedStats;
-}
-
-interface StatusResponse {
-  status: "active" | "dry-run" | "offline";
-  lastPost: string | null;
-  postCount24h: number;
-  mentionCount24h: number;
-  schedulerInterval: number;
-  twitterConnected: boolean;
-}
+type PostedTweet = NonNullable<SocialFeedResponse["posts"]>[number];
+type FeedResponse = SocialFeedResponse;
+type StatusResponse = SocialStatusResponse;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const STYLE_META: Record<
-  string,
-  { label: string; color: string; bg: string }
-> = {
-  shitpost: {
-    label: "shitpost",
-    color: "#f97316",
-    bg: "rgba(249,115,22,0.15)",
-  },
-  alpha: { label: "alpha", color: "#22c55e", bg: "rgba(34,197,94,0.15)" },
-  "scam-alert": {
-    label: "scam-alert",
-    color: "#ef4444",
-    bg: "rgba(239,68,68,0.15)",
-  },
-  community: {
-    label: "community",
-    color: "#0052ff",
-    bg: "rgba(0,82,255,0.15)",
-  },
-};
+const STYLE_META: Record<string, { label: string; color: string; bg: string }> =
+  {
+    shitpost: {
+      label: "shitpost",
+      color: "#f97316",
+      bg: "rgba(249,115,22,0.15)",
+    },
+    alpha: { label: "alpha", color: "#22c55e", bg: "rgba(34,197,94,0.15)" },
+    "scam-alert": {
+      label: "scam-alert",
+      color: "#ef4444",
+      bg: "rgba(239,68,68,0.15)",
+    },
+    community: {
+      label: "community",
+      color: "#0052ff",
+      bg: "rgba(0,82,255,0.15)",
+    },
+  };
 
 function relativeTime(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
+  const time = new Date(iso).getTime();
+  if (!Number.isFinite(time)) return "syncing";
+  const diff = Date.now() - time;
   const s = Math.floor(diff / 1000);
   if (s < 60) return `${s}s ago`;
   const m = Math.floor(s / 60);
@@ -78,11 +53,7 @@ function relativeTime(iso: string): string {
   return `${Math.floor(h / 24)}d ago`;
 }
 
-function StatusDot({
-  status,
-}: {
-  status: StatusResponse["status"] | undefined;
-}) {
+function StatusDot({ status }: { status: StatusResponse["mode"] | undefined }) {
   if (!status)
     return (
       <span
@@ -107,9 +78,7 @@ function StatusDot({
 
 export default function SocialPage() {
   const [feed, setFeed] = useState<FeedResponse | null>(null);
-  const [engineStatus, setEngineStatus] = useState<StatusResponse | null>(
-    null,
-  );
+  const [engineStatus, setEngineStatus] = useState<StatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -139,16 +108,14 @@ export default function SocialPage() {
   // Most popular style
   const styleCounts: Record<string, number> = {};
   for (const p of posts) {
-    styleCounts[p.style] = (styleCounts[p.style] ?? 0) + 1;
+    const style = p.style ?? "community";
+    styleCounts[style] = (styleCounts[style] ?? 0) + 1;
   }
   const topStyle =
     Object.entries(styleCounts).sort((a, b) => b[1] - a[1])[0]?.[0] ?? "—";
 
   return (
-    <main
-      className="min-h-screen text-white"
-      style={{ background: "#030305" }}
-    >
+    <main className="min-h-screen text-white" style={{ background: "#030305" }}>
       <NavBar />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-20">
@@ -171,12 +138,12 @@ export default function SocialPage() {
           }}
         >
           <div className="flex items-center gap-2">
-            <StatusDot status={engineStatus?.status} />
+            <StatusDot status={engineStatus?.mode} />
             <span className="font-semibold text-sm">
-              {engineStatus?.status
-                ? engineStatus.status === "active"
+              {engineStatus?.mode
+                ? engineStatus.mode === "active"
                   ? "Live Posting"
-                  : engineStatus.status === "dry-run"
+                  : engineStatus.mode === "dry-run"
                     ? "Dry Run Mode"
                     : "Offline"
                 : "Loading…"}
@@ -206,6 +173,13 @@ export default function SocialPage() {
           )}
         </div>
 
+        {engineStatus?.status === "degraded" && (
+          <div className="rounded-2xl border border-orange-400/20 bg-orange-400/10 p-4 mb-8 text-sm text-orange-100">
+            Social cockpit is in degraded-safe mode:{" "}
+            {engineStatus.message ?? "local receipts are syncing."}
+          </div>
+        )}
+
         {/* ── Post Stats Grid ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
           {[
@@ -213,7 +187,12 @@ export default function SocialPage() {
             { label: "Posts Today", value: postsToday },
             {
               label: "Mode",
-              value: stats?.dryRunMode ? "Dry Run" : "Live",
+              value:
+                engineStatus?.mode === "offline"
+                  ? "Offline"
+                  : stats?.dryRunMode
+                    ? "Dry Run"
+                    : "Live",
             },
             { label: "Top Style", value: topStyle },
           ].map((s) => (
@@ -276,9 +255,7 @@ export default function SocialPage() {
         {/* ── Recent Posts Feed ── */}
         <h2 className="text-xl font-black mb-5">Recent Posts</h2>
 
-        {loading && (
-          <div className="text-white/40 text-sm">Loading posts…</div>
-        )}
+        {loading && <div className="text-white/40 text-sm">Loading posts…</div>}
 
         {!loading && posts.length === 0 && (
           <div
@@ -295,10 +272,11 @@ export default function SocialPage() {
 
         <div className="flex flex-col gap-4">
           {posts.map((post) => {
-            const meta = STYLE_META[post.style] ?? STYLE_META.community;
+            const meta =
+              STYLE_META[post.style ?? "community"] ?? STYLE_META.community;
             return (
               <div
-                key={post.id}
+                key={post.id ?? post.postedAt ?? post.text ?? "post"}
                 className="rounded-2xl p-5"
                 style={{
                   background: "rgba(255,255,255,0.04)",
@@ -330,7 +308,7 @@ export default function SocialPage() {
 
                 {/* Footer */}
                 <div className="flex flex-wrap items-center gap-4 text-[11px] text-white/35">
-                  <span>{relativeTime(post.postedAt)}</span>
+                  <span>{relativeTime(post.postedAt ?? "")}</span>
                   {post.engagement && (
                     <>
                       <span>❤️ {post.engagement.likes}</span>

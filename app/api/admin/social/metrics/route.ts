@@ -2,6 +2,11 @@ import { readFile } from "fs/promises";
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { verifyMessage } from "ethers";
+import {
+  buildLearningInsights,
+  buildLearningReport,
+  type PerformanceMemory,
+} from "@/skills/social-engine/scripts/social-learning";
 
 const SOCIAL_DATA_DIR = resolve(process.cwd(), "skills/social-engine/data");
 const POSTED_TWEETS_PATH = resolve(SOCIAL_DATA_DIR, "posted-tweets.json");
@@ -50,6 +55,21 @@ function engagementTypeCounts(log: Array<Record<string, unknown>>) {
     acc[type] = (acc[type] ?? 0) + 1;
     return acc;
   }, {});
+}
+
+function normalizeLearningMemory(value: Record<string, unknown>): PerformanceMemory {
+  return {
+    updatedAt: typeof value.updatedAt === "string" ? value.updatedAt : new Date().toISOString(),
+    lastRefreshAt: typeof value.lastRefreshAt === "string" ? value.lastRefreshAt : null,
+    lastLiveSyncAt: typeof value.lastLiveSyncAt === "string" ? value.lastLiveSyncAt : null,
+    lastRefreshStatus: value.lastRefreshStatus === "live" ? "live" : "fallback",
+    entries: Array.isArray(value.entries)
+      ? (value.entries.filter(
+          (entry): entry is PerformanceMemory["entries"][number] =>
+            Boolean(entry) && typeof entry === "object" && !Array.isArray(entry),
+        ) as PerformanceMemory["entries"])
+      : [],
+  };
 }
 
 function verifyAdmin(req: NextRequest) {
@@ -126,6 +146,11 @@ export async function GET(req: NextRequest) {
         reason: entry.reason,
         timestamp: entry.timestamp,
       }));
+    const learningMemory = normalizeLearningMemory(performanceMemory);
+    const learningReport = buildLearningReport(
+      learningMemory,
+      buildLearningInsights(learningMemory),
+    );
 
     return NextResponse.json({
       status: "success",
@@ -163,7 +188,10 @@ export async function GET(req: NextRequest) {
           handles: flattenWatchlistHandles(watchlist),
           engagementPolicy: watchlist.engagementPolicy ?? {},
         },
-        learning: performanceMemory,
+        learning: {
+          memory: performanceMemory,
+          report: learningReport,
+        },
       },
     });
   } catch {

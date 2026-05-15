@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import { ethers } from "ethers";
+import {
+  FALLBACK_TOKEN_STATS,
+  type TokenStatsResponse,
+} from "@/app/lib/public-status";
 
 const DEVIO_TOKEN_ADDRESS = process.env.DEVIO_TOKEN_ADDRESS;
 const BASE_RPC_URL = process.env.BASE_RPC_URL;
@@ -10,30 +14,19 @@ const ERC20_ABI = [
 ];
 
 export async function GET() {
+  const updatedAt = new Date().toISOString();
+
   try {
     // Fallback stats when env vars are not configured
     if (!DEVIO_TOKEN_ADDRESS || !BASE_RPC_URL) {
-      return NextResponse.json({
-        price: 0.0004,
-        marketCap: 160000,
-        fdv: 400000,
-        volume24h: 12500,
-        circulating: "400,000,000",
-        totalSupply: "1,000,000,000",
-        holders: 2547,
-        topHolders: [
-          {
-            address: "0x23129c047200000000000000000000000000dead",
-            balance: "100,000,000",
-            percentage: 10,
-          },
-          {
-            address: "0xUniswapPool000000000000000000000000pool",
-            balance: "100,000,000",
-            percentage: 10,
-          },
-        ],
-      });
+      const payload: TokenStatsResponse = {
+        status: "degraded",
+        updatedAt,
+        message:
+          "Token RPC env is not configured; showing public fallback stats.",
+        ...FALLBACK_TOKEN_STATS,
+      };
+      return NextResponse.json(payload);
     }
 
     const provider = new ethers.JsonRpcProvider(BASE_RPC_URL);
@@ -51,7 +44,9 @@ export async function GET() {
     const fdv = totalSupplyNum * price;
     const volume24h = 12500;
 
-    return NextResponse.json({
+    const payload: TokenStatsResponse = {
+      status: "ready",
+      updatedAt,
       price,
       marketCap,
       fdv,
@@ -63,24 +58,18 @@ export async function GET() {
         maximumFractionDigits: 0,
       }),
       holders: 2547,
-      topHolders: [
-        {
-          address: "0x23129c047200000000000000000000000000dead",
-          balance: "100,000,000",
-          percentage: 10,
-        },
-        {
-          address: "0xUniswapPool000000000000000000000000pool",
-          balance: "100,000,000",
-          percentage: 10,
-        },
-      ],
-    });
+      topHolders: FALLBACK_TOKEN_STATS.topHolders,
+    };
+
+    return NextResponse.json(payload);
   } catch (error) {
     console.error("Token stats error:", error);
-    return NextResponse.json(
-      { error: "Failed to fetch stats" },
-      { status: 500 },
-    );
+    const payload: TokenStatsResponse = {
+      status: "degraded",
+      updatedAt,
+      message: "Token stats RPC failed; showing public fallback stats.",
+      ...FALLBACK_TOKEN_STATS,
+    };
+    return NextResponse.json(payload);
   }
 }

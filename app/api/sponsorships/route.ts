@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 const X402_API_BASE =
   process.env.X402_SERVER_URL ||
   process.env.NEXT_PUBLIC_X402_SERVER_URL ||
-  "https://api.d0xeddev.com";
+  "https://admin.d0xeddev.com";
 
 function buildProxyHeaders(req: Request): Headers {
   const headers = new Headers();

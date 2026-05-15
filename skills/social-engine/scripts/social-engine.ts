@@ -16,6 +16,8 @@ function resolveMentionPollIntervalMs(): number {
 import { circuitBreaker } from './circuit-breaker.js';
 import {
   canPollTwitterMentions,
+  canStartListenerOnly,
+  canStartLivePosting,
   formatSocialRuntimeDiagnostics,
   getSocialRuntimeDiagnostics,
   type SocialRuntimeDiagnostics,
@@ -25,9 +27,14 @@ import {
 
 async function printBanner(): Promise<void> {
   const isDryRun = process.env.SOCIAL_DRY_RUN !== 'false';
+  const listenerOnly = process.env.SOCIAL_LISTENER_ONLY === 'true';
   const postInterval = process.env.SOCIAL_POST_INTERVAL_MINUTES ?? '60';
   const mentionIntervalSeconds = Math.round(resolveMentionPollIntervalMs() / 1000);
-  const mode = isDryRun ? 'DRY RUN (no real posts)' : '🔴 LIVE POSTING';
+  const mode = isDryRun
+    ? 'DRY RUN (no real posts)'
+    : listenerOnly
+      ? 'LIVE LISTENER ONLY (no posts)'
+      : '🔴 LIVE POSTING';
   const ksStatus = (await killSwitch.isKilled()) ? '🛑 KILLED' : '✅ OK';
   const cbStatus = (await circuitBreaker.isTripped()) ? '⚡ TRIPPED' : '✅ OK';
 
@@ -55,15 +62,20 @@ function printRuntimeDiagnostics(): ReturnType<typeof getSocialRuntimeDiagnostic
 function enforceLiveReadiness(diagnostics: SocialRuntimeDiagnostics): void {
   if (diagnostics.dryRun) return;
 
+  const listenerOnly = process.env.SOCIAL_LISTENER_ONLY === 'true';
+  const ready = listenerOnly
+    ? canStartListenerOnly(diagnostics)
+    : canStartLivePosting(diagnostics);
+  if (ready) return;
+
   const blockers: string[] = [];
-  if (!diagnostics.twitter.writeConfigured) blockers.push('twitter write credentials missing');
   if (!diagnostics.twitter.readConfigured) blockers.push('twitter bearer/read credentials missing');
   if (!diagnostics.twitter.identityConfigured) blockers.push('twitter identity missing');
   if (!diagnostics.twitter.dependencyAvailable) blockers.push('twitter-api-v2 dependency missing');
+  if (!listenerOnly && !diagnostics.twitter.writeConfigured) blockers.push('twitter write credentials missing');
 
-  if (blockers.length > 0) {
-    throw new Error(`Live social engine startup blocked: ${blockers.join('; ')}`);
-  }
+  const mode = listenerOnly ? 'listener-only social engine' : 'live social posting';
+  throw new Error(`Live ${mode} startup blocked: ${blockers.join('; ')}`);
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
@@ -73,26 +85,33 @@ export async function startSocialEngine(): Promise<void> {
   const diagnostics = printRuntimeDiagnostics();
   enforceLiveReadiness(diagnostics);
 
+  const listenerOnly = process.env.SOCIAL_LISTENER_ONLY === 'true';
+
   // 1. Optionally post an initial tweet to verify everything is working.
-  // Listener-only launches should set SOCIAL_INITIAL_POST_ON_START=false so
-  // enabling live replies never creates an unexpected timeline post.
-  if (process.env.SOCIAL_INITIAL_POST_ON_START !== 'false') {
+  // Listener-only is a hard no-post mode: it may read mentions but must never
+  // create timeline posts, scheduled posts, or auto-replies by itself.
+  if (!listenerOnly && process.env.SOCIAL_INITIAL_POST_ON_START !== 'false') {
     console.log('[social-engine] Running initial scheduled post...');
     await runScheduledPost().catch((err) => {
       console.error('[social-engine] Initial post failed (non-fatal):', (err as Error).message);
     });
+  } else if (listenerOnly) {
+    console.log('[social-engine] Initial scheduled post skipped by SOCIAL_LISTENER_ONLY=true');
   } else {
     console.log('[social-engine] Initial scheduled post skipped by SOCIAL_INITIAL_POST_ON_START=false');
   }
 
   // 2. Start the periodic posting scheduler unless this is listener-only.
-  if (process.env.SOCIAL_SCHEDULER_ENABLED !== 'false') {
+  if (listenerOnly) {
+    console.log('[social-engine] Scheduler disabled by SOCIAL_LISTENER_ONLY=true');
+  } else if (process.env.SOCIAL_SCHEDULER_ENABLED !== 'false') {
     startScheduler();
   } else {
     console.log('[social-engine] Scheduler disabled by SOCIAL_SCHEDULER_ENABLED=false');
   }
 
-  // 3. Start mention monitoring
+  // 3. Start mention monitoring. In listener-only mode the mention monitor
+  // reads and logs/escalates mentions but must not auto-post replies.
   if (canPollTwitterMentions(diagnostics)) {
     startMentionMonitor(resolveMentionPollIntervalMs());
   } else {

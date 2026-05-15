@@ -224,6 +224,21 @@ async function pollMentionsOnce(): Promise<void> {
 
     let result;
     try {
+      if (process.env.SOCIAL_LISTENER_ONLY === 'true') {
+        await appendEngagementLog({
+          tweetId: `escalated-${mention.id}`,
+          type: 'escalated',
+          targetTweetId: mention.id,
+          timestamp: new Date().toISOString(),
+          reason: 'listener_only_no_auto_reply',
+          replyText,
+          context: replyContext,
+        });
+        console.log(`[mention-monitor] Listener-only mode queued mention ${mention.id}; no reply posted.`);
+        lastSeenMentionId = mention.id;
+        continue;
+      }
+
       result = await replyToTweet(mention.id, replyText);
     } catch (err) {
       console.error(

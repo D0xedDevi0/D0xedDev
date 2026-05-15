@@ -40,7 +40,8 @@ export default function SponsorsClient({ requestTypes }: SponsorsClientProps) {
       const data = (await res.json()) as {
         status?: string;
         message?: string;
-        screening?: { summary?: string };
+        reviewState?: "submitted" | "screening" | "approved" | "rejected";
+        screening?: { summary?: string; riskLevel?: string; flags?: string[] };
       };
 
       if (!res.ok) {
@@ -49,11 +50,13 @@ export default function SponsorsClient({ requestTypes }: SponsorsClientProps) {
           message: data.message || "Failed to submit sponsorship request.",
         });
       } else {
+        const reviewState = data.reviewState ? `Review state: ${data.reviewState}. ` : "";
+        const riskLevel = data.screening?.riskLevel ? `Risk: ${data.screening.riskLevel}. ` : "";
         setResult({
           ok: true,
           message:
-            data.screening?.summary ||
-            "Submission received. We’ll review it through the sponsor lane.",
+            data.message ||
+            `${reviewState}${riskLevel}${data.screening?.summary || "Submission received. We’ll review it through the sponsor lane."}`,
         });
         setForm({
           projectName: "",

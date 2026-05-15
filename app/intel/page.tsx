@@ -14,6 +14,7 @@ import {
 } from "@/app/lib/x402-client";
 import type { X402PaymentRequired } from "@/lib/x402-types";
 import { X402_ENDPOINTS } from "@/lib/x402-config";
+import X402Catalog from "./X402Catalog";
 
 const TIERS = [
   {
@@ -562,6 +563,8 @@ export default function IntelPage() {
           </ErrorBoundary>
         </div>
       </section>
+
+      <X402Catalog />
 
       {/* API Links */}
       <section className="pb-20 px-4">

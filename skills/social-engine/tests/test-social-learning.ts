@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import type { ContentStyle } from '../scripts/content-generator.js';
 import {
   buildLearningInsights,
+  buildLearningReport,
   buildPerformanceEntriesFromPostedTweets,
   scorePerformanceEntry,
   summarizeTopStyles,
@@ -156,6 +157,37 @@ async function main(): Promise<void> {
     assert.equal(entries[0].topic, 'Base AI agents');
     assert.equal(entries[0].metrics.likes, 0);
     assert.equal(entries[0].style, 'alpha');
+  });
+
+  await test('learning report emits safe weekly recommendations and admin lessons', () => {
+    const memory: PerformanceMemory = {
+      updatedAt: '2026-05-15T12:30:00.000Z',
+      lastRefreshStatus: 'fallback',
+      entries: [
+        makeEntry('r1', 'Base AI agents', 'alpha', { likes: 20, shares: 6, replies: 5 }, '2026-05-15T12:00:00.000Z'),
+        makeEntry('r2', 'Base AI agents', 'alpha', { likes: 18, shares: 4, replies: 4 }, '2026-05-15T11:00:00.000Z'),
+        makeEntry('r3', 'Base AI agents', 'alpha', { likes: 17, shares: 4, replies: 3 }, '2026-05-15T10:00:00.000Z'),
+        makeEntry('r4', 'x402 usage', 'community', { likes: 11, shares: 3, replies: 2 }, '2026-05-15T09:00:00.000Z'),
+      ],
+    };
+
+    const insights = buildLearningInsights(memory, {
+      mlAvailability: {
+        available: true,
+        status: 'trained',
+        modelVersion: 'v-social-1',
+        accuracy: 0.82,
+        trainedAt: '2026-05-15T02:00:00.000Z',
+      },
+    });
+    const report = buildLearningReport(memory, insights);
+
+    assert.equal(report.updatedAt, memory.updatedAt);
+    assert.equal(report.status, 'fallback');
+    assert.ok(report.weeklyRecommendations.some((item) => item.includes('Lean into')));
+    assert.ok(report.weeklyRecommendations.some((item) => item.includes('avoid')));
+    assert.ok(report.promptContext.includes('Recent winning styles'));
+    assert.equal(report.adminOnly.topLessons.length >= 3, true);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

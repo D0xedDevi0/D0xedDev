@@ -98,6 +98,19 @@ export interface LearningInsights {
   promptContext: string;
 }
 
+export interface LearningReport {
+  updatedAt: string;
+  status: 'live' | 'fallback';
+  sampleSize: number;
+  promptContext: string;
+  weeklyRecommendations: string[];
+  adminOnly: {
+    topLessons: string[];
+    modelStatus: string;
+    needsLiveMetrics: boolean;
+  };
+}
+
 export interface RefreshPerformanceMemoryOptions {
   now?: string;
   maxEntries?: number;
@@ -193,7 +206,7 @@ export function summarizeTopStyles(
     grouped.set(entry.style, current);
   }
 
-  return [...grouped.entries()]
+  return Array.from(grouped.entries())
     .map(([style, summary]) => ({
       style,
       totalScore: roundScore(summary.totalScore),
@@ -239,7 +252,7 @@ export function summarizeWinningTopics(
     grouped.set(key, current);
   }
 
-  return [...grouped.values()]
+  return Array.from(grouped.values())
     .map((summary) => ({
       topic: summary.topic,
       totalScore: roundScore(summary.totalScore),
@@ -269,9 +282,9 @@ export function detectTopicFatigue(
     counts.set(key, current);
   }
 
-  return [...counts.values()]
+  return Array.from(counts.values())
     .filter((item) => item.count >= 2)
-    .map((item) => ({
+    .map((item): TopicFatigue => ({
       topic: item.topic,
       count: item.count,
       action: item.count >= 3 ? 'avoid' : 'reduce',
@@ -379,6 +392,50 @@ export function buildLearningInsights(
 
   insights.promptContext = buildLearningPromptContext(insights);
   return insights;
+}
+
+export function buildLearningReport(
+  memory: PerformanceMemory,
+  insights = buildLearningInsights(memory),
+): LearningReport {
+  const status = memory.lastRefreshStatus === 'live' ? 'live' : 'fallback';
+  const leanStyles = insights.recommendations.leanStyles;
+  const avoidTopics = insights.recommendations.avoidTopics;
+  const reduceTopics = insights.recommendations.reduceTopics;
+  const winningTopics = insights.recommendations.leanTopics;
+
+  const weeklyRecommendations = [
+    leanStyles.length
+      ? `Lean into ${leanStyles.slice(0, 2).join(' + ')} style for the next weekly cycle.`
+      : 'Keep collecting post receipts before changing style mix.',
+    winningTopics.length
+      ? `Prioritize ${winningTopics.slice(0, 2).join(' + ')} while they are still pulling signal.`
+      : 'Seed more varied Base/x402/agentic topics so the learner has a stronger sample.',
+    avoidTopics.length
+      ? `Temporarily avoid ${avoidTopics.join(' + ')} to prevent audience fatigue.`
+      : reduceTopics.length
+        ? `Reduce ${reduceTopics.join(' + ')} frequency and rotate in fresh partner/build updates.`
+        : 'No major fatigue detected; keep cadence varied and human.',
+  ];
+
+  return {
+    updatedAt: memory.updatedAt,
+    status,
+    sampleSize: memory.entries.length,
+    promptContext: insights.promptContext,
+    weeklyRecommendations,
+    adminOnly: {
+      topLessons: [
+        `${memory.entries.length} receipt${memory.entries.length === 1 ? '' : 's'} currently feeding prompt tuning.`,
+        `${insights.topStyles[0]?.style ?? 'No'} style is the current top performer.`,
+        `${insights.topicFatigue.length} topic fatigue warning${insights.topicFatigue.length === 1 ? '' : 's'} active.`,
+      ],
+      modelStatus: insights.mlAvailability.available
+        ? `${insights.mlAvailability.status}:${insights.mlAvailability.modelVersion}:${insights.mlAvailability.accuracy}`
+        : insights.mlAvailability.status,
+      needsLiveMetrics: status !== 'live',
+    },
+  };
 }
 
 function createDefaultMemory(now = new Date().toISOString()): PerformanceMemory {
