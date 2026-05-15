@@ -10,6 +10,8 @@
  *   SOCIAL_DRY_RUN           — 'false' to post live (default: true)
  */
 
+import { assertLiveWriteApprovedUnlessDryRun } from './live-write-approval.js';
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface CastResult {
@@ -124,6 +126,8 @@ export class FarcasterAdapter {
         channel: options?.channelId,
       };
     }
+
+    assertLiveWriteApprovedUnlessDryRun('farcaster cast', this.dryRun);
 
     if (!this.apiKey) throw new Error('FARCASTER_API_KEY is not set.');
 
@@ -281,6 +285,8 @@ export class FarcasterAdapter {
       console.log(`[farcaster-adapter] DRY_RUN — would ${type} cast: ${castHash}`);
       return;
     }
+
+    assertLiveWriteApprovedUnlessDryRun(`farcaster ${type}`, this.dryRun);
 
     if (!this.apiKey) throw new Error('FARCASTER_API_KEY is not set.');
 

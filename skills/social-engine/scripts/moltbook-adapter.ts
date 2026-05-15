@@ -13,6 +13,8 @@
  *   SOCIAL_DRY_RUN             — 'false' to post live (default: true)
  */
 
+import { assertLiveWriteApprovedUnlessDryRun } from './live-write-approval.js';
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface MoltbookPost {
@@ -82,6 +84,8 @@ export class MoltbookAdapter {
         engagement: { likes: 0, shares: 0, comments: 0 },
       };
     }
+
+    assertLiveWriteApprovedUnlessDryRun('moltbook post', this.dryRun);
 
     if (!this.apiKey) throw new Error('MOLTBOOK_API_KEY is not set.');
 
@@ -225,6 +229,8 @@ export class MoltbookAdapter {
       );
       return;
     }
+
+    assertLiveWriteApprovedUnlessDryRun(`moltbook ${type}`, this.dryRun);
 
     if (!this.apiKey) throw new Error('MOLTBOOK_API_KEY is not set.');
 

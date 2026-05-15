@@ -1,6 +1,11 @@
 import 'dotenv/config';
 import { TwitterApi } from 'twitter-api-v2';
 
+function assertLiveWriteApproved(): void {
+  if (process.env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION') return;
+  throw new Error('Live X/Twitter posting is locked. Required: SOCIAL_LIVE_POSTING_APPROVED=APPROVE EXECUTION.');
+}
+
 async function postTweet() {
   const appKey = process.env.X_API_KEY;
   const appSecret = process.env.X_API_SECRET;
@@ -11,6 +16,8 @@ async function postTweet() {
     console.error('Missing X API keys.');
     process.exit(1);
   }
+
+  assertLiveWriteApproved();
 
   const client = new TwitterApi({
     appKey,

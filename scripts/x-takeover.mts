@@ -4,6 +4,11 @@ import fs from 'fs';
 import path from 'path';
 import https from 'https';
 
+function assertLiveWriteApproved(): void {
+  if (process.env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION') return;
+  throw new Error('Live X/Twitter profile/tweet write is locked. Required: SOCIAL_LIVE_POSTING_APPROVED=APPROVE EXECUTION.');
+}
+
 const DOWNLOAD_DIR = path.join(process.cwd(), 'downloads');
 if (!fs.existsSync(DOWNLOAD_DIR)) fs.mkdirSync(DOWNLOAD_DIR);
 
@@ -36,6 +41,8 @@ async function takeover() {
     console.error('Missing X API keys.');
     process.exit(1);
   }
+
+  assertLiveWriteApproved();
 
   const client = new TwitterApi({
     appKey,

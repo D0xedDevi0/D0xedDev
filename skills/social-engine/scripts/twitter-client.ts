@@ -12,6 +12,7 @@
  */
 
 import { resolveTwitterEnv } from './social-runtime.js';
+import { assertLiveWriteApprovedUnlessDryRun } from './live-write-approval.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -93,18 +94,6 @@ type TwitterApiConstructor = new (config: unknown) => TwitterApiLike;
 
 function isDryRun(): boolean {
   return process.env.SOCIAL_DRY_RUN !== 'false';
-}
-
-function liveWriteApproved(): boolean {
-  return process.env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION';
-}
-
-function assertLiveWriteApproved(action: string): void {
-  if (isDryRun()) return;
-  if (liveWriteApproved()) return;
-  throw new Error(
-    `Live X/Twitter posting is locked for ${action}. Required: SOCIAL_LIVE_POSTING_APPROVED=APPROVE EXECUTION.`,
-  );
 }
 
 let twitterApiCtorPromise: Promise<TwitterApiConstructor> | null = null;
@@ -225,7 +214,7 @@ export async function postTweet(text: string): Promise<TweetResult> {
     return { id: `dry-${Date.now()}`, text, dryRun: true };
   }
 
-  assertLiveWriteApproved('tweet');
+  assertLiveWriteApprovedUnlessDryRun('tweet', isDryRun());
 
   await checkRateLimit('tweet');
   const client = await getClient();
@@ -251,7 +240,7 @@ export async function replyToTweet(tweetId: string, text: string): Promise<Tweet
     return { id: `dry-${Date.now()}`, text, dryRun: true };
   }
 
-  assertLiveWriteApproved('reply');
+  assertLiveWriteApprovedUnlessDryRun('reply', isDryRun());
 
   await checkRateLimit('tweet');
   const client = await getClient();
@@ -279,6 +268,8 @@ export async function likeTweet(tweetId: string): Promise<void> {
     return;
   }
 
+  assertLiveWriteApprovedUnlessDryRun('like', isDryRun());
+
   await checkRateLimit('like');
   const client = await getClient();
   const me = await client.v2.me();
@@ -294,6 +285,8 @@ export async function retweet(tweetId: string): Promise<void> {
     console.log(`[twitter-client] DRY_RUN — would retweet: ${tweetId}`);
     return;
   }
+
+  assertLiveWriteApprovedUnlessDryRun('retweet', isDryRun());
 
   await checkRateLimit('retweet');
   const client = await getClient();

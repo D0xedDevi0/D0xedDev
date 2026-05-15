@@ -82,6 +82,15 @@ const moltbookPost =
   "If you’re building agents on Base, you’re early. Let’s ship the rails.";
 
 // --- helpers ---
+function isLiveWriteApproved() {
+  return process.env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION';
+}
+
+function assertLiveWriteApproved(action) {
+  if (isLiveWriteApproved()) return;
+  throw new Error(`Live social write is locked for ${action}. Required: SOCIAL_LIVE_POSTING_APPROVED=APPROVE EXECUTION.`);
+}
+
 async function fetchJson(url, opts) {
   const res = await fetch(url, opts);
   const text = await res.text();
@@ -95,6 +104,8 @@ async function fetchJson(url, opts) {
 
 // --- Twitter posting ---
 async function postXThread() {
+  if (!DRY_RUN) assertLiveWriteApproved('X thread');
+
   // Uses 'twitter-api-v2' if installed; otherwise prints instructions.
   let TwitterApi;
   try {
@@ -132,6 +143,8 @@ async function postXThread() {
 
 // --- Discord posting ---
 async function postDiscord() {
+  if (!DRY_RUN) assertLiveWriteApproved('Discord post');
+
   const webhook = process.env.DISCORD_WEBHOOK_URL;
   const botToken = process.env.DISCORD_BOT_TOKEN;
 
@@ -171,6 +184,8 @@ async function postDiscord() {
 
 // --- Telegram posting ---
 async function postTelegram() {
+  if (!DRY_RUN) assertLiveWriteApproved('Telegram post');
+
   const token = process.env.TELEGRAM_BOT_TOKEN;
   if (!token) {
     console.log('[Telegram] Missing TELEGRAM_BOT_TOKEN; printing message for manual paste.');
