@@ -47,6 +47,14 @@ function shouldSkipMention(
   };
 }
 
+function killSwitchAllowsReadOnlyPolls(env: Record<string, string | undefined>): boolean {
+  return env.SOCIAL_ALLOW_MENTION_POLL_WHEN_KILLED === 'true';
+}
+
+function isReadOnlyListenerMode(env: Record<string, string | undefined>): boolean {
+  return env.SOCIAL_LISTENER_ONLY === 'true' || killSwitchAllowsReadOnlyPolls(env);
+}
+
 async function main(): Promise<void> {
   console.log('\n🧪  Mention monitor tests\n');
 
@@ -87,6 +95,18 @@ async function main(): Promise<void> {
     const context = buildReplyGenerationContext(sanitized);
     assert.ok(!context.includes('```'));
     assert.ok(!context.includes('<admin>'));
+  });
+
+  await test('kill switch can allow read-only polling without auto-replies', () => {
+    const env = { SOCIAL_ALLOW_MENTION_POLL_WHEN_KILLED: 'true' };
+    assert.equal(killSwitchAllowsReadOnlyPolls(env), true);
+    assert.equal(isReadOnlyListenerMode(env), true);
+  });
+
+  await test('listener-only remains read-only even without kill-switch poll override', () => {
+    const env = { SOCIAL_LISTENER_ONLY: 'true' };
+    assert.equal(killSwitchAllowsReadOnlyPolls(env), false);
+    assert.equal(isReadOnlyListenerMode(env), true);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

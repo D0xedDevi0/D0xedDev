@@ -68,6 +68,14 @@ let pollInFlight = false;
 // mentions are eligible for auto-reply.
 let coldStartSeeded = false;
 
+function killSwitchAllowsReadOnlyPolls(): boolean {
+  return process.env.SOCIAL_ALLOW_MENTION_POLL_WHEN_KILLED === 'true';
+}
+
+function isReadOnlyListenerMode(): boolean {
+  return process.env.SOCIAL_LISTENER_ONLY === 'true' || killSwitchAllowsReadOnlyPolls();
+}
+
 async function ensureRepliedIdsLoaded(): Promise<void> {
   if (repliedIdsLoaded) return;
   repliedIdsLoaded = true;
@@ -132,8 +140,11 @@ export async function pollMentions(): Promise<void> {
 
 async function pollMentionsOnce(): Promise<void> {
   if (await killSwitch.isKilled()) {
-    console.log('[mention-monitor] Kill switch is active — skipping mention poll.');
-    return;
+    if (!killSwitchAllowsReadOnlyPolls()) {
+      console.log('[mention-monitor] Kill switch is active — skipping mention poll.');
+      return;
+    }
+    console.log('[mention-monitor] Kill switch is active — read-only mention polling allowed; live replies remain blocked.');
   }
   if (await circuitBreaker.isTripped()) {
     console.log('[mention-monitor] Circuit breaker is tripped — skipping mention poll.');
@@ -235,13 +246,15 @@ async function pollMentionsOnce(): Promise<void> {
 
     let result;
     try {
-      if (process.env.SOCIAL_LISTENER_ONLY === 'true') {
+      if (isReadOnlyListenerMode()) {
         await appendEngagementLog({
           tweetId: `escalated-${mention.id}`,
           type: 'escalated',
           targetTweetId: mention.id,
           timestamp: new Date().toISOString(),
-          reason: 'listener_only_no_auto_reply',
+          reason: killSwitchAllowsReadOnlyPolls()
+            ? 'kill_switch_read_only_no_auto_reply'
+            : 'listener_only_no_auto_reply',
           replyText,
           context: replyContext,
         });
