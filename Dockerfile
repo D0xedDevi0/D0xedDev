@@ -15,8 +15,8 @@ RUN apt-get update \
        ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-COPY package.json package-lock.json ./
-COPY devio-x402-server/package.json ./devio-x402-server/package.json
+COPY package.json package-lock.json .npmrc ./
+COPY devio-x402-server/package.json devio-x402-server/package-lock.json ./devio-x402-server/
 RUN npm ci
 RUN npm --prefix devio-x402-server ci
 
