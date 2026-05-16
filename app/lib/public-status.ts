@@ -8,6 +8,26 @@ export interface PublicStatusEnvelope {
   message?: string;
 }
 
+export function isCockpitDataStatus(
+  value: unknown,
+): value is CockpitDataStatus {
+  return value === "ready" || value === "degraded";
+}
+
+export function buildPublicStatusEnvelope(
+  status: CockpitDataStatus,
+  updatedAt: string,
+  message?: string,
+): PublicStatusEnvelope {
+  return {
+    status,
+    updatedAt,
+    ...(typeof message === "string" && message.trim()
+      ? { message: message.trim() }
+      : {}),
+  };
+}
+
 export interface TokenHolderSummary {
   address: string;
   balance: string;
@@ -213,6 +233,41 @@ export function asNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
+export function normalizeTokenStatsResponse(
+  value: unknown,
+  updatedAt = new Date().toISOString(),
+  degradedMessage?: string,
+): TokenStatsResponse {
+  const source = isObject(value) ? value : {};
+  const hasCoreShape = hasTokenStatsShape(source);
+  const status: CockpitDataStatus = degradedMessage
+    ? "degraded"
+    : hasCoreShape && isCockpitDataStatus(source.status)
+      ? source.status
+      : "degraded";
+
+  return {
+    ...buildPublicStatusEnvelope(
+      status,
+      updatedAt,
+      degradedMessage ??
+        (status === "degraded" ? stringOrUndefined(source.message) : undefined),
+    ),
+    ...(hasCoreShape
+      ? {
+          price: source.price,
+          marketCap: source.marketCap,
+          fdv: source.fdv,
+          volume24h: source.volume24h,
+          circulating: source.circulating,
+          totalSupply: source.totalSupply,
+          holders: source.holders,
+          topHolders: normalizeTokenHolders(source.topHolders),
+        }
+      : FALLBACK_TOKEN_STATS),
+  };
+}
+
 export function normalizePublicSocialPost(value: unknown): PublicSocialPost {
   if (!isObject(value)) return {};
 
@@ -232,6 +287,72 @@ export function normalizePublicSocialPost(value: unknown): PublicSocialPost {
     ...(typeof value.postedAt === "string" ? { postedAt: value.postedAt } : {}),
     ...(typeof value.dryRun === "boolean" ? { dryRun: value.dryRun } : {}),
     ...(engagement ? { engagement } : {}),
+  };
+}
+
+export function normalizeSocialStatusResponse(
+  value: unknown,
+  updatedAt = new Date().toISOString(),
+  degradedMessage?: string,
+): SocialStatusResponse {
+  const source = isObject(value) ? value : {};
+  const sourceStatus = isCockpitDataStatus(source.status)
+    ? source.status
+    : "degraded";
+  const status: CockpitDataStatus = degradedMessage ? "degraded" : sourceStatus;
+  const mode = normalizeSocialEngineMode(source.mode);
+
+  return {
+    ...buildPublicStatusEnvelope(
+      status,
+      updatedAt,
+      degradedMessage ?? stringOrUndefined(source.message),
+    ),
+    mode,
+    lastPost: typeof source.lastPost === "string" ? source.lastPost : null,
+    postCount24h: asNumber(source.postCount24h),
+    mentionCount24h: asNumber(source.mentionCount24h),
+    schedulerInterval: asPositiveNumber(source.schedulerInterval, 60),
+    twitterConnected:
+      typeof source.twitterConnected === "boolean"
+        ? source.twitterConnected
+        : false,
+  };
+}
+
+export function normalizeSocialFeedResponse(
+  value: unknown,
+  updatedAt = new Date().toISOString(),
+  degradedMessage?: string,
+): SocialFeedResponse {
+  const source = isObject(value) ? value : {};
+  const sourceStatus = isCockpitDataStatus(source.status)
+    ? source.status
+    : "degraded";
+  const status: CockpitDataStatus = degradedMessage ? "degraded" : sourceStatus;
+  const posts = Array.isArray(source.posts)
+    ? source.posts.map(normalizePublicSocialPost)
+    : [];
+  const stats = isObject(source.stats) ? source.stats : {};
+
+  return {
+    ...buildPublicStatusEnvelope(
+      status,
+      updatedAt,
+      degradedMessage ?? stringOrUndefined(source.message),
+    ),
+    timestamp:
+      typeof source.timestamp === "string" ? source.timestamp : updatedAt,
+    posts,
+    stats: {
+      totalPosted: asNumber(stats.totalPosted, posts.length),
+      postingActive:
+        typeof stats.postingActive === "boolean" ? stats.postingActive : false,
+      nextPostIn:
+        typeof stats.nextPostIn === "string" ? stats.nextPostIn : "syncing",
+      dryRunMode:
+        typeof stats.dryRunMode === "boolean" ? stats.dryRunMode : true,
+    },
   };
 }
 
@@ -270,13 +391,51 @@ export function normalizeTradingStatsData(value: unknown): TradingStatsData {
   };
 }
 
+export function normalizeTradingStatsResponse(
+  value: unknown,
+  updatedAt = new Date().toISOString(),
+  source: "x402" | "fallback" = "fallback",
+  degradedMessage?: string,
+): TradingStatsResponse {
+  const payload = isObject(value) ? value : {};
+  const rawData = payload.data;
+  const hasValidData = hasTradingStatsDataShape(rawData);
+  const upstreamReady =
+    (payload.status === "success" || payload.status === "ready") &&
+    hasValidData;
+  const status: CockpitDataStatus = degradedMessage
+    ? "degraded"
+    : upstreamReady
+      ? "ready"
+      : "degraded";
+
+  return {
+    ...buildPublicStatusEnvelope(
+      status,
+      updatedAt,
+      degradedMessage ??
+        (status === "degraded"
+          ? stringOrUndefined(payload.message)
+          : undefined),
+    ),
+    data: hasValidData
+      ? normalizeTradingStatsData(rawData)
+      : FALLBACK_TRADING_STATS,
+    source: hasValidData && source === "x402" ? "x402" : "fallback",
+  };
+}
+
 export function normalizeTradingSignal(value: unknown): PublicTradingSignal {
   const fallback = FALLBACK_TRADING_SIGNAL_INTEL.signals[0];
   if (!isObject(value)) return fallback;
 
   const tokenAddress = stringOr(value.tokenAddress, fallback.tokenAddress);
   const poolAddress = stringOr(value.poolAddress, fallback.poolAddress);
-  const safetyScore = clamp(asNumber(value.safetyScore, fallback.safetyScore), 0, 100);
+  const safetyScore = clamp(
+    asNumber(value.safetyScore, fallback.safetyScore),
+    0,
+    100,
+  );
   const outcome = normalizeSignalOutcome(value.outcome, value.riskProfile);
   const liquidityEth = asNumber(value.initialLiquidityEth, 0);
   const detectedAt = stringOr(value.detectedAt, fallback.detectedAt);
@@ -288,7 +447,12 @@ export function normalizeTradingSignal(value: unknown): PublicTradingSignal {
     pair: "WETH/USDC",
     tokenAddress,
     poolAddress,
-    thesis: buildSignalThesis(outcome, safetyScore, liquidityEth, contractFlags),
+    thesis: buildSignalThesis(
+      outcome,
+      safetyScore,
+      liquidityEth,
+      contractFlags,
+    ),
     outcome,
     riskScore,
     safetyScore,
@@ -304,12 +468,16 @@ export function summarizeTradingSignals(
 ): TradingSignalSummary {
   const total = signals.length;
   const buy = signals.filter((signal) => signal.outcome === "BUY").length;
-  const caution = signals.filter((signal) => signal.outcome === "CAUTION").length;
+  const caution = signals.filter(
+    (signal) => signal.outcome === "CAUTION",
+  ).length;
   const block = signals.filter(
     (signal) => signal.outcome === "BLOCK" || signal.outcome === "AVOID",
   ).length;
   const averageSafetyScore = total
-    ? Math.round(signals.reduce((sum, signal) => sum + signal.safetyScore, 0) / total)
+    ? Math.round(
+        signals.reduce((sum, signal) => sum + signal.safetyScore, 0) / total,
+      )
     : 0;
 
   return {
@@ -322,7 +490,9 @@ export function summarizeTradingSignals(
   };
 }
 
-export function normalizeTradingSignalIntel(value: unknown): TradingSignalIntelData {
+export function normalizeTradingSignalIntel(
+  value: unknown,
+): TradingSignalIntelData {
   if (!isObject(value)) return FALLBACK_TRADING_SIGNAL_INTEL;
 
   const signals = Array.isArray(value.signals)
@@ -336,7 +506,10 @@ export function normalizeTradingSignalIntel(value: unknown): TradingSignalIntelD
     signals,
     summary,
     safety: {
-      maxLossEth: asNumber(value.maxLossEth, FALLBACK_TRADING_SIGNAL_INTEL.safety.maxLossEth),
+      maxLossEth: asNumber(
+        value.maxLossEth,
+        FALLBACK_TRADING_SIGNAL_INTEL.safety.maxLossEth,
+      ),
       maxSlippageBps: asNumber(
         value.maxSlippageBps,
         FALLBACK_TRADING_SIGNAL_INTEL.safety.maxSlippageBps,
@@ -366,6 +539,64 @@ export function hasTradingSignalIntelShape(value: unknown): boolean {
     isObject(value.safety) &&
     isObject(value.performance)
   );
+}
+
+function hasTokenStatsShape(
+  value: Record<string, unknown>,
+): value is Record<string, unknown> & Omit<TokenStatsResponse, "message"> {
+  return (
+    isCockpitDataStatus(value.status) &&
+    typeof value.price === "number" &&
+    Number.isFinite(value.price) &&
+    typeof value.marketCap === "number" &&
+    Number.isFinite(value.marketCap) &&
+    typeof value.fdv === "number" &&
+    Number.isFinite(value.fdv) &&
+    typeof value.volume24h === "number" &&
+    Number.isFinite(value.volume24h) &&
+    typeof value.circulating === "string" &&
+    typeof value.totalSupply === "string" &&
+    typeof value.holders === "number" &&
+    Number.isFinite(value.holders) &&
+    Array.isArray(value.topHolders)
+  );
+}
+
+function normalizeTokenHolders(value: unknown): TokenHolderSummary[] {
+  if (!Array.isArray(value)) return FALLBACK_TOKEN_STATS.topHolders;
+
+  const holders = value.filter(isTokenHolderSummary).map((holder) => ({
+    address: holder.address,
+    balance: holder.balance,
+    percentage: holder.percentage,
+  }));
+
+  return holders.length ? holders : FALLBACK_TOKEN_STATS.topHolders;
+}
+
+function isTokenHolderSummary(value: unknown): value is TokenHolderSummary {
+  return (
+    isObject(value) &&
+    typeof value.address === "string" &&
+    typeof value.balance === "string" &&
+    typeof value.percentage === "number" &&
+    Number.isFinite(value.percentage)
+  );
+}
+
+function normalizeSocialEngineMode(value: unknown): SocialEngineMode {
+  return value === "active" || value === "dry-run" || value === "offline"
+    ? value
+    : "offline";
+}
+
+function asPositiveNumber(value: unknown, fallback: number): number {
+  const numeric = asNumber(value, fallback);
+  return numeric > 0 ? numeric : fallback;
+}
+
+function stringOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
 function normalizeSignalOutcome(

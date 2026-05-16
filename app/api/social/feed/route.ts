@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { resolve } from "path";
-import { normalizePublicSocialPost } from "@/app/lib/public-status";
-import type {
-  PublicSocialPost,
-  SocialFeedResponse,
+import {
+  normalizePublicSocialPost,
+  normalizeSocialFeedResponse,
+  type PublicSocialPost,
 } from "@/app/lib/public-status";
 
 const POSTED_TWEETS_PATH = resolve(
@@ -57,19 +57,21 @@ export async function GET() {
     }
   }
 
-  const payload: SocialFeedResponse = {
-    status: degradedReason ? "degraded" : "ready",
-    updatedAt,
-    ...(degradedReason ? { message: degradedReason } : {}),
-    timestamp: updatedAt,
-    posts: recent,
-    stats: {
-      totalPosted: posts.length,
-      postingActive: true,
-      nextPostIn,
-      dryRunMode: process.env.SOCIAL_DRY_RUN !== "false",
+  const payload = normalizeSocialFeedResponse(
+    {
+      status: degradedReason ? "degraded" : "ready",
+      timestamp: updatedAt,
+      posts: recent,
+      stats: {
+        totalPosted: posts.length,
+        postingActive: true,
+        nextPostIn,
+        dryRunMode: process.env.SOCIAL_DRY_RUN !== "false",
+      },
     },
-  };
+    updatedAt,
+    degradedReason,
+  );
 
   return NextResponse.json(payload);
 }

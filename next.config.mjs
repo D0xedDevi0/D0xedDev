@@ -1,9 +1,17 @@
-import { withSentryConfig } from '@sentry/nextjs';
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { withSentryConfig } from "@sentry/nextjs";
+
+const repoRoot = dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  
+
+  turbopack: {
+    root: resolve(repoRoot),
+  },
+
   // API endpoint configuration
   // Keep Next app routes authoritative by default. Only proxy /api/* when an
   // explicit external API origin is configured for that deployment.
@@ -11,15 +19,15 @@ const nextConfig = {
     if (!process.env.NEXT_PUBLIC_API_URL) return [];
     return [
       {
-        source: '/api/:path*',
+        source: "/api/:path*",
         destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
       },
     ];
   },
-  
+
   // Environment variables exposed to browser
   env: {
-    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || '',
+    NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || "",
   },
 };
 

@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
 import { ethers } from "ethers";
-import {
-  FALLBACK_TOKEN_STATS,
-  type TokenStatsResponse,
-} from "@/app/lib/public-status";
+import { normalizeTokenStatsResponse } from "@/app/lib/public-status";
 
 const DEVIO_TOKEN_ADDRESS = process.env.DEVIO_TOKEN_ADDRESS;
 const BASE_RPC_URL = process.env.BASE_RPC_URL;
@@ -17,15 +14,12 @@ export async function GET() {
   const updatedAt = new Date().toISOString();
 
   try {
-    // Fallback stats when env vars are not configured
     if (!DEVIO_TOKEN_ADDRESS || !BASE_RPC_URL) {
-      const payload: TokenStatsResponse = {
-        status: "degraded",
+      const payload = normalizeTokenStatsResponse(
+        null,
         updatedAt,
-        message:
-          "Token RPC env is not configured; showing public fallback stats.",
-        ...FALLBACK_TOKEN_STATS,
-      };
+        "Token RPC env is not configured; showing public fallback stats.",
+      );
       return NextResponse.json(payload);
     }
 
@@ -44,32 +38,33 @@ export async function GET() {
     const fdv = totalSupplyNum * price;
     const volume24h = 12500;
 
-    const payload: TokenStatsResponse = {
-      status: "ready",
+    const payload = normalizeTokenStatsResponse(
+      {
+        status: "ready",
+        price,
+        marketCap,
+        fdv,
+        volume24h,
+        circulating: circulatingSupplyNum.toLocaleString("en-US", {
+          maximumFractionDigits: 0,
+        }),
+        totalSupply: totalSupplyNum.toLocaleString("en-US", {
+          maximumFractionDigits: 0,
+        }),
+        holders: 2547,
+        topHolders: [],
+      },
       updatedAt,
-      price,
-      marketCap,
-      fdv,
-      volume24h,
-      circulating: circulatingSupplyNum.toLocaleString("en-US", {
-        maximumFractionDigits: 0,
-      }),
-      totalSupply: totalSupplyNum.toLocaleString("en-US", {
-        maximumFractionDigits: 0,
-      }),
-      holders: 2547,
-      topHolders: FALLBACK_TOKEN_STATS.topHolders,
-    };
+    );
 
     return NextResponse.json(payload);
   } catch (error) {
     console.error("Token stats error:", error);
-    const payload: TokenStatsResponse = {
-      status: "degraded",
+    const payload = normalizeTokenStatsResponse(
+      null,
       updatedAt,
-      message: "Token stats RPC failed; showing public fallback stats.",
-      ...FALLBACK_TOKEN_STATS,
-    };
+      "Token stats RPC failed; showing public fallback stats.",
+    );
     return NextResponse.json(payload);
   }
 }

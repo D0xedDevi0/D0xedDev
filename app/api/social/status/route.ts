@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { resolve } from "path";
-import type {
-  PublicSocialPost,
-  SocialStatusResponse,
+import {
+  normalizePublicSocialPost,
+  normalizeSocialStatusResponse,
+  type PublicSocialPost,
 } from "@/app/lib/public-status";
-import { readReplyQueue, summarizeReplyQueue } from "@/app/api/admin/social/queue-model";
+import {
+  readReplyQueue,
+  summarizeReplyQueue,
+} from "@/app/api/admin/social/queue-model";
 
 const POSTED_TWEETS_PATH = resolve(
   process.cwd(),
@@ -25,7 +29,7 @@ export async function GET() {
     const raw = await readFile(POSTED_TWEETS_PATH, "utf-8");
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
-      posts = parsed as PublicSocialPost[];
+      posts = parsed.map(normalizePublicSocialPost);
     } else {
       posts = [];
       degradedReason = "Social receipts have an unexpected shape.";
@@ -57,17 +61,19 @@ export async function GET() {
 
   const mode = !twitterConnected ? "offline" : dryRun ? "dry-run" : "active";
 
-  const payload: SocialStatusResponse = {
-    status: degradedReason ? "degraded" : "ready",
+  const payload = normalizeSocialStatusResponse(
+    {
+      status: degradedReason ? "degraded" : "ready",
+      mode,
+      lastPost,
+      postCount24h,
+      mentionCount24h: replyQueueSummary.pending,
+      schedulerInterval: Number(process.env.SOCIAL_POST_INTERVAL_MINUTES ?? 60),
+      twitterConnected,
+    },
     updatedAt,
-    ...(degradedReason ? { message: degradedReason } : {}),
-    mode,
-    lastPost,
-    postCount24h,
-    mentionCount24h: replyQueueSummary.pending,
-    schedulerInterval: Number(process.env.SOCIAL_POST_INTERVAL_MINUTES ?? 60),
-    twitterConnected,
-  };
+    degradedReason,
+  );
 
   return NextResponse.json(payload);
 }

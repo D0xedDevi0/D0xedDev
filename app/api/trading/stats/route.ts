@@ -1,9 +1,7 @@
 import { NextResponse } from "next/server";
 import {
-  FALLBACK_TRADING_STATS,
   hasTradingStatsDataShape,
-  normalizeTradingStatsData,
-  type TradingStatsResponse,
+  normalizeTradingStatsResponse,
 } from "@/app/lib/public-status";
 
 // Proxy to the x402 server's free trading stats endpoint.
@@ -20,39 +18,34 @@ export async function GET() {
     });
 
     if (!res.ok) {
-      const payload: TradingStatsResponse = {
-        status: "degraded",
+      const payload = normalizeTradingStatsResponse(
+        null,
         updatedAt,
-        message: "Trading stats upstream returned a non-OK response.",
-        data: FALLBACK_TRADING_STATS,
-        source: "fallback",
-      };
+        "fallback",
+        "Trading stats upstream returned a non-OK response.",
+      );
       return NextResponse.json(payload);
     }
 
     const upstream = await res.json();
-    const hasValidData = hasTradingStatsDataShape(upstream?.data);
-    const upstreamStatus =
-      upstream?.status === "success" && hasValidData ? "ready" : "degraded";
-    const payload: TradingStatsResponse = {
-      status: upstreamStatus,
+    const upstreamHasValidData = hasTradingStatsDataShape(upstream?.data);
+    const payload = normalizeTradingStatsResponse(
+      upstream,
       updatedAt,
-      ...(upstreamStatus === "degraded"
-        ? { message: "Trading stats upstream returned an unexpected shape." }
-        : {}),
-      data: normalizeTradingStatsData(upstream?.data),
-      source: hasValidData ? "x402" : "fallback",
-    };
+      "x402",
+      upstream?.status === "success" && upstreamHasValidData
+        ? undefined
+        : "Trading stats upstream returned an unexpected shape.",
+    );
 
     return NextResponse.json(payload);
   } catch {
-    const payload: TradingStatsResponse = {
-      status: "degraded",
+    const payload = normalizeTradingStatsResponse(
+      null,
       updatedAt,
-      message: "Could not reach x402 trading stats upstream.",
-      data: FALLBACK_TRADING_STATS,
-      source: "fallback",
-    };
+      "fallback",
+      "Could not reach x402 trading stats upstream.",
+    );
     return NextResponse.json(payload);
   }
 }
