@@ -3,8 +3,10 @@
  * Usage: npx tsx skills/social-engine/scripts/start-engine.ts
  */
 
-import 'dotenv/config';
+import { loadRuntimeEnv } from './env-loader.js';
 import { startSocialEngine } from './social-engine.js';
+
+loadRuntimeEnv();
 
 (async () => {
   try {

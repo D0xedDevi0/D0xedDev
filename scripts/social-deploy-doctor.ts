@@ -374,7 +374,7 @@ function buildDeployPathCheck(): CheckResult {
 
 function buildRepoStructureCheck(): CheckResult {
   const runtimeModuleReady = socialRuntime.includes('resolveTwitterEnv') && socialRuntime.includes('X_API_KEY');
-  const entrypointReady = startEngine.includes("import 'dotenv/config';") && startEngine.includes('startSocialEngine');
+  const entrypointReady = (startEngine.includes("import 'dotenv/config';") || startEngine.includes('loadRuntimeEnv')) && startEngine.includes('startSocialEngine');
   const generatorReady = contentGenerator.includes('generateTweet(') && contentGenerator.includes('callLlmWithFallback');
 
   return {

@@ -172,7 +172,7 @@ export function getSocialRuntimeDiagnostics(
     env.BASED_NUKEM_TELEGRAM_BOT_TOKEN,
     env.TELEGRAM_BASED_NUKEM_BOT_TOKEN,
     env.NUKEM_TELEGRAM_BOT_TOKEN,
-    env.TELEGRAM_BOT_TOKEN,
+    env.BASED_NUKEM_TELEGRAM_ALLOW_GENERIC_TOKEN === 'true' ? env.TELEGRAM_BOT_TOKEN : undefined,
   );
   const discordToken = firstDefined(
     env.BASED_NUKEM_DISCORD_BOT_TOKEN,

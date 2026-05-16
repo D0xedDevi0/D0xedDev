@@ -83,7 +83,10 @@ export function parseAllowedChatIds(raw = process.env.BASED_NUKEM_TELEGRAM_ALLOW
 }
 
 export function resolveBasedNukemTelegramToken(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  return env.BASED_NUKEM_TELEGRAM_BOT_TOKEN || env.TELEGRAM_BASED_NUKEM_BOT_TOKEN || env.NUKEM_TELEGRAM_BOT_TOKEN || env.TELEGRAM_BOT_TOKEN;
+  const token = env.BASED_NUKEM_TELEGRAM_BOT_TOKEN || env.TELEGRAM_BASED_NUKEM_BOT_TOKEN || env.NUKEM_TELEGRAM_BOT_TOKEN;
+  if (token) return token;
+  if (env.BASED_NUKEM_TELEGRAM_ALLOW_GENERIC_TOKEN === 'true') return env.TELEGRAM_BOT_TOKEN;
+  return undefined;
 }
 
 export function isTelegramMessageAddressedToNukem(

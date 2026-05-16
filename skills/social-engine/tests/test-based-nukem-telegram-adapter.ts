@@ -31,7 +31,8 @@ async function main(): Promise<void> {
     assert.equal(resolveBasedNukemTelegramToken({ BASED_NUKEM_TELEGRAM_BOT_TOKEN: 'a' }), 'a');
     assert.equal(resolveBasedNukemTelegramToken({ TELEGRAM_BASED_NUKEM_BOT_TOKEN: 'b' }), 'b');
     assert.equal(resolveBasedNukemTelegramToken({ NUKEM_TELEGRAM_BOT_TOKEN: 'c' }), 'c');
-    assert.equal(resolveBasedNukemTelegramToken({ TELEGRAM_BOT_TOKEN: 'd' }), 'd');
+    assert.equal(resolveBasedNukemTelegramToken({ TELEGRAM_BOT_TOKEN: 'd' }), undefined);
+    assert.equal(resolveBasedNukemTelegramToken({ TELEGRAM_BOT_TOKEN: 'd', BASED_NUKEM_TELEGRAM_ALLOW_GENERIC_TOKEN: 'true' }), 'd');
   });
 
   await test('parses allowed chats compactly', () => {
