@@ -386,6 +386,7 @@ jobs:
               COMPOSE_FILE="$COMPOSE_FILE" \
               COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
               OPERATOR_PLANE_HEALTH_URL="$OPERATOR_PLANE_HEALTH_URL" \
+              COMPOSE_FAILURE_DIAGNOSTICS="true" \
               GIT_COMMIT_SHA="$COMMIT_SHA" \
               SKIP_CANONICAL_SYNC="true" \
               bash scripts/deploy-compose.sh "$TARGET_PATH" "${{ github.ref_name }}" origin "$COMMIT_SHA"
