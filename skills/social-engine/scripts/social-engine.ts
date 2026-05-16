@@ -22,6 +22,7 @@ import {
   getSocialRuntimeDiagnostics,
   type SocialRuntimeDiagnostics,
 } from './social-runtime.js';
+import { getDefaultTrustedHandles } from './based-nukem-screener.js';
 
 // ─── Startup banner ───────────────────────────────────────────────────────────
 
@@ -78,9 +79,19 @@ function enforceLiveReadiness(diagnostics: SocialRuntimeDiagnostics): void {
   throw new Error(`Live ${mode} startup blocked: ${blockers.join('; ')}`);
 }
 
+function mergeTrustedHandlesForNukem(): void {
+  const existing = (process.env.SOCIAL_TRUSTED_HANDLES ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  const merged = Array.from(new Set([...existing, ...getDefaultTrustedHandles()]));
+  process.env.SOCIAL_TRUSTED_HANDLES = merged.join(',');
+}
+
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function startSocialEngine(): Promise<void> {
+  mergeTrustedHandlesForNukem();
   await printBanner();
   const diagnostics = printRuntimeDiagnostics();
   enforceLiveReadiness(diagnostics);

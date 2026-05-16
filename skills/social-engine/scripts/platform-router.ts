@@ -12,7 +12,7 @@
 import { postTweet } from './twitter-client.js';
 import { FarcasterAdapter } from './farcaster-adapter.js';
 import { MoltbookAdapter } from './moltbook-adapter.js';
-import { parseEnabledPlatforms, resolveTwitterEnv } from './social-runtime.js';
+import { isPublishPlatform, parseEnabledPlatforms, resolveTwitterEnv } from './social-runtime.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -81,7 +81,7 @@ export class PlatformRouter {
   private readonly dryRun: boolean;
 
   constructor(config?: PlatformConfig) {
-    const enabledPlatforms = parseEnabledPlatforms(process.env);
+    const enabledPlatforms = parseEnabledPlatforms(process.env).filter(isPublishPlatform);
 
     this.platforms = config?.platforms ?? enabledPlatforms;
     this.farcaster = new FarcasterAdapter();

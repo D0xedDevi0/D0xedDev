@@ -8,7 +8,8 @@
 
 import { createRequire } from 'module';
 
-export type SocialPlatform = 'twitter' | 'farcaster' | 'moltbook';
+export type PublishPlatform = 'twitter' | 'farcaster' | 'moltbook';
+export type SocialPlatform = PublishPlatform | 'telegram' | 'discord';
 
 export interface TwitterEnvConfig {
   apiKey?: string;
@@ -45,6 +46,21 @@ export interface SocialRuntimeDiagnostics {
     configured: boolean;
     dryRun: boolean;
   };
+  telegram: {
+    enabled: boolean;
+    configured: boolean;
+    dryRun: boolean;
+    nukemMode: 'disabled' | 'dry-run' | 'live';
+  };
+  discord: {
+    enabled: boolean;
+    configured: boolean;
+    dryRun: boolean;
+  };
+}
+
+export function isPublishPlatform(platform: SocialPlatform): platform is PublishPlatform {
+  return platform === 'twitter' || platform === 'farcaster' || platform === 'moltbook';
 }
 
 function firstDefined(...values: Array<string | undefined>): string | undefined {
@@ -101,7 +117,9 @@ export function parseEnabledPlatforms(
     if (
       normalized === 'twitter' ||
       normalized === 'farcaster' ||
-      normalized === 'moltbook'
+      normalized === 'moltbook' ||
+      normalized === 'telegram' ||
+      normalized === 'discord'
     ) {
       seen.add(normalized);
     }
@@ -116,7 +134,7 @@ export function hasTwitterApiDependency(probe?: () => boolean): boolean {
   }
 
   try {
-    const require = createRequire(import.meta.url);
+    const require = createRequire(process.cwd() + '/skills/social-engine/scripts/social-runtime.ts');
     require.resolve('twitter-api-v2');
     return true;
   } catch {
@@ -142,6 +160,26 @@ export function getSocialRuntimeDiagnostics(
     env.MOLTBOOK_DRY_RUN !== undefined
       ? env.MOLTBOOK_DRY_RUN !== 'false'
       : dryRun;
+  const telegramDryRun =
+    env.BASED_NUKEM_TELEGRAM_DRY_RUN !== undefined
+      ? env.BASED_NUKEM_TELEGRAM_DRY_RUN !== 'false'
+      : dryRun;
+  const discordDryRun =
+    env.BASED_NUKEM_DISCORD_DRY_RUN !== undefined
+      ? env.BASED_NUKEM_DISCORD_DRY_RUN !== 'false'
+      : dryRun;
+  const telegramToken = firstDefined(
+    env.BASED_NUKEM_TELEGRAM_BOT_TOKEN,
+    env.TELEGRAM_BASED_NUKEM_BOT_TOKEN,
+    env.NUKEM_TELEGRAM_BOT_TOKEN,
+    env.TELEGRAM_BOT_TOKEN,
+  );
+  const discordToken = firstDefined(
+    env.BASED_NUKEM_DISCORD_BOT_TOKEN,
+    env.DISCORD_BASED_NUKEM_BOT_TOKEN,
+    env.NUKEM_DISCORD_BOT_TOKEN,
+    env.DISCORD_BOT_TOKEN,
+  );
   const dependencyAvailable =
     options.twitterDependencyAvailable ?? hasTwitterApiDependency();
   const liveWriteApproved = env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION';
@@ -173,6 +211,21 @@ export function getSocialRuntimeDiagnostics(
       enabled: enabledPlatforms.includes('moltbook'),
       configured: Boolean(env.MOLTBOOK_API_KEY),
       dryRun: moltbookDryRun,
+    },
+    telegram: {
+      enabled: enabledPlatforms.includes('telegram'),
+      configured: Boolean(telegramToken),
+      dryRun: telegramDryRun,
+      nukemMode: enabledPlatforms.includes('telegram') && telegramToken
+        ? telegramDryRun
+          ? 'dry-run'
+          : 'live'
+        : 'disabled',
+    },
+    discord: {
+      enabled: enabledPlatforms.includes('discord'),
+      configured: Boolean(discordToken),
+      dryRun: discordDryRun,
     },
   };
 }
@@ -222,5 +275,7 @@ export function formatSocialRuntimeDiagnostics(
     `[social-runtime] twitter identity: ${diagnostics.twitter.identityConfigured ? 'ready' : 'missing'}`,
     `[social-runtime] farcaster: ${diagnostics.farcaster.enabled ? (diagnostics.farcaster.configured ? (diagnostics.farcaster.dryRun ? 'enabled-dry-run' : 'enabled-live') : 'enabled-unconfigured') : 'disabled'}`,
     `[social-runtime] moltbook: ${diagnostics.moltbook.enabled ? (diagnostics.moltbook.configured ? (diagnostics.moltbook.dryRun ? 'enabled-dry-run' : 'enabled-live') : 'enabled-unconfigured') : 'disabled'}`,
+    `[social-runtime] telegram: ${diagnostics.telegram.enabled ? (diagnostics.telegram.configured ? diagnostics.telegram.nukemMode : 'enabled-unconfigured') : 'disabled'}`,
+    `[social-runtime] discord: ${diagnostics.discord.enabled ? (diagnostics.discord.configured ? (diagnostics.discord.dryRun ? 'enabled-dry-run' : 'enabled-live') : 'enabled-unconfigured') : 'disabled'}`,
   ];
 }

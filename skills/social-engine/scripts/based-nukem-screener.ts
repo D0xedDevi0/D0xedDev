@@ -8,6 +8,7 @@
  */
 
 import { classifyMentionIntent, MentionIntent, MentionIntentResult } from './reply-strategy.js';
+import { buildBasedNukemSystemPrompt } from './based-nukem-persona.js';
 
 export type SocialAutoReplyTier = 'off' | 'safe_only' | 'trusted_only' | 'wide';
 export type BasedNukemAction = 'auto_reply' | 'queue_for_review' | 'block_reply' | 'escalate_admin';
@@ -62,6 +63,10 @@ const WIDE_SAFE_INTENTS: MentionIntent[] = [
   ...LOW_RISK_INTENTS,
   'alpha_request',
 ];
+
+export function getDefaultTrustedHandles(): string[] {
+  return [...DEFAULT_TRUSTED_HANDLES];
+}
 
 const CRITICAL_PATTERNS: Array<[RegExp, string]> = [
   [/\b(seed phrase|private key|mnemonic|recovery phrase)\b/i, 'credential_theft_language'],
@@ -214,6 +219,7 @@ export function screenMentionWithBasedNukem(
 export function formatBasedNukemContext(decision: BasedNukemDecision): string {
   return [
     'Based NUKEM screener:',
+    '- surface: X background-only safety classifier (not public-facing on X)',
     `- action: ${decision.action}`,
     `- severity: ${decision.severity}`,
     `- confidence: ${Math.round(decision.confidence * 100)}%`,
@@ -221,5 +227,10 @@ export function formatBasedNukemContext(decision: BasedNukemDecision): string {
     `- risk flags: ${decision.riskFlags.length ? decision.riskFlags.join(', ') : 'none'}`,
     `- reason: ${decision.reason}`,
     '- style: energetic, concise, protective, never threatening, never financial advice, never asks for wallet actions.',
+    '- public voice: D0xedDev/Devio remains the X-facing persona for now.',
   ].join('\n');
+}
+
+export function getBasedNukemScreenerPrompt(): string {
+  return buildBasedNukemSystemPrompt('x-background');
 }

@@ -3,9 +3,10 @@
  * Run: npx tsx skills/social-engine/tests/test-based-nukem-screener.ts
  */
 
-import assert from 'node:assert/strict';
+import { strict as assert } from 'node:assert';
 import {
   formatBasedNukemContext,
+  getBasedNukemScreenerPrompt,
   parseTrustedHandles,
   resolveSocialAutoReplyTier,
   screenMentionWithBasedNukem,
@@ -112,6 +113,14 @@ async function main(): Promise<void> {
     assert.match(context, /Based NUKEM screener/);
     assert.match(context, /action:/);
     assert.match(context, /never financial advice/);
+    assert.match(context, /background-only safety classifier/);
+  });
+
+  await test('persona prompt keeps NUKEM background-only on X', () => {
+    const prompt = getBasedNukemScreenerPrompt();
+    assert.match(prompt, /not front-facing on X/i);
+    assert.match(prompt, /Telegram and Discord/i);
+    assert.match(prompt, /Never ask for private keys/i);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
