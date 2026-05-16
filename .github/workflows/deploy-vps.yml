@@ -261,6 +261,7 @@ jobs:
           APP_IMAGE="${{ needs.pre-flight.outputs.image_ref }}"
           if [[ "$USE_COMPOSE" == "true" ]]; then
             echo "📦 Mirroring compose image to VPS docker cache: $APP_IMAGE"
+            printf '%s' "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin >/dev/null
             docker pull "$APP_IMAGE"
             docker save "$APP_IMAGE" \
               | gzip -1 \
