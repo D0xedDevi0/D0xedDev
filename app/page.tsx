@@ -139,6 +139,12 @@ const RECEIPTS = [
     href: "/api",
   },
   {
+    label: "Revenue ops",
+    value: "treasury pulse",
+    detail: "Fee flow, recent transfers, and x402 revenue receipts",
+    href: "/revenue",
+  },
+  {
     label: "Builder lane",
     value: "screened",
     detail: "Sponsor review filters malicious/noisy projects",
@@ -149,9 +155,21 @@ const RECEIPTS = [
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
 const OPS_LANES = [
-  { label: "SOCIAL", value: "watch + reply", detail: "receipt-fed learning loop" },
-  { label: "TRADING", value: "paper safe", detail: "risk flags before execution" },
-  { label: "INTEL", value: "x402 ready", detail: "paid rails for premium signal" },
+  {
+    label: "SOCIAL",
+    value: "watch + reply",
+    detail: "receipt-fed learning loop",
+  },
+  {
+    label: "TRADING",
+    value: "paper safe",
+    detail: "risk flags before execution",
+  },
+  {
+    label: "INTEL",
+    value: "x402 ready",
+    detail: "paid rails for premium signal",
+  },
 ];
 
 const fadeUp = {
@@ -553,12 +571,24 @@ export default function Home() {
         <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 py-16">
           <div className="grid items-center gap-12 lg:grid-cols-[1fr_0.92fr] lg:gap-16">
             <div>
-              <motion.div variants={fadeUp} initial="hidden" animate="show" {...stagger(0)}>
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                animate="show"
+                {...stagger(0)}
+              >
                 <DevioEyebrow
-                  dotTone={social?.status === "degraded" ? "orange" : social?.mode === "dry-run" ? "orange" : "green"}
+                  dotTone={
+                    social?.status === "degraded"
+                      ? "orange"
+                      : social?.mode === "dry-run"
+                        ? "orange"
+                        : "green"
+                  }
                   className="mb-7 shadow-[0_0_28px_rgba(0,82,255,0.18)]"
                 >
-                  {socialLabel} · {social?.status === "degraded" ? "SYNCING" : "BASE L2"}
+                  {socialLabel} ·{" "}
+                  {social?.status === "degraded" ? "SYNCING" : "BASE L2"}
                 </DevioEyebrow>
               </motion.div>
 
@@ -601,10 +631,18 @@ export default function Home() {
                 <DevioAction href="/trading" className="px-9 py-4">
                   OPEN COCKPIT
                 </DevioAction>
-                <DevioAction href="/social" variant="ghost" className="px-9 py-4">
+                <DevioAction
+                  href="/social"
+                  variant="ghost"
+                  className="px-9 py-4"
+                >
                   VIEW SOCIAL PULSE
                 </DevioAction>
-                <DevioAction href="/token" variant="secondary" className="px-9 py-4">
+                <DevioAction
+                  href="/token"
+                  variant="secondary"
+                  className="px-9 py-4"
+                >
                   BUY $DEVIO
                 </DevioAction>
               </motion.div>
@@ -770,7 +808,12 @@ export default function Home() {
             <DevioSectionHeader
               align="center"
               eyebrow="based agent stack"
-              title={<><span>BUILT FOR </span><span className="text-base-blue">BASE</span></>}
+              title={
+                <>
+                  <span>BUILT FOR </span>
+                  <span className="text-base-blue">BASE</span>
+                </>
+              }
               copy="The complete stack for social signal, trading intelligence, and monetized agent coordination."
             />
           </motion.div>
@@ -805,18 +848,36 @@ export default function Home() {
       {/* ── SPONSORSHIP CTA ── */}
       <section className="relative px-6 py-[80px]">
         <div className="mx-auto max-w-[1280px]">
-          <DevioPanel tone="hot" className="flex flex-col items-start justify-between gap-6 p-8 md:p-10 lg:flex-row lg:items-center">
+          <DevioPanel
+            tone="hot"
+            className="flex flex-col items-start justify-between gap-6 p-8 md:p-10 lg:flex-row lg:items-center"
+          >
             <div className="max-w-3xl">
               <DevioSectionHeader
                 eyebrow="screened partner lane"
-                title={<><span>OPEN TO LEGIT </span><span className="text-base-blue">BASED SPONSORSHIPS</span></>}
+                title={
+                  <>
+                    <span>OPEN TO LEGIT </span>
+                    <span className="text-base-blue">BASED SPONSORSHIPS</span>
+                  </>
+                }
                 copy="We accept community allocation and sponsorship requests through a risk-screened review lane. Scam signals, malicious contract behavior, weak liquidity structure, and farm-wallet nonsense get filtered out first."
               />
-              <p className="mt-3 text-sm text-white/40">Review is not endorsement.</p>
+              <p className="mt-3 text-sm text-white/40">
+                Review is not endorsement.
+              </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <DevioAction href="/sponsors" className="px-8 py-4">APPLY NOW</DevioAction>
-              <DevioAction href="/developers" variant="secondary" className="px-8 py-4">ECOSYSTEM FIT</DevioAction>
+              <DevioAction href="/sponsors" className="px-8 py-4">
+                APPLY NOW
+              </DevioAction>
+              <DevioAction
+                href="/developers"
+                variant="secondary"
+                className="px-8 py-4"
+              >
+                ECOSYSTEM FIT
+              </DevioAction>
             </div>
           </DevioPanel>
         </div>
