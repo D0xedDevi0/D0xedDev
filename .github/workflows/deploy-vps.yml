@@ -253,18 +253,19 @@ jobs:
           COMPOSE_FILE="${{ needs.pre-flight.outputs.compose_file }}"
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
-          GHCR_USERNAME="${{ secrets.GHCR_USERNAME }}"
-          GHCR_TOKEN="${{ secrets.GHCR_READ_TOKEN }}"
-          if [[ -z "$GHCR_USERNAME" ]]; then
-            GHCR_USERNAME="${{ github.actor }}"
+          # Prefer the workflow token that just pushed this GHCR image. A repo-defined
+          # GHCR_READ_TOKEN can authenticate successfully yet still be denied on this
+          # private package, so reserve it as an explicit fallback for remote pulls.
+          GHCR_USERNAME="${{ github.actor }}"
+          GHCR_TOKEN="${{ github.token }}"
+          GHCR_FALLBACK_USERNAME="${{ secrets.GHCR_USERNAME }}"
+          GHCR_FALLBACK_TOKEN="${{ secrets.GHCR_READ_TOKEN }}"
+          if [[ -z "$GHCR_FALLBACK_USERNAME" ]]; then
+            GHCR_FALLBACK_USERNAME="$GHCR_USERNAME"
           fi
-          # IMPORTANT: secrets.GITHUB_TOKEN is usually empty unless manually set.
-          # github.token is the workflow-scoped token (packages:read via permissions).
-          if [[ -z "$GHCR_TOKEN" ]]; then
-            GHCR_TOKEN="${{ github.token }}"
-          fi
-          # Pass token as base64 to avoid shell/arg edge-cases over SSH positional args.
+          # Pass tokens as base64 to avoid shell/arg edge-cases over SSH positional args.
           GHCR_TOKEN_B64="$(printf '%s' "$GHCR_TOKEN" | base64 -w0)"
+          GHCR_FALLBACK_TOKEN_B64="$(printf '%s' "$GHCR_FALLBACK_TOKEN" | base64 -w0)"
           SSH_OPTS="-o StrictHostKeyChecking=accept-new"
 
           # Recovery: if deploy path lacks git metadata OR doesn't contain this commit,
@@ -280,7 +281,7 @@ jobs:
             ssh \
               ${SSH_OPTS} \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
-              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" "${GHCR_USERNAME}" "${GHCR_TOKEN_B64}" \
+              bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" "${GHCR_USERNAME}" "${GHCR_TOKEN_B64}" "${GHCR_FALLBACK_USERNAME}" "${GHCR_FALLBACK_TOKEN_B64}" \
               2>&1 <<'REMOTE'
             set -Eeuo pipefail
 
@@ -297,11 +298,19 @@ jobs:
             # across shells/runners; assign them explicitly.
             GHCR_USERNAME="${GHCR_USERNAME-}"
             GHCR_TOKEN_B64="${GHCR_TOKEN_B64-}"
+            GHCR_FALLBACK_USERNAME="${GHCR_FALLBACK_USERNAME-}"
+            GHCR_FALLBACK_TOKEN_B64="${GHCR_FALLBACK_TOKEN_B64-}"
             if [[ $# -ge 8 ]]; then GHCR_USERNAME="$8"; fi
             if [[ $# -ge 9 ]]; then GHCR_TOKEN_B64="$9"; fi
+            if [[ $# -ge 10 ]]; then GHCR_FALLBACK_USERNAME="${10}"; fi
+            if [[ $# -ge 11 ]]; then GHCR_FALLBACK_TOKEN_B64="${11}"; fi
             GHCR_TOKEN=""
             if [[ -n "$GHCR_TOKEN_B64" ]]; then
               GHCR_TOKEN="$(printf '%s' "$GHCR_TOKEN_B64" | base64 -d 2>/dev/null || true)"
+            fi
+            GHCR_FALLBACK_TOKEN=""
+            if [[ -n "$GHCR_FALLBACK_TOKEN_B64" ]]; then
+              GHCR_FALLBACK_TOKEN="$(printf '%s' "$GHCR_FALLBACK_TOKEN_B64" | base64 -d 2>/dev/null || true)"
             fi
 
             resolve_target_path() {
@@ -384,18 +393,39 @@ jobs:
                 exit 1
               fi
 
-              if [[ -n "$GHCR_USERNAME" && -n "$GHCR_TOKEN" ]]; then
-                if printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USERNAME" --password-stdin >/dev/null 2>&1; then
-                  echo "✅ GHCR login succeeded for image pull"
-                else
-                  echo "⚠️ GHCR login failed; compose image pull may fail if image is private"
-                fi
-              else
-                echo "⚠️ GHCR credentials not provided; compose image pull may fail if image is private"
-              fi
-
               APP_IMAGE_DEFAULT="ghcr.io/basednukem/d0xeddev-app:${COMMIT_SHA}"
               APP_IMAGE="${APP_IMAGE:-$APP_IMAGE_DEFAULT}"
+
+              ghcr_login() {
+                local username="$1"
+                local token="$2"
+                local label="$3"
+                if [[ -z "$username" || -z "$token" ]]; then
+                  return 1
+                fi
+                if printf '%s' "$token" | docker login ghcr.io -u "$username" --password-stdin >/dev/null 2>&1; then
+                  echo "✅ GHCR login succeeded for image pull ($label)"
+                  return 0
+                fi
+                echo "⚠️ GHCR login failed ($label)"
+                return 1
+              }
+
+              if ghcr_login "$GHCR_USERNAME" "$GHCR_TOKEN" "workflow-token"; then
+                if ! docker pull "$APP_IMAGE"; then
+                  echo "⚠️ GHCR pull failed after workflow-token login; retrying fallback credentials if provided"
+                  if ghcr_login "$GHCR_FALLBACK_USERNAME" "$GHCR_FALLBACK_TOKEN" "fallback"; then
+                    docker pull "$APP_IMAGE"
+                  else
+                    exit 1
+                  fi
+                fi
+              elif ghcr_login "$GHCR_FALLBACK_USERNAME" "$GHCR_FALLBACK_TOKEN" "fallback"; then
+                docker pull "$APP_IMAGE"
+              else
+                echo "❌ GHCR credentials not available for private image pull"
+                exit 1
+              fi
 
               APP_IMAGE="$APP_IMAGE" \
               COMPOSE_FILE="$COMPOSE_FILE" \
