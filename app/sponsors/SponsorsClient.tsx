@@ -50,8 +50,12 @@ export default function SponsorsClient({ requestTypes }: SponsorsClientProps) {
           message: data.message || "Failed to submit sponsorship request.",
         });
       } else {
-        const reviewState = data.reviewState ? `Review state: ${data.reviewState}. ` : "";
-        const riskLevel = data.screening?.riskLevel ? `Risk: ${data.screening.riskLevel}. ` : "";
+        const reviewState = data.reviewState
+          ? `Review state: ${data.reviewState}. `
+          : "";
+        const riskLevel = data.screening?.riskLevel
+          ? `Risk: ${data.screening.riskLevel}. `
+          : "";
         setResult({
           ok: true,
           message:

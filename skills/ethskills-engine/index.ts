@@ -9,12 +9,16 @@
  * Registerable as an agent capability in the D0xedDev agent registry.
  */
 
-import { recommendQuests, getQuestsForSkillLevel, findRelatedQuests } from "./quest-advisor.js";
+import { recommendQuests, getQuestsForSkillLevel } from "./quest-advisor.js";
 import { reviewSolidityCode } from "./code-reviewer.js";
 import knowledgeBase from "./data/eth-knowledge-base.json" assert { type: "json" };
 import type { UserProfile } from "./quest-advisor.js";
 
-export { recommendQuests, getQuestsForSkillLevel, findRelatedQuests } from "./quest-advisor.js";
+export {
+  recommendQuests,
+  getQuestsForSkillLevel,
+  findRelatedQuests,
+} from "./quest-advisor.js";
 export { reviewSolidityCode } from "./code-reviewer.js";
 
 // ─── Skill Metadata ──────────────────────────────────────────────────────────
@@ -56,7 +60,7 @@ export function searchKnowledgeBase(query: string): KnowledgeEntry[] {
       entry.title.toLowerCase().includes(lower) ||
       entry.summary.toLowerCase().includes(lower) ||
       entry.tags.some((tag) => tag.includes(lower)) ||
-      entry.category.includes(lower)
+      entry.category.includes(lower),
   );
 }
 
@@ -64,7 +68,9 @@ export function searchKnowledgeBase(query: string): KnowledgeEntry[] {
  * Get a knowledge base entry by ID.
  */
 export function getKnowledgeEntry(id: string): KnowledgeEntry | undefined {
-  return (knowledgeBase.entries as KnowledgeEntry[]).find((entry) => entry.id === id);
+  return (knowledgeBase.entries as KnowledgeEntry[]).find(
+    (entry) => entry.id === id,
+  );
 }
 
 // ─── Main Skill Handler ──────────────────────────────────────────────────────
@@ -86,7 +92,10 @@ export interface SkillResponse {
  * Main skill entry point. Dispatches to sub-handlers based on action type.
  */
 export function runEthSkillsSkill(action: SkillAction): SkillResponse {
-  const base = { skill: ETHSKILLS_SKILL_METADATA.id, version: ETHSKILLS_SKILL_METADATA.version };
+  const base = {
+    skill: ETHSKILLS_SKILL_METADATA.id,
+    version: ETHSKILLS_SKILL_METADATA.version,
+  };
 
   switch (action.type) {
     case "recommend_quests":

@@ -36,7 +36,8 @@ export const QUEST_REGISTRY: Quest[] = [
     icon: "🤖",
     tags: ["agent", "x402", "base-l2", "beginner"],
     prerequisites: [],
-    reward: "Understand agent registration, x402 micropayments, and Base L2 basics",
+    reward:
+      "Understand agent registration, x402 micropayments, and Base L2 basics",
     steps: [
       {
         id: "step-1",
@@ -248,7 +249,8 @@ await governor.castVote(proposalId, 1); // 1 = For`,
     icon: "💳",
     tags: ["x402", "usdc", "payments", "express", "base-l2"],
     prerequisites: ["first-agent-base"],
-    reward: "Ability to build and monetize any HTTP endpoint with x402 payments",
+    reward:
+      "Ability to build and monetize any HTTP endpoint with x402 payments",
     steps: [
       {
         id: "step-1",
@@ -401,7 +403,8 @@ app.post('/openclaw-webhook', async (req, res) => {
     icon: "🛡️",
     tags: ["security", "solidity", "reentrancy", "audit", "ethernaut"],
     prerequisites: ["token-flywheel-mastery"],
-    reward: "Ability to audit Solidity contracts and prevent common attack vectors",
+    reward:
+      "Ability to audit Solidity contracts and prevent common attack vectors",
     steps: [
       {
         id: "step-1",
@@ -432,7 +435,8 @@ contract SafeBank {
     }
 }`,
         language: "solidity",
-        checkpoint: "Reentrancy attack proof-of-concept deployed and exploit transaction confirmed",
+        checkpoint:
+          "Reentrancy attack proof-of-concept deployed and exploit transaction confirmed",
       },
       {
         id: "step-2",
@@ -476,7 +480,8 @@ contract PhishingSafe {
     }
 }`,
         language: "solidity",
-        checkpoint: "Phishing exploit transaction confirmed on local Hardhat network",
+        checkpoint:
+          "Phishing exploit transaction confirmed on local Hardhat network",
       },
     ],
   },
@@ -486,7 +491,9 @@ export function getQuestBySlug(slug: string): Quest | undefined {
   return QUEST_REGISTRY.find((q) => q.slug === slug);
 }
 
-export function getQuestsByDifficulty(difficulty: Quest["difficulty"]): Quest[] {
+export function getQuestsByDifficulty(
+  difficulty: Quest["difficulty"],
+): Quest[] {
   return QUEST_REGISTRY.filter((q) => q.difficulty === difficulty);
 }
 

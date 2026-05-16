@@ -31,7 +31,10 @@ export async function GET() {
       updatedAt,
       ...(data.signals.length > 0
         ? {}
-        : { message: "No scanner signals are available yet; showing paper-mode fallback." }),
+        : {
+            message:
+              "No scanner signals are available yet; showing paper-mode fallback.",
+          }),
       data: data.signals.length > 0 ? data : FALLBACK_TRADING_SIGNAL_INTEL,
       source: data.signals.length > 0 ? "local" : "fallback",
     };
@@ -41,7 +44,8 @@ export async function GET() {
     const payload: TradingSignalsResponse = {
       status: "degraded",
       updatedAt,
-      message: "Trading signal log is not available yet; showing paper-mode fallback.",
+      message:
+        "Trading signal log is not available yet; showing paper-mode fallback.",
       data: FALLBACK_TRADING_SIGNAL_INTEL,
       source: "fallback",
     };

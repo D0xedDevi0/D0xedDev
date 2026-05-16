@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { LOGO_URL } from "@/app/lib/constants";
 
@@ -17,13 +17,13 @@ export default function Preloader({ onComplete }: PreloaderProps) {
   const [videoFailed, setVideoFailed] = useState(false);
   const [exiting, setExiting] = useState(false);
 
-  const handleComplete = () => {
+  const handleComplete = useCallback(() => {
     if (exiting) return;
     setExiting(true);
     sessionStorage.setItem(SESSION_KEY, "1");
     // Fade out then notify parent
     setTimeout(() => onComplete(), 700);
-  };
+  }, [exiting, onComplete]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -39,7 +39,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       video.removeEventListener("ended", onEnded);
       clearTimeout(timeout);
     };
-  }, []);
+  }, [handleComplete]);
 
   return (
     <div
@@ -67,7 +67,8 @@ export default function Preloader({ onComplete }: PreloaderProps) {
             maxWidth: "400px",
             aspectRatio: "9/16",
             border: "2px solid rgba(0, 82, 255, 0.6)",
-            boxShadow: "0 0 50px rgba(0, 82, 255, 0.4), inset 0 0 30px rgba(0, 82, 255, 0.3)",
+            boxShadow:
+              "0 0 50px rgba(0, 82, 255, 0.4), inset 0 0 30px rgba(0, 82, 255, 0.3)",
             borderRadius: "20px",
             overflow: "hidden",
             backgroundColor: "#00020a",
@@ -173,4 +174,3 @@ export function shouldShowPreloader(): boolean {
   if (typeof window === "undefined") return false;
   return !sessionStorage.getItem(SESSION_KEY);
 }
-

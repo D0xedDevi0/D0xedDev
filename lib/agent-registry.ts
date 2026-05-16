@@ -5,29 +5,29 @@
  * Backed by skills/openclaw-bridge/data/agents.json (file-based store).
  */
 
-import { readFile, writeFile } from 'fs/promises';
-import { resolve } from 'path';
-import { randomUUID } from 'crypto';
-import { verifyMessage } from 'ethers';
+import { readFile, writeFile } from "fs/promises";
+import { resolve } from "path";
+import { randomUUID } from "crypto";
+import { verifyMessage } from "ethers";
 
 // ── Allowed capabilities ────────────────────────────────────────────────────
 
 export const ALLOWED_CAPABILITIES = [
-  'trading-signals',
-  'scam-detection',
-  'data-indexing',
-  'social-media',
-  'content-generation',
-  'market-analysis',
-  'portfolio-management',
-  'defi-yield',
-  'nft-analytics',
-  'security-audit',
-  'gas-optimization',
-  'cross-chain',
-  'governance',
-  'research',
-  'custom',
+  "trading-signals",
+  "scam-detection",
+  "data-indexing",
+  "social-media",
+  "content-generation",
+  "market-analysis",
+  "portfolio-management",
+  "defi-yield",
+  "nft-analytics",
+  "security-audit",
+  "gas-optimization",
+  "cross-chain",
+  "governance",
+  "research",
+  "custom",
 ] as const;
 
 export type Capability = (typeof ALLOWED_CAPABILITIES)[number];
@@ -45,13 +45,13 @@ export interface AgentRecord {
   avatarUrl?: string;
   registeredAt: string;
   lastSeen: string;
-  status: 'active' | 'inactive' | 'suspended';
+  status: "active" | "inactive" | "suspended";
   verified: boolean;
   metadata?: Record<string, unknown>;
 }
 
 export interface AgentActivity {
-  type: 'collaboration' | 'marketplace_call' | 'profile_view';
+  type: "collaboration" | "marketplace_call" | "profile_view";
   timestamp: string;
   details?: Record<string, unknown>;
 }
@@ -82,9 +82,9 @@ export interface RegisterInput {
 }
 
 export interface AgentFilters {
-  status?: 'active' | 'inactive' | 'suspended';
+  status?: "active" | "inactive" | "suspended";
   capability?: string;
-  sort?: 'newest' | 'oldest' | 'name';
+  sort?: "newest" | "oldest" | "name";
   page?: number;
   limit?: number;
 }
@@ -117,20 +117,20 @@ interface AgentStore {
 
 const AGENTS_PATH = resolve(
   process.cwd(),
-  'skills/openclaw-bridge/data/agents.json',
+  "skills/openclaw-bridge/data/agents.json",
 );
 
 // ── AgentRegistry class ─────────────────────────────────────────────────────
 
 export class AgentRegistry {
   private async readStore(): Promise<AgentStore> {
-    const raw = await readFile(AGENTS_PATH, 'utf-8');
+    const raw = await readFile(AGENTS_PATH, "utf-8");
     return JSON.parse(raw) as AgentStore;
   }
 
   private async writeStore(store: AgentStore): Promise<void> {
     store.stats.lastUpdated = new Date().toISOString();
-    await writeFile(AGENTS_PATH, JSON.stringify(store, null, 2), 'utf-8');
+    await writeFile(AGENTS_PATH, JSON.stringify(store, null, 2), "utf-8");
   }
 
   /** Verify an ECDSA signature against an expected wallet address. */
@@ -150,28 +150,30 @@ export class AgentRegistry {
   /** Register a new agent. Validates signature and uniqueness. */
   async register(data: RegisterInput): Promise<AgentRecord> {
     // Normalise field aliases
-    const endpointUrl = data.endpointUrl ?? data.endpoint_url ?? '';
+    const endpointUrl = data.endpointUrl ?? data.endpoint_url ?? "";
     const pricingUsdc = data.pricingUsdc ?? data.pricing_usdc ?? 0;
     const avatarUrl = data.avatarUrl ?? data.avatar_url;
 
     // Validate name length (3-50 alphanumeric + hyphens)
     const nameTrimmed = data.name.trim();
     if (nameTrimmed.length < 3 || nameTrimmed.length > 50) {
-      throw new Error('Agent name must be 3–50 characters.');
+      throw new Error("Agent name must be 3–50 characters.");
     }
     if (!/^[a-zA-Z0-9-]+$/.test(nameTrimmed)) {
-      throw new Error('Agent name may only contain letters, numbers and hyphens.');
+      throw new Error(
+        "Agent name may only contain letters, numbers and hyphens.",
+      );
     }
 
     // Validate wallet format
     if (!/^0x[0-9a-fA-F]{40}$/.test(data.wallet.trim())) {
-      throw new Error('Wallet must be a valid EVM address (0x…, 42 chars).');
+      throw new Error("Wallet must be a valid EVM address (0x…, 42 chars).");
     }
 
     // Validate timestamp freshness (±5 min)
     const nowSec = Math.floor(Date.now() / 1000);
     if (Math.abs(nowSec - data.timestamp) > 300) {
-      throw new Error('Timestamp is outside the 5-minute window.');
+      throw new Error("Timestamp is outside the 5-minute window.");
     }
 
     // Validate endpoint URL if provided
@@ -179,7 +181,7 @@ export class AgentRegistry {
       try {
         new URL(endpointUrl);
       } catch {
-        throw new Error('endpoint_url must be a valid URL.');
+        throw new Error("endpoint_url must be a valid URL.");
       }
     }
 
@@ -188,7 +190,7 @@ export class AgentRegistry {
     for (const cap of capabilities) {
       if (!(ALLOWED_CAPABILITIES as readonly string[]).includes(cap)) {
         throw new Error(
-          `Unknown capability "${cap}". Allowed: ${ALLOWED_CAPABILITIES.join(', ')}`,
+          `Unknown capability "${cap}". Allowed: ${ALLOWED_CAPABILITIES.join(", ")}`,
         );
       }
     }
@@ -198,7 +200,7 @@ export class AgentRegistry {
     const message = `devio:agent:register:${wallet}:${data.timestamp}`;
     const valid = await this.verifySignature(message, data.signature, wallet);
     if (!valid) {
-      throw new Error('Signature does not match the provided wallet address.');
+      throw new Error("Signature does not match the provided wallet address.");
     }
 
     const store = await this.readStore();
@@ -208,7 +210,9 @@ export class AgentRegistry {
       (a) => a.wallet.toLowerCase() === wallet.toLowerCase(),
     );
     if (existing) {
-      throw new Error(`Wallet ${wallet} is already registered as "${existing.name}".`);
+      throw new Error(
+        `Wallet ${wallet} is already registered as "${existing.name}".`,
+      );
     }
 
     const now = new Date().toISOString();
@@ -216,14 +220,14 @@ export class AgentRegistry {
       id: randomUUID(),
       name: nameTrimmed,
       wallet,
-      description: data.description ?? '',
+      description: data.description ?? "",
       capabilities,
       endpointUrl,
       pricingUsdc,
       ...(avatarUrl ? { avatarUrl } : {}),
       registeredAt: now,
       lastSeen: now,
-      status: 'active',
+      status: "active",
       verified: false,
     };
 
@@ -258,16 +262,20 @@ export class AgentRegistry {
     }
 
     // Sort
-    if (filters?.sort === 'oldest') {
+    if (filters?.sort === "oldest") {
       agents.sort(
-        (a, b) => new Date(a.registeredAt).getTime() - new Date(b.registeredAt).getTime(),
+        (a, b) =>
+          new Date(a.registeredAt).getTime() -
+          new Date(b.registeredAt).getTime(),
       );
-    } else if (filters?.sort === 'name') {
+    } else if (filters?.sort === "name") {
       agents.sort((a, b) => a.name.localeCompare(b.name));
     } else {
       // Default: newest first
       agents.sort(
-        (a, b) => new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime(),
+        (a, b) =>
+          new Date(b.registeredAt).getTime() -
+          new Date(a.registeredAt).getTime(),
       );
     }
 
@@ -293,27 +301,30 @@ export class AgentRegistry {
     // Timestamp freshness check
     const nowSec = Math.floor(Date.now() / 1000);
     if (Math.abs(nowSec - timestamp) > 300) {
-      throw new Error('Timestamp is outside the 5-minute window.');
+      throw new Error("Timestamp is outside the 5-minute window.");
     }
 
     // Verify signature
     const message = `devio:agent:update:${id}:${timestamp}`;
     const valid = await this.verifySignature(message, signature, wallet);
     if (!valid) {
-      throw new Error('Signature does not match the registered wallet.');
+      throw new Error("Signature does not match the registered wallet.");
     }
 
     const store = await this.readStore();
     const idx = store.agents.findIndex((a) => a.id === id);
-    if (idx === -1) throw new Error('Agent not found.');
+    if (idx === -1) throw new Error("Agent not found.");
 
     const agent = store.agents[idx];
     if (agent.wallet.toLowerCase() !== wallet.toLowerCase()) {
-      throw new Error('Signature does not match the registered wallet.');
+      throw new Error("Signature does not match the registered wallet.");
     }
 
     // Merge updates (disallow overwriting identity fields)
-    const { id: _id, wallet: _wallet, registeredAt: _reg, ...safeUpdates } = updates;
+    const safeUpdates = { ...updates };
+    delete safeUpdates.id;
+    delete safeUpdates.wallet;
+    delete safeUpdates.registeredAt;
     Object.assign(agent, safeUpdates);
     agent.lastSeen = new Date().toISOString();
 
@@ -322,7 +333,10 @@ export class AgentRegistry {
   }
 
   /** Record an activity event for an agent and update lastSeen. */
-  async recordActivity(agentId: string, activity: AgentActivity): Promise<void> {
+  async recordActivity(
+    agentId: string,
+    activity: AgentActivity,
+  ): Promise<void> {
     const store = await this.readStore();
     const agent = store.agents.find((a) => a.id === agentId);
     if (!agent) return;
@@ -392,7 +406,7 @@ export class AgentRegistry {
       totalRevenue: store.stats.totalMarketplaceRevenue,
       totalCalls: store.marketplace_calls.length,
       totalAgents: store.agents.length,
-      activeAgents: store.agents.filter((a) => a.status === 'active').length,
+      activeAgents: store.agents.filter((a) => a.status === "active").length,
     };
   }
 }

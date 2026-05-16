@@ -92,15 +92,45 @@ function parseBudgetLimit(): number {
   return Number.isNaN(n) ? Infinity : n;
 }
 
-function isRetryable(err: any) {
-  const status = err?.status ?? err?.response?.status;
+type RetryableError = {
+  status?: number;
+  response?: { status?: number };
+  code?: string;
+  name?: string;
+};
+
+type ProviderJson = {
+  message?: { content?: string };
+  choices?: Array<{ message?: { content?: string } }>;
+  content?: Array<{ text?: string }>;
+  usage?: {
+    prompt_tokens?: number;
+    completion_tokens?: number;
+    input_tokens?: number;
+    output_tokens?: number;
+  };
+  _nonJson?: string;
+};
+
+class LlmHttpError extends Error {
+  status?: number;
+  body?: ProviderJson | null;
+}
+
+function asRetryableError(err: unknown): RetryableError {
+  return err instanceof Error ? (err as RetryableError) : {};
+}
+
+function isRetryable(err: unknown) {
+  const e = asRetryableError(err);
+  const status = e.status ?? e.response?.status;
   return (
     status === 429 ||
-    (status >= 500 && status <= 599) ||
-    err?.code === "ETIMEDOUT" ||
-    err?.name === "AbortError" ||
-    err?.name === "TimeoutError" ||
-    err?.code === "ABORT_ERR"
+    (typeof status === "number" && status >= 500 && status <= 599) ||
+    e.code === "ETIMEDOUT" ||
+    e.name === "AbortError" ||
+    e.name === "TimeoutError" ||
+    e.code === "ABORT_ERR"
   );
 }
 
@@ -111,14 +141,14 @@ async function fetchJson(url: string, init: RequestInit, timeoutMs?: number) {
   try {
     const res = await fetch(url, { ...init, signal: ac.signal });
     const text = await res.text();
-    let json: any;
+    let json: ProviderJson | null;
     try {
-      json = text ? JSON.parse(text) : null;
+      json = text ? (JSON.parse(text) as ProviderJson) : null;
     } catch {
       json = { _nonJson: text };
     }
     if (!res.ok) {
-      const e: any = new Error(`HTTP ${res.status} from ${url}`);
+      const e = new LlmHttpError(`HTTP ${res.status} from ${url}`);
       e.status = res.status;
       e.body = json;
       throw e;
@@ -135,7 +165,7 @@ async function fetchJson(url: string, init: RequestInit, timeoutMs?: number) {
  */
 function validateResponseText(text: string, provider: string): void {
   if (!text || text.trim().length === 0) {
-    const e: any = new Error(`Empty response from ${provider}`);
+    const e = new LlmHttpError(`Empty response from ${provider}`);
     e.status = 502;
     throw e;
   }
@@ -293,7 +323,9 @@ async function callXai(
   // Track approximate cost for XAI (Grok: ~$5/M input, $15/M output)
   const inputTokens = json?.usage?.prompt_tokens ?? 0;
   const outputTokens = json?.usage?.completion_tokens ?? 0;
-  _totalCostUsd += inputTokens * XAI_INPUT_COST_PER_TOKEN + outputTokens * XAI_OUTPUT_COST_PER_TOKEN;
+  _totalCostUsd +=
+    inputTokens * XAI_INPUT_COST_PER_TOKEN +
+    outputTokens * XAI_OUTPUT_COST_PER_TOKEN;
 
   // Post-increment budget check (guards against concurrent overshoot)
   const budgetCap = parseBudgetLimit();
@@ -343,9 +375,7 @@ export async function callLlmWithFallback(
 
   const orderEnv = process.env.LLM_PROVIDER_ORDER;
   const order: ProviderName[] = (
-    orderEnv
-      ? orderEnv.split(",")
-      : ["ollama", "groq", "openrouter", "xai"]
+    orderEnv ? orderEnv.split(",") : ["ollama", "groq", "openrouter", "xai"]
   )
     .map((s) => s.trim())
     .filter(Boolean) as ProviderName[];
@@ -355,7 +385,7 @@ export async function callLlmWithFallback(
     enabled: true,
   }));
 
-  let lastErr: any;
+  let lastErr: unknown;
 
   for (const p of providers) {
     if (!p.enabled) continue;
@@ -374,7 +404,7 @@ export async function callLlmWithFallback(
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         return await callFn(messages, opts);
-      } catch (err: any) {
+      } catch (err: unknown) {
         lastErr = err;
         const retry = isRetryable(err) && attempt < maxAttempts;
         if (!retry) break;
@@ -478,14 +508,14 @@ export class LLMRouter {
       return { ...cached, cached: true };
     }
 
-    let lastErr: any;
+    let lastErr: unknown;
     const maxRetries = request.maxRetries ?? 2;
 
     for (const provider of this.providers) {
       for (let attempt = 1; attempt <= maxRetries; attempt++) {
         try {
           return await this.callProvider(provider, request, cacheKey);
-        } catch (err: any) {
+        } catch (err: unknown) {
           lastErr = err;
           const retryable = isRetryable(err) && attempt < maxRetries;
           if (!retryable) break;
@@ -514,7 +544,7 @@ export class LLMRouter {
     const merged: LLMConfig = { ...providerCfg, ...request.config };
     const startMs = Date.now();
 
-    let json: any;
+    let json: ProviderJson | null;
     const baseUrl = merged.baseUrl;
 
     if (merged.provider === "openai" || merged.provider === "local") {

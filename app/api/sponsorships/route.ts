@@ -17,7 +17,10 @@ function buildProxyHeaders(req: Request): Headers {
   return headers;
 }
 
-function withRateLimitHeaders(upstream: Response, res: NextResponse): NextResponse {
+function withRateLimitHeaders(
+  upstream: Response,
+  res: NextResponse,
+): NextResponse {
   const passthroughHeaders = [
     "retry-after",
     "x-ratelimit-limit",

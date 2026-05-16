@@ -79,7 +79,6 @@ export default function BurnsDashboard() {
 
   return (
     <PageContainer activePage="token">
-
       {/* Header */}
       <section className="pt-32 pb-8 px-4">
         <div className="max-w-6xl mx-auto">
@@ -87,19 +86,32 @@ export default function BurnsDashboard() {
             🔥 $DEVIO Burn Dashboard
           </h1>
           <p className="text-gray-400 mb-2">
-            Every x402 payment burns $DEVIO permanently — deflationary flywheel in action.
+            Every x402 payment burns $DEVIO permanently — deflationary flywheel
+            in action.
           </p>
           <div className="flex gap-4 text-sm">
-            <Link href="/token" className="text-gray-400 hover:text-base-blue transition">
+            <Link
+              href="/token"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
               Overview
             </Link>
-            <Link href="/token/vesting" className="text-gray-400 hover:text-base-blue transition">
+            <Link
+              href="/token/vesting"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
               Vesting
             </Link>
-            <Link href="/token/distribution" className="text-gray-400 hover:text-base-blue transition">
+            <Link
+              href="/token/distribution"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
               Distribution
             </Link>
-            <Link href="/token/governance" className="text-gray-400 hover:text-base-blue transition">
+            <Link
+              href="/token/governance"
+              className="text-gray-400 hover:text-base-blue transition"
+            >
               Governance
             </Link>
             <Link href="/token/burns" className="text-base-blue font-semibold">
@@ -111,7 +123,9 @@ export default function BurnsDashboard() {
 
       <div className="max-w-6xl mx-auto px-4 pb-16">
         {loading ? (
-          <div className="text-center text-gray-400 py-16">Loading burn data...</div>
+          <div className="text-center text-gray-400 py-16">
+            Loading burn data...
+          </div>
         ) : (
           <>
             {/* Hero: Total Burned */}
@@ -121,12 +135,17 @@ export default function BurnsDashboard() {
               </div>
               <div className="text-6xl font-extrabold text-white mb-2">
                 {stats
-                  ? parseFloat(stats.totalDevioBurned).toLocaleString(undefined, {
-                      maximumFractionDigits: 0,
-                    })
+                  ? parseFloat(stats.totalDevioBurned).toLocaleString(
+                      undefined,
+                      {
+                        maximumFractionDigits: 0,
+                      },
+                    )
                   : "—"}
               </div>
-              <div className="text-orange-300 font-semibold text-lg">$DEVIO</div>
+              <div className="text-orange-300 font-semibold text-lg">
+                $DEVIO
+              </div>
               <div className="text-gray-400 text-sm mt-3">
                 Permanently removed from supply via Aerodrome swap-and-burn
               </div>
@@ -139,14 +158,18 @@ export default function BurnsDashboard() {
                 <div className="text-2xl font-bold text-white">
                   ${stats?.totalUsdcProcessed ?? "0.00"}
                 </div>
-                <div className="text-xs text-gray-500 mt-1">Total USDC through flywheel</div>
+                <div className="text-xs text-gray-500 mt-1">
+                  Total USDC through flywheel
+                </div>
               </div>
               <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
                 <div className="text-sm text-gray-400 mb-2">Burn Count</div>
                 <div className="text-2xl font-bold text-white">
                   {(stats?.burnCount ?? 0).toLocaleString()}
                 </div>
-                <div className="text-xs text-gray-500 mt-1">Individual burn events</div>
+                <div className="text-xs text-gray-500 mt-1">
+                  Individual burn events
+                </div>
               </div>
               <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
                 <div className="text-sm text-gray-400 mb-2">Burn Rate</div>
@@ -162,7 +185,9 @@ export default function BurnsDashboard() {
                 <div className="text-2xl font-bold text-white">
                   {burnsPerDay ?? "—"}
                 </div>
-                <div className="text-xs text-gray-500 mt-1">Deflationary velocity</div>
+                <div className="text-xs text-gray-500 mt-1">
+                  Deflationary velocity
+                </div>
               </div>
             </div>
 
@@ -172,7 +197,9 @@ export default function BurnsDashboard() {
                 Recent Burns (last 20)
               </h2>
               {burnsLoading ? (
-                <div className="text-gray-400 text-center py-8">Loading burn history…</div>
+                <div className="text-gray-400 text-center py-8">
+                  Loading burn history…
+                </div>
               ) : burns.length === 0 ? (
                 <div className="text-gray-500 text-center py-8">
                   {FLYWHEEL_ADDRESS
@@ -231,11 +258,15 @@ export default function BurnsDashboard() {
 
             {/* Contract Info */}
             <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
-              <h2 className="text-xl font-bold text-white mb-4">📋 Contract Info</h2>
+              <h2 className="text-xl font-bold text-white mb-4">
+                📋 Contract Info
+              </h2>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400">Network</span>
-                  <span className="text-white font-medium">Base Mainnet (Chain 8453)</span>
+                  <span className="text-white font-medium">
+                    Base Mainnet (Chain 8453)
+                  </span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400">Flywheel Contract</span>
@@ -246,10 +277,13 @@ export default function BurnsDashboard() {
                       rel="noopener noreferrer"
                       className="text-base-blue hover:underline font-mono text-xs"
                     >
-                      {FLYWHEEL_ADDRESS!.slice(0, 10)}…{FLYWHEEL_ADDRESS!.slice(-8)}
+                      {FLYWHEEL_ADDRESS!.slice(0, 10)}…
+                      {FLYWHEEL_ADDRESS!.slice(-8)}
                     </a>
                   ) : (
-                    <span className="text-yellow-400 text-xs">⚠️ Not deployed yet</span>
+                    <span className="text-yellow-400 text-xs">
+                      ⚠️ Not deployed yet
+                    </span>
                   )}
                 </div>
                 <div className="flex justify-between items-center">
@@ -271,7 +305,6 @@ export default function BurnsDashboard() {
           </>
         )}
       </div>
-
     </PageContainer>
   );
 }

@@ -243,7 +243,6 @@ export default function AgentEarningsPage() {
           ) : null}
         </div>
       </section>
-
     </PageContainer>
   );
 }

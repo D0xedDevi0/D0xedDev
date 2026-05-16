@@ -49,7 +49,12 @@ async function getTwitterApiConstructor(): Promise<TwitterApiConstructor> {
 
 async function getClient() {
   const config = getTwitterWriteConfig();
-  if (!config.apiKey || !config.apiSecret || !config.accessToken || !config.accessSecret) {
+  if (
+    !config.apiKey ||
+    !config.apiSecret ||
+    !config.accessToken ||
+    !config.accessSecret
+  ) {
     throw new Error(
       "Twitter write credentials missing. Set TWITTER_API_KEY/TWITTER_API_SECRET/TWITTER_ACCESS_TOKEN/TWITTER_ACCESS_SECRET or X_* aliases.",
     );
@@ -64,7 +69,10 @@ async function getClient() {
   });
 }
 
-export async function replyToTweet(tweetId: string, text: string): Promise<TweetResult> {
+export async function replyToTweet(
+  tweetId: string,
+  text: string,
+): Promise<TweetResult> {
   if (text.length > 280) {
     throw new Error(`Reply too long: ${text.length} chars (max 280)`);
   }

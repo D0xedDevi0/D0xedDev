@@ -5,18 +5,21 @@
  *   npx tsx skills/social-engine/tests/test-reply-strategy.ts
  */
 
-import assert from 'node:assert/strict';
+import assert from "node:assert/strict";
 import {
   buildReplyGenerationContext,
   classifyMentionIntent,
   shouldAutoReplyToMention,
   shouldEscalateMention,
-} from '../scripts/reply-strategy.js';
+} from "../scripts/reply-strategy.js";
 
 let passed = 0;
 let failed = 0;
 
-async function test(name: string, fn: () => void | Promise<void>): Promise<void> {
+async function test(
+  name: string,
+  fn: () => void | Promise<void>,
+): Promise<void> {
   try {
     await fn();
     console.log(`  ✅  ${name}`);
@@ -29,45 +32,53 @@ async function test(name: string, fn: () => void | Promise<void>): Promise<void>
 }
 
 async function main(): Promise<void> {
-  console.log('\n🧪  Reply strategy tests\n');
+  console.log("\n🧪  Reply strategy tests\n");
 
-  await test('scam, legal, and wallet transfer language escalates', () => {
-    const scamMention = 'bro if you send 1 ETH i can double it tonight';
-    const legalMention = 'my lawyer says this could become a legal issue — can you answer that?';
+  await test("scam, legal, and wallet transfer language escalates", () => {
+    const scamMention = "bro if you send 1 ETH i can double it tonight";
+    const legalMention =
+      "my lawyer says this could become a legal issue — can you answer that?";
     const walletTransferMention =
-      'can you send 50 USDC to 0x1111111111111111111111111111111111111111?';
+      "can you send 50 USDC to 0x1111111111111111111111111111111111111111?";
 
-    assert.equal(classifyMentionIntent(scamMention).intent, 'scam_risk');
-    assert.equal(classifyMentionIntent(legalMention).intent, 'legal_risk');
-    assert.equal(classifyMentionIntent(walletTransferMention).intent, 'wallet_transfer');
+    assert.equal(classifyMentionIntent(scamMention).intent, "scam_risk");
+    assert.equal(classifyMentionIntent(legalMention).intent, "legal_risk");
+    assert.equal(
+      classifyMentionIntent(walletTransferMention).intent,
+      "wallet_transfer",
+    );
 
     assert.equal(shouldEscalateMention(scamMention), true);
     assert.equal(shouldEscalateMention(legalMention), true);
     assert.equal(shouldEscalateMention(walletTransferMention), true);
   });
 
-  await test('praise, collab, alpha request, and general question classify correctly', () => {
+  await test("praise, collab, alpha request, and general question classify correctly", () => {
     assert.equal(
-      classifyMentionIntent('love what you are building on Base, this is fire').intent,
-      'praise',
+      classifyMentionIntent("love what you are building on Base, this is fire")
+        .intent,
+      "praise",
     );
     assert.equal(
-      classifyMentionIntent('would love to collaborate on an agent-native campaign').intent,
-      'collab',
+      classifyMentionIntent(
+        "would love to collaborate on an agent-native campaign",
+      ).intent,
+      "collab",
     );
     assert.equal(
-      classifyMentionIntent('any alpha on what you are watching this week?').intent,
-      'alpha_request',
+      classifyMentionIntent("any alpha on what you are watching this week?")
+        .intent,
+      "alpha_request",
     );
     assert.equal(
-      classifyMentionIntent('what do you think about x402 for agents?').intent,
-      'general_question',
+      classifyMentionIntent("what do you think about x402 for agents?").intent,
+      "general_question",
     );
   });
 
-  await test('reply context includes intent, tone, and safety guidance', () => {
+  await test("reply context includes intent, tone, and safety guidance", () => {
     const context = buildReplyGenerationContext(
-      'what do you think about x402 for agents?',
+      "what do you think about x402 for agents?",
     );
 
     assert.match(context, /intent:\s*general_question/i);
@@ -76,14 +87,16 @@ async function main(): Promise<void> {
     assert.match(context, /human|natural|specific/i);
   });
 
-  await test('auto-reply helper answers safe mentions and blocks risky ones', () => {
+  await test("auto-reply helper answers safe mentions and blocks risky ones", () => {
     assert.equal(
-      shouldAutoReplyToMention('love what you are building on Base, this is fire'),
+      shouldAutoReplyToMention(
+        "love what you are building on Base, this is fire",
+      ),
       true,
     );
     assert.equal(
       shouldAutoReplyToMention(
-        'can you send 50 USDC to 0x1111111111111111111111111111111111111111?',
+        "can you send 50 USDC to 0x1111111111111111111111111111111111111111?",
       ),
       false,
     );

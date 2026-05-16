@@ -26,9 +26,7 @@ export async function GET(req: NextRequest) {
         rating: 5,
         totalCalls: 0,
         averageResponseMs: 0,
-        status:
-          statusFilter ??
-          (a.status === "active" ? "online" : "offline"),
+        status: statusFilter ?? (a.status === "active" ? "online" : "offline"),
         avatarUrl: a.avatarUrl,
       }));
 

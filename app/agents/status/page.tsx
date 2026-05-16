@@ -32,8 +32,14 @@ function pct(v: number) {
 }
 
 function buildCards(data: AgentsStatusResponse): AgentStatusCardProps[] {
-  const { tradingEngine, scamDetector, socialEngine, mlModel, securityFramework, x402Server } =
-    data.subsystems;
+  const {
+    tradingEngine,
+    scamDetector,
+    socialEngine,
+    mlModel,
+    securityFramework,
+    x402Server,
+  } = data.subsystems;
 
   return [
     {
@@ -179,8 +185,8 @@ export default function AgentStatusPage() {
             </span>
           </h1>
           <p className="text-white/50 text-base max-w-xl">
-            Real-time health &amp; metrics for all D0XEDDEV subsystems. Refreshes
-            every 30 seconds.
+            Real-time health &amp; metrics for all D0XEDDEV subsystems.
+            Refreshes every 30 seconds.
           </p>
         </div>
 

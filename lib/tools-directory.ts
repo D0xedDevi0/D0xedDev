@@ -2,7 +2,14 @@ export interface DevTool {
   id: string;
   name: string;
   description: string;
-  category: "framework" | "testing" | "wallet" | "api-sdk" | "monitoring" | "ai-ml" | "security";
+  category:
+    | "framework"
+    | "testing"
+    | "wallet"
+    | "api-sdk"
+    | "monitoring"
+    | "ai-ml"
+    | "security";
   url: string;
   icon: string;
   tags: string[];

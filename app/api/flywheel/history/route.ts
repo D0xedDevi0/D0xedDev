@@ -39,8 +39,12 @@ export async function GET() {
         log.data,
       );
       const usdcAmount = (Number(decoded[0]) / 1e6).toFixed(6);
-      const devioBurned = parseFloat(ethers.formatEther(decoded[1])).toLocaleString();
-      const totalBurned = parseFloat(ethers.formatEther(decoded[2])).toLocaleString();
+      const devioBurned = parseFloat(
+        ethers.formatEther(decoded[1]),
+      ).toLocaleString();
+      const totalBurned = parseFloat(
+        ethers.formatEther(decoded[2]),
+      ).toLocaleString();
       // Basescan returns timestamps as decimal strings
       const tsNum = parseInt(log.timeStamp, 10);
       return {

@@ -6,10 +6,7 @@ interface RouteContext {
 }
 
 // GET /api/agents/[id] — get full agent profile with live stats.
-export async function GET(
-  _req: NextRequest,
-  context: RouteContext,
-) {
+export async function GET(_req: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const agent = await agentRegistry.getAgent(id);
@@ -42,10 +39,7 @@ export async function GET(
 
 // PATCH /api/agents/[id] — update agent profile (requires wallet signature).
 // Body: { updates: Partial<AgentRecord>, signature: string, timestamp: number, wallet: string }
-export async function PATCH(
-  req: NextRequest,
-  context: RouteContext,
-) {
+export async function PATCH(req: NextRequest, context: RouteContext) {
   try {
     const { id } = await context.params;
     const body = await req.json();
@@ -72,12 +66,11 @@ export async function PATCH(
     return NextResponse.json({ status: "success", data: agent });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Update failed.";
-    const status =
-      message.includes("not found")
-        ? 404
-        : message.includes("Signature") || message.includes("Timestamp")
-          ? 401
-          : 400;
+    const status = message.includes("not found")
+      ? 404
+      : message.includes("Signature") || message.includes("Timestamp")
+        ? 401
+        : 400;
     return NextResponse.json({ status: "error", message }, { status });
   }
 }

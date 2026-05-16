@@ -135,7 +135,8 @@ export function applyReplyQueueAction(
     input.action === "regenerated"
       ? cleanString(input.proposedReply) || previousReply
       : existing.proposedReply;
-  const nextStatus: ReplyQueueStatus = input.action === "posted" ? existing.status : input.action;
+  const nextStatus: ReplyQueueStatus =
+    input.action === "posted" ? existing.status : input.action;
 
   const item: ReplyQueueItem = {
     ...existing,

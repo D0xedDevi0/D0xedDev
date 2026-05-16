@@ -48,9 +48,9 @@ export default function PremiumDataSection<T>({
 }: PremiumDataSectionProps<T>) {
   const { address } = useWallet();
   const [data, setData] = useState<T | null>(null);
-  const [status, setStatus] = useState<
-    "idle" | "loading" | "loaded" | "error"
-  >("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "loaded" | "error">(
+    "idle",
+  );
   const [paymentRequired, setPaymentRequired] =
     useState<X402PaymentRequired | null>(null);
 

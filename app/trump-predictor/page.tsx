@@ -1,18 +1,26 @@
 "use client";
 import { useState } from "react";
-import { useWallet } from "../components/WalletProvider";
+
+interface PredictionResult {
+  error?: string;
+  prediction?: "BULLISH" | "BEARISH";
+  expected_move?: string;
+  confidence?: number;
+  reasoning?: string;
+}
 
 export default function TrumpPredictor() {
-  const { isConnected } = useWallet();
   const [tweet, setTweet] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<PredictionResult | null>(null);
 
   const handlePredict = async () => {
     if (!tweet) return;
     setLoading(true);
     try {
-      const res = await fetch(`https://api.d0xeddev.com/api/trump-predictor/tweet?text=${encodeURIComponent(tweet)}`);
+      const res = await fetch(
+        `https://api.d0xeddev.com/api/trump-predictor/tweet?text=${encodeURIComponent(tweet)}`,
+      );
       const data = await res.json();
       setResult(data);
     } catch (e) {
@@ -28,7 +36,8 @@ export default function TrumpPredictor() {
         Trump Market Predictor
       </h1>
       <p className="page-subtitle text-center mb-8">
-        Gemma 4 LoRA Fine-Tune via Unsloth. Enter a tweet to predict market impact.
+        Gemma 4 LoRA Fine-Tune via Unsloth. Enter a tweet to predict market
+        impact.
       </p>
 
       <div className="glass-card w-full max-w-2xl p-6 flex flex-col gap-4">
@@ -48,26 +57,32 @@ export default function TrumpPredictor() {
         </button>
 
         {result && (
-          <div className={`mt-6 p-4 rounded-lg border ${result.prediction === 'BULLISH' ? 'border-green-500 bg-green-500/10' : 'border-red-500 bg-red-500/10'}`}>
+          <div
+            className={`mt-6 p-4 rounded-lg border ${result.prediction === "BULLISH" ? "border-green-500 bg-green-500/10" : "border-red-500 bg-red-500/10"}`}
+          >
             {result.error ? (
               <p className="text-red-400">{result.error}</p>
             ) : (
               <div className="flex flex-col gap-2">
                 <div className="flex justify-between items-center border-b border-gray-700 pb-2">
                   <span className="font-bold text-xl">{result.prediction}</span>
-                  <span className="font-mono text-lg">{result.expected_move}</span>
+                  <span className="font-mono text-lg">
+                    {result.expected_move ?? "n/a"}
+                  </span>
                 </div>
                 <div className="flex justify-between text-sm text-gray-400">
                   <span>Confidence</span>
-                  <span>{(result.confidence * 100).toFixed(0)}%</span>
+                  <span>{((result.confidence ?? 0) * 100).toFixed(0)}%</span>
                 </div>
                 <div className="w-full bg-gray-800 rounded-full h-2 mt-1">
                   <div
-                    className={`h-2 rounded-full ${result.prediction === 'BULLISH' ? 'bg-green-500' : 'bg-red-500'}`}
-                    style={{ width: `${result.confidence * 100}%` }}
+                    className={`h-2 rounded-full ${result.prediction === "BULLISH" ? "bg-green-500" : "bg-red-500"}`}
+                    style={{ width: `${(result.confidence ?? 0) * 100}%` }}
                   />
                 </div>
-                <p className="text-sm mt-4 text-gray-300 italic">"{result.reasoning}"</p>
+                <p className="text-sm mt-4 text-gray-300 italic">
+                  "{result.reasoning ?? "No model reasoning returned."}"
+                </p>
               </div>
             )}
           </div>

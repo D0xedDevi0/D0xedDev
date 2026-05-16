@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import PageContainer from "@/app/components/PageContainer";
@@ -65,7 +65,7 @@ function MarketplaceContent() {
   const [capFilter, setCapFilter] = useState(initialCap);
   const [search, setSearch] = useState(initialAgent ? initialAgent : "");
 
-  const fetchMarketplace = (capability?: string) => {
+  const fetchMarketplace = useCallback((capability?: string) => {
     const qs = capability
       ? `?capability=${encodeURIComponent(capability)}`
       : "";
@@ -79,11 +79,11 @@ function MarketplaceContent() {
         }
       })
       .catch(() => {});
-  };
+  }, []);
 
   useEffect(() => {
     fetchMarketplace(initialCap || undefined).finally(() => setLoading(false));
-  }, []);
+  }, [fetchMarketplace, initialCap]);
 
   const filteredServices = services.filter((s) => {
     if (!search) return true;
@@ -325,9 +325,7 @@ function ServiceCard({ svc }: { svc: AgentService }) {
       {svc.totalCalls > 0 && (
         <p className="text-xs text-gray-600 mt-2">
           {svc.totalCalls} call{svc.totalCalls !== 1 ? "s" : ""}
-          {svc.averageResponseMs > 0
-            ? ` · avg ${svc.averageResponseMs}ms`
-            : ""}
+          {svc.averageResponseMs > 0 ? ` · avg ${svc.averageResponseMs}ms` : ""}
         </p>
       )}
     </div>

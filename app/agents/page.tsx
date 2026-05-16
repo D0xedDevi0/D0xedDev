@@ -41,13 +41,20 @@ const SOCIAL_PLATFORM_ICONS: Record<string, { icon: string; label: string }> = {
 };
 
 /** Capability prefixes that indicate social platform handles — used for detection and filtering. */
-const SOCIAL_CAPABILITY_PREFIXES = ["twitter:", "farcaster:", "moltbook:"] as const;
+const SOCIAL_CAPABILITY_PREFIXES = [
+  "twitter:",
+  "farcaster:",
+  "moltbook:",
+] as const;
 
 function getAgentSocialPlatforms(capabilities: string[]): string[] {
   const platforms: string[] = [];
-  if (capabilities.some((c) => c.startsWith("twitter:"))) platforms.push("twitter");
-  if (capabilities.some((c) => c.startsWith("farcaster:"))) platforms.push("farcaster");
-  if (capabilities.some((c) => c.startsWith("moltbook:"))) platforms.push("moltbook");
+  if (capabilities.some((c) => c.startsWith("twitter:")))
+    platforms.push("twitter");
+  if (capabilities.some((c) => c.startsWith("farcaster:")))
+    platforms.push("farcaster");
+  if (capabilities.some((c) => c.startsWith("moltbook:")))
+    platforms.push("moltbook");
   return platforms;
 }
 

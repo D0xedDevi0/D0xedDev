@@ -9,7 +9,11 @@ import { ToolCard } from "@/app/components/EthSkillsComponents";
 
 type CategoryFilter = "all" | DevTool["category"];
 
-const CATEGORY_OPTIONS: { value: CategoryFilter; label: string; icon: string }[] = [
+const CATEGORY_OPTIONS: {
+  value: CategoryFilter;
+  label: string;
+  icon: string;
+}[] = [
   { value: "all", label: "All Tools", icon: "🔧" },
   { value: "framework", label: "Frameworks", icon: "⛏️" },
   { value: "testing", label: "Testing", icon: "🧪" },
@@ -51,7 +55,8 @@ export default function ToolsPage() {
             Developer Tools
           </h1>
           <p className="text-[14px] text-white/50 max-w-2xl">
-            A curated directory of tools for building on D0xedDev and Base L2. Inspired by{" "}
+            A curated directory of tools for building on D0xedDev and Base L2.
+            Inspired by{" "}
             <a
               href="https://ethereum.org/developers/tools/"
               target="_blank"
@@ -70,7 +75,8 @@ export default function ToolsPage() {
             const count =
               cat.value === "all"
                 ? TOOLS_DIRECTORY.length
-                : TOOLS_DIRECTORY.filter((t) => t.category === cat.value).length;
+                : TOOLS_DIRECTORY.filter((t) => t.category === cat.value)
+                    .length;
             return (
               <button
                 key={cat.value}
@@ -133,11 +139,13 @@ export default function ToolsPage() {
         {/* Contribute CTA */}
         <div className="mt-16 rounded-xl border border-white/10 bg-white/[0.02] p-6 text-center">
           <p className="text-[13px] text-white/40 mb-2">Missing a tool?</p>
-          <h3 className="text-lg font-bold text-white mb-3">Contribute to the Tools Directory</h3>
+          <h3 className="text-lg font-bold text-white mb-3">
+            Contribute to the Tools Directory
+          </h3>
           <p className="text-[13px] text-white/40 max-w-md mx-auto mb-4">
             Open a PR to add a tool to{" "}
-            <code className="text-base-blue">lib/tools-directory.ts</code>. Include name,
-            description, category, URL, and Base L2 compatibility.
+            <code className="text-base-blue">lib/tools-directory.ts</code>.
+            Include name, description, category, URL, and Base L2 compatibility.
           </p>
           <a
             href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/lib/tools-directory.ts"

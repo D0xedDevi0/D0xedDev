@@ -14,7 +14,6 @@ const TWITTER_HANDLE = process.env.NEXT_PUBLIC_TWITTER_HANDLE ?? "D0xedDevi0";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type PostedTweet = NonNullable<SocialFeedResponse["posts"]>[number];
 type FeedResponse = SocialFeedResponse;
 type StatusResponse = SocialStatusResponse;
 

@@ -14,9 +14,12 @@ export async function GET(req: NextRequest) {
   const apiBase =
     process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
   try {
-    const res = await fetch(`${apiBase}/api/staking/position?wallet=${wallet}`, {
-      next: { revalidate: 30 },
-    });
+    const res = await fetch(
+      `${apiBase}/api/staking/position?wallet=${wallet}`,
+      {
+        next: { revalidate: 30 },
+      },
+    );
     if (!res.ok) {
       return NextResponse.json(
         { error: "Failed to fetch staking position." },

@@ -33,7 +33,10 @@ export default function QuestDetailPage({ params }: Props) {
             Learn
           </Link>
           <span>/</span>
-          <Link href="/learn/quests" className="hover:text-white/60 transition-colors">
+          <Link
+            href="/learn/quests"
+            className="hover:text-white/60 transition-colors"
+          >
             Quests
           </Link>
           <span>/</span>
@@ -119,18 +122,19 @@ export default function QuestDetailPage({ params }: Props) {
                   {step.content}
                 </p>
 
-                {step.codeExample && (() => {
-                  const lang = step.language ?? "typescript";
-                  return (
-                    <div className="mb-6">
-                      <CodePlayground
-                        code={step.codeExample}
-                        language={lang}
-                        title={`Step ${currentStep + 1} — ${lang}`}
-                      />
-                    </div>
-                  );
-                })()}
+                {step.codeExample &&
+                  (() => {
+                    const lang = step.language ?? "typescript";
+                    return (
+                      <div className="mb-6">
+                        <CodePlayground
+                          code={step.codeExample}
+                          language={lang}
+                          title={`Step ${currentStep + 1} — ${lang}`}
+                        />
+                      </div>
+                    );
+                  })()}
 
                 {step.checkpoint && (
                   <div className="mb-6 flex items-start gap-2 p-3 rounded-lg border border-base-blue/20 bg-base-blue/5">
@@ -139,7 +143,9 @@ export default function QuestDetailPage({ params }: Props) {
                       <p className="text-[11px] font-semibold text-base-blue uppercase tracking-wider mb-0.5">
                         Checkpoint
                       </p>
-                      <p className="text-[13px] text-white/60">{step.checkpoint}</p>
+                      <p className="text-[13px] text-white/60">
+                        {step.checkpoint}
+                      </p>
                     </div>
                   </div>
                 )}
@@ -159,7 +165,9 @@ export default function QuestDetailPage({ params }: Props) {
                   {currentStep < quest.steps.length - 1 ? (
                     <button
                       onClick={() =>
-                        setCurrentStep((s) => Math.min(quest.steps.length - 1, s + 1))
+                        setCurrentStep((s) =>
+                          Math.min(quest.steps.length - 1, s + 1),
+                        )
                       }
                       className="px-4 py-2 rounded-lg bg-base-blue/20 border border-base-blue/40 text-[13px] text-base-blue hover:bg-base-blue/30 transition-all"
                     >

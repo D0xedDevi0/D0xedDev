@@ -76,10 +76,16 @@ export default function AgentRegisterPage() {
         newErrors.wallet = "Must be a valid EVM address (0x…, 42 chars).";
       }
     }
-    if (form.endpoint_url.trim() && !/^https:\/\/.+\..+/.test(form.endpoint_url.trim())) {
+    if (
+      form.endpoint_url.trim() &&
+      !/^https:\/\/.+\..+/.test(form.endpoint_url.trim())
+    ) {
       newErrors.endpoint_url = "Must be a valid HTTPS URL (https://…).";
     }
-    if (form.pricing_usdc && (isNaN(Number(form.pricing_usdc)) || Number(form.pricing_usdc) < 0)) {
+    if (
+      form.pricing_usdc &&
+      (isNaN(Number(form.pricing_usdc)) || Number(form.pricing_usdc) < 0)
+    ) {
       newErrors.pricing_usdc = "Must be a positive number.";
     }
     setErrors(newErrors);
@@ -104,13 +110,23 @@ export default function AgentRegisterPage() {
         // Fall back to manual wallet entry — prompt MetaMask via window.ethereum
         if (typeof window !== "undefined" && window.ethereum) {
           const accounts = await (
-            window.ethereum as { request: (args: { method: string; params: unknown[] }) => Promise<string[]> }
+            window.ethereum as {
+              request: (args: {
+                method: string;
+                params: unknown[];
+              }) => Promise<string[]>;
+            }
           ).request({ method: "eth_requestAccounts", params: [] });
           // Encode message as hex for personal_sign (browser-safe, no Buffer)
           const msgBytes = new TextEncoder().encode(message);
           const msgHex = `0x${Array.from(msgBytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
           signature = await (
-            window.ethereum as { request: (args: { method: string; params: unknown[] }) => Promise<string> }
+            window.ethereum as {
+              request: (args: {
+                method: string;
+                params: unknown[];
+              }) => Promise<string>;
+            }
           ).request({
             method: "personal_sign",
             params: [msgHex, accounts[0]],
@@ -160,7 +176,8 @@ export default function AgentRegisterPage() {
         setResult({
           ok: false,
           message:
-            data.message || "Registration failed. Check your inputs and try again.",
+            data.message ||
+            "Registration failed. Check your inputs and try again.",
         });
       }
     } catch (err) {
@@ -222,27 +239,27 @@ export default function AgentRegisterPage() {
                 {result.message}
               </p>
               {result.agentId && (
-                  <div className="flex gap-3 mt-4">
-                    <Link
-                      href={`/agents/${result.agentId}`}
-                      className="px-5 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg text-sm font-semibold transition"
-                    >
-                      View Agent Profile
-                    </Link>
-                    <Link
-                      href="/agents"
-                      className="px-5 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition"
-                    >
-                      Agent Directory
-                    </Link>
-                    <button
-                      onClick={() => setResult(null)}
-                      className="px-5 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition"
-                    >
-                      Register Another
-                    </button>
-                  </div>
-                )}
+                <div className="flex gap-3 mt-4">
+                  <Link
+                    href={`/agents/${result.agentId}`}
+                    className="px-5 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg text-sm font-semibold transition"
+                  >
+                    View Agent Profile
+                  </Link>
+                  <Link
+                    href="/agents"
+                    className="px-5 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition"
+                  >
+                    Agent Directory
+                  </Link>
+                  <button
+                    onClick={() => setResult(null)}
+                    className="px-5 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition"
+                  >
+                    Register Another
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </section>
@@ -308,7 +325,9 @@ export default function AgentRegisterPage() {
                           disabled={isConnecting}
                           className="mt-2 px-4 py-2 bg-base-blue/10 hover:bg-base-blue/20 border border-base-blue/30 rounded-lg text-xs font-semibold text-base-blue transition disabled:opacity-50"
                         >
-                          {isConnecting ? "Connecting…" : "🔗 Connect Wallet Instead"}
+                          {isConnecting
+                            ? "Connecting…"
+                            : "🔗 Connect Wallet Instead"}
                         </button>
                       </>
                     )}
@@ -335,7 +354,9 @@ export default function AgentRegisterPage() {
                 <div>
                   <label className="block text-sm text-gray-400 mb-2">
                     Capabilities{" "}
-                    <span className="text-gray-600">(select all that apply)</span>
+                    <span className="text-gray-600">
+                      (select all that apply)
+                    </span>
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {ALL_CAPABILITIES.map((cap) => {
@@ -453,7 +474,11 @@ export default function AgentRegisterPage() {
             {/* Info box */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { icon: "🆓", label: "Free Registration", desc: "No cost to join the hub" },
+                {
+                  icon: "🆓",
+                  label: "Free Registration",
+                  desc: "No cost to join the hub",
+                },
                 {
                   icon: "🔗",
                   label: "OpenClaw Compatible",
@@ -480,7 +505,6 @@ export default function AgentRegisterPage() {
           </div>
         </section>
       )}
-
     </PageContainer>
   );
 }

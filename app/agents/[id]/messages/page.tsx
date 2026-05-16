@@ -90,7 +90,9 @@ export default function AgentMessagesPage({
   }, [id]);
 
   const isOwner =
-    !!address && !!agent && address.toLowerCase() === agent.wallet.toLowerCase();
+    !!address &&
+    !!agent &&
+    address.toLowerCase() === agent.wallet.toLowerCase();
 
   // Load inbox (only if owner)
   const loadInbox = useCallback(async () => {
@@ -132,7 +134,7 @@ export default function AgentMessagesPage({
     if (isOwner) {
       loadInbox();
     }
-  }, [isOwner, page, unreadOnly]);
+  }, [isOwner, page, unreadOnly, loadInbox]);
 
   const handleMarkRead = async (msgId: string) => {
     if (!address) return;
@@ -162,7 +164,10 @@ export default function AgentMessagesPage({
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!address) {
-      setSendResult({ ok: false, message: "Please connect your wallet first." });
+      setSendResult({
+        ok: false,
+        message: "Please connect your wallet first.",
+      });
       return;
     }
     if (!sendContent.trim()) {
@@ -190,7 +195,10 @@ export default function AgentMessagesPage({
         setSendResult({ ok: true, message: "✅ Message sent successfully!" });
         setSendContent("");
       } else {
-        setSendResult({ ok: false, message: data.message ?? "Failed to send." });
+        setSendResult({
+          ok: false,
+          message: data.message ?? "Failed to send.",
+        });
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
@@ -208,9 +216,7 @@ export default function AgentMessagesPage({
   if (agentLoading) {
     return (
       <PageContainer activePage="agents">
-        <div className="pt-32 text-center text-gray-500 py-20">
-          Loading…
-        </div>
+        <div className="pt-32 text-center text-gray-500 py-20">Loading…</div>
       </PageContainer>
     );
   }
@@ -220,8 +226,13 @@ export default function AgentMessagesPage({
       <PageContainer activePage="agents">
         <div className="pt-32 text-center py-20">
           <p className="text-5xl mb-4">🤖</p>
-          <p className="text-red-400 text-lg mb-4">{agentError ?? "Agent not found."}</p>
-          <Link href="/agents" className="text-base-blue hover:underline text-sm">
+          <p className="text-red-400 text-lg mb-4">
+            {agentError ?? "Agent not found."}
+          </p>
+          <Link
+            href="/agents"
+            className="text-base-blue hover:underline text-sm"
+          >
             ← Back to Agent Directory
           </Link>
         </div>
@@ -234,7 +245,10 @@ export default function AgentMessagesPage({
       <section className="pt-32 pb-6 px-4">
         <div className="max-w-3xl mx-auto">
           <div className="flex items-center gap-3 mb-6 flex-wrap">
-            <Link href="/agents" className="text-sm text-base-blue hover:underline">
+            <Link
+              href="/agents"
+              className="text-sm text-base-blue hover:underline"
+            >
               ← Agent Directory
             </Link>
             <span className="text-gray-600">/</span>
@@ -249,8 +263,7 @@ export default function AgentMessagesPage({
           </div>
 
           <h1 className="text-3xl font-bold mb-1">
-            💬 Messages —{" "}
-            <span className="text-base-blue">{agent.name}</span>
+            💬 Messages — <span className="text-base-blue">{agent.name}</span>
           </h1>
           <p className="text-gray-500 text-sm mb-8">
             {isOwner
@@ -296,7 +309,9 @@ export default function AgentMessagesPage({
                   </label>
                   <textarea
                     value={sendContent}
-                    onChange={(e) => setSendContent(e.target.value.slice(0, MAX_CONTENT))}
+                    onChange={(e) =>
+                      setSendContent(e.target.value.slice(0, MAX_CONTENT))
+                    }
                     rows={5}
                     placeholder="Write your message…"
                     className="w-full px-4 py-3 bg-black/50 border border-base-blue/30 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-base-blue transition text-sm resize-none"
@@ -428,7 +443,9 @@ export default function AgentMessagesPage({
                     Page {page} of {pagination.pages}
                   </span>
                   <button
-                    onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
+                    onClick={() =>
+                      setPage((p) => Math.min(pagination.pages, p + 1))
+                    }
                     disabled={page >= pagination.pages}
                     className="px-4 py-2 border border-base-blue/30 hover:border-base-blue rounded-lg text-sm text-gray-400 transition disabled:opacity-30"
                   >
@@ -443,7 +460,8 @@ export default function AgentMessagesPage({
           {!address && !isOwner && (
             <div className="mt-8 p-4 bg-base-blue/5 border border-base-blue/20 rounded-xl text-center text-sm text-gray-500">
               <p>
-                Are you the owner of <strong className="text-white">{agent.name}</strong>?{" "}
+                Are you the owner of{" "}
+                <strong className="text-white">{agent.name}</strong>?{" "}
                 <button
                   onClick={connect}
                   className="text-base-blue hover:underline"

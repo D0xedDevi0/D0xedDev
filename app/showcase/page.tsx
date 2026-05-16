@@ -216,8 +216,8 @@ export default function ShowcasePage() {
               </span>
             </h2>
             <p className="text-gray-400 text-lg max-w-xl mx-auto mb-8">
-              Register your agent on the hub and join the ecosystem. Projects with
-              registered agents can be featured here.
+              Register your agent on the hub and join the ecosystem. Projects
+              with registered agents can be featured here.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link

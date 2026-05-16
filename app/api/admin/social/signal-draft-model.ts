@@ -1,7 +1,10 @@
 import { readFile, writeFile } from "fs/promises";
 import { dirname } from "path";
 import { mkdir } from "fs/promises";
-import type { PublicTradingSignal, TradingSignalOutcome } from "../../../lib/public-status";
+import type {
+  PublicTradingSignal,
+  TradingSignalOutcome,
+} from "../../../lib/public-status";
 
 export type SignalDraftStatus = "pending" | "approved" | "rejected" | "unsafe";
 export type SignalDraftAction = Exclude<SignalDraftStatus, "pending">;
@@ -60,7 +63,9 @@ export function isSignalDraftAction(value: string): value is SignalDraftAction {
   return VALID_SIGNAL_DRAFT_ACTIONS.includes(value as SignalDraftAction);
 }
 
-export function normalizeSignalDraftQueue(value: unknown): SignalDraftQueueFile {
+export function normalizeSignalDraftQueue(
+  value: unknown,
+): SignalDraftQueueFile {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return createEmptySignalDraftQueue();
   }
@@ -76,7 +81,9 @@ export function normalizeSignalDraftQueue(value: unknown): SignalDraftQueueFile 
   return { items, receipts };
 }
 
-export async function readSignalDraftQueue(path: string): Promise<SignalDraftQueueFile> {
+export async function readSignalDraftQueue(
+  path: string,
+): Promise<SignalDraftQueueFile> {
   try {
     const raw = await readFile(path, "utf-8");
     return normalizeSignalDraftQueue(JSON.parse(raw));
@@ -123,7 +130,9 @@ export function syncSignalDraftQueue(
   options: { now?: string } = {},
 ): SignalDraftQueueFile {
   const normalized = normalizeSignalDraftQueue(queue);
-  const existingSignalIds = new Set(normalized.items.map((item) => item.signalId));
+  const existingSignalIds = new Set(
+    normalized.items.map((item) => item.signalId),
+  );
   const draftsToAdd = buildSignalDraftsFromSignals(signals, options).filter(
     (draft) => !existingSignalIds.has(draft.signalId),
   );
@@ -145,7 +154,11 @@ export function applySignalDraftAction(
     editedText?: string;
     now?: string;
   },
-): { queue: SignalDraftQueueFile; item: SignalDraftItem; receipt: SignalDraftReceipt } {
+): {
+  queue: SignalDraftQueueFile;
+  item: SignalDraftItem;
+  receipt: SignalDraftReceipt;
+} {
   const itemIndex = queue.items.findIndex((item) => item.id === input.id);
   if (itemIndex === -1) {
     throw new Error("Signal draft item not found.");
@@ -157,7 +170,9 @@ export function applySignalDraftAction(
   const finalText = cleanString(input.editedText) || previousText;
 
   if (finalText.length > MAX_X_POST_LENGTH) {
-    throw new Error(`Signal draft text must be ${MAX_X_POST_LENGTH} chars or less.`);
+    throw new Error(
+      `Signal draft text must be ${MAX_X_POST_LENGTH} chars or less.`,
+    );
   }
 
   const item: SignalDraftItem = {
@@ -179,14 +194,19 @@ export function applySignalDraftAction(
   };
 
   const nextQueue = {
-    items: queue.items.map((queueItem, index) => (index === itemIndex ? item : queueItem)),
+    items: queue.items.map((queueItem, index) =>
+      index === itemIndex ? item : queueItem,
+    ),
     receipts: [receipt, ...queue.receipts],
   };
 
   return { queue: nextQueue, item, receipt };
 }
 
-function buildSignalDraft(signal: PublicTradingSignal, now: string): SignalDraftItem {
+function buildSignalDraft(
+  signal: PublicTradingSignal,
+  now: string,
+): SignalDraftItem {
   const safetyDecision = signalToSafetyDecision(signal);
   return {
     id: `sd-${safeId(signal.id)}`,
@@ -229,11 +249,21 @@ function buildPublicSignalPost(
   return truncateForX(text);
 }
 
-function signalToSafetyDecision(signal: PublicTradingSignal): SignalSafetyDecision {
-  if (signal.outcome === "BLOCK" || signal.outcome === "AVOID" || signal.riskScore >= 70) {
+function signalToSafetyDecision(
+  signal: PublicTradingSignal,
+): SignalSafetyDecision {
+  if (
+    signal.outcome === "BLOCK" ||
+    signal.outcome === "AVOID" ||
+    signal.riskScore >= 70
+  ) {
     return "block";
   }
-  if (signal.outcome === "BUY" && signal.safetyScore >= 80 && signal.riskScore <= 25) {
+  if (
+    signal.outcome === "BUY" &&
+    signal.safetyScore >= 80 &&
+    signal.riskScore <= 25
+  ) {
     return "spotlight";
   }
   return "watchlist";
@@ -280,7 +310,9 @@ function normalizeItem(item: SignalDraftItem): SignalDraftItem {
       : "watchlist",
     safetyScore: clampNumber(item.safetyScore, 0, 100),
     riskScore: clampNumber(item.riskScore, 0, 100),
-    riskFlags: Array.isArray(item.riskFlags) ? item.riskFlags.map(String).filter(Boolean) : [],
+    riskFlags: Array.isArray(item.riskFlags)
+      ? item.riskFlags.map(String).filter(Boolean)
+      : [],
     thesis: typeof item.thesis === "string" ? item.thesis : "",
     draftText: truncateForX(item.draftText),
     status: isSignalDraftStatus(item.status) ? item.status : "pending",
@@ -297,7 +329,9 @@ function normalizeReceipt(receipt: SignalDraftReceipt): SignalDraftReceipt {
     action: isSignalDraftAction(receipt.action) ? receipt.action : "rejected",
     actor: receipt.actor,
     ...(typeof receipt.note === "string" ? { note: receipt.note } : {}),
-    ...(typeof receipt.previousText === "string" ? { previousText: receipt.previousText } : {}),
+    ...(typeof receipt.previousText === "string"
+      ? { previousText: receipt.previousText }
+      : {}),
     finalText: receipt.finalText,
     createdAt: receipt.createdAt,
   };
@@ -312,11 +346,20 @@ function isSignalSafetyDecision(value: unknown): value is SignalSafetyDecision {
 }
 
 function isTradingSignalOutcome(value: unknown): value is TradingSignalOutcome {
-  return value === "BUY" || value === "CAUTION" || value === "BLOCK" || value === "AVOID";
+  return (
+    value === "BUY" ||
+    value === "CAUTION" ||
+    value === "BLOCK" ||
+    value === "AVOID"
+  );
 }
 
 function safeId(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 96);
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 96);
 }
 
 function truncateForX(value: string): string {

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import StatCard from "@/app/components/StatCard";
 
@@ -298,7 +297,6 @@ export default function RevenuePage() {
           </div>
         </div>
       </section>
-
     </PageContainer>
   );
 }

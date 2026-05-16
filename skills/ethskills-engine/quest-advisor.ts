@@ -1,4 +1,8 @@
-import { QUEST_REGISTRY, getQuestsByDifficulty, getQuestsByTag } from "../../lib/quest-registry.js";
+import {
+  QUEST_REGISTRY,
+  getQuestsByDifficulty,
+  getQuestsByTag,
+} from "../../lib/quest-registry.js";
 import type { Quest } from "../../lib/quest-registry.js";
 
 export interface UserProfile {
@@ -24,11 +28,13 @@ export function recommendQuests(profile: UserProfile): QuestRecommendation[] {
   const { skillLevel, interests, completedQuestIds } = profile;
 
   // Filter out already completed quests
-  const available = QUEST_REGISTRY.filter((q) => !completedQuestIds.includes(q.id));
+  const available = QUEST_REGISTRY.filter(
+    (q) => !completedQuestIds.includes(q.id),
+  );
 
   // Check prerequisites are met
   const eligible = available.filter((q) =>
-    q.prerequisites.every((prereqId) => completedQuestIds.includes(prereqId))
+    q.prerequisites.every((prereqId) => completedQuestIds.includes(prereqId)),
   );
 
   const recommendations: QuestRecommendation[] = eligible.map((quest) => {
@@ -58,12 +64,14 @@ export function recommendQuests(profile: UserProfile): QuestRecommendation[] {
       interests.some(
         (interest) =>
           tag.toLowerCase().includes(interest.toLowerCase()) ||
-          interest.toLowerCase().includes(tag.toLowerCase())
-      )
+          interest.toLowerCase().includes(tag.toLowerCase()),
+      ),
     );
     if (matchingTags.length > 0) {
       score += matchingTags.length * 15;
-      reasons.push(`matches your interests: ${matchingTags.slice(0, 2).join(", ")}`);
+      reasons.push(
+        `matches your interests: ${matchingTags.slice(0, 2).join(", ")}`,
+      );
     }
 
     // Shorter quests get a small boost for beginners
@@ -74,7 +82,10 @@ export function recommendQuests(profile: UserProfile): QuestRecommendation[] {
 
     return {
       quest,
-      reason: reasons.length > 0 ? reasons.join("; ") : "recommended for your profile",
+      reason:
+        reasons.length > 0
+          ? reasons.join("; ")
+          : "recommended for your profile",
       score,
     };
   });
@@ -85,16 +96,17 @@ export function recommendQuests(profile: UserProfile): QuestRecommendation[] {
 /**
  * Returns quests grouped by difficulty appropriate for a skill level.
  */
-export function getQuestsForSkillLevel(
-  skillLevel: UserProfile["skillLevel"]
-): { current: Quest[]; next: Quest[] } {
+export function getQuestsForSkillLevel(skillLevel: UserProfile["skillLevel"]): {
+  current: Quest[];
+  next: Quest[];
+} {
   const current = getQuestsByDifficulty(skillLevel);
   const nextLevel =
     skillLevel === "beginner"
       ? "intermediate"
       : skillLevel === "intermediate"
-      ? "advanced"
-      : "advanced";
+        ? "advanced"
+        : "advanced";
   const next = getQuestsByDifficulty(nextLevel).slice(0, 2);
   return { current, next };
 }

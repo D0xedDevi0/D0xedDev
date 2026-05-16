@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-export default function LearnLayout({ children }: { children: React.ReactNode }) {
+export default function LearnLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const breadcrumbLinks = [
     { href: "/learn", label: "Learn" },
     { href: "/learn/quests", label: "Quests" },

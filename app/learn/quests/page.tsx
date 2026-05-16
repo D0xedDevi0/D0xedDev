@@ -5,7 +5,10 @@ import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import { QUEST_REGISTRY } from "@/lib/quest-registry";
 import type { Quest } from "@/lib/quest-registry";
-import { QuestCard, DifficultyBadge } from "@/app/components/EthSkillsComponents";
+import {
+  QuestCard,
+  DifficultyBadge,
+} from "@/app/components/EthSkillsComponents";
 
 type DifficultyFilter = "all" | Quest["difficulty"];
 
@@ -30,9 +33,15 @@ export default function QuestsPage() {
     return matchesDiff && matchesSearch;
   });
 
-  const beginnerCount = QUEST_REGISTRY.filter((q) => q.difficulty === "beginner").length;
-  const intermediateCount = QUEST_REGISTRY.filter((q) => q.difficulty === "intermediate").length;
-  const advancedCount = QUEST_REGISTRY.filter((q) => q.difficulty === "advanced").length;
+  const beginnerCount = QUEST_REGISTRY.filter(
+    (q) => q.difficulty === "beginner",
+  ).length;
+  const intermediateCount = QUEST_REGISTRY.filter(
+    (q) => q.difficulty === "intermediate",
+  ).length;
+  const advancedCount = QUEST_REGISTRY.filter(
+    (q) => q.difficulty === "advanced",
+  ).length;
 
   return (
     <PageContainer>
@@ -49,16 +58,24 @@ export default function QuestsPage() {
             Learning Quests
           </h1>
           <p className="text-[14px] text-white/50 max-w-2xl">
-            Structured hands-on tracks to master building on Base L2 — from registering your first
-            agent to auditing smart contracts.
+            Structured hands-on tracks to master building on Base L2 — from
+            registering your first agent to auditing smart contracts.
           </p>
         </div>
 
         {/* Stats row */}
         <div className="grid grid-cols-3 gap-3 mb-8">
           {[
-            { label: "Beginner", count: beginnerCount, color: "text-green-400" },
-            { label: "Intermediate", count: intermediateCount, color: "text-yellow-400" },
+            {
+              label: "Beginner",
+              count: beginnerCount,
+              color: "text-green-400",
+            },
+            {
+              label: "Intermediate",
+              count: intermediateCount,
+              color: "text-yellow-400",
+            },
             { label: "Advanced", count: advancedCount, color: "text-red-400" },
           ].map(({ label, count, color }) => (
             <div
@@ -122,18 +139,26 @@ export default function QuestsPage() {
                 <span className="text-4xl flex-shrink-0">{quest.icon}</span>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2 mb-2">
-                    <h3 className="text-[16px] font-bold text-white">{quest.title}</h3>
+                    <h3 className="text-[16px] font-bold text-white">
+                      {quest.title}
+                    </h3>
                     <DifficultyBadge difficulty={quest.difficulty} />
-                    <span className="text-[12px] text-white/30">⏱ {quest.estimatedMinutes}m</span>
+                    <span className="text-[12px] text-white/30">
+                      ⏱ {quest.estimatedMinutes}m
+                    </span>
                   </div>
-                  <p className="text-[13px] text-white/50 mb-3">{quest.longDescription}</p>
+                  <p className="text-[13px] text-white/50 mb-3">
+                    {quest.longDescription}
+                  </p>
                   {quest.prerequisites.length > 0 && (
                     <div className="flex items-center gap-2 mb-3">
                       <span className="text-[11px] text-white/30 uppercase tracking-wider">
                         Prerequisites:
                       </span>
                       {quest.prerequisites.map((prereqId) => {
-                        const prereq = QUEST_REGISTRY.find((q) => q.id === prereqId);
+                        const prereq = QUEST_REGISTRY.find(
+                          (q) => q.id === prereqId,
+                        );
                         return prereq ? (
                           <Link
                             key={prereqId}
@@ -160,8 +185,12 @@ export default function QuestsPage() {
                   </div>
                   {quest.reward && (
                     <div className="mt-3 flex items-center gap-2">
-                      <span className="text-[11px] text-yellow-400 font-semibold">{"🏆 You'll earn:"}</span>
-                      <span className="text-[11px] text-white/50">{quest.reward}</span>
+                      <span className="text-[11px] text-yellow-400 font-semibold">
+                        {"🏆 You'll earn:"}
+                      </span>
+                      <span className="text-[11px] text-white/50">
+                        {quest.reward}
+                      </span>
                     </div>
                   )}
                 </div>
@@ -177,7 +206,9 @@ export default function QuestsPage() {
                         {i + 1}
                       </span>
                       <div>
-                        <span className="text-[13px] font-medium text-white/70">{step.title}</span>
+                        <span className="text-[13px] font-medium text-white/70">
+                          {step.title}
+                        </span>
                         {step.checkpoint && (
                           <div className="text-[11px] text-green-400/70 mt-0.5">
                             ✓ Checkpoint: {step.checkpoint}

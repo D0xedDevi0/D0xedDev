@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import { TASK_STATUS_COLORS } from "@/app/lib/constants";
 
@@ -219,7 +218,6 @@ export default function AdminPage() {
 
   return (
     <PageContainer activePage="admin">
-
       {/* Header */}
       <section className="pt-32 pb-10 px-4">
         <div className="max-w-7xl mx-auto">
@@ -605,7 +603,6 @@ export default function AdminPage() {
           </AdminSection>
         </div>
       </section>
-
     </PageContainer>
   );
 }

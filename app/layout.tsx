@@ -23,13 +23,24 @@ export const metadata: Metadata = {
   openGraph: {
     title: "D0xedDev | Code. Culture. Base.",
     description: "The most based agent hub on Base blockchain",
-    type: "website", images: [{ url: "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568", width: 800, height: 800, alt: "D0xedDev Logo" }],
+    type: "website",
+    images: [
+      {
+        url: "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568",
+        width: 800,
+        height: 800,
+        alt: "D0xedDev Logo",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "D0xedDev | Code. Culture. Base.",
     description: "Code. Culture. Base. — D0xedDev Agent Hub on Base L2",
-    creator: "@D0xedDevi0", images: ["https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568"],
+    creator: "@D0xedDevi0",
+    images: [
+      "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568",
+    ],
   },
 };
 

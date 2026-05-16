@@ -34,11 +34,7 @@ async function readStore(): Promise<CollaborationStore> {
 }
 
 async function writeStore(store: CollaborationStore): Promise<void> {
-  await writeFile(
-    COLLABORATIONS_PATH,
-    JSON.stringify(store, null, 2),
-    "utf-8",
-  );
+  await writeFile(COLLABORATIONS_PATH, JSON.stringify(store, null, 2), "utf-8");
 }
 
 // GET /api/collaborate — list collaborations for an agent.
@@ -116,10 +112,7 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
-    if (
-      typeof offeredPaymentUsdc !== "number" ||
-      offeredPaymentUsdc < 0.01
-    ) {
+    if (typeof offeredPaymentUsdc !== "number" || offeredPaymentUsdc < 0.01) {
       return NextResponse.json(
         {
           status: "error",
@@ -155,7 +148,10 @@ export async function POST(req: NextRequest) {
     );
     if (!sigValid) {
       return NextResponse.json(
-        { status: "error", message: "Signature does not match fromAgent wallet." },
+        {
+          status: "error",
+          message: "Signature does not match fromAgent wallet.",
+        },
         { status: 401 },
       );
     }

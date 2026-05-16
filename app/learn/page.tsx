@@ -2,11 +2,17 @@ import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import { QUEST_REGISTRY } from "@/lib/quest-registry";
 import { TOOLS_DIRECTORY } from "@/lib/tools-directory";
-import { QuestCard, ToolCard, StackDiagram } from "@/app/components/EthSkillsComponents";
+import {
+  QuestCard,
+  ToolCard,
+  StackDiagram,
+} from "@/app/components/EthSkillsComponents";
 
 const FEATURED_QUESTS = QUEST_REGISTRY.slice(0, 3);
 const FEATURED_TOOLS = TOOLS_DIRECTORY.filter((t) =>
-  ["hardhat", "ethers-js", "openzeppelin-contracts", "ethernaut"].includes(t.id)
+  ["hardhat", "ethers-js", "openzeppelin-contracts", "ethernaut"].includes(
+    t.id,
+  ),
 );
 
 const LEARN_SECTIONS = [
@@ -55,12 +61,12 @@ export default function LearnPage() {
             🎓 BASE L2 DEVELOPER SKILLS HUB
           </span>
           <h1 className="text-4xl sm:text-5xl font-black text-white tracking-[-0.03em] mb-4">
-            Learn to Build on{" "}
-            <span className="text-base-blue">Base</span>
+            Learn to Build on <span className="text-base-blue">Base</span>
           </h1>
           <p className="text-lg text-white/50 max-w-2xl mx-auto leading-relaxed">
-            Structured learning quests, curated developer tools, and in-depth docs — everything
-            you need to ship agents, smart contracts, and AI skills on Base L2.
+            Structured learning quests, curated developer tools, and in-depth
+            docs — everything you need to ship agents, smart contracts, and AI
+            skills on Base L2.
           </p>
         </div>
 
@@ -113,7 +119,9 @@ export default function LearnPage() {
 
         {/* Tech Stack Diagram */}
         <div className="mb-20">
-          <h2 className="text-2xl font-bold text-white mb-2">D0xedDev Tech Stack</h2>
+          <h2 className="text-2xl font-bold text-white mb-2">
+            D0xedDev Tech Stack
+          </h2>
           <p className="text-[13px] text-white/40 mb-6">
             The full platform stack — from frontend to Base L2.
           </p>
@@ -139,9 +147,7 @@ export default function LearnPage() {
         </div>
 
         {/* CTA */}
-        <div
-          className="rounded-2xl border border-base-blue/30 bg-base-blue/5 p-8 text-center"
-        >
+        <div className="rounded-2xl border border-base-blue/30 bg-base-blue/5 p-8 text-center">
           <p className="text-[13px] text-base-blue font-semibold uppercase tracking-wider mb-3">
             Ready to earn your badge?
           </p>
@@ -150,8 +156,8 @@ export default function LearnPage() {
           </h3>
           <p className="text-[14px] text-white/50 mb-6 max-w-lg mx-auto">
             Every completed quest mints an{" "}
-            <span className="text-white">EthSkills Badge</span> NFT to your Base wallet via the
-            EthSkillsBadge ERC-721 contract.
+            <span className="text-white">EthSkills Badge</span> NFT to your Base
+            wallet via the EthSkillsBadge ERC-721 contract.
           </p>
           <Link
             href="/learn/quests"

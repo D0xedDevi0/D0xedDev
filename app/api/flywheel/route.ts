@@ -23,10 +23,19 @@ export async function GET() {
 
   try {
     const provider = new ethers.JsonRpcProvider(BASE_RPC_URL);
-    const contract = new ethers.Contract(FLYWHEEL_ADDRESS, FLYWHEEL_ABI, provider);
+    const contract = new ethers.Contract(
+      FLYWHEEL_ADDRESS,
+      FLYWHEEL_ABI,
+      provider,
+    );
 
-    const [totalUsdcProcessed, totalDevioBurned, burnCount, burnPercentageBps, lastBurnTimestamp] =
-      await contract.getStats();
+    const [
+      totalUsdcProcessed,
+      totalDevioBurned,
+      burnCount,
+      burnPercentageBps,
+      lastBurnTimestamp,
+    ] = await contract.getStats();
 
     // USDC has 6 decimals; DEVIO has 18 decimals
     const usdcFormatted = (Number(totalUsdcProcessed) / 1e6).toFixed(2);
@@ -38,7 +47,8 @@ export async function GET() {
       totalDevioBurned: devioFormatted,
       burnCount: Number(burnCount),
       burnPercentageBps: Number(burnPercentageBps),
-      lastBurnTimestamp: lastTs > 0 ? new Date(lastTs * 1000).toISOString() : null,
+      lastBurnTimestamp:
+        lastTs > 0 ? new Date(lastTs * 1000).toISOString() : null,
       contractAddress: FLYWHEEL_ADDRESS,
     });
   } catch (error) {

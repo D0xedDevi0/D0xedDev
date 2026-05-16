@@ -9,8 +9,15 @@ import { coinbaseWallet } from "wagmi/connectors";
 
 // ── Context polyfill to avoid breaking old pages temporarily ──────────────
 // In the next sprint we will swap all useWallet() calls to standard Wagmi hooks.
-import { createContext, useContext, useEffect, useState } from "react";
-import { useAccount, useConnect, useDisconnect, useSignMessage, useSendTransaction, useBalance } from "wagmi";
+import { createContext, useContext } from "react";
+import {
+  useAccount,
+  useConnect,
+  useDisconnect,
+  useSignMessage,
+  useSendTransaction,
+  useBalance,
+} from "wagmi";
 import { formatUnits } from "ethers";
 
 const queryClient = new QueryClient();
@@ -27,10 +34,28 @@ const wagmiConfig = createConfig({
   },
 });
 
-export const WalletContext = createContext<any>({});
+interface WalletContextValue {
+  address?: `0x${string}`;
+  chainId: number;
+  chainName: string;
+  usdcBalance: string | null;
+  isConnected: boolean;
+  isConnecting: boolean;
+  connect: () => void;
+  disconnect: () => void;
+  signMessage: (message: string) => Promise<`0x${string}`>;
+  sendTransaction: ReturnType<
+    typeof useSendTransaction
+  >["sendTransactionAsync"];
+  getSigner: () => Promise<null>;
+}
+
+export const WalletContext = createContext<WalletContextValue | null>(null);
 
 export function useWallet() {
-  return useContext(WalletContext);
+  const context = useContext(WalletContext);
+  if (!context) throw new Error("useWallet must be used within WalletProvider");
+  return context;
 }
 
 function WalletAdapter({ children }: { children: ReactNode }) {
@@ -45,7 +70,9 @@ function WalletAdapter({ children }: { children: ReactNode }) {
     chainId: base.id,
   });
 
-  const usdcBalance = balanceData ? parseFloat(formatUnits(balanceData.value, 6)).toFixed(2) : null;
+  const usdcBalance = balanceData
+    ? parseFloat(formatUnits(balanceData.value, 6)).toFixed(2)
+    : null;
 
   return (
     <WalletContext.Provider
@@ -58,7 +85,7 @@ function WalletAdapter({ children }: { children: ReactNode }) {
         isConnecting,
         connect: () => connect({ connector: connectors[0] }),
         disconnect: () => disconnect(),
-        signMessage: signMessageAsync,
+        signMessage: (message: string) => signMessageAsync({ message }),
         sendTransaction: sendTransactionAsync,
         getSigner: async () => null, // Deprecated in favor of Wagmi hooks
       }}

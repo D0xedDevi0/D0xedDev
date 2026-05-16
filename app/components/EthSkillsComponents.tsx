@@ -10,12 +10,10 @@ interface DifficultyBadgeProps {
 
 export function DifficultyBadge({ difficulty }: DifficultyBadgeProps) {
   const styles: Record<string, string> = {
-    beginner:
-      "bg-green-500/20 border border-green-500/40 text-green-400",
+    beginner: "bg-green-500/20 border border-green-500/40 text-green-400",
     intermediate:
       "bg-yellow-500/20 border border-yellow-500/40 text-yellow-400",
-    advanced:
-      "bg-red-500/20 border border-red-500/40 text-red-400",
+    advanced: "bg-red-500/20 border border-red-500/40 text-red-400",
   };
   const labels: Record<string, string> = {
     beginner: "Beginner",
@@ -65,7 +63,9 @@ export function QuestCard({
         <div className="flex flex-col items-end gap-1.5">
           <DifficultyBadge difficulty={difficulty} />
           {completed && (
-            <span className="text-[11px] font-semibold text-green-400">✓ Completed</span>
+            <span className="text-[11px] font-semibold text-green-400">
+              ✓ Completed
+            </span>
           )}
         </div>
       </div>
@@ -95,20 +95,13 @@ export function QuestCard({
 // ─── Tool Card ───────────────────────────────────────────────────────────────
 
 const CATEGORY_COLORS: Record<string, string> = {
-  framework:
-    "bg-base-blue/20 border-base-blue/40 text-base-blue",
-  testing:
-    "bg-purple-500/20 border-purple-500/40 text-purple-400",
-  wallet:
-    "bg-yellow-500/20 border-yellow-500/40 text-yellow-400",
-  "api-sdk":
-    "bg-cyan-500/20 border-cyan-500/40 text-cyan-400",
-  monitoring:
-    "bg-orange-500/20 border-orange-500/40 text-orange-400",
-  "ai-ml":
-    "bg-pink-500/20 border-pink-500/40 text-pink-400",
-  security:
-    "bg-red-500/20 border-red-500/40 text-red-400",
+  framework: "bg-base-blue/20 border-base-blue/40 text-base-blue",
+  testing: "bg-purple-500/20 border-purple-500/40 text-purple-400",
+  wallet: "bg-yellow-500/20 border-yellow-500/40 text-yellow-400",
+  "api-sdk": "bg-cyan-500/20 border-cyan-500/40 text-cyan-400",
+  monitoring: "bg-orange-500/20 border-orange-500/40 text-orange-400",
+  "ai-ml": "bg-pink-500/20 border-pink-500/40 text-pink-400",
+  security: "bg-red-500/20 border-red-500/40 text-red-400",
 };
 
 const CATEGORY_LABELS: Record<string, string> = {
@@ -156,7 +149,9 @@ export function ToolCard({
             {CATEGORY_LABELS[category] ?? category}
           </span>
           {baseL2Compatible && (
-            <span className="text-[10px] text-blue-400 font-medium">⬡ Base L2</span>
+            <span className="text-[10px] text-blue-400 font-medium">
+              ⬡ Base L2
+            </span>
           )}
         </div>
       </div>
@@ -196,8 +191,8 @@ export function StepProgress({ steps, currentStep }: StepProgressProps) {
             index < currentStep
               ? "done"
               : index === currentStep
-              ? "active"
-              : "upcoming";
+                ? "active"
+                : "upcoming";
           return (
             <li key={step.id} className="flex items-center gap-3">
               <span
@@ -205,8 +200,8 @@ export function StepProgress({ steps, currentStep }: StepProgressProps) {
                   state === "done"
                     ? "bg-green-500/30 border-green-500/60 text-green-400"
                     : state === "active"
-                    ? "bg-base-blue/30 border-base-blue/60 text-base-blue"
-                    : "bg-white/5 border-white/20 text-white/30"
+                      ? "bg-base-blue/30 border-base-blue/60 text-base-blue"
+                      : "bg-white/5 border-white/20 text-white/30"
                 }`}
               >
                 {state === "done" ? "✓" : index + 1}
@@ -216,8 +211,8 @@ export function StepProgress({ steps, currentStep }: StepProgressProps) {
                   state === "active"
                     ? "text-white"
                     : state === "done"
-                    ? "text-white/60"
-                    : "text-white/30"
+                      ? "text-white/60"
+                      : "text-white/30"
                 }`}
               >
                 {step.title}
@@ -238,7 +233,11 @@ interface CodePlaygroundProps {
   title?: string;
 }
 
-export function CodePlayground({ code, language = "typescript", title }: CodePlaygroundProps) {
+export function CodePlayground({
+  code,
+  language = "typescript",
+  title,
+}: CodePlaygroundProps) {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code);
@@ -329,7 +328,9 @@ export function StackDiagram() {
         <div key={layer.label} className="flex items-stretch gap-3">
           {/* connector */}
           <div className="flex flex-col items-center">
-            <div className={`w-8 h-8 rounded-lg border flex items-center justify-center text-base flex-shrink-0 ${layer.color}`}>
+            <div
+              className={`w-8 h-8 rounded-lg border flex items-center justify-center text-base flex-shrink-0 ${layer.color}`}
+            >
               {layer.icon}
             </div>
             {i < STACK_LAYERS.length - 1 && (

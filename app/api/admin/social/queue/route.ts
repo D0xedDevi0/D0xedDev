@@ -110,7 +110,9 @@ export async function POST(req: NextRequest) {
   const action = typeof input.action === "string" ? input.action.trim() : "";
   const note = typeof input.note === "string" ? input.note.trim() : undefined;
   const proposedReply =
-    typeof input.proposedReply === "string" ? input.proposedReply.trim() : undefined;
+    typeof input.proposedReply === "string"
+      ? input.proposedReply.trim()
+      : undefined;
 
   if (action === "posted") {
     return NextResponse.json(

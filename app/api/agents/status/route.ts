@@ -1,15 +1,13 @@
 import { NextResponse } from "next/server";
-import fs from "fs";
-import path from "path";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 
 // ── File path helpers ──────────────────────────────────────────────────────────
 
-const REPO_ROOT = path.resolve(process.cwd());
-
-function readJson<T>(relativePath: string, fallback: T): T {
+async function readJson<T>(relativePath: string, fallback: T): Promise<T> {
   try {
-    const abs = path.join(REPO_ROOT, relativePath);
-    const raw = fs.readFileSync(abs, "utf-8");
+    const abs = join(/* turbopackIgnore: true */ process.cwd(), relativePath);
+    const raw = await readFile(abs, "utf-8");
     return JSON.parse(raw) as T;
   } catch {
     return fallback;
@@ -28,22 +26,21 @@ interface TradingEngineStatus {
   lastActivity: string | null;
 }
 
-function getTradingEngineStatus(): TradingEngineStatus {
-  const positions = readJson<{
+async function getTradingEngineStatus(): Promise<TradingEngineStatus> {
+  const positions = await readJson<{
     openPositions?: unknown[];
     closedPositions?: unknown[];
     stats?: { totalTrades?: number; winRate?: number; totalPnlEth?: number };
   }>("skills/trading-engine/data/positions.json", {});
 
-  const signals = readJson<{ signals?: { timestamp?: string }[] }>(
+  const signals = await readJson<{ signals?: { timestamp?: string }[] }>(
     "skills/trading-engine/data/signals-log.json",
     { signals: [] },
   );
 
   const open = (positions.openPositions ?? []).length;
   const stats = positions.stats ?? {};
-  const lastSignal =
-    (signals.signals ?? []).slice(-1)[0]?.timestamp ?? null;
+  const lastSignal = (signals.signals ?? []).slice(-1)[0]?.timestamp ?? null;
 
   return {
     name: "Trading Engine",
@@ -66,8 +63,8 @@ interface ScamDetectorStatus {
   lastActivity: string | null;
 }
 
-function getScamDetectorStatus(): ScamDetectorStatus {
-  const data = readJson<{
+async function getScamDetectorStatus(): Promise<ScamDetectorStatus> {
+  const data = await readJson<{
     lastUpdated?: string;
     patterns?: {
       knownBadDeployers?: unknown[];
@@ -79,7 +76,8 @@ function getScamDetectorStatus(): ScamDetectorStatus {
   const history = data.tradeHistory ?? [];
   const blocked = history.filter((e) => e.isScam).length;
   const approved = history.filter((e) => !e.isScam).length;
-  const lastActivity = history.slice(-1)[0]?.timestamp ?? data.lastUpdated ?? null;
+  const lastActivity =
+    history.slice(-1)[0]?.timestamp ?? data.lastUpdated ?? null;
   const patternsLoaded =
     (data.patterns?.knownBadDeployers ?? []).length +
     (data.patterns?.honeypotSelectors ?? []).length;
@@ -103,8 +101,8 @@ interface SocialEngineStatus {
   lastPostTime: string | null;
 }
 
-function getSocialEngineStatus(): SocialEngineStatus {
-  const tweets = readJson<{ postedAt?: string; dryRun?: boolean }[]>(
+async function getSocialEngineStatus(): Promise<SocialEngineStatus> {
+  const tweets = await readJson<{ postedAt?: string; dryRun?: boolean }[]>(
     "skills/social-engine/data/posted-tweets.json",
     [],
   );
@@ -132,8 +130,8 @@ interface MLModelStatus {
   lastTrained: string | null;
 }
 
-function getMLModelStatus(): MLModelStatus {
-  const metrics = readJson<{
+async function getMLModelStatus(): Promise<MLModelStatus> {
+  const metrics = await readJson<{
     accuracy?: number;
     precision?: number;
     recall?: number;
@@ -209,13 +207,21 @@ export interface AgentsStatusResponse {
 }
 
 export async function GET(): Promise<NextResponse> {
+  const [tradingEngine, scamDetector, socialEngine, mlModel] =
+    await Promise.all([
+      getTradingEngineStatus(),
+      getScamDetectorStatus(),
+      getSocialEngineStatus(),
+      getMLModelStatus(),
+    ]);
+
   const payload: AgentsStatusResponse = {
     timestamp: new Date().toISOString(),
     subsystems: {
-      tradingEngine: getTradingEngineStatus(),
-      scamDetector: getScamDetectorStatus(),
-      socialEngine: getSocialEngineStatus(),
-      mlModel: getMLModelStatus(),
+      tradingEngine,
+      scamDetector,
+      socialEngine,
+      mlModel,
       securityFramework: getSecurityFrameworkStatus(),
       x402Server: getX402ServerStatus(),
     },

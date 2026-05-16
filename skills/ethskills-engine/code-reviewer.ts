@@ -77,8 +77,10 @@ const REVIEW_RULES: Array<{
     id: "public-state-no-visibility",
     severity: "info",
     title: "Consider explicit visibility modifiers",
-    description: "Functions without explicit visibility default to internal in Solidity 0.5+ but explicit is clearer.",
-    pattern: /^\s*function\s+\w+\s*\([^)]*\)\s*(?!public|private|internal|external)/gm,
+    description:
+      "Functions without explicit visibility default to internal in Solidity 0.5+ but explicit is clearer.",
+    pattern:
+      /^\s*function\s+\w+\s*\([^)]*\)\s*(?!public|private|internal|external)/gm,
     fix: "Add explicit visibility modifiers (public, private, internal, external) to all functions.",
   },
 ];
@@ -99,7 +101,10 @@ export function reviewSolidityCode(code: string): CodeReviewResult {
     if (rule.pattern.test(code)) {
       // Find approximate line numbers by testing each line
       const matchingLines: number[] = [];
-      const singleLinePattern = new RegExp(rule.pattern.source.replace(/\n[^;]*;/g, "").replace(/\\n/g, ""), rule.pattern.flags.replace("g", "") + "g");
+      const singleLinePattern = new RegExp(
+        rule.pattern.source.replace(/\n[^;]*;/g, "").replace(/\\n/g, ""),
+        rule.pattern.flags.replace("g", "") + "g",
+      );
       lines.forEach((line, i) => {
         singleLinePattern.lastIndex = 0;
         if (singleLinePattern.test(line)) {
@@ -128,7 +133,10 @@ export function reviewSolidityCode(code: string): CodeReviewResult {
     medium: 10,
     info: 5,
   };
-  const totalPenalty = issues.reduce((acc, issue) => acc + penalties[issue.severity], 0);
+  const totalPenalty = issues.reduce(
+    (acc, issue) => acc + penalties[issue.severity],
+    0,
+  );
   const score = Math.max(0, 100 - totalPenalty);
 
   const summary =

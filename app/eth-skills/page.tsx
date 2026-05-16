@@ -34,19 +34,62 @@ interface TopicDetail {
   codeExample: string;
 }
 
-const TOPIC_COLORS: Record<string, { border: string; badge: string; accent: string }> = {
-  security:             { border: "border-red-500/40",    badge: "bg-red-500/10 border-red-500/30 text-red-400",       accent: "text-red-400" },
-  "erc-standards":      { border: "border-base-blue/40",  badge: "bg-base-blue/10 border-base-blue/30 text-base-blue", accent: "text-base-blue" },
-  "money-legos":        { border: "border-yellow-500/40", badge: "bg-yellow-500/10 border-yellow-500/30 text-yellow-400", accent: "text-yellow-400" },
-  layer2:               { border: "border-purple-500/40", badge: "bg-purple-500/10 border-purple-500/30 text-purple-400", accent: "text-purple-400" },
-  "gas-optimization":   { border: "border-green-500/40",  badge: "bg-green-500/10 border-green-500/30 text-green-400",  accent: "text-green-400" },
-  testing:              { border: "border-cyan-500/40",   badge: "bg-cyan-500/10 border-cyan-500/30 text-cyan-400",    accent: "text-cyan-400" },
-  wallets:              { border: "border-orange-500/40", badge: "bg-orange-500/10 border-orange-500/30 text-orange-400", accent: "text-orange-400" },
-  orchestration:        { border: "border-pink-500/40",   badge: "bg-pink-500/10 border-pink-500/30 text-pink-400",    accent: "text-pink-400" },
-  "contract-verification": { border: "border-teal-500/40", badge: "bg-teal-500/10 border-teal-500/30 text-teal-400",  accent: "text-teal-400" },
+const TOPIC_COLORS: Record<
+  string,
+  { border: string; badge: string; accent: string }
+> = {
+  security: {
+    border: "border-red-500/40",
+    badge: "bg-red-500/10 border-red-500/30 text-red-400",
+    accent: "text-red-400",
+  },
+  "erc-standards": {
+    border: "border-base-blue/40",
+    badge: "bg-base-blue/10 border-base-blue/30 text-base-blue",
+    accent: "text-base-blue",
+  },
+  "money-legos": {
+    border: "border-yellow-500/40",
+    badge: "bg-yellow-500/10 border-yellow-500/30 text-yellow-400",
+    accent: "text-yellow-400",
+  },
+  layer2: {
+    border: "border-purple-500/40",
+    badge: "bg-purple-500/10 border-purple-500/30 text-purple-400",
+    accent: "text-purple-400",
+  },
+  "gas-optimization": {
+    border: "border-green-500/40",
+    badge: "bg-green-500/10 border-green-500/30 text-green-400",
+    accent: "text-green-400",
+  },
+  testing: {
+    border: "border-cyan-500/40",
+    badge: "bg-cyan-500/10 border-cyan-500/30 text-cyan-400",
+    accent: "text-cyan-400",
+  },
+  wallets: {
+    border: "border-orange-500/40",
+    badge: "bg-orange-500/10 border-orange-500/30 text-orange-400",
+    accent: "text-orange-400",
+  },
+  orchestration: {
+    border: "border-pink-500/40",
+    badge: "bg-pink-500/10 border-pink-500/30 text-pink-400",
+    accent: "text-pink-400",
+  },
+  "contract-verification": {
+    border: "border-teal-500/40",
+    badge: "bg-teal-500/10 border-teal-500/30 text-teal-400",
+    accent: "text-teal-400",
+  },
 };
 
-const DEFAULT_COLOR = { border: "border-white/20", badge: "bg-white/10 border-white/20 text-white/60", accent: "text-white/60" };
+const DEFAULT_COLOR = {
+  border: "border-white/20",
+  badge: "bg-white/10 border-white/20 text-white/60",
+  accent: "text-white/60",
+};
 
 function getColor(id: string) {
   return TOPIC_COLORS[id] ?? DEFAULT_COLOR;
@@ -106,12 +149,12 @@ export default function EthSkillsPage() {
             ETHEREUM SKILLS PORTAL
           </div>
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            🎓 Ethereum{" "}
-            <span className="text-base-blue">Developer Skills</span>
+            🎓 Ethereum <span className="text-base-blue">Developer Skills</span>
           </h1>
           <p className="text-white/60 text-lg mb-6 max-w-2xl mx-auto">
-            Curated Ethereum production skills mapped directly to the D0XEDDEV codebase.
-            Every pattern, standard, and security practice — with live examples from our contracts.
+            Curated Ethereum production skills mapped directly to the D0XEDDEV
+            codebase. Every pattern, standard, and security practice — with live
+            examples from our contracts.
           </p>
           <div className="flex flex-wrap justify-center gap-3 text-sm">
             <Link
@@ -146,7 +189,11 @@ export default function EthSkillsPage() {
       <section className="px-4 pb-6 max-w-5xl mx-auto">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {[
-            { label: "Skill Topics", value: catalog ? String(catalog.totalTopics) : "…", emoji: "📚" },
+            {
+              label: "Skill Topics",
+              value: catalog ? String(catalog.totalTopics) : "…",
+              emoji: "📚",
+            },
             { label: "Contracts Covered", value: "17+", emoji: "📄" },
             { label: "Security Patterns", value: "12+", emoji: "🛡️" },
             { label: "ERC Standards", value: "8+", emoji: "📜" },
@@ -167,7 +214,9 @@ export default function EthSkillsPage() {
       <section className="px-4 pb-16 max-w-5xl mx-auto">
         <h2 className="text-xl font-bold text-white mb-6">
           📂 Skill Categories
-          <span className="ml-2 text-sm text-white/40 font-normal">Click a card to expand details</span>
+          <span className="ml-2 text-sm text-white/40 font-normal">
+            Click a card to expand details
+          </span>
         </h2>
 
         {loadingCatalog && (
@@ -197,9 +246,13 @@ export default function EthSkillsPage() {
                     <div className="flex items-start justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
                         <span className="text-2xl">{topic.emoji}</span>
-                        <span className="font-bold text-white text-sm">{topic.name}</span>
+                        <span className="font-bold text-white text-sm">
+                          {topic.name}
+                        </span>
                       </div>
-                      <span className={`text-xs px-2 py-0.5 rounded-full border font-mono ${color.badge}`}>
+                      <span
+                        className={`text-xs px-2 py-0.5 rounded-full border font-mono ${color.badge}`}
+                      >
                         {topic.id}
                       </span>
                     </div>
@@ -215,9 +268,13 @@ export default function EthSkillsPage() {
 
                   {/* Expanded detail panel (inline, below the card) */}
                   {isSelected && (
-                    <div className={`bg-slate-900/80 border border-t-0 ${color.border} rounded-b-xl p-4`}>
+                    <div
+                      className={`bg-slate-900/80 border border-t-0 ${color.border} rounded-b-xl p-4`}
+                    >
                       {loadingTopic ? (
-                        <p className="text-white/40 text-xs font-mono animate-pulse">Loading…</p>
+                        <p className="text-white/40 text-xs font-mono animate-pulse">
+                          Loading…
+                        </p>
                       ) : selectedTopic ? (
                         <TopicDetailPanel topic={selectedTopic} />
                       ) : null}
@@ -233,25 +290,36 @@ export default function EthSkillsPage() {
       {/* ── API Callout ──────────────────────────────────────────────────── */}
       <section className="px-4 pb-16 max-w-5xl mx-auto">
         <div className="bg-slate-900/60 border border-base-blue/30 rounded-2xl p-6">
-          <h2 className="text-lg font-bold text-white mb-2">🤖 Agent-Native API</h2>
+          <h2 className="text-lg font-bold text-white mb-2">
+            🤖 Agent-Native API
+          </h2>
           <p className="text-white/50 text-sm mb-4">
-            These skills are available programmatically via the D0XEDDEV API — ideal for AI agents building on Ethereum.
+            These skills are available programmatically via the D0XEDDEV API —
+            ideal for AI agents building on Ethereum.
           </p>
           <div className="space-y-2 font-mono text-xs">
             <div className="flex items-center gap-3">
-              <span className="text-green-400 bg-green-400/10 px-2 py-0.5 rounded">GET</span>
+              <span className="text-green-400 bg-green-400/10 px-2 py-0.5 rounded">
+                GET
+              </span>
               <span className="text-white/80">/api/eth-skills</span>
               <span className="text-white/30">— Free · Full catalog</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-green-400 bg-green-400/10 px-2 py-0.5 rounded">GET</span>
+              <span className="text-green-400 bg-green-400/10 px-2 py-0.5 rounded">
+                GET
+              </span>
               <span className="text-white/80">/api/eth-skills/:topic</span>
               <span className="text-white/30">— Free · Topic detail</span>
             </div>
             <div className="flex items-center gap-3">
-              <span className="text-green-400 bg-green-400/10 px-2 py-0.5 rounded">GET</span>
+              <span className="text-green-400 bg-green-400/10 px-2 py-0.5 rounded">
+                GET
+              </span>
               <span className="text-white/80">/api/contract-registry</span>
-              <span className="text-base-blue">— 0.01 USDC · All contract addresses</span>
+              <span className="text-base-blue">
+                — 0.01 USDC · All contract addresses
+              </span>
             </div>
           </div>
           <div className="mt-4 flex gap-3">
@@ -288,7 +356,9 @@ function TopicDetailPanel({ topic }: { topic: TopicDetail }) {
 
       {/* Used in D0XEDDEV */}
       <div>
-        <h4 className={`font-semibold mb-1.5 ${color.accent}`}>✅ Used in D0XEDDEV</h4>
+        <h4 className={`font-semibold mb-1.5 ${color.accent}`}>
+          ✅ Used in D0XEDDEV
+        </h4>
         <ul className="space-y-1">
           {topic.usedInDevio.map((item, i) => (
             <li key={i} className="text-white/50 flex items-start gap-1.5">
@@ -317,7 +387,9 @@ function TopicDetailPanel({ topic }: { topic: TopicDetail }) {
       {/* Code Example */}
       {topic.codeExample && (
         <div>
-          <h4 className="font-semibold mb-1.5 text-white/70">💻 Code Example</h4>
+          <h4 className="font-semibold mb-1.5 text-white/70">
+            💻 Code Example
+          </h4>
           <pre className="bg-black/60 border border-white/10 rounded-lg p-3 overflow-x-auto text-green-300 leading-relaxed whitespace-pre-wrap">
             {topic.codeExample}
           </pre>
@@ -336,14 +408,21 @@ function TopicDetailPanel({ topic }: { topic: TopicDetail }) {
               rel="noopener noreferrer"
               className={`px-2 py-0.5 rounded border ${color.badge} hover:opacity-80 transition-opacity`}
             >
-              {key === "ethskills" ? "⚡ ethskills.com" :
-               key === "ethereum_org" ? "🔷 ethereum.org" :
-               key === "base" ? "🔵 Base Docs" :
-               key === "hardhat" ? "🪖 Hardhat" :
-               key === "erc4337" ? "📜 EIP-4337" :
-               key === "basescan" ? "🔍 Basescan" :
-               key === "x402" ? "💳 x402.org" :
-               `🔗 ${key}`}
+              {key === "ethskills"
+                ? "⚡ ethskills.com"
+                : key === "ethereum_org"
+                  ? "🔷 ethereum.org"
+                  : key === "base"
+                    ? "🔵 Base Docs"
+                    : key === "hardhat"
+                      ? "🪖 Hardhat"
+                      : key === "erc4337"
+                        ? "📜 EIP-4337"
+                        : key === "basescan"
+                          ? "🔍 Basescan"
+                          : key === "x402"
+                            ? "💳 x402.org"
+                            : `🔗 ${key}`}
             </Link>
           ))}
         </div>

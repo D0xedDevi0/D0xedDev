@@ -45,7 +45,9 @@ export function normalizeLivePostAuditLog(value: unknown): LivePostAuditLog {
   };
 }
 
-export async function readLivePostAuditLog(path: string): Promise<LivePostAuditLog> {
+export async function readLivePostAuditLog(
+  path: string,
+): Promise<LivePostAuditLog> {
   try {
     const raw = await readFile(path, "utf-8");
     return normalizeLivePostAuditLog(JSON.parse(raw));

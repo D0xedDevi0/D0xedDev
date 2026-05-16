@@ -299,7 +299,11 @@ async function main(): Promise<void> {
         ? process.env.FARCASTER_DRY_RUN !== "false"
         : process.env.SOCIAL_DRY_RUN !== "false";
     delete process.env.FARCASTER_DRY_RUN;
-    assert.equal(isDryRun, false, "FARCASTER_DRY_RUN=false should disable dry-run");
+    assert.equal(
+      isDryRun,
+      false,
+      "FARCASTER_DRY_RUN=false should disable dry-run",
+    );
   });
 
   await test("MOLTBOOK_DRY_RUN=false enables live posting", () => {
@@ -309,7 +313,11 @@ async function main(): Promise<void> {
         ? process.env.MOLTBOOK_DRY_RUN !== "false"
         : process.env.SOCIAL_DRY_RUN !== "false";
     delete process.env.MOLTBOOK_DRY_RUN;
-    assert.equal(isDryRun, false, "MOLTBOOK_DRY_RUN=false should disable dry-run");
+    assert.equal(
+      isDryRun,
+      false,
+      "MOLTBOOK_DRY_RUN=false should disable dry-run",
+    );
   });
 
   await test("per-platform dry-run overrides global SOCIAL_DRY_RUN", () => {
@@ -332,7 +340,12 @@ async function main(): Promise<void> {
   // ─── Cross-posting per-platform failure isolation ───────────────────────────
 
   interface CrossPostResult {
-    results: Array<{ platform: string; success: boolean; postId?: string; error?: string }>;
+    results: Array<{
+      platform: string;
+      success: boolean;
+      postId?: string;
+      error?: string;
+    }>;
     successCount: number;
     failCount: number;
   }
@@ -340,7 +353,12 @@ async function main(): Promise<void> {
   type PlatformPoster = (
     platform: string,
     content: string,
-  ) => Promise<{ platform: string; success: boolean; postId?: string; error?: string }>;
+  ) => Promise<{
+    platform: string;
+    success: boolean;
+    postId?: string;
+    error?: string;
+  }>;
 
   async function fakeCrossPost(
     platforms: string[],
@@ -365,11 +383,16 @@ async function main(): Promise<void> {
       return { platform, success: true, postId: `id-${platform}` };
     };
 
-    const result = await fakeCrossPost(["twitter", "farcaster", "moltbook"], poster);
+    const result = await fakeCrossPost(
+      ["twitter", "farcaster", "moltbook"],
+      poster,
+    );
 
     assert.equal(result.successCount, 2, "twitter + moltbook should succeed");
     assert.equal(result.failCount, 1, "farcaster should fail");
-    const farcasterResult = result.results.find((r) => r.platform === "farcaster");
+    const farcasterResult = result.results.find(
+      (r) => r.platform === "farcaster",
+    );
     assert.ok(farcasterResult, "farcaster result should be present");
     assert.equal(farcasterResult?.success, false);
     assert.ok(farcasterResult?.error?.includes("Farcaster API down"));
@@ -396,7 +419,10 @@ async function main(): Promise<void> {
       throw new Error(`${platform} unavailable`);
     };
 
-    const result = await fakeCrossPost(["twitter", "farcaster", "moltbook"], poster);
+    const result = await fakeCrossPost(
+      ["twitter", "farcaster", "moltbook"],
+      poster,
+    );
 
     assert.equal(result.successCount, 0);
     assert.equal(result.failCount, 3);
@@ -408,7 +434,8 @@ async function main(): Promise<void> {
     };
     const result = await fakeCrossPost(["twitter", "farcaster"], poster);
     const primary = result.results.find((r) => r.success) ?? result.results[0];
-    const shouldLogSuccess = !!primary && primary.success && result.successCount > 0;
+    const shouldLogSuccess =
+      !!primary && primary.success && result.successCount > 0;
     assert.equal(shouldLogSuccess, false);
   });
 

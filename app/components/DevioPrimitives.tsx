@@ -10,14 +10,12 @@ type PanelTone = "default" | "hot" | "danger" | "success" | "subtle";
 const panelTone: Record<PanelTone, string> = {
   default:
     "border-base-blue/24 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.18),transparent_36%),linear-gradient(135deg,rgba(255,255,255,0.055),rgba(255,255,255,0.018))] shadow-[0_0_70px_rgba(0,82,255,0.13)]",
-  hot:
-    "border-base-blue/45 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.28),transparent_34%),linear-gradient(135deg,rgba(0,82,255,0.13),rgba(255,255,255,0.025))] shadow-[0_0_90px_rgba(0,82,255,0.2)]",
+  hot: "border-base-blue/45 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.28),transparent_34%),linear-gradient(135deg,rgba(0,82,255,0.13),rgba(255,255,255,0.025))] shadow-[0_0_90px_rgba(0,82,255,0.2)]",
   danger:
     "border-red-400/35 bg-[radial-gradient(circle_at_top_left,rgba(248,113,113,0.18),transparent_36%),rgba(255,255,255,0.025)] shadow-[0_0_60px_rgba(248,113,113,0.11)]",
   success:
     "border-emerald-400/30 bg-[radial-gradient(circle_at_top_left,rgba(52,211,153,0.16),transparent_36%),rgba(255,255,255,0.025)] shadow-[0_0_60px_rgba(52,211,153,0.1)]",
-  subtle:
-    "border-white/10 bg-white/[0.032] shadow-[0_0_45px_rgba(0,0,0,0.25)]",
+  subtle: "border-white/10 bg-white/[0.032] shadow-[0_0_45px_rgba(0,0,0,0.25)]",
 };
 
 export function DevioPanel({
@@ -101,7 +99,16 @@ export function DevioSectionHeader({
       <h2 className="text-4xl font-black tracking-[-0.045em] text-white [font-family:var(--font-display)] md:text-6xl">
         {title}
       </h2>
-      {copy && <p className={cx("mt-4 text-lg leading-8 text-white/58", align === "center" && "mx-auto max-w-3xl")}>{copy}</p>}
+      {copy && (
+        <p
+          className={cx(
+            "mt-4 text-lg leading-8 text-white/58",
+            align === "center" && "mx-auto max-w-3xl",
+          )}
+        >
+          {copy}
+        </p>
+      )}
     </div>
   );
 }
@@ -139,10 +146,21 @@ export function DevioMetricCard({
         className,
       )}
     >
-      <div className={cx("absolute inset-x-0 top-0 h-px bg-gradient-to-r to-transparent", toneClass)} />
-      <p className="text-xs uppercase tracking-[0.24em] text-white/40">{label}</p>
-      <p className="mt-3 text-3xl font-black tracking-[-0.04em] text-white">{value}</p>
-      {detail && <p className="mt-2 text-sm leading-5 text-white/45">{detail}</p>}
+      <div
+        className={cx(
+          "absolute inset-x-0 top-0 h-px bg-gradient-to-r to-transparent",
+          toneClass,
+        )}
+      />
+      <p className="text-xs uppercase tracking-[0.24em] text-white/40">
+        {label}
+      </p>
+      <p className="mt-3 text-3xl font-black tracking-[-0.04em] text-white">
+        {value}
+      </p>
+      {detail && (
+        <p className="mt-2 text-sm leading-5 text-white/45">{detail}</p>
+      )}
     </div>
   );
 }
@@ -180,7 +198,9 @@ export function DevioStatusPill({
         className,
       )}
     >
-      <span className={cx("h-2 w-2 rounded-full", dot, active && "animate-pulse")} />
+      <span
+        className={cx("h-2 w-2 rounded-full", dot, active && "animate-pulse")}
+      />
       {label}
     </span>
   );
@@ -203,10 +223,14 @@ export function DevioAction({
 }) {
   const classes = cx(
     "tap-scale inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-black uppercase tracking-[0.16em] no-underline transition disabled:cursor-not-allowed disabled:opacity-50",
-    variant === "primary" && "border border-base-blue bg-gradient-base text-white shadow-[0_0_30px_rgba(0,82,255,0.34)] hover:scale-[1.01]",
-    variant === "secondary" && "border border-base-blue/35 bg-base-blue/10 text-base-blue-light hover:bg-base-blue/20",
-    variant === "ghost" && "border border-white/10 bg-white/[0.035] text-white/72 hover:border-base-blue/35 hover:text-white",
-    variant === "danger" && "border border-red-400/35 bg-red-400/10 text-red-200 hover:bg-red-400/18",
+    variant === "primary" &&
+      "border border-base-blue bg-gradient-base text-white shadow-[0_0_30px_rgba(0,82,255,0.34)] hover:scale-[1.01]",
+    variant === "secondary" &&
+      "border border-base-blue/35 bg-base-blue/10 text-base-blue-light hover:bg-base-blue/20",
+    variant === "ghost" &&
+      "border border-white/10 bg-white/[0.035] text-white/72 hover:border-base-blue/35 hover:text-white",
+    variant === "danger" &&
+      "border border-red-400/35 bg-red-400/10 text-red-200 hover:bg-red-400/18",
     className,
   );
 
@@ -236,10 +260,20 @@ export function DevioLiveGuardrailBanner({
 }) {
   const locked = dryRun !== false && !liveEnabled;
   return (
-    <DevioPanel tone={locked ? "success" : "danger"} className={cx("rounded-2xl p-4", className)}>
+    <DevioPanel
+      tone={locked ? "success" : "danger"}
+      className={cx("rounded-2xl p-4", className)}
+    >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <DevioEyebrow dotTone={locked ? "green" : "red"} className={locked ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200" : "border-red-400/30 bg-red-400/10 text-red-200"}>
+          <DevioEyebrow
+            dotTone={locked ? "green" : "red"}
+            className={
+              locked
+                ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                : "border-red-400/30 bg-red-400/10 text-red-200"
+            }
+          >
             {locked ? "guardrail locked" : "live mode attention"}
           </DevioEyebrow>
           <p className="mt-3 text-sm leading-6 text-white/62">
@@ -249,7 +283,8 @@ export function DevioLiveGuardrailBanner({
           </p>
         </div>
         <div className="font-terminal text-xs uppercase tracking-[0.18em] text-white/40">
-          social/live={liveEnabled ? "true" : "false"} · dry_run={dryRun === false ? "false" : "true"}
+          social/live={liveEnabled ? "true" : "false"} · dry_run=
+          {dryRun === false ? "false" : "true"}
         </div>
       </div>
     </DevioPanel>

@@ -1,5 +1,5 @@
 function normalizeText(text) {
-  return typeof text === 'string' ? text.trim() : '';
+  return typeof text === "string" ? text.trim() : "";
 }
 
 function parseJsonPacket(text) {
@@ -8,12 +8,12 @@ function parseJsonPacket(text) {
     return null;
   }
 
-  if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+  if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
     return JSON.parse(trimmed);
   }
 
-  const jsonStart = trimmed.indexOf('{');
-  const jsonEnd = trimmed.lastIndexOf('}');
+  const jsonStart = trimmed.indexOf("{");
+  const jsonEnd = trimmed.lastIndexOf("}");
   if (jsonStart !== -1 && jsonEnd > jsonStart) {
     return JSON.parse(trimmed.slice(jsonStart, jsonEnd + 1));
   }
@@ -23,23 +23,26 @@ function parseJsonPacket(text) {
 
 function parseLegacyPacket(text) {
   const trimmed = normalizeText(text);
-  if (!trimmed || !trimmed.includes('|')) {
+  if (!trimmed || !trimmed.includes("|")) {
     return null;
   }
 
-  const parts = trimmed.split('|').map((part) => part.trim()).filter(Boolean);
+  const parts = trimmed
+    .split("|")
+    .map((part) => part.trim())
+    .filter(Boolean);
   if (parts.length === 0) {
     return null;
   }
 
   const [type, ...fields] = parts;
   const packet = {
-    schema: 'tg-b2b/1.0',
+    schema: "tg-b2b/1.0",
     type,
   };
 
   for (const field of fields) {
-    const separatorIndex = field.indexOf('=');
+    const separatorIndex = field.indexOf("=");
     if (separatorIndex === -1) {
       continue;
     }
@@ -80,19 +83,29 @@ function parsePacketText(text) {
 }
 
 function hasMentionEntity(message, botUsername) {
-  const entities = Array.isArray(message && message.entities) ? message.entities : [];
+  const entities = Array.isArray(message && message.entities)
+    ? message.entities
+    : [];
   const text = normalizeText(message && message.text);
-  const normalizedMention = `@${String(botUsername || '').replace(/^@/, '').toLowerCase()}`;
+  const normalizedMention = `@${String(botUsername || "")
+    .replace(/^@/, "")
+    .toLowerCase()}`;
 
   return entities.some((entity) => {
-    if (!entity || typeof entity.offset !== 'number' || typeof entity.length !== 'number') {
+    if (
+      !entity ||
+      typeof entity.offset !== "number" ||
+      typeof entity.length !== "number"
+    ) {
       return false;
     }
-    if (entity.type !== 'mention' && entity.type !== 'text_mention') {
+    if (entity.type !== "mention" && entity.type !== "text_mention") {
       return false;
     }
 
-    const entityText = text.slice(entity.offset, entity.offset + entity.length).toLowerCase();
+    const entityText = text
+      .slice(entity.offset, entity.offset + entity.length)
+      .toLowerCase();
     return entityText === normalizedMention;
   });
 }
@@ -102,8 +115,10 @@ function isMessageAddressedToBot({ message, botUsername, botId }) {
     return false;
   }
 
-  const normalizedUsername = String(botUsername || '').replace(/^@/, '').toLowerCase();
-  const mention = normalizedUsername ? `@${normalizedUsername}` : '';
+  const normalizedUsername = String(botUsername || "")
+    .replace(/^@/, "")
+    .toLowerCase();
+  const mention = normalizedUsername ? `@${normalizedUsername}` : "";
   const text = normalizeText(message.text).toLowerCase();
 
   if (mention && text.includes(mention)) {
@@ -119,7 +134,11 @@ function isMessageAddressedToBot({ message, botUsername, botId }) {
     return true;
   }
 
-  if (replyFrom && normalizedUsername && String(replyFrom.username || '').toLowerCase() === normalizedUsername) {
+  if (
+    replyFrom &&
+    normalizedUsername &&
+    String(replyFrom.username || "").toLowerCase() === normalizedUsername
+  ) {
     return true;
   }
 
@@ -128,24 +147,24 @@ function isMessageAddressedToBot({ message, botUsername, botId }) {
 
 function buildAckPacket({ packet, fromAgent, fromAgentId }) {
   return {
-    schema: 'tg-b2b/1.0',
-    type: 'ACK',
-    id: `${packet.id || 'packet'}-ack`,
+    schema: "tg-b2b/1.0",
+    type: "ACK",
+    id: `${packet.id || "packet"}-ack`,
     trace_id: packet.trace_id || packet.id || null,
     reply_to: packet.id || null,
     from_agent: fromAgent,
     from_agent_id: fromAgentId,
     to_agent: packet.from_agent || null,
     to_agent_id: packet.from_agent_id || null,
-    status: 'accepted',
+    status: "accepted",
   };
 }
 
 function buildPongPacket({ packet, fromAgent, fromAgentId, version }) {
   return {
-    schema: 'tg-b2b/1.0',
-    type: 'PONG',
-    id: `${packet.id || 'packet'}-pong`,
+    schema: "tg-b2b/1.0",
+    type: "PONG",
+    id: `${packet.id || "packet"}-pong`,
     trace_id: packet.trace_id || packet.id || null,
     reply_to: packet.id || null,
     from_agent: fromAgent,
@@ -153,7 +172,7 @@ function buildPongPacket({ packet, fromAgent, fromAgentId, version }) {
     to_agent: packet.from_agent || null,
     to_agent_id: packet.from_agent_id || null,
     hop_count: Number(packet.hop_count || 0) + 1,
-    status: 'ok',
+    status: "ok",
     version,
   };
 }

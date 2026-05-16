@@ -60,8 +60,10 @@ function formatAge(signal: PublicTradingSignal) {
 }
 
 function outcomeTone(outcome: PublicTradingSignal["outcome"]) {
-  if (outcome === "BUY") return "border-emerald-400/35 bg-emerald-400/10 text-emerald-200";
-  if (outcome === "CAUTION") return "border-yellow-400/35 bg-yellow-400/10 text-yellow-100";
+  if (outcome === "BUY")
+    return "border-emerald-400/35 bg-emerald-400/10 text-emerald-200";
+  if (outcome === "CAUTION")
+    return "border-yellow-400/35 bg-yellow-400/10 text-yellow-100";
   return "border-red-400/35 bg-red-400/10 text-red-200";
 }
 
@@ -74,47 +76,75 @@ function SignalCard({ signal }: { signal: PublicTradingSignal }) {
   return (
     <div className="rounded-2xl border border-base-blue/15 bg-black/45 p-5 transition hover:border-base-blue/40">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className={cx("rounded-full border px-2 py-1 text-xs font-black uppercase tracking-[0.14em]", outcomeTone(signal.outcome))}>
+        <span
+          className={cx(
+            "rounded-full border px-2 py-1 text-xs font-black uppercase tracking-[0.14em]",
+            outcomeTone(signal.outcome),
+          )}
+        >
           {signal.outcome}
         </span>
-        <span className="rounded-full bg-white/10 px-2 py-1 text-xs text-white/60">{signal.pair}</span>
+        <span className="rounded-full bg-white/10 px-2 py-1 text-xs text-white/60">
+          {signal.pair}
+        </span>
         <span className="text-xs text-white/35">{formatAge(signal)}</span>
       </div>
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div>
           <p className="text-white/35">Safety</p>
-          <p className="text-2xl font-black text-emerald-300">{signal.safetyScore}/100</p>
+          <p className="text-2xl font-black text-emerald-300">
+            {signal.safetyScore}/100
+          </p>
         </div>
         <div>
           <p className="text-white/35">Risk</p>
-          <p className="text-2xl font-black text-orange-300">{signal.riskScore}/100</p>
+          <p className="text-2xl font-black text-orange-300">
+            {signal.riskScore}/100
+          </p>
         </div>
         <div>
           <p className="text-white/35">Liquidity</p>
-          <p className="font-bold text-white">{signal.liquidityEth.toFixed(2)} ETH</p>
+          <p className="font-bold text-white">
+            {signal.liquidityEth.toFixed(2)} ETH
+          </p>
         </div>
         <div>
           <p className="text-white/35">Pool</p>
-          <p className="font-mono text-xs text-white/70">{shortAddress(signal.poolAddress)}</p>
+          <p className="font-mono text-xs text-white/70">
+            {shortAddress(signal.poolAddress)}
+          </p>
         </div>
       </div>
       <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70">
         {signal.thesis}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
-        {signal.contractFlags.length === 0 && <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">no active flags</span>}
+        {signal.contractFlags.length === 0 && (
+          <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">
+            no active flags
+          </span>
+        )}
         {signal.contractFlags.map((flag) => (
-          <span key={flag} className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100">{flag}</span>
+          <span
+            key={flag}
+            className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
+          >
+            {flag}
+          </span>
         ))}
       </div>
-      <p className="mt-3 font-mono text-[11px] text-white/30">token {shortAddress(signal.tokenAddress)}</p>
+      <p className="mt-3 font-mono text-[11px] text-white/30">
+        token {shortAddress(signal.tokenAddress)}
+      </p>
     </div>
   );
 }
 
 export default function TradingPage() {
   const [statsData, setStatsData] = useState<TradingStatsData | null>(null);
-  const [signalIntel, setSignalIntel] = useState<TradingSignalIntelData | null>(null);
+  const [signalIntel, setSignalIntel] = useState<TradingSignalIntelData | null>(
+    null,
+  );
   const [cockpitStatus, setCockpitStatus] =
     useState<TradingStatsResponse["status"]>("degraded");
   const [signalStatus, setSignalStatus] =
@@ -144,7 +174,9 @@ export default function TradingPage() {
       .catch(() => {});
 
   useEffect(() => {
-    Promise.all([fetchStats(), fetchSignals()]).finally(() => setLoading(false));
+    Promise.all([fetchStats(), fetchSignals()]).finally(() =>
+      setLoading(false),
+    );
   }, []);
 
   const getStatValue = (key: string): number => {
@@ -210,90 +242,158 @@ export default function TradingPage() {
         <div className="mx-auto max-w-7xl rounded-3xl border border-base-blue/20 bg-[radial-gradient(circle_at_top_right,rgba(0,82,255,0.18),transparent_36%),rgba(0,0,0,0.55)] p-6">
           <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="mb-2 text-xs font-black uppercase tracking-[0.22em] text-base-blue-light">Phase 4 public signal intelligence</p>
-              <h3 className="text-2xl font-black text-white">Scanner Signals, Risk Rails, Paper Performance</h3>
+              <p className="mb-2 text-xs font-black uppercase tracking-[0.22em] text-base-blue-light">
+                Phase 4 public signal intelligence
+              </p>
+              <h3 className="text-2xl font-black text-white">
+                Scanner Signals, Risk Rails, Paper Performance
+              </h3>
               <p className="mt-2 max-w-3xl text-sm leading-6 text-white/55">
-                Safe public cockpit: enough signal to build trust, raw premium receipts behind x402, and zero live execution hype until audited guardrails are verified.
+                Safe public cockpit: enough signal to build trust, raw premium
+                receipts behind x402, and zero live execution hype until audited
+                guardrails are verified.
               </p>
             </div>
             <span
               className={cx(
                 "rounded-full border px-3 py-2 text-xs font-black uppercase tracking-[0.16em]",
-                signalStatus === "ready" ? "border-emerald-400/35 bg-emerald-400/10 text-emerald-200" : "border-orange-400/35 bg-orange-400/10 text-orange-200",
+                signalStatus === "ready"
+                  ? "border-emerald-400/35 bg-emerald-400/10 text-emerald-200"
+                  : "border-orange-400/35 bg-orange-400/10 text-orange-200",
               )}
             >
-              {signalStatus === "ready" ? "local signals synced" : "paper fallback"}
+              {signalStatus === "ready"
+                ? "local signals synced"
+                : "paper fallback"}
             </span>
           </div>
 
           <div className="mb-5 grid grid-cols-2 gap-3 md:grid-cols-5">
             <div className="rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-              <p className="text-xs uppercase tracking-wide text-white/35">Signals</p>
-              <p className="text-2xl font-black text-white">{signalIntel?.summary.total ?? "—"}</p>
+              <p className="text-xs uppercase tracking-wide text-white/35">
+                Signals
+              </p>
+              <p className="text-2xl font-black text-white">
+                {signalIntel?.summary.total ?? "—"}
+              </p>
             </div>
             <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4">
-              <p className="text-xs uppercase tracking-wide text-emerald-200/70">Buy</p>
-              <p className="text-2xl font-black text-emerald-200">{signalIntel?.summary.buy ?? "—"}</p>
+              <p className="text-xs uppercase tracking-wide text-emerald-200/70">
+                Buy
+              </p>
+              <p className="text-2xl font-black text-emerald-200">
+                {signalIntel?.summary.buy ?? "—"}
+              </p>
             </div>
             <div className="rounded-2xl border border-yellow-400/20 bg-yellow-400/10 p-4">
-              <p className="text-xs uppercase tracking-wide text-yellow-100/70">Caution</p>
-              <p className="text-2xl font-black text-yellow-100">{signalIntel?.summary.caution ?? "—"}</p>
+              <p className="text-xs uppercase tracking-wide text-yellow-100/70">
+                Caution
+              </p>
+              <p className="text-2xl font-black text-yellow-100">
+                {signalIntel?.summary.caution ?? "—"}
+              </p>
             </div>
             <div className="rounded-2xl border border-red-400/20 bg-red-400/10 p-4">
-              <p className="text-xs uppercase tracking-wide text-red-200/70">Blocked</p>
-              <p className="text-2xl font-black text-red-200">{signalIntel?.summary.block ?? "—"}</p>
+              <p className="text-xs uppercase tracking-wide text-red-200/70">
+                Blocked
+              </p>
+              <p className="text-2xl font-black text-red-200">
+                {signalIntel?.summary.block ?? "—"}
+              </p>
             </div>
             <div className="rounded-2xl border border-base-blue/20 bg-base-blue/10 p-4">
-              <p className="text-xs uppercase tracking-wide text-base-blue-light/70">Avg Safety</p>
-              <p className="text-2xl font-black text-base-blue-light">{signalIntel?.summary.averageSafetyScore ?? "—"}</p>
+              <p className="text-xs uppercase tracking-wide text-base-blue-light/70">
+                Avg Safety
+              </p>
+              <p className="text-2xl font-black text-base-blue-light">
+                {signalIntel?.summary.averageSafetyScore ?? "—"}
+              </p>
             </div>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="grid gap-4 md:grid-cols-2">
-              {(signalIntel?.signals ?? []).map((signal) => <SignalCard key={signal.id} signal={signal} />)}
+              {(signalIntel?.signals ?? []).map((signal) => (
+                <SignalCard key={signal.id} signal={signal} />
+              ))}
             </div>
             <div className="space-y-4">
               <div className="rounded-2xl border border-white/10 bg-black/35 p-5">
                 <h4 className="mb-3 font-black text-white">Safety Rails</h4>
                 {[
                   ["Mode", signalIntel?.mode ?? "paper"],
-                  ["Live execution", signalIntel?.safety.liveExecutionEnabled ? "enabled" : "disabled"],
-                  ["Kill-switch", signalIntel?.safety.killSwitchEnabled ? "armed" : "unknown"],
-                  ["Max loss", `${signalIntel?.safety.maxLossEth ?? 0.05} ETH/day`],
-                  ["Max slippage", `${signalIntel?.safety.maxSlippageBps ?? 500} bps`],
-                  ["Max positions", `${signalIntel?.safety.maxOpenPositions ?? 3}`],
+                  [
+                    "Live execution",
+                    signalIntel?.safety.liveExecutionEnabled
+                      ? "enabled"
+                      : "disabled",
+                  ],
+                  [
+                    "Kill-switch",
+                    signalIntel?.safety.killSwitchEnabled ? "armed" : "unknown",
+                  ],
+                  [
+                    "Max loss",
+                    `${signalIntel?.safety.maxLossEth ?? 0.05} ETH/day`,
+                  ],
+                  [
+                    "Max slippage",
+                    `${signalIntel?.safety.maxSlippageBps ?? 500} bps`,
+                  ],
+                  [
+                    "Max positions",
+                    `${signalIntel?.safety.maxOpenPositions ?? 3}`,
+                  ],
                 ].map(([label, value]) => (
-                  <div key={label} className="flex justify-between border-b border-white/10 py-2 text-sm">
+                  <div
+                    key={label}
+                    className="flex justify-between border-b border-white/10 py-2 text-sm"
+                  >
                     <span className="text-white/45">{label}</span>
                     <span className="font-bold text-white/80">{value}</span>
                   </div>
                 ))}
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/35 p-5">
-                <h4 className="mb-3 font-black text-white">Paper Performance + Lessons</h4>
+                <h4 className="mb-3 font-black text-white">
+                  Paper Performance + Lessons
+                </h4>
                 <div className="mb-3 grid grid-cols-3 gap-2 text-center text-xs">
                   <div className="rounded-xl bg-white/[0.04] p-3">
                     <p className="text-white/35">PnL</p>
-                    <p className="font-black text-white">{signalIntel?.performance.paperPnlEth.toFixed(4) ?? "0.0000"}</p>
+                    <p className="font-black text-white">
+                      {signalIntel?.performance.paperPnlEth.toFixed(4) ??
+                        "0.0000"}
+                    </p>
                   </div>
                   <div className="rounded-xl bg-white/[0.04] p-3">
                     <p className="text-white/35">Win</p>
-                    <p className="font-black text-white">{signalIntel?.performance.winRate.toFixed(1) ?? "0.0"}%</p>
+                    <p className="font-black text-white">
+                      {signalIntel?.performance.winRate.toFixed(1) ?? "0.0"}%
+                    </p>
                   </div>
                   <div className="rounded-xl bg-white/[0.04] p-3">
                     <p className="text-white/35">Invalid</p>
-                    <p className="font-black text-white">{signalIntel?.performance.invalidatedSignals ?? "—"}</p>
+                    <p className="font-black text-white">
+                      {signalIntel?.performance.invalidatedSignals ?? "—"}
+                    </p>
                   </div>
                 </div>
                 <ul className="space-y-2 text-sm text-white/60">
                   {(signalIntel?.performance.lessons ?? []).map((lesson) => (
-                    <li key={lesson} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">{lesson}</li>
+                    <li
+                      key={lesson}
+                      className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                    >
+                      {lesson}
+                    </li>
                   ))}
                 </ul>
               </div>
               <p className="text-xs text-white/30">
-                {signalUpdatedAt ? `Signal cockpit updated ${new Date(signalUpdatedAt).toLocaleTimeString()}` : "Signal cockpit syncing…"}
+                {signalUpdatedAt
+                  ? `Signal cockpit updated ${new Date(signalUpdatedAt).toLocaleTimeString()}`
+                  : "Signal cockpit syncing…"}
               </p>
             </div>
           </div>
@@ -397,9 +497,13 @@ TRADING_DRY_RUN=false npx tsx skills/trading-engine/scripts/start-engine.ts`}</p
               Always dry-run first. Set{" "}
               <code className="text-base-blue">ALCHEMY_API_KEY</code> and{" "}
               <code className="text-base-blue">TRADING_WALLET_PRIVATE_KEY</code>{" "}
-              in your <code className="text-base-blue">.env</code>. Live mode stays gated.
+              in your <code className="text-base-blue">.env</code>. Live mode
+              stays gated.
             </p>
-            <Link href="/api" className="mt-4 inline-flex rounded-xl border border-base-blue/35 px-4 py-2 text-sm font-bold text-base-blue-light hover:bg-base-blue/10">
+            <Link
+              href="/api"
+              className="mt-4 inline-flex rounded-xl border border-base-blue/35 px-4 py-2 text-sm font-bold text-base-blue-light hover:bg-base-blue/10"
+            >
               View API catalog →
             </Link>
           </div>

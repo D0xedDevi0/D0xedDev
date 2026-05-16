@@ -13,7 +13,13 @@ import {
 import PageContainer from "@/app/components/PageContainer";
 import { useWallet } from "@/app/components/WalletProvider";
 
-type ReplyQueueStatus = "pending" | "approved" | "rejected" | "regenerated" | "unsafe" | "posted";
+type ReplyQueueStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "regenerated"
+  | "unsafe"
+  | "posted";
 
 interface ReplyQueueItem {
   id: string;
@@ -171,7 +177,10 @@ interface SocialMetrics {
     version: number | null;
     updatedAt: string | null;
     handles: string[];
-    lanes: Record<string, { label: string; priority: string; handles: string[]; topics: string[] }>;
+    lanes: Record<
+      string,
+      { label: string; priority: string; handles: string[]; topics: string[] }
+    >;
     engagementPolicy: Record<string, unknown>;
   };
   learning: {
@@ -227,7 +236,9 @@ export default function OpsDashboardPage() {
   const { address, connect, isConnecting, signMessage } = useWallet();
   const [metrics, setMetrics] = useState<SocialMetrics | null>(null);
   const [queue, setQueue] = useState<ReplyQueueData | null>(null);
-  const [signalDrafts, setSignalDrafts] = useState<SignalDraftQueueData | null>(null);
+  const [signalDrafts, setSignalDrafts] = useState<SignalDraftQueueData | null>(
+    null,
+  );
   const [metricsSignature, setMetricsSignature] = useState("");
   const [queueSignature, setQueueSignature] = useState("");
   const [signalDraftSignature, setSignalDraftSignature] = useState("");
@@ -260,20 +271,26 @@ export default function OpsDashboardPage() {
     return `devio:admin:/api/admin/social/signal-drafts:${timestamp}`;
   }, [timestamp]);
 
-  const isAdminConnected = address?.toLowerCase() === "0xb39e7b3ff1fa1e18a2235494a0115e84ecef999e";
+  const isAdminConnected =
+    address?.toLowerCase() === "0xb39e7b3ff1fa1e18a2235494a0115e84ecef999e";
 
   const loadMetrics = async (sig = metricsSignature, ts = timestamp) => {
     if (!sig || !ts) {
-      setError("Connect Cody/Scott admin wallet and sign the ops message first.");
+      setError(
+        "Connect Cody/Scott admin wallet and sign the ops message first.",
+      );
       return;
     }
 
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/social/metrics?sig=${encodeURIComponent(sig)}&ts=${encodeURIComponent(ts)}`);
+      const res = await fetch(
+        `/api/admin/social/metrics?sig=${encodeURIComponent(sig)}&ts=${encodeURIComponent(ts)}`,
+      );
       const data = await res.json();
-      if (data.status !== "success") throw new Error(data.message || "Metrics request failed.");
+      if (data.status !== "success")
+        throw new Error(data.message || "Metrics request failed.");
       setMetrics(data.data);
     } catch (err) {
       setError((err as Error).message);
@@ -284,16 +301,21 @@ export default function OpsDashboardPage() {
 
   const loadQueue = async (sig = queueSignature, ts = timestamp) => {
     if (!sig || !ts) {
-      setQueueError("Connect Cody/Scott admin wallet and sign the ops message first.");
+      setQueueError(
+        "Connect Cody/Scott admin wallet and sign the ops message first.",
+      );
       return;
     }
 
     setQueueLoading(true);
     setQueueError(null);
     try {
-      const res = await fetch(`/api/admin/social/queue?sig=${encodeURIComponent(sig)}&ts=${encodeURIComponent(ts)}`);
+      const res = await fetch(
+        `/api/admin/social/queue?sig=${encodeURIComponent(sig)}&ts=${encodeURIComponent(ts)}`,
+      );
       const data = await res.json();
-      if (data.status !== "success") throw new Error(data.message || "Reply queue request failed.");
+      if (data.status !== "success")
+        throw new Error(data.message || "Reply queue request failed.");
       setQueue(data.data);
       setEdits((prev) => {
         const next = { ...prev };
@@ -309,18 +331,26 @@ export default function OpsDashboardPage() {
     }
   };
 
-  const loadSignalDrafts = async (sig = signalDraftSignature, ts = timestamp) => {
+  const loadSignalDrafts = async (
+    sig = signalDraftSignature,
+    ts = timestamp,
+  ) => {
     if (!sig || !ts) {
-      setSignalDraftError("Connect Cody/Scott admin wallet and sign the signal draft message first.");
+      setSignalDraftError(
+        "Connect Cody/Scott admin wallet and sign the signal draft message first.",
+      );
       return;
     }
 
     setSignalDraftLoading(true);
     setSignalDraftError(null);
     try {
-      const res = await fetch(`/api/admin/social/signal-drafts?sig=${encodeURIComponent(sig)}&ts=${encodeURIComponent(ts)}`);
+      const res = await fetch(
+        `/api/admin/social/signal-drafts?sig=${encodeURIComponent(sig)}&ts=${encodeURIComponent(ts)}`,
+      );
       const data = await res.json();
-      if (data.status !== "success") throw new Error(data.message || "Signal draft request failed.");
+      if (data.status !== "success")
+        throw new Error(data.message || "Signal draft request failed.");
       setSignalDrafts(data.data);
       setSignalEdits((prev) => {
         const next = { ...prev };
@@ -357,10 +387,10 @@ export default function OpsDashboardPage() {
     setQueueError(null);
     setSignalDraftError(null);
     try {
-      const sig = await signMessage({ message: metricsMsg });
-      const queueSig = await signMessage({ message: queueMsg });
-      const signalDraftSig = await signMessage({ message: signalDraftMsg });
-      const postSig = await signMessage({ message: postMsg });
+      const sig = await signMessage(metricsMsg);
+      const queueSig = await signMessage(queueMsg);
+      const signalDraftSig = await signMessage(signalDraftMsg);
+      const postSig = await signMessage(postMsg);
       setTimestamp(ts);
       setMetricsSignature(sig);
       setQueueSignature(queueSig);
@@ -382,7 +412,10 @@ export default function OpsDashboardPage() {
     }
   };
 
-  const submitQueueAction = async (item: ReplyQueueItem, action: Exclude<ReplyQueueStatus, "pending">) => {
+  const submitQueueAction = async (
+    item: ReplyQueueItem,
+    action: Exclude<ReplyQueueStatus, "pending">,
+  ) => {
     if (action === "posted") {
       await submitLiveReplyPost(item);
       return;
@@ -395,18 +428,22 @@ export default function OpsDashboardPage() {
     setActionLoading(`${item.id}:${action}`);
     setQueueError(null);
     try {
-      const res = await fetch(`/api/admin/social/queue?sig=${encodeURIComponent(queueSignature)}&ts=${encodeURIComponent(timestamp)}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          id: item.id,
-          action,
-          note: notes[item.id] ?? "",
-          proposedReply: edits[item.id] ?? item.proposedReply,
-        }),
-      });
+      const res = await fetch(
+        `/api/admin/social/queue?sig=${encodeURIComponent(queueSignature)}&ts=${encodeURIComponent(timestamp)}`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            id: item.id,
+            action,
+            note: notes[item.id] ?? "",
+            proposedReply: edits[item.id] ?? item.proposedReply,
+          }),
+        },
+      );
       const data = await res.json();
-      if (data.status !== "success") throw new Error(data.message || "Queue action failed.");
+      if (data.status !== "success")
+        throw new Error(data.message || "Queue action failed.");
       await loadQueue(queueSignature, timestamp);
     } catch (err) {
       setQueueError((err as Error).message);
@@ -417,24 +454,30 @@ export default function OpsDashboardPage() {
 
   const submitLiveReplyPost = async (item: ReplyQueueItem) => {
     if (!livePostSignature || !timestamp) {
-      setQueueError("Sign the live post message before posting approved replies.");
+      setQueueError(
+        "Sign the live post message before posting approved replies.",
+      );
       return;
     }
 
     setActionLoading(`${item.id}:posted`);
     setQueueError(null);
     try {
-      const res = await fetch(`/api/admin/social/queue/post?sig=${encodeURIComponent(livePostSignature)}&ts=${encodeURIComponent(timestamp)}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          id: item.id,
-          finalReply: edits[item.id] ?? item.proposedReply,
-          note: notes[item.id] ?? "",
-        }),
-      });
+      const res = await fetch(
+        `/api/admin/social/queue/post?sig=${encodeURIComponent(livePostSignature)}&ts=${encodeURIComponent(timestamp)}`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            id: item.id,
+            finalReply: edits[item.id] ?? item.proposedReply,
+            note: notes[item.id] ?? "",
+          }),
+        },
+      );
       const data = await res.json();
-      if (data.status !== "success") throw new Error(data.message || "Live post action failed.");
+      if (data.status !== "success")
+        throw new Error(data.message || "Live post action failed.");
       await loadQueue(queueSignature, timestamp);
     } catch (err) {
       setQueueError((err as Error).message);
@@ -443,27 +486,36 @@ export default function OpsDashboardPage() {
     }
   };
 
-  const submitSignalDraftAction = async (item: SignalDraftItem, action: Exclude<SignalDraftStatus, "pending">) => {
+  const submitSignalDraftAction = async (
+    item: SignalDraftItem,
+    action: Exclude<SignalDraftStatus, "pending">,
+  ) => {
     if (!signalDraftSignature || !timestamp) {
-      setSignalDraftError("Sign the signal draft message before taking actions.");
+      setSignalDraftError(
+        "Sign the signal draft message before taking actions.",
+      );
       return;
     }
 
     setActionLoading(`${item.id}:${action}`);
     setSignalDraftError(null);
     try {
-      const res = await fetch(`/api/admin/social/signal-drafts?sig=${encodeURIComponent(signalDraftSignature)}&ts=${encodeURIComponent(timestamp)}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          id: item.id,
-          action,
-          note: signalNotes[item.id] ?? "",
-          editedText: signalEdits[item.id] ?? item.draftText,
-        }),
-      });
+      const res = await fetch(
+        `/api/admin/social/signal-drafts?sig=${encodeURIComponent(signalDraftSignature)}&ts=${encodeURIComponent(timestamp)}`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            id: item.id,
+            action,
+            note: signalNotes[item.id] ?? "",
+            editedText: signalEdits[item.id] ?? item.draftText,
+          }),
+        },
+      );
       const data = await res.json();
-      if (data.status !== "success") throw new Error(data.message || "Signal draft action failed.");
+      if (data.status !== "success")
+        throw new Error(data.message || "Signal draft action failed.");
       await loadSignalDrafts(signalDraftSignature, timestamp);
     } catch (err) {
       setSignalDraftError((err as Error).message);
@@ -473,7 +525,13 @@ export default function OpsDashboardPage() {
   };
 
   useEffect(() => {
-    if (!metricsSignature || !queueSignature || !signalDraftSignature || !timestamp) return;
+    if (
+      !metricsSignature ||
+      !queueSignature ||
+      !signalDraftSignature ||
+      !timestamp
+    )
+      return;
     const id = setInterval(() => {
       loadMetrics();
       loadQueue();
@@ -490,7 +548,9 @@ export default function OpsDashboardPage() {
           <DevioPanel tone="hot" className="p-8">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <DevioEyebrow className="mb-4">🟦 Cody / Scott Private Ops</DevioEyebrow>
+                <DevioEyebrow className="mb-4">
+                  🟦 Cody / Scott Private Ops
+                </DevioEyebrow>
                 <DevioSectionHeader
                   title="Devio Social Command Center"
                   copy="Live X listener, reply approval queue, posting cadence, safety rails, watchlist lanes, and latest receipts — wallet-gated for the trusted admin crew."
@@ -498,19 +558,50 @@ export default function OpsDashboardPage() {
               </div>
               <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/35 p-4 backdrop-blur">
                 <div className="flex flex-wrap gap-2">
-                  <DevioStatusPill active={Boolean(metrics?.social.listenerEnabled)} label="listener" />
-                  <DevioStatusPill active={!metrics?.social.dryRun} label={metrics?.social.dryRun ? "dry run" : "live"} tone={metrics?.social.dryRun ? "orange" : "green"} />
-                  <DevioStatusPill active={Boolean(isAdminConnected)} label="admin wallet" />
+                  <DevioStatusPill
+                    active={Boolean(metrics?.social.listenerEnabled)}
+                    label="listener"
+                  />
+                  <DevioStatusPill
+                    active={!metrics?.social.dryRun}
+                    label={metrics?.social.dryRun ? "dry run" : "live"}
+                    tone={metrics?.social.dryRun ? "orange" : "green"}
+                  />
+                  <DevioStatusPill
+                    active={Boolean(isAdminConnected)}
+                    label="admin wallet"
+                  />
                 </div>
                 <DevioAction
                   onClick={signAndLoad}
-                  disabled={loading || queueLoading || signalDraftLoading || isConnecting}
+                  disabled={
+                    loading ||
+                    queueLoading ||
+                    signalDraftLoading ||
+                    isConnecting
+                  }
                 >
-                  {loading || queueLoading || signalDraftLoading ? "Loading…" : address ? "Sign & Load Ops" : "Connect Wallet"}
+                  {loading || queueLoading || signalDraftLoading
+                    ? "Loading…"
+                    : address
+                      ? "Sign & Load Ops"
+                      : "Connect Wallet"}
                 </DevioAction>
-                {metricsMessage && <p className="max-w-md break-all font-mono text-[11px] text-white/35">{metricsMessage}</p>}
-                {queueMessage && <p className="max-w-md break-all font-mono text-[11px] text-white/25">{queueMessage}</p>}
-                {signalDraftMessage && <p className="max-w-md break-all font-mono text-[11px] text-white/25">{signalDraftMessage}</p>}
+                {metricsMessage && (
+                  <p className="max-w-md break-all font-mono text-[11px] text-white/35">
+                    {metricsMessage}
+                  </p>
+                )}
+                {queueMessage && (
+                  <p className="max-w-md break-all font-mono text-[11px] text-white/25">
+                    {queueMessage}
+                  </p>
+                )}
+                {signalDraftMessage && (
+                  <p className="max-w-md break-all font-mono text-[11px] text-white/25">
+                    {signalDraftMessage}
+                  </p>
+                )}
               </div>
             </div>
           </DevioPanel>
@@ -522,23 +613,52 @@ export default function OpsDashboardPage() {
           />
 
           {(error || queueError || signalDraftError) && (
-            <DevioPanel tone="danger" className="mt-6 rounded-2xl p-4 text-sm text-red-200">
+            <DevioPanel
+              tone="danger"
+              className="mt-6 rounded-2xl p-4 text-sm text-red-200"
+            >
               {error || queueError || signalDraftError}
             </DevioPanel>
           )}
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <DevioMetricCard label="Posts 24h" value={metrics?.posting.posts24h ?? "—"} detail={`${metrics?.posting.posts7d ?? "—"} in 7d`} hot />
-            <DevioMetricCard label="Queue Pending" value={queue?.summary.pending ?? "—"} detail={`${queue?.summary.receipts ?? "—"} review receipts`} hot />
-            <DevioMetricCard label="Signal Drafts" value={signalDrafts?.summary.pending ?? "—"} detail={`${signalDrafts?.summary.receipts ?? "—"} signal receipts`} hot />
-            <DevioMetricCard label="Poll Cadence" value={metrics ? `${metrics.social.pollIntervalMinutes}m` : "—"} detail={metrics?.social.account ?? "@D0xedDevi0"} />
+            <DevioMetricCard
+              label="Posts 24h"
+              value={metrics?.posting.posts24h ?? "—"}
+              detail={`${metrics?.posting.posts7d ?? "—"} in 7d`}
+              hot
+            />
+            <DevioMetricCard
+              label="Queue Pending"
+              value={queue?.summary.pending ?? "—"}
+              detail={`${queue?.summary.receipts ?? "—"} review receipts`}
+              hot
+            />
+            <DevioMetricCard
+              label="Signal Drafts"
+              value={signalDrafts?.summary.pending ?? "—"}
+              detail={`${signalDrafts?.summary.receipts ?? "—"} signal receipts`}
+              hot
+            />
+            <DevioMetricCard
+              label="Poll Cadence"
+              value={metrics ? `${metrics.social.pollIntervalMinutes}m` : "—"}
+              detail={metrics?.social.account ?? "@D0xedDevi0"}
+            />
           </div>
 
           <DevioPanel tone="default" className="mt-6 p-5">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-2xl font-black text-white">Human-in-the-loop Reply Queue</h2>
-                <p className="mt-1 text-sm text-white/45">Review mention text, risk flags, confidence, and proposed reply before automation escalates. Live posting stays locked unless X write credentials and APPROVE EXECUTION are configured server-side.</p>
+                <h2 className="text-2xl font-black text-white">
+                  Human-in-the-loop Reply Queue
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Review mention text, risk flags, confidence, and proposed
+                  reply before automation escalates. Live posting stays locked
+                  unless X write credentials and APPROVE EXECUTION are
+                  configured server-side.
+                </p>
               </div>
               <button
                 onClick={() => loadQueue()}
@@ -549,69 +669,140 @@ export default function OpsDashboardPage() {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <DevioMetricCard label="Pending" value={queue?.summary.pending ?? "—"} />
-              <DevioMetricCard label="Approved" value={queue?.summary.approved ?? "—"} />
-              <DevioMetricCard label="Rejected" value={queue?.summary.rejected ?? "—"} />
-              <DevioMetricCard label="Unsafe" value={queue?.summary.unsafe ?? "—"} />
-              <DevioMetricCard label="Regenerated" value={queue?.summary.regenerated ?? "—"} />
+              <DevioMetricCard
+                label="Pending"
+                value={queue?.summary.pending ?? "—"}
+              />
+              <DevioMetricCard
+                label="Approved"
+                value={queue?.summary.approved ?? "—"}
+              />
+              <DevioMetricCard
+                label="Rejected"
+                value={queue?.summary.rejected ?? "—"}
+              />
+              <DevioMetricCard
+                label="Unsafe"
+                value={queue?.summary.unsafe ?? "—"}
+              />
+              <DevioMetricCard
+                label="Regenerated"
+                value={queue?.summary.regenerated ?? "—"}
+              />
             </div>
             <div className="mt-5 space-y-4">
-              {(queue?.items ?? []).length === 0 && <p className="text-sm text-white/40">No reply queue items loaded yet.</p>}
+              {(queue?.items ?? []).length === 0 && (
+                <p className="text-sm text-white/40">
+                  No reply queue items loaded yet.
+                </p>
+              )}
               {queue?.items.map((item) => (
-                <div key={item.id} className="rounded-2xl border border-white/10 bg-black/30 p-4">
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-white/10 bg-black/30 p-4"
+                >
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-                        <span className={cx("rounded-full border px-2 py-1 font-bold uppercase tracking-[0.14em]", statusTone(item.status))}>{item.status}</span>
-                        <span className="rounded-full bg-white/10 px-2 py-1 text-white/65">{item.styleTag}</span>
-                        <span className="text-white/35">confidence {Math.round(item.confidence * 100)}%</span>
-                        <span className="font-mono text-white/30">mention {shortId(item.mentionId)}</span>
-                        <span className="text-white/30">{formatDate(item.updatedAt)}</span>
+                        <span
+                          className={cx(
+                            "rounded-full border px-2 py-1 font-bold uppercase tracking-[0.14em]",
+                            statusTone(item.status),
+                          )}
+                        >
+                          {item.status}
+                        </span>
+                        <span className="rounded-full bg-white/10 px-2 py-1 text-white/65">
+                          {item.styleTag}
+                        </span>
+                        <span className="text-white/35">
+                          confidence {Math.round(item.confidence * 100)}%
+                        </span>
+                        <span className="font-mono text-white/30">
+                          mention {shortId(item.mentionId)}
+                        </span>
+                        <span className="text-white/30">
+                          {formatDate(item.updatedAt)}
+                        </span>
                       </div>
-                      <p className="text-sm font-bold text-white/80">@{item.mentionAuthor.replace(/^@/, "")}</p>
-                      <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70">{item.mentionText}</p>
+                      <p className="text-sm font-bold text-white/80">
+                        @{item.mentionAuthor.replace(/^@/, "")}
+                      </p>
+                      <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70">
+                        {item.mentionText}
+                      </p>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {item.riskFlags.length === 0 && <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">no risk flags</span>}
+                        {item.riskFlags.length === 0 && (
+                          <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">
+                            no risk flags
+                          </span>
+                        )}
                         {item.riskFlags.map((flag) => (
-                          <span key={flag} className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100">{flag}</span>
+                          <span
+                            key={flag}
+                            className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
+                          >
+                            {flag}
+                          </span>
                         ))}
                       </div>
                     </div>
                     <div className="w-full lg:w-[28rem]">
-                      <label className="text-xs font-black uppercase tracking-[0.18em] text-white/35">Proposed reply</label>
+                      <label className="text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                        Proposed reply
+                      </label>
                       <textarea
                         value={edits[item.id] ?? item.proposedReply}
-                        onChange={(event) => setEdits((prev) => ({ ...prev, [item.id]: event.target.value }))}
+                        onChange={(event) =>
+                          setEdits((prev) => ({
+                            ...prev,
+                            [item.id]: event.target.value,
+                          }))
+                        }
                         className="mt-2 min-h-32 w-full rounded-xl border border-base-blue/20 bg-black/45 p-3 text-sm leading-6 text-white outline-none transition focus:border-base-blue/60"
                       />
                       <input
                         value={notes[item.id] ?? ""}
-                        onChange={(event) => setNotes((prev) => ({ ...prev, [item.id]: event.target.value }))}
+                        onChange={(event) =>
+                          setNotes((prev) => ({
+                            ...prev,
+                            [item.id]: event.target.value,
+                          }))
+                        }
                         placeholder="Optional admin note for receipt / prompt tuning"
                         className="mt-2 w-full rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-base-blue/50"
                       />
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        {([
-                          ["approved", "Approve"],
-                          ["posted", "Post Live"],
-                          ["regenerated", "Regenerate"],
-                          ["rejected", "Reject"],
-                          ["unsafe", "Mark Unsafe"],
-                        ] as const).map(([action, label]) => (
+                        {(
+                          [
+                            ["approved", "Approve"],
+                            ["posted", "Post Live"],
+                            ["regenerated", "Regenerate"],
+                            ["rejected", "Reject"],
+                            ["unsafe", "Mark Unsafe"],
+                          ] as const
+                        ).map(([action, label]) => (
                           <button
                             key={action}
                             onClick={() => submitQueueAction(item, action)}
                             disabled={Boolean(actionLoading) || !queueSignature}
                             className={cx(
                               "rounded-xl px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition disabled:cursor-not-allowed disabled:opacity-50",
-                              action === "approved" && "bg-emerald-500/90 text-white hover:bg-emerald-400",
-                              action === "posted" && "bg-base-blue/90 text-white hover:bg-base-blue-light",
-                              action === "regenerated" && "bg-purple-500/80 text-white hover:bg-purple-400",
-                              action === "rejected" && "bg-orange-500/80 text-white hover:bg-orange-400",
-                              action === "unsafe" && "bg-red-500/80 text-white hover:bg-red-400",
+                              action === "approved" &&
+                                "bg-emerald-500/90 text-white hover:bg-emerald-400",
+                              action === "posted" &&
+                                "bg-base-blue/90 text-white hover:bg-base-blue-light",
+                              action === "regenerated" &&
+                                "bg-purple-500/80 text-white hover:bg-purple-400",
+                              action === "rejected" &&
+                                "bg-orange-500/80 text-white hover:bg-orange-400",
+                              action === "unsafe" &&
+                                "bg-red-500/80 text-white hover:bg-red-400",
                             )}
                           >
-                            {actionLoading === `${item.id}:${action}` ? "Saving…" : label}
+                            {actionLoading === `${item.id}:${action}`
+                              ? "Saving…"
+                              : label}
                           </button>
                         ))}
                       </div>
@@ -625,15 +816,26 @@ export default function OpsDashboardPage() {
           <DevioPanel tone="default" className="mt-6 p-5">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-2xl font-black text-white">Signal-to-Post Draft Queue</h2>
-                <p className="mt-1 text-sm text-white/45">Paper trading signals become editable X drafts only after wallet-gated review. No live posting from this panel.</p>
+                <h2 className="text-2xl font-black text-white">
+                  Signal-to-Post Draft Queue
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Paper trading signals become editable X drafts only after
+                  wallet-gated review. No live posting from this panel.
+                </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <span className={cx(
-                  "rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em]",
-                  signalDrafts?.livePostingEnabled ? "border-red-400/40 bg-red-400/10 text-red-200" : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
-                )}>
-                  {signalDrafts?.livePostingEnabled ? "live posting enabled" : "review-first / no auto-post"}
+                <span
+                  className={cx(
+                    "rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em]",
+                    signalDrafts?.livePostingEnabled
+                      ? "border-red-400/40 bg-red-400/10 text-red-200"
+                      : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
+                  )}
+                >
+                  {signalDrafts?.livePostingEnabled
+                    ? "live posting enabled"
+                    : "review-first / no auto-post"}
                 </span>
                 <button
                   onClick={() => loadSignalDrafts()}
@@ -645,74 +847,182 @@ export default function OpsDashboardPage() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <DevioMetricCard label="Pending" value={signalDrafts?.summary.pending ?? "—"} />
-              <DevioMetricCard label="Approved" value={signalDrafts?.summary.approved ?? "—"} />
-              <DevioMetricCard label="Rejected" value={signalDrafts?.summary.rejected ?? "—"} />
-              <DevioMetricCard label="Unsafe" value={signalDrafts?.summary.unsafe ?? "—"} />
-              <DevioMetricCard label="Avg Safety" value={signalDrafts ? `${signalDrafts.tradingSummary.averageSafetyScore}/100` : "—"} />
+              <DevioMetricCard
+                label="Pending"
+                value={signalDrafts?.summary.pending ?? "—"}
+              />
+              <DevioMetricCard
+                label="Approved"
+                value={signalDrafts?.summary.approved ?? "—"}
+              />
+              <DevioMetricCard
+                label="Rejected"
+                value={signalDrafts?.summary.rejected ?? "—"}
+              />
+              <DevioMetricCard
+                label="Unsafe"
+                value={signalDrafts?.summary.unsafe ?? "—"}
+              />
+              <DevioMetricCard
+                label="Avg Safety"
+                value={
+                  signalDrafts
+                    ? `${signalDrafts.tradingSummary.averageSafetyScore}/100`
+                    : "—"
+                }
+              />
             </div>
             <div className="mt-4 grid grid-cols-1 gap-3 text-xs md:grid-cols-4">
-              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">Signals: <span className="font-black text-white">{signalDrafts?.tradingSummary.total ?? "—"}</span></div>
-              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">Buy/Caution/Block: <span className="font-black text-white">{signalDrafts ? `${signalDrafts.tradingSummary.buy}/${signalDrafts.tradingSummary.caution}/${signalDrafts.tradingSummary.block}` : "—"}</span></div>
-              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">Max loss: <span className="font-black text-white">{signalDrafts ? `${signalDrafts.safety.maxLossEth} ETH` : "—"}</span></div>
-              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">Live execution: <span className="font-black text-white">{signalDrafts?.safety.liveExecutionEnabled ? "enabled" : "disabled"}</span></div>
+              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">
+                Signals:{" "}
+                <span className="font-black text-white">
+                  {signalDrafts?.tradingSummary.total ?? "—"}
+                </span>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">
+                Buy/Caution/Block:{" "}
+                <span className="font-black text-white">
+                  {signalDrafts
+                    ? `${signalDrafts.tradingSummary.buy}/${signalDrafts.tradingSummary.caution}/${signalDrafts.tradingSummary.block}`
+                    : "—"}
+                </span>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">
+                Max loss:{" "}
+                <span className="font-black text-white">
+                  {signalDrafts ? `${signalDrafts.safety.maxLossEth} ETH` : "—"}
+                </span>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">
+                Live execution:{" "}
+                <span className="font-black text-white">
+                  {signalDrafts?.safety.liveExecutionEnabled
+                    ? "enabled"
+                    : "disabled"}
+                </span>
+              </div>
             </div>
             <div className="mt-5 space-y-4">
-              {(signalDrafts?.items ?? []).length === 0 && <p className="text-sm text-white/40">No signal drafts loaded yet. Add paper signals, then refresh.</p>}
+              {(signalDrafts?.items ?? []).length === 0 && (
+                <p className="text-sm text-white/40">
+                  No signal drafts loaded yet. Add paper signals, then refresh.
+                </p>
+              )}
               {signalDrafts?.items.map((item) => (
-                <div key={item.id} className="rounded-2xl border border-white/10 bg-black/30 p-4">
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-white/10 bg-black/30 p-4"
+                >
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                     <div className="min-w-0 flex-1">
                       <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
-                        <span className={cx("rounded-full border px-2 py-1 font-bold uppercase tracking-[0.14em]", statusTone(item.status))}>{item.status}</span>
-                        <span className="rounded-full bg-white/10 px-2 py-1 text-white/65">{item.safetyDecision}</span>
-                        <span className="rounded-full bg-base-blue/10 px-2 py-1 text-base-blue-light">{item.outcome}</span>
-                        <span className="text-white/35">safety {item.safetyScore}/100</span>
-                        <span className="text-white/35">risk {item.riskScore}/100</span>
-                        <span className="font-mono text-white/30">signal {shortId(item.signalId)}</span>
-                        <span className="text-white/30">{formatDate(item.updatedAt)}</span>
+                        <span
+                          className={cx(
+                            "rounded-full border px-2 py-1 font-bold uppercase tracking-[0.14em]",
+                            statusTone(item.status),
+                          )}
+                        >
+                          {item.status}
+                        </span>
+                        <span className="rounded-full bg-white/10 px-2 py-1 text-white/65">
+                          {item.safetyDecision}
+                        </span>
+                        <span className="rounded-full bg-base-blue/10 px-2 py-1 text-base-blue-light">
+                          {item.outcome}
+                        </span>
+                        <span className="text-white/35">
+                          safety {item.safetyScore}/100
+                        </span>
+                        <span className="text-white/35">
+                          risk {item.riskScore}/100
+                        </span>
+                        <span className="font-mono text-white/30">
+                          signal {shortId(item.signalId)}
+                        </span>
+                        <span className="text-white/30">
+                          {formatDate(item.updatedAt)}
+                        </span>
                       </div>
-                      <p className="text-sm font-bold text-white/80">{item.pair} · {shortId(item.tokenAddress)} · pool {shortId(item.poolAddress)}</p>
-                      <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70">{item.thesis}</p>
+                      <p className="text-sm font-bold text-white/80">
+                        {item.pair} · {shortId(item.tokenAddress)} · pool{" "}
+                        {shortId(item.poolAddress)}
+                      </p>
+                      <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70">
+                        {item.thesis}
+                      </p>
                       <div className="mt-3 flex flex-wrap gap-2">
-                        {item.riskFlags.length === 0 && <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">no risk flags</span>}
+                        {item.riskFlags.length === 0 && (
+                          <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">
+                            no risk flags
+                          </span>
+                        )}
                         {item.riskFlags.map((flag) => (
-                          <span key={flag} className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100">{flag}</span>
+                          <span
+                            key={flag}
+                            className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
+                          >
+                            {flag}
+                          </span>
                         ))}
                       </div>
                     </div>
                     <div className="w-full lg:w-[28rem]">
-                      <label className="text-xs font-black uppercase tracking-[0.18em] text-white/35">Draft X post</label>
+                      <label className="text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                        Draft X post
+                      </label>
                       <textarea
                         value={signalEdits[item.id] ?? item.draftText}
-                        onChange={(event) => setSignalEdits((prev) => ({ ...prev, [item.id]: event.target.value }))}
+                        onChange={(event) =>
+                          setSignalEdits((prev) => ({
+                            ...prev,
+                            [item.id]: event.target.value,
+                          }))
+                        }
                         className="mt-2 min-h-32 w-full rounded-xl border border-base-blue/20 bg-black/45 p-3 text-sm leading-6 text-white outline-none transition focus:border-base-blue/60"
                       />
-                      <div className="mt-1 text-right text-[11px] text-white/35">{(signalEdits[item.id] ?? item.draftText).length}/280</div>
+                      <div className="mt-1 text-right text-[11px] text-white/35">
+                        {(signalEdits[item.id] ?? item.draftText).length}/280
+                      </div>
                       <input
                         value={signalNotes[item.id] ?? ""}
-                        onChange={(event) => setSignalNotes((prev) => ({ ...prev, [item.id]: event.target.value }))}
+                        onChange={(event) =>
+                          setSignalNotes((prev) => ({
+                            ...prev,
+                            [item.id]: event.target.value,
+                          }))
+                        }
                         placeholder="Optional admin note for signal receipt"
                         className="mt-2 w-full rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-base-blue/50"
                       />
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        {([
-                          ["approved", "Approve Draft"],
-                          ["rejected", "Reject"],
-                          ["unsafe", "Mark Unsafe"],
-                        ] as const).map(([action, label]) => (
+                        {(
+                          [
+                            ["approved", "Approve Draft"],
+                            ["rejected", "Reject"],
+                            ["unsafe", "Mark Unsafe"],
+                          ] as const
+                        ).map(([action, label]) => (
                           <button
                             key={action}
-                            onClick={() => submitSignalDraftAction(item, action)}
-                            disabled={Boolean(actionLoading) || !signalDraftSignature}
+                            onClick={() =>
+                              submitSignalDraftAction(item, action)
+                            }
+                            disabled={
+                              Boolean(actionLoading) || !signalDraftSignature
+                            }
                             className={cx(
                               "rounded-xl px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition disabled:cursor-not-allowed disabled:opacity-50",
-                              action === "approved" && "bg-emerald-500/90 text-white hover:bg-emerald-400",
-                              action === "rejected" && "bg-orange-500/80 text-white hover:bg-orange-400",
-                              action === "unsafe" && "bg-red-500/80 text-white hover:bg-red-400",
+                              action === "approved" &&
+                                "bg-emerald-500/90 text-white hover:bg-emerald-400",
+                              action === "rejected" &&
+                                "bg-orange-500/80 text-white hover:bg-orange-400",
+                              action === "unsafe" &&
+                                "bg-red-500/80 text-white hover:bg-red-400",
                             )}
                           >
-                            {actionLoading === `${item.id}:${action}` ? "Saving…" : label}
+                            {actionLoading === `${item.id}:${action}`
+                              ? "Saving…"
+                              : label}
                           </button>
                         ))}
                       </div>
@@ -726,81 +1036,150 @@ export default function OpsDashboardPage() {
           <DevioPanel tone="default" className="mt-6 p-5">
             <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-2xl font-black text-white">Weekly Self-Improvement Loop</h2>
-                <p className="mt-1 text-sm text-white/45">Receipt-fed recommendations for the next social cycle — admin-only so public copy stays human, not mechanical.</p>
+                <h2 className="text-2xl font-black text-white">
+                  Weekly Self-Improvement Loop
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Receipt-fed recommendations for the next social cycle —
+                  admin-only so public copy stays human, not mechanical.
+                </p>
               </div>
-              <span className={cx(
-                "rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em]",
-                metrics?.learning.report?.status === "live" ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200" : "border-orange-400/40 bg-orange-400/10 text-orange-200",
-              )}>
+              <span
+                className={cx(
+                  "rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em]",
+                  metrics?.learning.report?.status === "live"
+                    ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200"
+                    : "border-orange-400/40 bg-orange-400/10 text-orange-200",
+                )}
+              >
                 {metrics?.learning.report?.status ?? "syncing"}
               </span>
             </div>
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_0.8fr]">
               <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white/35">Weekly recommendations</p>
+                <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                  Weekly recommendations
+                </p>
                 <div className="space-y-2">
-                  {(metrics?.learning.report?.weeklyRecommendations ?? ["Sign and load ops metrics to view learning recommendations."]).map((item) => (
-                    <div key={item} className="rounded-xl border border-base-blue/10 bg-base-blue/[0.06] p-3 text-sm leading-6 text-white/70">{item}</div>
+                  {(
+                    metrics?.learning.report?.weeklyRecommendations ?? [
+                      "Sign and load ops metrics to view learning recommendations.",
+                    ]
+                  ).map((item) => (
+                    <div
+                      key={item}
+                      className="rounded-xl border border-base-blue/10 bg-base-blue/[0.06] p-3 text-sm leading-6 text-white/70"
+                    >
+                      {item}
+                    </div>
                   ))}
                 </div>
               </div>
               <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white/35">Admin lessons</p>
+                <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                  Admin lessons
+                </p>
                 <div className="mb-3 grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded-xl bg-white/[0.04] p-3">
                     <p className="text-white/35">Samples</p>
-                    <p className="text-lg font-black text-white">{metrics?.learning.report?.sampleSize ?? "—"}</p>
+                    <p className="text-lg font-black text-white">
+                      {metrics?.learning.report?.sampleSize ?? "—"}
+                    </p>
                   </div>
                   <div className="rounded-xl bg-white/[0.04] p-3">
                     <p className="text-white/35">Model</p>
-                    <p className="truncate text-sm font-black text-white">{metrics?.learning.report?.adminOnly.modelStatus ?? "—"}</p>
+                    <p className="truncate text-sm font-black text-white">
+                      {metrics?.learning.report?.adminOnly.modelStatus ?? "—"}
+                    </p>
                   </div>
                 </div>
                 <ul className="space-y-2 text-sm text-white/60">
-                  {(metrics?.learning.report?.adminOnly.topLessons ?? []).map((lesson) => (
-                    <li key={lesson} className="rounded-xl border border-white/10 bg-white/[0.03] p-3">{lesson}</li>
-                  ))}
+                  {(metrics?.learning.report?.adminOnly.topLessons ?? []).map(
+                    (lesson) => (
+                      <li
+                        key={lesson}
+                        className="rounded-xl border border-white/10 bg-white/[0.03] p-3"
+                      >
+                        {lesson}
+                      </li>
+                    ),
+                  )}
                 </ul>
-                {metrics?.learning.report?.adminOnly.needsLiveMetrics && <p className="mt-3 text-xs text-orange-200/70">Live metrics sync is still fallback-only; keep dry-run safe until X read credentials are verified.</p>}
+                {metrics?.learning.report?.adminOnly.needsLiveMetrics && (
+                  <p className="mt-3 text-xs text-orange-200/70">
+                    Live metrics sync is still fallback-only; keep dry-run safe
+                    until X read credentials are verified.
+                  </p>
+                )}
               </div>
             </div>
-            {metrics?.learning.report?.promptContext && <p className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-white/40">{metrics.learning.report.promptContext}</p>}
+            {metrics?.learning.report?.promptContext && (
+              <p className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-white/40">
+                {metrics.learning.report.promptContext}
+              </p>
+            )}
           </DevioPanel>
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
             <DevioPanel tone="subtle" className="p-5 lg:col-span-2">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className="text-xl font-black text-white">Latest Posts</h2>
-                <span className="text-xs uppercase tracking-[0.2em] text-white/35">receipts</span>
+                <span className="text-xs uppercase tracking-[0.2em] text-white/35">
+                  receipts
+                </span>
               </div>
               <div className="space-y-3">
-                {(metrics?.posting.latest ?? []).length === 0 && <p className="text-sm text-white/40">No post receipts loaded yet.</p>}
+                {(metrics?.posting.latest ?? []).length === 0 && (
+                  <p className="text-sm text-white/40">
+                    No post receipts loaded yet.
+                  </p>
+                )}
                 {metrics?.posting.latest.map((post, i) => (
-                  <div key={`${post.tweetId ?? i}`} className="rounded-2xl border border-base-blue/10 bg-black/25 p-4">
+                  <div
+                    key={`${post.tweetId ?? i}`}
+                    className="rounded-2xl border border-base-blue/10 bg-black/25 p-4"
+                  >
                     <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-white/35">
-                      <span className="rounded-full bg-base-blue/10 px-2 py-1 text-base-blue-light">{post.style ?? "post"}</span>
+                      <span className="rounded-full bg-base-blue/10 px-2 py-1 text-base-blue-light">
+                        {post.style ?? "post"}
+                      </span>
                       <span>{post.platform ?? "twitter"}</span>
                       <span>{formatDate(post.postedAt)}</span>
                       <span>{post.dryRun ? "dry-run" : "live"}</span>
-                      {post.tweetId && <span className="font-mono">{shortId(post.tweetId)}</span>}
+                      {post.tweetId && (
+                        <span className="font-mono">
+                          {shortId(post.tweetId)}
+                        </span>
+                      )}
                     </div>
-                    <p className="text-sm leading-6 text-white/75">{post.text ?? "—"}</p>
+                    <p className="text-sm leading-6 text-white/75">
+                      {post.text ?? "—"}
+                    </p>
                   </div>
                 ))}
               </div>
             </DevioPanel>
 
             <DevioPanel tone="subtle" className="p-5">
-              <h2 className="mb-4 text-xl font-black text-white">Safety Rails</h2>
+              <h2 className="mb-4 text-xl font-black text-white">
+                Safety Rails
+              </h2>
               <div className="space-y-3 text-sm">
                 <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
                   <p className="text-white/40">Kill Switch</p>
-                  <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap text-xs text-white/65">{JSON.stringify(metrics?.safety.killSwitch ?? {}, null, 2)}</pre>
+                  <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap text-xs text-white/65">
+                    {JSON.stringify(metrics?.safety.killSwitch ?? {}, null, 2)}
+                  </pre>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
                   <p className="text-white/40">Circuit Breaker</p>
-                  <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap text-xs text-white/65">{JSON.stringify(metrics?.safety.circuitBreaker ?? {}, null, 2)}</pre>
+                  <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap text-xs text-white/65">
+                    {JSON.stringify(
+                      metrics?.safety.circuitBreaker ?? {},
+                      null,
+                      2,
+                    )}
+                  </pre>
                 </div>
               </div>
             </DevioPanel>
@@ -808,48 +1187,108 @@ export default function OpsDashboardPage() {
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <DevioPanel tone="subtle" className="p-5">
-              <h2 className="mb-4 text-xl font-black text-white">Engagement Feed</h2>
+              <h2 className="mb-4 text-xl font-black text-white">
+                Engagement Feed
+              </h2>
               <div className="space-y-3">
-                {(metrics?.engagement.latest ?? []).length === 0 && <p className="text-sm text-white/40">No engagement receipts loaded yet.</p>}
+                {(metrics?.engagement.latest ?? []).length === 0 && (
+                  <p className="text-sm text-white/40">
+                    No engagement receipts loaded yet.
+                  </p>
+                )}
                 {metrics?.engagement.latest.map((entry, i) => (
-                  <div key={`${entry.tweetId ?? i}`} className="rounded-2xl border border-white/10 bg-black/25 p-4">
+                  <div
+                    key={`${entry.tweetId ?? i}`}
+                    className="rounded-2xl border border-white/10 bg-black/25 p-4"
+                  >
                     <div className="mb-2 flex flex-wrap gap-2 text-xs text-white/35">
-                      <span className="rounded-full bg-white/10 px-2 py-1 text-white/70">{entry.type ?? "event"}</span>
+                      <span className="rounded-full bg-white/10 px-2 py-1 text-white/70">
+                        {entry.type ?? "event"}
+                      </span>
                       <span>{formatDate(entry.timestamp)}</span>
-                      <span className="font-mono">target {shortId(entry.targetTweetId)}</span>
+                      <span className="font-mono">
+                        target {shortId(entry.targetTweetId)}
+                      </span>
                     </div>
-                    <p className="text-sm text-white/70">{entry.replyText || entry.reason || "—"}</p>
+                    <p className="text-sm text-white/70">
+                      {entry.replyText || entry.reason || "—"}
+                    </p>
                   </div>
                 ))}
               </div>
             </DevioPanel>
 
             <DevioPanel tone="subtle" className="p-5">
-              <h2 className="mb-4 text-xl font-black text-white">Review Receipts</h2>
+              <h2 className="mb-4 text-xl font-black text-white">
+                Review Receipts
+              </h2>
               <div className="space-y-3">
-                {((queue?.receipts ?? []).length === 0 && (signalDrafts?.receipts ?? []).length === 0) && <p className="text-sm text-white/40">No review receipts loaded yet.</p>}
+                {(queue?.receipts ?? []).length === 0 &&
+                  (signalDrafts?.receipts ?? []).length === 0 && (
+                    <p className="text-sm text-white/40">
+                      No review receipts loaded yet.
+                    </p>
+                  )}
                 {signalDrafts?.receipts.map((receipt) => (
-                  <div key={receipt.id} className="rounded-2xl border border-base-blue/10 bg-black/25 p-4">
+                  <div
+                    key={receipt.id}
+                    className="rounded-2xl border border-base-blue/10 bg-black/25 p-4"
+                  >
                     <div className="mb-2 flex flex-wrap gap-2 text-xs text-white/35">
-                      <span className={cx("rounded-full border px-2 py-1 font-bold uppercase", statusTone(receipt.action))}>{receipt.action}</span>
-                      <span className="rounded-full bg-base-blue/10 px-2 py-1 text-base-blue-light">signal draft</span>
+                      <span
+                        className={cx(
+                          "rounded-full border px-2 py-1 font-bold uppercase",
+                          statusTone(receipt.action),
+                        )}
+                      >
+                        {receipt.action}
+                      </span>
+                      <span className="rounded-full bg-base-blue/10 px-2 py-1 text-base-blue-light">
+                        signal draft
+                      </span>
                       <span>{formatDate(receipt.createdAt)}</span>
-                      <span className="font-mono">item {shortId(receipt.draftItemId)}</span>
+                      <span className="font-mono">
+                        item {shortId(receipt.draftItemId)}
+                      </span>
                     </div>
-                    {receipt.note && <p className="text-sm text-white/55">{receipt.note}</p>}
-                    <p className="mt-2 text-sm leading-6 text-white/70">{receipt.finalText}</p>
+                    {receipt.note && (
+                      <p className="text-sm text-white/55">{receipt.note}</p>
+                    )}
+                    <p className="mt-2 text-sm leading-6 text-white/70">
+                      {receipt.finalText}
+                    </p>
                   </div>
                 ))}
                 {queue?.receipts.map((receipt) => (
-                  <div key={receipt.id} className="rounded-2xl border border-white/10 bg-black/25 p-4">
+                  <div
+                    key={receipt.id}
+                    className="rounded-2xl border border-white/10 bg-black/25 p-4"
+                  >
                     <div className="mb-2 flex flex-wrap gap-2 text-xs text-white/35">
-                      <span className={cx("rounded-full border px-2 py-1 font-bold uppercase", statusTone(receipt.action))}>{receipt.action}</span>
-                      <span className="rounded-full bg-white/10 px-2 py-1 text-white/60">reply queue</span>
+                      <span
+                        className={cx(
+                          "rounded-full border px-2 py-1 font-bold uppercase",
+                          statusTone(receipt.action),
+                        )}
+                      >
+                        {receipt.action}
+                      </span>
+                      <span className="rounded-full bg-white/10 px-2 py-1 text-white/60">
+                        reply queue
+                      </span>
                       <span>{formatDate(receipt.createdAt)}</span>
-                      <span className="font-mono">item {shortId(receipt.queueItemId)}</span>
+                      <span className="font-mono">
+                        item {shortId(receipt.queueItemId)}
+                      </span>
                     </div>
-                    {receipt.note && <p className="text-sm text-white/55">{receipt.note}</p>}
-                    {receipt.finalReply && <p className="mt-2 text-sm leading-6 text-white/70">{receipt.finalReply}</p>}
+                    {receipt.note && (
+                      <p className="text-sm text-white/55">{receipt.note}</p>
+                    )}
+                    {receipt.finalReply && (
+                      <p className="mt-2 text-sm leading-6 text-white/70">
+                        {receipt.finalReply}
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>

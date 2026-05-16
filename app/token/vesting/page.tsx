@@ -67,7 +67,6 @@ export default function VestingPage() {
 
   return (
     <PageContainer activePage="token">
-
       {/* Header */}
       <section className="pt-32 pb-8 px-4">
         <div className="max-w-6xl mx-auto">

@@ -147,7 +147,8 @@ export async function POST(req: NextRequest) {
   const id = typeof input.id === "string" ? input.id.trim() : "";
   const action = typeof input.action === "string" ? input.action.trim() : "";
   const note = typeof input.note === "string" ? input.note.trim() : undefined;
-  const editedText = typeof input.editedText === "string" ? input.editedText.trim() : undefined;
+  const editedText =
+    typeof input.editedText === "string" ? input.editedText.trim() : undefined;
 
   if (!id) {
     return NextResponse.json(
