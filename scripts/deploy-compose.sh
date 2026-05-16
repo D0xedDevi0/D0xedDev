@@ -66,6 +66,31 @@ prepare_runtime_env_file() {
     fi
   done
 
+  fallback_key_for_required_env() {
+    local canonical_key="$1"
+    shift
+
+    if grep -Eq "^[[:space:]]*${canonical_key}[[:space:]]*=" "$target"; then
+      return 0
+    fi
+
+    local fallback_key
+    for fallback_key in "$@"; do
+      local line
+      line="$(grep -E "^[[:space:]]*${fallback_key}[[:space:]]*=" "$target" | tail -n1 || true)"
+      if [[ -n "$line" ]]; then
+        printf '\n# fallback: %s=%s\n' "$canonical_key" "$fallback_key" >> "$target"
+        printf '%s=%s\n' "$canonical_key" "${line#*=}" >> "$target"
+        return 0
+      fi
+    done
+  }
+
+  fallback_key_for_required_env X402_PAYMENT_ADDRESS NEXT_PUBLIC_X402_PAYMENT_ADDRESS PAYMENT_ADDRESS FOUNDER_WALLET TRUST_ANCHOR_WALLET
+  fallback_key_for_required_env ADMIN_WALLET ADMIN_WALLET_ADDRESS TRUSTED_ADMIN_WALLET SECURITY_ADMIN_WALLET FOUNDER_WALLET TRUST_ANCHOR_WALLET
+  fallback_key_for_required_env OPENAI_API_KEY XAI_API_KEY OPENROUTER_API_KEY ANTHROPIC_API_KEY GROQ_API_KEY GEMINI_API_KEY
+  fallback_key_for_required_env BASE_RPC_URL NEXT_PUBLIC_ALCHEMY_RPC_URL ALCHEMY_RPC_URL
+
   if [[ "$found" -ne 1 ]]; then
     echo "❌ No runtime env files found for compose deploy (.env or devio-x402-server/.env)" >&2
     exit 1

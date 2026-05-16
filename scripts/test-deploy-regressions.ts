@@ -76,4 +76,12 @@ assert.ok(
   'deploy-compose must prepare and validate the merged runtime env before starting containers',
 );
 
+assert.ok(
+  deployCompose.includes('fallback_key_for_required_env')
+    && deployCompose.includes('fallback_key_for_required_env ADMIN_WALLET ADMIN_WALLET_ADDRESS')
+    && deployCompose.includes('fallback_key_for_required_env X402_PAYMENT_ADDRESS NEXT_PUBLIC_X402_PAYMENT_ADDRESS')
+    && deployCompose.includes('fallback_key_for_required_env BASE_RPC_URL NEXT_PUBLIC_ALCHEMY_RPC_URL'),
+  'deploy-compose must map legacy/public env names into canonical server env keys before validation',
+);
+
 console.log('deploy regression checks passed');
