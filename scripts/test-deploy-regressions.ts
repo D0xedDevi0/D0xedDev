@@ -87,6 +87,9 @@ assert.ok(
 
 assert.ok(
   deployCompose.includes('.env.github-actions-runtime')
+    && workflow.includes('Preparing non-secret compose runtime env values from GitHub Actions secrets')
+    && workflow.includes('write_github_actions_runtime_env "$TARGET_PATH"')
+    && workflow.includes('GitHub Actions runtime env file provisioned after sync')
     && workflow.includes('ACTIONS_ADMIN_WALLET_ADDRESS="${{ secrets.ADMIN_WALLET_ADDRESS }}"')
     && workflow.includes('ACTIONS_BASE_RPC_URL="https://base-mainnet.g.alchemy.com/v2/${ACTIONS_ALCHEMY_API_KEY}"')
     && workflow.includes('ACTIONS_DATABASE_URL="${{ secrets.DATABASE_URL }}"')
