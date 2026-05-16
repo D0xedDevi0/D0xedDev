@@ -25,7 +25,7 @@ RUN pip3 install --no-cache-dir -r ml/requirements.txt
 
 COPY . .
 
-RUN npx prisma generate --schema devio-x402-server/prisma/schema.prisma
+RUN ./devio-x402-server/node_modules/.bin/prisma generate --schema devio-x402-server/prisma/schema.prisma
 
 EXPOSE 4020 5050
 
