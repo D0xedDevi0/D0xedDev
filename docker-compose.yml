@@ -3,7 +3,7 @@ services:
     image: ${APP_IMAGE:?APP_IMAGE must be set (pin to immutable digest/tag)}
     restart: unless-stopped
     env_file:
-      - .env
+      - ${COMPOSE_RUNTIME_ENV_FILE:-.compose.runtime.env}
     environment:
       APP_PLANE_ROLE: app-plane
       OPERATOR_PLANE_URL: ${OPERATOR_PLANE_URL:-}

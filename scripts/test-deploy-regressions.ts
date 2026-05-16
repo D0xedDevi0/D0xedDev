@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workflow = readFileSync(join(repoRoot, '.github/workflows/deploy-vps.yml'), 'utf8');
 const composeHealth = readFileSync(join(repoRoot, 'scripts/compose-health-check.sh'), 'utf8');
+const composeFile = readFileSync(join(repoRoot, 'docker-compose.yml'), 'utf8');
+const deployCompose = readFileSync(join(repoRoot, 'scripts/deploy-compose.sh'), 'utf8');
 
 function countMatches(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
@@ -59,6 +61,19 @@ assert.ok(
 assert.ok(
   composeHealth.includes('label=com.docker.compose.service=${svc}'),
   'compose-health-check must scope fallback container log lookup to the compose service label',
+);
+
+assert.ok(
+  composeFile.includes('${COMPOSE_RUNTIME_ENV_FILE:-.compose.runtime.env}'),
+  'docker-compose must consume the generated runtime env file so compose mode can merge root and x402 env files',
+);
+
+assert.ok(
+  deployCompose.includes('prepare_runtime_env_file')
+    && deployCompose.includes('devio-x402-server/.env')
+    && deployCompose.includes('X402_PAYMENT_ADDRESS ADMIN_WALLET OPENAI_API_KEY DATABASE_URL BASE_RPC_URL')
+    && deployCompose.includes('JWT_SECRET or SESSION_SECRET'),
+  'deploy-compose must prepare and validate the merged runtime env before starting containers',
 );
 
 console.log('deploy regression checks passed');

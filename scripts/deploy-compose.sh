@@ -7,6 +7,7 @@ REMOTE="${DEPLOY_REMOTE:-${3:-origin}}"
 EXPECTED_SHA="${EXPECTED_SHA:-${4:-${GIT_COMMIT_SHA:-}}}"
 COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.yml}"
 COMPOSE_PROJECT_NAME="${COMPOSE_PROJECT_NAME:-d0xeddev-app-plane}"
+COMPOSE_RUNTIME_ENV_FILE="${COMPOSE_RUNTIME_ENV_FILE:-.compose.runtime.env}"
 SKIP_CANONICAL_SYNC="${SKIP_CANONICAL_SYNC:-false}"
 
 if [[ "$COMPOSE_FILE" == -* || ! "$COMPOSE_FILE" =~ ^[A-Za-z0-9._/-]+$ || "$COMPOSE_FILE" == /* || "$COMPOSE_FILE" == *".."* || "$COMPOSE_FILE" == *"//"* ]]; then
@@ -17,6 +18,11 @@ if [[ ! "$COMPOSE_PROJECT_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]; then
   echo "❌ Invalid compose project name: $COMPOSE_PROJECT_NAME" >&2
   exit 2
 fi
+if [[ "$COMPOSE_RUNTIME_ENV_FILE" == -* || ! "$COMPOSE_RUNTIME_ENV_FILE" =~ ^[A-Za-z0-9._/-]+$ || "$COMPOSE_RUNTIME_ENV_FILE" == /* || "$COMPOSE_RUNTIME_ENV_FILE" == *".."* || "$COMPOSE_RUNTIME_ENV_FILE" == *"//"* ]]; then
+  echo "❌ Invalid compose runtime env file path: $COMPOSE_RUNTIME_ENV_FILE" >&2
+  exit 2
+fi
+export COMPOSE_RUNTIME_ENV_FILE
 
 if [[ ! -d "$REPO_PATH/.git" ]]; then
   echo "❌ Not a git repo: $REPO_PATH" >&2
@@ -41,6 +47,51 @@ compose() {
   "${COMPOSE_CMD[@]}" -p "$COMPOSE_PROJECT_NAME" -f "$COMPOSE_FILE" "$@"
 }
 
+prepare_runtime_env_file() {
+  local target="$1"
+  local sources=(".env" "devio-x402-server/.env")
+  local found=0
+  local source
+
+  : > "$target"
+  chmod 600 "$target" 2>/dev/null || true
+
+  for source in "${sources[@]}"; do
+    if [[ -f "$source" ]]; then
+      found=1
+      {
+        printf '\n# source: %s\n' "$source"
+        grep -E '^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=' "$source" || true
+      } >> "$target"
+    fi
+  done
+
+  if [[ "$found" -ne 1 ]]; then
+    echo "❌ No runtime env files found for compose deploy (.env or devio-x402-server/.env)" >&2
+    exit 1
+  fi
+
+  local missing=()
+  local key
+  for key in X402_PAYMENT_ADDRESS ADMIN_WALLET OPENAI_API_KEY DATABASE_URL BASE_RPC_URL; do
+    if ! grep -Eq "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*[^[:space:]#]+" "$target"; then
+      missing+=("$key")
+    fi
+  done
+
+  if ! grep -Eq '^[[:space:]]*(JWT_SECRET|SESSION_SECRET)[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$target"; then
+    missing+=("JWT_SECRET or SESSION_SECRET")
+  fi
+
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    echo "❌ Compose runtime env is missing required key(s): ${missing[*]}" >&2
+    echo "Set them in .env or devio-x402-server/.env on the VPS deploy path." >&2
+    exit 1
+  fi
+
+  echo "✅ Compose runtime env prepared: $target (sources: .env, devio-x402-server/.env when present)"
+}
+
 cd "$REPO_PATH"
 
 echo "== Phase 1: Canonical repo sync =="
@@ -54,6 +105,10 @@ if [[ ! -f "$COMPOSE_FILE" ]]; then
   echo "❌ Compose file not found after sync: $COMPOSE_FILE" >&2
   exit 1
 fi
+
+echo ""
+echo "== Runtime env preflight =="
+prepare_runtime_env_file "$COMPOSE_RUNTIME_ENV_FILE"
 
 echo ""
 echo "== Phase 2: Social deploy doctor =="

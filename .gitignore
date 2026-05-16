@@ -16,6 +16,7 @@ devio-wallet/node_modules/
 # Local Environment
 .env
 .env.local
+.compose.runtime.env
 CDP_API_KEY.json
 
 # Logs
