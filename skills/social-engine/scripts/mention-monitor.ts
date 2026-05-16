@@ -15,6 +15,10 @@ import {
   shouldAutoReplyToMention,
   shouldEscalateMention,
 } from './reply-strategy.js';
+import {
+  formatBasedNukemContext,
+  screenMentionWithBasedNukem,
+} from './based-nukem-screener.js';
 import { canPollTwitterMentions, getSocialRuntimeDiagnostics } from './social-runtime.js';
 import { killSwitch } from './kill-switch.js';
 import { circuitBreaker } from './circuit-breaker.js';
@@ -194,6 +198,59 @@ async function pollMentionsOnce(): Promise<void> {
     if (repliedIds.has(mention.id)) continue;
     repliedIds.add(mention.id);
 
+    const screenerDecision = screenMentionWithBasedNukem({
+      mentionId: mention.id,
+      text: mention.text,
+      authorId: mention.authorId,
+      authorHandle: mention.authorUsername,
+    });
+    const screenerContext = formatBasedNukemContext(screenerDecision);
+
+    if (screenerDecision.action === 'block_reply') {
+      await appendEngagementLog({
+        tweetId: `skipped-${mention.id}`,
+        type: 'skipped',
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: `based_nukem_block:${screenerDecision.riskFlags.join(',') || screenerDecision.intent}`,
+        context: screenerContext,
+      });
+      console.warn(
+        `[mention-monitor] Based NUKEM blocked mention ${mention.id}: ${screenerDecision.reason}`,
+      );
+      continue;
+    }
+
+    if (screenerDecision.action === 'escalate_admin') {
+      await appendEngagementLog({
+        tweetId: `escalated-${mention.id}`,
+        type: 'escalated',
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: `based_nukem_escalate:${screenerDecision.riskFlags.join(',') || screenerDecision.intent}`,
+        context: screenerContext,
+      });
+      console.warn(
+        `[mention-monitor] Based NUKEM escalated mention ${mention.id}: ${screenerDecision.reason}`,
+      );
+      continue;
+    }
+
+    if (screenerDecision.action === 'queue_for_review') {
+      await appendEngagementLog({
+        tweetId: `escalated-${mention.id}`,
+        type: 'escalated',
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: `based_nukem_queue:${screenerDecision.tier}`,
+        context: screenerContext,
+      });
+      console.log(
+        `[mention-monitor] Based NUKEM queued mention ${mention.id}: ${screenerDecision.reason}`,
+      );
+      continue;
+    }
+
     if (shouldEscalateMention(mention.text)) {
       await appendEngagementLog({
         tweetId: `escalated-${mention.id}`,
@@ -201,7 +258,7 @@ async function pollMentionsOnce(): Promise<void> {
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
         reason: 'escalation_required',
-        context: await buildMentionReplyContext(mention.text),
+        context: `${await buildMentionReplyContext(mention.text)}\n\n${screenerContext}`,
       });
       console.warn(`[mention-monitor] Escalated mention ${mention.id} for human review.`);
       continue;
@@ -214,11 +271,12 @@ async function pollMentionsOnce(): Promise<void> {
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
         reason: 'auto_reply_disabled',
+        context: screenerContext,
       });
       continue;
     }
 
-    const replyContext = await buildMentionReplyContext(mention.text);
+    const replyContext = `${await buildMentionReplyContext(mention.text)}\n\n${screenerContext}`;
 
     let replyText: string | null = null;
     try {

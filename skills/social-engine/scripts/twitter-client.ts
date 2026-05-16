@@ -26,6 +26,7 @@ export interface Tweet {
   id: string;
   text: string;
   authorId?: string;
+  authorUsername?: string;
   createdAt?: string;
 }
 
@@ -75,7 +76,10 @@ interface TwitterApiLike {
       query: string,
       options?: Record<string, unknown>,
     ) => Promise<{
-      data?: { data?: TweetV2Like[] };
+      data?: {
+        data?: TweetV2Like[];
+        includes?: { users?: Array<{ id: string; username?: string }> };
+      };
       rateLimit?: { remaining?: number; reset?: number };
     }>;
     userTimeline: (
@@ -311,8 +315,16 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
   const timeline = await bearer.v2.search(`@${handle} -is:retweet`, {
     max_results: 20,
     since_id: sinceId,
+    expansions: ['author_id'],
+    'user.fields': ['username'],
     'tweet.fields': ['created_at', 'author_id'],
   });
+
+  const usernameById = new Map(
+    (timeline.data?.includes?.users ?? [])
+      .filter((user) => user.id && user.username)
+      .map((user) => [user.id, user.username!] as const),
+  );
 
   updateRateLimit(
     'mentions',
@@ -324,6 +336,7 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
     id: t.id,
     text: t.text,
     authorId: t.author_id,
+    authorUsername: t.author_id ? usernameById.get(t.author_id) : undefined,
     createdAt: t.created_at,
   }));
 }
