@@ -49,7 +49,7 @@ compose() {
 
 prepare_runtime_env_file() {
   local target="$1"
-  local sources=(".env" "devio-x402-server/.env")
+  local sources=(".env" ".env.github-actions-runtime" "devio-x402-server/.env")
   local found=0
   local source
 
@@ -88,21 +88,28 @@ prepare_runtime_env_file() {
 
   fallback_key_for_required_env X402_PAYMENT_ADDRESS NEXT_PUBLIC_X402_PAYMENT_ADDRESS PAYMENT_ADDRESS FOUNDER_WALLET TRUST_ANCHOR_WALLET
   fallback_key_for_required_env ADMIN_WALLET ADMIN_WALLET_ADDRESS TRUSTED_ADMIN_WALLET SECURITY_ADMIN_WALLET FOUNDER_WALLET TRUST_ANCHOR_WALLET
-  fallback_key_for_required_env OPENAI_API_KEY XAI_API_KEY OPENROUTER_API_KEY ANTHROPIC_API_KEY GROQ_API_KEY GEMINI_API_KEY
   fallback_key_for_required_env BASE_RPC_URL NEXT_PUBLIC_ALCHEMY_RPC_URL ALCHEMY_RPC_URL
 
   if [[ "$found" -ne 1 ]]; then
-    echo "❌ No runtime env files found for compose deploy (.env or devio-x402-server/.env)" >&2
+    echo "❌ No runtime env files found for compose deploy (.env, .env.github-actions-runtime, or devio-x402-server/.env)" >&2
     exit 1
   fi
 
   local missing=()
   local key
-  for key in X402_PAYMENT_ADDRESS ADMIN_WALLET OPENAI_API_KEY DATABASE_URL BASE_RPC_URL; do
+  for key in X402_PAYMENT_ADDRESS ADMIN_WALLET BASE_RPC_URL; do
     if ! grep -Eq "^[[:space:]]*${key}[[:space:]]*=[[:space:]]*[^[:space:]#]+" "$target"; then
       missing+=("$key")
     fi
   done
+
+  if ! grep -Eq '^[[:space:]]*DATABASE_URL[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$target"; then
+    echo "⚠️ Compose runtime env has no DATABASE_URL; DB-backed routes will be limited until it is configured." >&2
+  fi
+
+  if ! grep -Eq '^[[:space:]]*(OPENAI_API_KEY|XAI_API_KEY|OPENROUTER_API_KEY|ANTHROPIC_API_KEY|GROQ_API_KEY|GEMINI_API_KEY|OLLAMA_BASE_URL)[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$target"; then
+    echo "⚠️ Compose runtime env has no LLM provider key/base URL; LLM-backed features may be limited." >&2
+  fi
 
   if ! grep -Eq '^[[:space:]]*(JWT_SECRET|SESSION_SECRET)[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$target"; then
     missing+=("JWT_SECRET or SESSION_SECRET")
@@ -114,7 +121,7 @@ prepare_runtime_env_file() {
     exit 1
   fi
 
-  echo "✅ Compose runtime env prepared: $target (sources: .env, devio-x402-server/.env when present)"
+  echo "✅ Compose runtime env prepared: $target (sources: .env, .env.github-actions-runtime, devio-x402-server/.env when present)"
 }
 
 cd "$REPO_PATH"

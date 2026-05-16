@@ -32,18 +32,6 @@ const CRITICAL_VARS = [
     hint: 'Must be a valid Ethereum address (0x followed by 40 hex characters)',
   },
   {
-    key: 'OPENAI_API_KEY',
-    description: 'OpenAI API key for LLM features',
-    validate: (v) => v.startsWith('sk-'),
-    hint: 'Must start with sk-',
-  },
-  {
-    key: 'DATABASE_URL',
-    description: 'PostgreSQL connection string for Prisma',
-    validate: (v) => v.length > 0,
-    hint: 'Must be a non-empty connection string',
-  },
-  {
     key: 'BASE_RPC_URL',
     description: 'Base L2 RPC endpoint',
     validate: (v) => URL_RE.test(v),
@@ -57,8 +45,25 @@ const CRITICAL_VARS = [
  */
 const AUTH_SECRET_KEYS = ['JWT_SECRET', 'SESSION_SECRET'];
 
+/**
+ * Any one supported LLM provider is enough for LLM-backed features. OPENAI_API_KEY
+ * is not a startup blocker because the app can route through Gemini, Groq, XAI,
+ * OpenRouter, Anthropic, or local Ollama.
+ */
+const LLM_PROVIDER_KEYS = [
+  { key: 'OPENAI_API_KEY', validate: (v) => v.startsWith('sk-') || v.startsWith('proj-') || v.startsWith('org-') },
+  { key: 'XAI_API_KEY', validate: (v) => v.startsWith('xai-') },
+  { key: 'OPENROUTER_API_KEY', validate: (v) => v.startsWith('sk-or-') },
+  { key: 'ANTHROPIC_API_KEY', validate: (v) => v.startsWith('sk-ant-') },
+  { key: 'GROQ_API_KEY', validate: (v) => v.startsWith('gsk_') },
+  { key: 'GEMINI_API_KEY', validate: (v) => v.length > 0 },
+  { key: 'OLLAMA_BASE_URL', validate: (v) => URL_RE.test(v) },
+];
+
 /** @type {EnvRule[]} */
 const WARNING_VARS = [
+  { key: 'OPENAI_API_KEY',      description: 'OpenAI API key — OpenAI-specific LLM features will be disabled' },
+  { key: 'DATABASE_URL',        description: 'PostgreSQL connection string — DB-backed routes will be disabled' },
   { key: 'TWITTER_API_KEY',      description: 'Twitter API key — social engine posting will be disabled' },
   { key: 'TWITTER_API_SECRET',   description: 'Twitter API secret — social engine posting will be disabled' },
   { key: 'FARCASTER_MNEMONIC',   description: 'Farcaster mnemonic — Farcaster posting will be disabled' },
@@ -93,6 +98,15 @@ export function validateEnv() {
     errors.push(
       `  ❌ ${AUTH_SECRET_KEYS.join(' or ')} — Auth secret is required and must be at least 32 characters`
     );
+  }
+
+  // --- LLM provider: optional for server boot, but warn if none are configured ---
+  const configuredLlmProviders = LLM_PROVIDER_KEYS.filter(({ key, validate }) => {
+    const value = process.env[key]?.trim();
+    return value && (!validate || validate(value));
+  });
+  if (configuredLlmProviders.length === 0) {
+    warnings.push('  ⚠️  No LLM provider configured — LLM-backed features will be disabled');
   }
 
   // --- Warning vars ---

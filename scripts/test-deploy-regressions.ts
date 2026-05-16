@@ -71,7 +71,8 @@ assert.ok(
 assert.ok(
   deployCompose.includes('prepare_runtime_env_file')
     && deployCompose.includes('devio-x402-server/.env')
-    && deployCompose.includes('X402_PAYMENT_ADDRESS ADMIN_WALLET OPENAI_API_KEY DATABASE_URL BASE_RPC_URL')
+    && deployCompose.includes('X402_PAYMENT_ADDRESS ADMIN_WALLET BASE_RPC_URL')
+    && deployCompose.includes('DB-backed routes will be limited')
     && deployCompose.includes('JWT_SECRET or SESSION_SECRET'),
   'deploy-compose must prepare and validate the merged runtime env before starting containers',
 );
@@ -82,6 +83,15 @@ assert.ok(
     && deployCompose.includes('fallback_key_for_required_env X402_PAYMENT_ADDRESS NEXT_PUBLIC_X402_PAYMENT_ADDRESS')
     && deployCompose.includes('fallback_key_for_required_env BASE_RPC_URL NEXT_PUBLIC_ALCHEMY_RPC_URL'),
   'deploy-compose must map legacy/public env names into canonical server env keys before validation',
+);
+
+assert.ok(
+  deployCompose.includes('.env.github-actions-runtime')
+    && workflow.includes('ACTIONS_ADMIN_WALLET_ADDRESS="${{ secrets.ADMIN_WALLET_ADDRESS }}"')
+    && workflow.includes('ACTIONS_BASE_RPC_URL="https://base-mainnet.g.alchemy.com/v2/${ACTIONS_ALCHEMY_API_KEY}"')
+    && workflow.includes('ACTIONS_DATABASE_URL="${{ secrets.DATABASE_URL }}"')
+    && workflow.includes('openssl rand -hex 32'),
+  'deploy-vps compose mode must provision a non-committed runtime env file from available GitHub Actions secrets/fallbacks',
 );
 
 console.log('deploy regression checks passed');
