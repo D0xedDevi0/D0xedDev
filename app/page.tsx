@@ -6,6 +6,14 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import NavBar from "@/app/components/NavBar";
 import FeatureCard from "@/app/components/FeatureCard";
+import {
+  DevioAction,
+  DevioEyebrow,
+  DevioMetricCard,
+  DevioPanel,
+  DevioSectionHeader,
+  DevioStatusPill,
+} from "@/app/components/DevioPrimitives";
 import { LOGO_URL } from "@/app/lib/constants";
 import type {
   SocialFeedResponse,
@@ -139,6 +147,12 @@ const RECEIPTS = [
 ];
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+
+const OPS_LANES = [
+  { label: "SOCIAL", value: "watch + reply", detail: "receipt-fed learning loop" },
+  { label: "TRADING", value: "paper safe", detail: "risk flags before execution" },
+  { label: "INTEL", value: "x402 ready", detail: "paid rails for premium signal" },
+];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -539,24 +553,13 @@ export default function Home() {
         <div className="relative z-10 mx-auto w-full max-w-[1400px] px-6 py-16">
           <div className="grid items-center gap-12 lg:grid-cols-[1fr_0.92fr] lg:gap-16">
             <div>
-              <motion.div
-                variants={fadeUp}
-                initial="hidden"
-                animate="show"
-                {...stagger(0)}
-                className="glow-base mb-7 inline-flex items-center gap-2 rounded-full border border-base-blue/60 bg-base-blue/20 px-3 py-1.5"
-              >
-                <span
-                  className="h-1.5 w-1.5 animate-pulse rounded-full"
-                  style={{
-                    background: statusColor(social?.mode ?? social?.status),
-                    boxShadow: `0 0 8px ${statusColor(social?.mode ?? social?.status)}`,
-                  }}
-                />
-                <span className="text-[11px] font-bold tracking-widest text-white">
-                  {socialLabel} ·{" "}
-                  {social?.status === "degraded" ? "SYNCING" : "BASE L2"}
-                </span>
+              <motion.div variants={fadeUp} initial="hidden" animate="show" {...stagger(0)}>
+                <DevioEyebrow
+                  dotTone={social?.status === "degraded" ? "orange" : social?.mode === "dry-run" ? "orange" : "green"}
+                  className="mb-7 shadow-[0_0_28px_rgba(0,82,255,0.18)]"
+                >
+                  {socialLabel} · {social?.status === "degraded" ? "SYNCING" : "BASE L2"}
+                </DevioEyebrow>
               </motion.div>
 
               <motion.h1
@@ -595,24 +598,15 @@ export default function Home() {
                 {...stagger(3)}
                 className="mt-10 flex flex-wrap gap-4"
               >
-                <Link
-                  href="/trading"
-                  className="tap-scale hover-glow glow-base-strong rounded-xl border border-base-blue bg-base-blue px-9 py-4 text-[15px] font-extrabold text-white no-underline"
-                >
+                <DevioAction href="/trading" className="px-9 py-4">
                   OPEN COCKPIT
-                </Link>
-                <Link
-                  href="/social"
-                  className="tap-scale hover-glow glass-card rounded-xl px-9 py-4 text-[15px] font-bold text-white no-underline"
-                >
+                </DevioAction>
+                <DevioAction href="/social" variant="ghost" className="px-9 py-4">
                   VIEW SOCIAL PULSE
-                </Link>
-                <Link
-                  href="/token"
-                  className="tap-scale hover-glow rounded-xl border border-base-blue/40 bg-base-blue/10 px-9 py-4 text-[15px] font-bold text-base-blue no-underline"
-                >
+                </DevioAction>
+                <DevioAction href="/token" variant="secondary" className="px-9 py-4">
                   BUY $DEVIO
-                </Link>
+                </DevioAction>
               </motion.div>
 
               <motion.div
@@ -640,6 +634,23 @@ export default function Home() {
                   </span>
                 )}
               </motion.div>
+              <motion.div
+                variants={fadeUp}
+                initial="hidden"
+                animate="show"
+                {...stagger(5)}
+                className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3"
+              >
+                {OPS_LANES.map((lane) => (
+                  <DevioMetricCard
+                    key={lane.label}
+                    label={lane.label}
+                    value={lane.value}
+                    detail={lane.detail}
+                    className="p-4"
+                  />
+                ))}
+              </motion.div>
             </div>
 
             <motion.div
@@ -649,8 +660,7 @@ export default function Home() {
               {...stagger(2)}
               className="grid gap-5"
             >
-              <div className="relative overflow-hidden rounded-[2rem] border border-base-blue/35 bg-[linear-gradient(135deg,rgba(0,82,255,0.18),rgba(0,0,0,0.72))] p-5 shadow-[0_0_70px_rgba(0,82,255,0.22)] backdrop-blur-xl">
-                <div className="absolute right-[-20%] top-[-40%] h-64 w-64 rounded-full bg-base-blue/30 blur-3xl" />
+              <DevioPanel tone="hot" className="p-5">
                 <div className="relative grid grid-cols-[116px_1fr] gap-4 sm:grid-cols-[160px_1fr]">
                   <div className="relative overflow-hidden rounded-2xl border border-white/10">
                     <Image
@@ -689,23 +699,13 @@ export default function Home() {
                         culture.
                       </p>
                     </div>
-                    <div className="mt-5 grid grid-cols-2 gap-3">
-                      <div className="rounded-xl border border-white/10 bg-black/35 p-3">
-                        <div className="text-[10px] text-white/45">STATUS</div>
-                        <div className="font-terminal text-sm font-bold text-green-300">
-                          ONLINE
-                        </div>
-                      </div>
-                      <div className="rounded-xl border border-white/10 bg-black/35 p-3">
-                        <div className="text-[10px] text-white/45">CHAIN</div>
-                        <div className="font-terminal text-sm font-bold text-base-blue-light">
-                          BASE 8453
-                        </div>
-                      </div>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <DevioStatusPill active label="online" />
+                      <DevioStatusPill active label="Base 8453" tone="blue" />
                     </div>
                   </div>
                 </div>
-              </div>
+              </DevioPanel>
               <CommandTerminal />
             </motion.div>
           </div>
@@ -722,20 +722,14 @@ export default function Home() {
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
         <div className="mx-auto grid max-w-[1280px] gap-5 lg:grid-cols-[1fr_0.85fr]">
-          <div className="rounded-[2rem] border border-base-blue/25 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.22),transparent_38%),rgba(255,255,255,0.035)] p-8">
-            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.24em] text-base-blue-light">
-              current mission
-            </p>
-            <h2 className="text-4xl font-black tracking-[-0.04em] [font-family:var(--font-display)] md:text-6xl">
-              BUILD THE AGENTIC SOCIAL TRADING LAYER FOR BASE.
-            </h2>
-            <p className="mt-5 max-w-3xl text-white/58">
-              The upgrade path is simple: make Devio visibly alive, prove the
-              social engine is learning, and turn trading signal into a
-              risk-scored, premium, interactive cockpit — never blind hype.
-            </p>
-          </div>
-          <div className="rounded-[2rem] border border-white/10 bg-black/40 p-6">
+          <DevioPanel tone="hot" className="p-8">
+            <DevioSectionHeader
+              eyebrow="current mission"
+              title="BUILD THE AGENTIC SOCIAL TRADING LAYER FOR BASE."
+              copy="The upgrade path is simple: make Devio visibly alive, prove the social engine is learning, and turn trading signal into a risk-scored, premium, interactive cockpit — never blind hype."
+            />
+          </DevioPanel>
+          <DevioPanel tone="subtle" className="p-6">
             <p className="mb-4 text-[11px] font-black uppercase tracking-[0.24em] text-cyan-blue">
               latest receipt
             </p>
@@ -758,7 +752,7 @@ export default function Home() {
                 public-safe post here when available.
               </p>
             )}
-          </div>
+          </DevioPanel>
         </div>
       </section>
 
@@ -771,18 +765,14 @@ export default function Home() {
             whileInView="show"
             viewport={{ once: true }}
             {...stagger(0)}
-            className="mb-16 text-center"
+            className="mb-16"
           >
-            <p className="mb-3 text-[11px] font-black uppercase tracking-[0.24em] text-white/35">
-              based agent stack
-            </p>
-            <h2 className="mb-4 text-5xl font-black [font-family:var(--font-display)]">
-              BUILT FOR <span className="text-base-blue">BASE</span>
-            </h2>
-            <p className="text-lg text-white/60">
-              The complete stack for social signal, trading intelligence, and
-              monetized agent coordination.
-            </p>
+            <DevioSectionHeader
+              align="center"
+              eyebrow="based agent stack"
+              title={<><span>BUILT FOR </span><span className="text-base-blue">BASE</span></>}
+              copy="The complete stack for social signal, trading intelligence, and monetized agent coordination."
+            />
           </motion.div>
 
           <div className="bento-grid">
@@ -815,40 +805,20 @@ export default function Home() {
       {/* ── SPONSORSHIP CTA ── */}
       <section className="relative px-6 py-[80px]">
         <div className="mx-auto max-w-[1280px]">
-          <div className="flex flex-col items-start justify-between gap-6 rounded-3xl border border-base-blue/30 bg-base-blue/5 p-8 md:p-10 lg:flex-row lg:items-center">
+          <DevioPanel tone="hot" className="flex flex-col items-start justify-between gap-6 p-8 md:p-10 lg:flex-row lg:items-center">
             <div className="max-w-3xl">
-              <div className="mb-3 text-[11px] font-bold tracking-[0.2em] text-base-blue">
-                SCREENED PARTNER LANE
-              </div>
-              <h2 className="mb-3 text-3xl font-black [font-family:var(--font-display)] md:text-4xl">
-                OPEN TO LEGIT{" "}
-                <span className="text-base-blue">BASED SPONSORSHIPS</span>
-              </h2>
-              <p className="text-base leading-relaxed text-white/65">
-                We accept community allocation and sponsorship requests through
-                a risk-screened review lane. Scam signals, malicious contract
-                behavior, weak liquidity structure, and farm-wallet nonsense get
-                filtered out first.
-              </p>
-              <p className="mt-3 text-sm text-white/40">
-                Review is not endorsement.
-              </p>
+              <DevioSectionHeader
+                eyebrow="screened partner lane"
+                title={<><span>OPEN TO LEGIT </span><span className="text-base-blue">BASED SPONSORSHIPS</span></>}
+                copy="We accept community allocation and sponsorship requests through a risk-screened review lane. Scam signals, malicious contract behavior, weak liquidity structure, and farm-wallet nonsense get filtered out first."
+              />
+              <p className="mt-3 text-sm text-white/40">Review is not endorsement.</p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/sponsors"
-                className="tap-scale hover-glow glow-base-strong rounded-xl border border-base-blue bg-base-blue px-8 py-4 text-[14px] font-extrabold text-white no-underline"
-              >
-                APPLY NOW
-              </Link>
-              <Link
-                href="/developers"
-                className="tap-scale hover-glow rounded-xl border border-base-blue/40 bg-base-blue/10 px-8 py-4 text-[14px] font-bold text-base-blue no-underline"
-              >
-                ECOSYSTEM FIT
-              </Link>
+              <DevioAction href="/sponsors" className="px-8 py-4">APPLY NOW</DevioAction>
+              <DevioAction href="/developers" variant="secondary" className="px-8 py-4">ECOSYSTEM FIT</DevioAction>
             </div>
-          </div>
+          </DevioPanel>
         </div>
       </section>
 

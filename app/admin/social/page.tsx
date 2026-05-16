@@ -1,6 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import {
+  DevioAction,
+  DevioEyebrow,
+  DevioLiveGuardrailBanner,
+  DevioMetricCard,
+  DevioPanel,
+  DevioSectionHeader,
+  DevioStatusPill,
+} from "@/app/components/DevioPrimitives";
 import PageContainer from "@/app/components/PageContainer";
 import { useWallet } from "@/app/components/WalletProvider";
 
@@ -212,32 +221,6 @@ function statusTone(status: ReplyQueueStatus | SignalDraftStatus) {
     default:
       return "border-base-blue/40 bg-base-blue/10 text-base-blue-light";
   }
-}
-
-function MetricCard({ label, value, detail, hot }: { label: string; value: string | number; detail?: string; hot?: boolean }) {
-  return (
-    <div className={cx(
-      "relative overflow-hidden rounded-2xl border p-5",
-      hot ? "border-base-blue/60 bg-base-blue/10 shadow-[0_0_45px_rgba(0,82,255,0.18)]" : "border-white/10 bg-white/[0.035]",
-    )}>
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-base-blue to-transparent" />
-      <p className="text-xs uppercase tracking-[0.24em] text-white/40">{label}</p>
-      <p className="mt-3 text-3xl font-black text-white">{value}</p>
-      {detail && <p className="mt-2 text-sm text-white/45">{detail}</p>}
-    </div>
-  );
-}
-
-function StatusPill({ active, label }: { active: boolean; label: string }) {
-  return (
-    <span className={cx(
-      "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-[0.16em]",
-      active ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-red-400/40 bg-red-400/10 text-red-300",
-    )}>
-      <span className={cx("h-2 w-2 rounded-full", active ? "bg-emerald-300" : "bg-red-300")} />
-      {label}
-    </span>
-  );
 }
 
 export default function OpsDashboardPage() {
@@ -504,54 +487,54 @@ export default function OpsDashboardPage() {
     <PageContainer activePage="admin">
       <section className="min-h-screen px-4 pb-16 pt-28">
         <div className="mx-auto max-w-7xl">
-          <div className="relative overflow-hidden rounded-[2rem] border border-base-blue/25 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.28),transparent_35%),linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0.02))] p-8 shadow-[0_0_80px_rgba(0,82,255,0.16)]">
-            <div className="absolute right-[-10%] top-[-35%] h-80 w-80 rounded-full bg-base-blue/20 blur-3xl" />
-            <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <DevioPanel tone="hot" className="p-8">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-base-blue/35 bg-base-blue/10 px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-base-blue-light">
-                  🟦 Cody / Scott Private Ops
-                </div>
-                <h1 className="max-w-4xl text-4xl font-black tracking-[-0.04em] text-white sm:text-6xl">
-                  Devio Social Command Center
-                </h1>
-                <p className="mt-4 max-w-2xl text-lg text-white/55">
-                  Live X listener, reply approval queue, posting cadence, safety rails, watchlist lanes, and latest receipts — wallet-gated for the trusted admin crew.
-                </p>
+                <DevioEyebrow className="mb-4">🟦 Cody / Scott Private Ops</DevioEyebrow>
+                <DevioSectionHeader
+                  title="Devio Social Command Center"
+                  copy="Live X listener, reply approval queue, posting cadence, safety rails, watchlist lanes, and latest receipts — wallet-gated for the trusted admin crew."
+                />
               </div>
               <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/35 p-4 backdrop-blur">
                 <div className="flex flex-wrap gap-2">
-                  <StatusPill active={Boolean(metrics?.social.listenerEnabled)} label="listener" />
-                  <StatusPill active={!metrics?.social.dryRun} label={metrics?.social.dryRun ? "dry run" : "live"} />
-                  <StatusPill active={Boolean(isAdminConnected)} label="admin wallet" />
+                  <DevioStatusPill active={Boolean(metrics?.social.listenerEnabled)} label="listener" />
+                  <DevioStatusPill active={!metrics?.social.dryRun} label={metrics?.social.dryRun ? "dry run" : "live"} tone={metrics?.social.dryRun ? "orange" : "green"} />
+                  <DevioStatusPill active={Boolean(isAdminConnected)} label="admin wallet" />
                 </div>
-                <button
+                <DevioAction
                   onClick={signAndLoad}
                   disabled={loading || queueLoading || signalDraftLoading || isConnecting}
-                  className="rounded-xl bg-gradient-base px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_0_30px_rgba(0,82,255,0.35)] transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {loading || queueLoading || signalDraftLoading ? "Loading…" : address ? "Sign & Load Ops" : "Connect Wallet"}
-                </button>
+                </DevioAction>
                 {metricsMessage && <p className="max-w-md break-all font-mono text-[11px] text-white/35">{metricsMessage}</p>}
                 {queueMessage && <p className="max-w-md break-all font-mono text-[11px] text-white/25">{queueMessage}</p>}
                 {signalDraftMessage && <p className="max-w-md break-all font-mono text-[11px] text-white/25">{signalDraftMessage}</p>}
               </div>
             </div>
-          </div>
+          </DevioPanel>
+
+          <DevioLiveGuardrailBanner
+            dryRun={metrics?.social.dryRun ?? true}
+            liveEnabled={signalDrafts?.livePostingEnabled ?? false}
+            className="mt-6"
+          />
 
           {(error || queueError || signalDraftError) && (
-            <div className="mt-6 rounded-2xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200">
+            <DevioPanel tone="danger" className="mt-6 rounded-2xl p-4 text-sm text-red-200">
               {error || queueError || signalDraftError}
-            </div>
+            </DevioPanel>
           )}
 
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <MetricCard label="Posts 24h" value={metrics?.posting.posts24h ?? "—"} detail={`${metrics?.posting.posts7d ?? "—"} in 7d`} hot />
-            <MetricCard label="Queue Pending" value={queue?.summary.pending ?? "—"} detail={`${queue?.summary.receipts ?? "—"} review receipts`} hot />
-            <MetricCard label="Signal Drafts" value={signalDrafts?.summary.pending ?? "—"} detail={`${signalDrafts?.summary.receipts ?? "—"} signal receipts`} hot />
-            <MetricCard label="Poll Cadence" value={metrics ? `${metrics.social.pollIntervalMinutes}m` : "—"} detail={metrics?.social.account ?? "@D0xedDevi0"} />
+            <DevioMetricCard label="Posts 24h" value={metrics?.posting.posts24h ?? "—"} detail={`${metrics?.posting.posts7d ?? "—"} in 7d`} hot />
+            <DevioMetricCard label="Queue Pending" value={queue?.summary.pending ?? "—"} detail={`${queue?.summary.receipts ?? "—"} review receipts`} hot />
+            <DevioMetricCard label="Signal Drafts" value={signalDrafts?.summary.pending ?? "—"} detail={`${signalDrafts?.summary.receipts ?? "—"} signal receipts`} hot />
+            <DevioMetricCard label="Poll Cadence" value={metrics ? `${metrics.social.pollIntervalMinutes}m` : "—"} detail={metrics?.social.account ?? "@D0xedDevi0"} />
           </div>
 
-          <div className="mt-6 rounded-3xl border border-base-blue/20 bg-[radial-gradient(circle_at_top_right,rgba(0,82,255,0.16),transparent_38%),rgba(255,255,255,0.035)] p-5">
+          <DevioPanel tone="default" className="mt-6 p-5">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-2xl font-black text-white">Human-in-the-loop Reply Queue</h2>
@@ -566,11 +549,11 @@ export default function OpsDashboardPage() {
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <MetricCard label="Pending" value={queue?.summary.pending ?? "—"} />
-              <MetricCard label="Approved" value={queue?.summary.approved ?? "—"} />
-              <MetricCard label="Rejected" value={queue?.summary.rejected ?? "—"} />
-              <MetricCard label="Unsafe" value={queue?.summary.unsafe ?? "—"} />
-              <MetricCard label="Regenerated" value={queue?.summary.regenerated ?? "—"} />
+              <DevioMetricCard label="Pending" value={queue?.summary.pending ?? "—"} />
+              <DevioMetricCard label="Approved" value={queue?.summary.approved ?? "—"} />
+              <DevioMetricCard label="Rejected" value={queue?.summary.rejected ?? "—"} />
+              <DevioMetricCard label="Unsafe" value={queue?.summary.unsafe ?? "—"} />
+              <DevioMetricCard label="Regenerated" value={queue?.summary.regenerated ?? "—"} />
             </div>
             <div className="mt-5 space-y-4">
               {(queue?.items ?? []).length === 0 && <p className="text-sm text-white/40">No reply queue items loaded yet.</p>}
@@ -637,9 +620,9 @@ export default function OpsDashboardPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </DevioPanel>
 
-          <div className="mt-6 rounded-3xl border border-base-blue/20 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.18),transparent_38%),rgba(255,255,255,0.035)] p-5">
+          <DevioPanel tone="default" className="mt-6 p-5">
             <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-2xl font-black text-white">Signal-to-Post Draft Queue</h2>
@@ -662,11 +645,11 @@ export default function OpsDashboardPage() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-              <MetricCard label="Pending" value={signalDrafts?.summary.pending ?? "—"} />
-              <MetricCard label="Approved" value={signalDrafts?.summary.approved ?? "—"} />
-              <MetricCard label="Rejected" value={signalDrafts?.summary.rejected ?? "—"} />
-              <MetricCard label="Unsafe" value={signalDrafts?.summary.unsafe ?? "—"} />
-              <MetricCard label="Avg Safety" value={signalDrafts ? `${signalDrafts.tradingSummary.averageSafetyScore}/100` : "—"} />
+              <DevioMetricCard label="Pending" value={signalDrafts?.summary.pending ?? "—"} />
+              <DevioMetricCard label="Approved" value={signalDrafts?.summary.approved ?? "—"} />
+              <DevioMetricCard label="Rejected" value={signalDrafts?.summary.rejected ?? "—"} />
+              <DevioMetricCard label="Unsafe" value={signalDrafts?.summary.unsafe ?? "—"} />
+              <DevioMetricCard label="Avg Safety" value={signalDrafts ? `${signalDrafts.tradingSummary.averageSafetyScore}/100` : "—"} />
             </div>
             <div className="mt-4 grid grid-cols-1 gap-3 text-xs md:grid-cols-4">
               <div className="rounded-2xl border border-white/10 bg-black/25 p-3 text-white/55">Signals: <span className="font-black text-white">{signalDrafts?.tradingSummary.total ?? "—"}</span></div>
@@ -738,9 +721,9 @@ export default function OpsDashboardPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </DevioPanel>
 
-          <div className="mt-6 rounded-3xl border border-base-blue/20 bg-[radial-gradient(circle_at_bottom_left,rgba(0,82,255,0.14),transparent_36%),rgba(255,255,255,0.035)] p-5">
+          <DevioPanel tone="default" className="mt-6 p-5">
             <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-2xl font-black text-white">Weekly Self-Improvement Loop</h2>
@@ -783,10 +766,10 @@ export default function OpsDashboardPage() {
               </div>
             </div>
             {metrics?.learning.report?.promptContext && <p className="mt-4 rounded-2xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-white/40">{metrics.learning.report.promptContext}</p>}
-          </div>
+          </DevioPanel>
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-5 lg:col-span-2">
+            <DevioPanel tone="subtle" className="p-5 lg:col-span-2">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <h2 className="text-xl font-black text-white">Latest Posts</h2>
                 <span className="text-xs uppercase tracking-[0.2em] text-white/35">receipts</span>
@@ -806,9 +789,9 @@ export default function OpsDashboardPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </DevioPanel>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-5">
+            <DevioPanel tone="subtle" className="p-5">
               <h2 className="mb-4 text-xl font-black text-white">Safety Rails</h2>
               <div className="space-y-3 text-sm">
                 <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
@@ -820,11 +803,11 @@ export default function OpsDashboardPage() {
                   <pre className="mt-2 max-h-32 overflow-auto whitespace-pre-wrap text-xs text-white/65">{JSON.stringify(metrics?.safety.circuitBreaker ?? {}, null, 2)}</pre>
                 </div>
               </div>
-            </div>
+            </DevioPanel>
           </div>
 
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-5">
+            <DevioPanel tone="subtle" className="p-5">
               <h2 className="mb-4 text-xl font-black text-white">Engagement Feed</h2>
               <div className="space-y-3">
                 {(metrics?.engagement.latest ?? []).length === 0 && <p className="text-sm text-white/40">No engagement receipts loaded yet.</p>}
@@ -839,9 +822,9 @@ export default function OpsDashboardPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </DevioPanel>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.035] p-5">
+            <DevioPanel tone="subtle" className="p-5">
               <h2 className="mb-4 text-xl font-black text-white">Review Receipts</h2>
               <div className="space-y-3">
                 {((queue?.receipts ?? []).length === 0 && (signalDrafts?.receipts ?? []).length === 0) && <p className="text-sm text-white/40">No review receipts loaded yet.</p>}
@@ -870,7 +853,7 @@ export default function OpsDashboardPage() {
                   </div>
                 ))}
               </div>
-            </div>
+            </DevioPanel>
           </div>
         </div>
       </section>
