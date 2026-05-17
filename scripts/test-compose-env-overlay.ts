@@ -17,8 +17,8 @@ try {
   spawnSync('chmod', ['+x', join(bin, 'docker')], { stdio: 'inherit' });
   writeFileSync(join(tmp, 'docker-compose.yml'), 'services:\n  app:\n    image: busybox\n');
   writeFileSync(join(tmp, '.env'), [
-    'ADMIN_WALLET=',
-    'BASE_RPC_URL=',
+    'ADMIN_WALLET=your-wallet',
+    'BASE_RPC_URL=your-base-rpc-url',
     'X402_PAYMENT_ADDRESS=0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e',
     'SESSION_SECRET=0123456789abcdef0123456789abcdef',
     '',
@@ -48,6 +48,8 @@ try {
   assert.match(envFile, /^BASE_RPC_URL=https:\/\/mainnet\.base\.org$/m);
   assert.doesNotMatch(envFile, /^ADMIN_WALLET=$/m);
   assert.doesNotMatch(envFile, /^BASE_RPC_URL=$/m);
+  assert.doesNotMatch(envFile, /^ADMIN_WALLET=your-wallet$/m);
+  assert.doesNotMatch(envFile, /^BASE_RPC_URL=your-base-rpc-url$/m);
   console.log('compose env overlay regression passed');
 } finally {
   rmSync(tmp, { recursive: true, force: true });

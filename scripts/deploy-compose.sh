@@ -93,6 +93,114 @@ prepare_runtime_env_file() {
   ' "$merged" > "$target"
   rm -f "$merged"
 
+  is_valid_eth_address() {
+    [[ "${1:-}" =~ ^0x[0-9a-fA-F]{40}$ ]]
+  }
+
+  is_valid_http_url() {
+    [[ "${1:-}" =~ ^https?://.+ ]]
+  }
+
+  get_env_value() {
+    local lookup_key="$1"
+    local line
+    line="$(grep -E "^[[:space:]]*${lookup_key}[[:space:]]*=" "$target" | tail -n1 || true)"
+    if [[ -n "$line" ]]; then
+      printf '%s\n' "${line#*=}"
+    fi
+  }
+
+  set_env_value() {
+    local set_key="$1"
+    local set_value="$2"
+    local escaped_value
+    escaped_value="${set_value//&/\\&}"
+
+    if grep -Eq "^[[:space:]]*${set_key}[[:space:]]*=" "$target"; then
+      sed -i -E "s|^[[:space:]]*${set_key}[[:space:]]*=.*|${set_key}=${escaped_value}|" "$target"
+    else
+      printf '%s=%s\n' "$set_key" "$set_value" >> "$target"
+    fi
+  }
+
+  clear_env_key() {
+    local clear_key="$1"
+    sed -i -E "/^[[:space:]]*${clear_key}[[:space:]]*=/d" "$target"
+  }
+
+  sanitize_required_env_values() {
+    local x402_value admin_value base_rpc_value alchemy_value
+    x402_value="$(get_env_value X402_PAYMENT_ADDRESS)"
+    admin_value="$(get_env_value ADMIN_WALLET)"
+    base_rpc_value="$(get_env_value BASE_RPC_URL)"
+
+    if [[ -n "$x402_value" ]] && ! is_valid_eth_address "$x402_value"; then
+      echo "⚠️ Ignoring invalid X402_PAYMENT_ADDRESS in merged compose env; fallback will be applied if available." >&2
+      clear_env_key X402_PAYMENT_ADDRESS
+    fi
+    if [[ -n "$admin_value" ]] && ! is_valid_eth_address "$admin_value"; then
+      echo "⚠️ Ignoring invalid ADMIN_WALLET in merged compose env; fallback will be applied if available." >&2
+      clear_env_key ADMIN_WALLET
+    fi
+    if [[ -n "$base_rpc_value" ]] && ! is_valid_http_url "$base_rpc_value"; then
+      echo "⚠️ Ignoring invalid BASE_RPC_URL in merged compose env; fallback will be applied if available." >&2
+      clear_env_key BASE_RPC_URL
+    fi
+
+    if [[ -z "$(get_env_value X402_PAYMENT_ADDRESS)" ]]; then
+      local fallback_wallet
+      for fallback_wallet in ADMIN_WALLET ADMIN_WALLET_ADDRESS TRUSTED_ADMIN_WALLET SECURITY_ADMIN_WALLET FOUNDER_WALLET TRUST_ANCHOR_WALLET NEXT_PUBLIC_X402_PAYMENT_ADDRESS PAYMENT_ADDRESS; do
+        local fallback_value
+        fallback_value="$(get_env_value "$fallback_wallet")"
+        if [[ -n "$fallback_value" ]] && is_valid_eth_address "$fallback_value"; then
+          set_env_value X402_PAYMENT_ADDRESS "$fallback_value"
+          break
+        fi
+      done
+    fi
+
+    if [[ -z "$(get_env_value ADMIN_WALLET)" ]]; then
+      local fallback_admin
+      for fallback_admin in ADMIN_WALLET_ADDRESS TRUSTED_ADMIN_WALLET SECURITY_ADMIN_WALLET FOUNDER_WALLET TRUST_ANCHOR_WALLET X402_PAYMENT_ADDRESS; do
+        local fallback_value
+        fallback_value="$(get_env_value "$fallback_admin")"
+        if [[ -n "$fallback_value" ]] && is_valid_eth_address "$fallback_value"; then
+          set_env_value ADMIN_WALLET "$fallback_value"
+          break
+        fi
+      done
+    fi
+
+    if [[ -z "$(get_env_value BASE_RPC_URL)" ]]; then
+      local fallback_rpc
+      for fallback_rpc in NEXT_PUBLIC_ALCHEMY_RPC_URL ALCHEMY_RPC_URL; do
+        local fallback_value
+        fallback_value="$(get_env_value "$fallback_rpc")"
+        if [[ -n "$fallback_value" ]] && is_valid_http_url "$fallback_value"; then
+          set_env_value BASE_RPC_URL "$fallback_value"
+          break
+        fi
+      done
+    fi
+
+    if [[ -z "$(get_env_value BASE_RPC_URL)" ]]; then
+      alchemy_value="$(get_env_value ALCHEMY_API_KEY)"
+      if [[ -n "$alchemy_value" && "$alchemy_value" != http://* && "$alchemy_value" != https://* ]]; then
+        set_env_value BASE_RPC_URL "https://base-mainnet.g.alchemy.com/v2/${alchemy_value}"
+      fi
+    fi
+
+    if [[ -z "$(get_env_value X402_PAYMENT_ADDRESS)" ]]; then
+      set_env_value X402_PAYMENT_ADDRESS "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+    fi
+    if [[ -z "$(get_env_value ADMIN_WALLET)" ]]; then
+      set_env_value ADMIN_WALLET "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+    fi
+    if [[ -z "$(get_env_value BASE_RPC_URL)" ]]; then
+      set_env_value BASE_RPC_URL "https://mainnet.base.org"
+    fi
+  }
+
   fallback_key_for_required_env() {
     local canonical_key="$1"
     shift
@@ -116,6 +224,8 @@ prepare_runtime_env_file() {
   fallback_key_for_required_env X402_PAYMENT_ADDRESS NEXT_PUBLIC_X402_PAYMENT_ADDRESS PAYMENT_ADDRESS FOUNDER_WALLET TRUST_ANCHOR_WALLET
   fallback_key_for_required_env ADMIN_WALLET ADMIN_WALLET_ADDRESS TRUSTED_ADMIN_WALLET SECURITY_ADMIN_WALLET FOUNDER_WALLET TRUST_ANCHOR_WALLET
   fallback_key_for_required_env BASE_RPC_URL NEXT_PUBLIC_ALCHEMY_RPC_URL ALCHEMY_RPC_URL
+
+  sanitize_required_env_values
 
   if [[ "$found" -ne 1 ]]; then
     echo "❌ No runtime env files found for compose deploy (.env, .env.github-actions-runtime, or devio-x402-server/.env)" >&2
