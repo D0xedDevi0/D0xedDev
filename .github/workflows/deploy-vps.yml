@@ -307,6 +307,25 @@ jobs:
             ACTIONS_ADMIN_WALLET_ADDRESS="${{ secrets.ADMIN_WALLET_ADDRESS }}"
             ACTIONS_ALCHEMY_API_KEY="${{ secrets.ALCHEMY_API_KEY }}"
 
+            is_eth_address() { [[ "${1:-}" =~ ^0x[0-9a-fA-F]{40}$ ]]; }
+            is_http_url() { [[ "${1:-}" =~ ^https?://.+ ]]; }
+
+            # Treat malformed/placeholder secrets the same as missing secrets so the
+            # app-plane never boots with invalid canonical values. GitHub secrets can
+            # exist but still contain placeholders like "your-wallet" or bare API keys.
+            if ! is_eth_address "$ACTIONS_X402_PAYMENT_ADDRESS"; then
+              ACTIONS_X402_PAYMENT_ADDRESS=""
+            fi
+            if ! is_eth_address "$ACTIONS_ADMIN_WALLET"; then
+              ACTIONS_ADMIN_WALLET=""
+            fi
+            if ! is_eth_address "$ACTIONS_ADMIN_WALLET_ADDRESS"; then
+              ACTIONS_ADMIN_WALLET_ADDRESS=""
+            fi
+            if ! is_http_url "$ACTIONS_BASE_RPC_URL"; then
+              ACTIONS_BASE_RPC_URL=""
+            fi
+
             if [[ -z "$ACTIONS_X402_PAYMENT_ADDRESS" ]]; then
               ACTIONS_X402_PAYMENT_ADDRESS="$ACTIONS_ADMIN_WALLET_ADDRESS"
             fi
@@ -321,6 +340,9 @@ jobs:
             fi
             if [[ -z "$ACTIONS_BASE_RPC_URL" && -n "$ACTIONS_ALCHEMY_API_KEY" ]]; then
               ACTIONS_BASE_RPC_URL="https://base-mainnet.g.alchemy.com/v2/${ACTIONS_ALCHEMY_API_KEY}"
+            fi
+            if ! is_http_url "$ACTIONS_BASE_RPC_URL"; then
+              ACTIONS_BASE_RPC_URL="https://mainnet.base.org"
             fi
             if [[ -z "$ACTIONS_SESSION_SECRET" && -z "$ACTIONS_JWT_SECRET" ]]; then
               ACTIONS_SESSION_SECRET="$(openssl rand -hex 32)"

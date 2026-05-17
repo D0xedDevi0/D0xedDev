@@ -91,6 +91,8 @@ assert.ok(
     && workflow.includes('write_github_actions_runtime_env "$TARGET_PATH"')
     && workflow.includes('GitHub Actions runtime env file provisioned after sync')
     && workflow.includes('auth_secret_present=false')
+    && workflow.includes('is_eth_address()')
+    && workflow.includes('ACTIONS_BASE_RPC_URL="https://mainnet.base.org"')
     && workflow.includes('printf \'%s=%s\\n\' "SESSION_SECRET" "$(openssl rand -hex 32)"')
     && workflow.includes('ACTIONS_ADMIN_WALLET_ADDRESS="${{ secrets.ADMIN_WALLET_ADDRESS }}"')
     && workflow.includes('ACTIONS_BASE_RPC_URL="https://base-mainnet.g.alchemy.com/v2/${ACTIONS_ALCHEMY_API_KEY}"')

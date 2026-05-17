@@ -53,18 +53,45 @@ prepare_runtime_env_file() {
   local found=0
   local source
 
+  local merged
+  merged="$(mktemp)"
   : > "$target"
   chmod 600 "$target" 2>/dev/null || true
 
   for source in "${sources[@]}"; do
     if [[ -f "$source" ]]; then
       found=1
-      {
-        printf '\n# source: %s\n' "$source"
-        grep -E '^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=' "$source" || true
-      } >> "$target"
+      grep -E '^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$source" >> "$merged" || true
     fi
   done
+
+  # Docker Compose env files should be unambiguous. Merge sources with last-value-wins
+  # semantics so stale/placeholder values in preserved host .env files cannot beat the
+  # freshly generated .env.github-actions-runtime values.
+  awk '
+    /^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*=/ {
+      line=$0
+      sub(/^[[:space:]]*/, "", line)
+      key=line
+      sub(/[[:space:]]*=.*/, "", key)
+      value=line
+      sub(/^[^=]*=/, "", value)
+      sub(/^[[:space:]]*/, "", value)
+      if (value == "" || value ~ /^#/) next
+      entries[key]=key "=" value
+      if (!(key in seen)) {
+        order[++n]=key
+        seen[key]=1
+      }
+    }
+    END {
+      for (i = 1; i <= n; i++) {
+        key=order[i]
+        if (key in entries) print entries[key]
+      }
+    }
+  ' "$merged" > "$target"
+  rm -f "$merged"
 
   fallback_key_for_required_env() {
     local canonical_key="$1"
