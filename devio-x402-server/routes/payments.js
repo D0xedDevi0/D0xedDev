@@ -9,9 +9,14 @@ import prisma from '../lib/prisma.js';
 
 const router = Router();
 
-// GET /api/pricing/:endpoint — returns current USDC and $DEVIO prices for an endpoint
-router.get('/pricing/:endpoint(*)', async (req, res) => {
-  const endpoint = `/${req.params.endpoint}`;
+// GET /api/pricing/*endpoint — returns current USDC and $DEVIO prices for an endpoint
+// Express 5 / path-to-regexp v8 requires named wildcards (`*endpoint`) instead of
+// the old Express 4-style `:endpoint(*)` syntax.
+router.get('/pricing/*endpoint', async (req, res) => {
+  const endpointParam = Array.isArray(req.params.endpoint)
+    ? req.params.endpoint.join('/')
+    : req.params.endpoint;
+  const endpoint = `/${endpointParam}`;
   const pricing = ENDPOINT_PRICING[endpoint];
 
   if (!pricing) {
