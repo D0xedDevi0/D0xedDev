@@ -8,6 +8,7 @@ const workflow = readFileSync(join(repoRoot, '.github/workflows/deploy-vps.yml')
 const composeHealth = readFileSync(join(repoRoot, 'scripts/compose-health-check.sh'), 'utf8');
 const composeFile = readFileSync(join(repoRoot, 'docker-compose.yml'), 'utf8');
 const deployCompose = readFileSync(join(repoRoot, 'scripts/deploy-compose.sh'), 'utf8');
+const dockerfile = readFileSync(join(repoRoot, 'Dockerfile'), 'utf8');
 
 function countMatches(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
@@ -99,6 +100,26 @@ assert.ok(
     && workflow.includes('ACTIONS_DATABASE_URL="${{ secrets.DATABASE_URL }}"')
     && workflow.includes('openssl rand -hex 32'),
   'deploy-vps compose mode must provision a non-committed runtime env file from available GitHub Actions secrets/fallbacks',
+);
+
+assert.ok(
+  workflow.includes('docker system df')
+    && workflow.includes('docker builder prune -af')
+    && workflow.includes('docker container prune -f')
+    && workflow.includes('docker image prune -af')
+    && workflow.includes('docker system prune -af')
+    && workflow.includes('docker image inspect "$APP_IMAGE"')
+    && workflow.includes('disk_available_kb')
+    && workflow.includes('MIN_DOCKER_FREE_KB'),
+  'deploy-vps compose mode must reclaim stale Docker cache/layers and verify image presence before compose up on small VPS disks',
+);
+
+assert.ok(
+  dockerfile.includes('npm ci --omit=dev')
+    && dockerfile.includes('npm --prefix devio-x402-server ci --omit=dev')
+    && dockerfile.includes('npx --yes --package=prisma')
+    && !dockerfile.includes('devio-x402-server/node_modules/.bin/prisma generate'),
+  'Dockerfile must avoid shipping dev-only Prisma CLI packages while still generating the Prisma client during build',
 );
 
 console.log('deploy regression checks passed');

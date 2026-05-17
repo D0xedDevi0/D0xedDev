@@ -17,15 +17,18 @@ RUN apt-get update \
 
 COPY package.json package-lock.json .npmrc ./
 COPY devio-x402-server/package.json devio-x402-server/package-lock.json ./devio-x402-server/
-RUN npm ci
-RUN npm --prefix devio-x402-server ci
+RUN npm ci --omit=dev
+RUN npm --prefix devio-x402-server ci --omit=dev
 
 COPY ml/requirements.txt ./ml/requirements.txt
 RUN pip3 install --no-cache-dir -r ml/requirements.txt
 
 COPY . .
 
-RUN ./devio-x402-server/node_modules/.bin/prisma generate --schema devio-x402-server/prisma/schema.prisma
+# Generate the Prisma client without shipping the dev-only Prisma CLI package in the
+# runtime image. The generated client + engines remain in node_modules/.prisma and
+# @prisma/client; the bulky prisma CLI package is kept out of the final layer.
+RUN npx --yes --package=prisma@6.19.2 prisma generate --schema devio-x402-server/prisma/schema.prisma
 
 EXPOSE 4020 5050
 

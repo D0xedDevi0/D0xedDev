@@ -263,9 +263,44 @@ jobs:
             echo "📦 Mirroring compose image to VPS docker cache: $APP_IMAGE"
             printf '%s' "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin >/dev/null
             docker pull "$APP_IMAGE"
+
+            # Small VPS disks can retain stale BuildKit/container/image layers from
+            # previous deploy attempts. Reclaim only Docker-managed cache before loading
+            # the immutable image tarball; do not touch volumes or host runtime files.
+            ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" bash -l -s -- "$APP_IMAGE" <<'REMOTE_PRUNE'
+              set -Eeuo pipefail
+              APP_IMAGE="${1-}"
+              MIN_DOCKER_FREE_KB="${MIN_DOCKER_FREE_KB:-1048576}"
+
+              echo "🧹 Docker disk usage before prune"
+              docker system df || true
+
+              docker builder prune -af || true
+              docker container prune -f || true
+              docker image prune -af --filter "until=24h" || true
+              docker system prune -af || true
+
+              echo "🧹 Docker disk usage after prune"
+              docker system df || true
+
+              docker_root="$(docker info --format '{{.DockerRootDir}}' 2>/dev/null || echo /var/lib/docker)"
+              docker_fs="$docker_root"
+              if [[ ! -d "$docker_fs" ]]; then
+                docker_fs=/var/lib/docker
+              fi
+              disk_available_kb="$(df -Pk "$docker_fs" | awk 'NR==2 {print $4}')"
+              echo "docker_root=$docker_root disk_available_kb=$disk_available_kb min_required_kb=$MIN_DOCKER_FREE_KB"
+              if [[ "${disk_available_kb:-0}" -lt "$MIN_DOCKER_FREE_KB" ]]; then
+                echo "❌ Docker root has insufficient free space after prune" >&2
+                exit 1
+              fi
+            REMOTE_PRUNE
+
             docker save "$APP_IMAGE" \
               | gzip -1 \
               | ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "gzip -dc | docker load >/dev/null"
+
+            ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "docker image inspect \"$APP_IMAGE\" >/dev/null"
           fi
 
           # Recovery: if deploy path lacks git metadata OR doesn't contain this commit,
