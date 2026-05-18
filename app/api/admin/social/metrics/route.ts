@@ -6,7 +6,7 @@ import {
   buildLearningInsights,
   buildLearningReport,
   type PerformanceMemory,
-} from "@/skills/social-engine/scripts/social-learning";
+} from "./metrics-model";
 
 const SOCIAL_DATA_DIR = resolve(process.cwd(), "skills/social-engine/data");
 const POSTED_TWEETS_PATH = resolve(SOCIAL_DATA_DIR, "posted-tweets.json");
