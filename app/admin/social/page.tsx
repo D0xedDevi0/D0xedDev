@@ -129,6 +129,61 @@ interface SignalDraftQueueData {
   livePostingEnabled: boolean;
 }
 
+interface VisualPlan {
+  shouldGenerate: boolean;
+  mode: string;
+  reason?: string;
+  prompt?: string;
+  aspectRatio?: string;
+  platform?: string;
+  postedAt?: string;
+  tweetId?: string;
+  text?: string;
+}
+
+interface VisualPreviewResult {
+  id: string;
+  mode: "preview-only";
+  input: {
+    text: string;
+    style: string;
+    topic: string;
+    platform: string;
+  };
+  gates: {
+    visualEngineEnabled: boolean;
+    falApiKeyConfigured: boolean;
+    socialDryRun: boolean;
+    livePostingApproved: boolean;
+  };
+  visualPlan: VisualPlan;
+  providerCallAllowed: false;
+  livePostAllowed: false;
+  createdAt: string;
+}
+
+interface VisualPreviewReceipt {
+  id: string;
+  previewId: string;
+  action: "previewed";
+  actor: string;
+  note?: string;
+  visualPlan: VisualPlan;
+  providerCallAllowed: false;
+  livePostAllowed: false;
+  createdAt: string;
+}
+
+interface VisualPreviewData {
+  timestamp?: string;
+  mode: "preview-only";
+  providerCallsEnabled: false;
+  livePostingEnabled: false;
+  preview?: VisualPreviewResult;
+  receipt?: VisualPreviewReceipt;
+  receipts: VisualPreviewReceipt[];
+}
+
 interface SocialMetrics {
   timestamp: string;
   social: {
@@ -152,7 +207,14 @@ interface SocialMetrics {
       platform?: string;
       dryRun?: boolean;
       postedAt?: string;
+      visualPlan?: VisualPlan | null;
     }>;
+  };
+  visual?: {
+    totalPlanned: number;
+    generateReady: number;
+    byMode: Record<string, number>;
+    latest: VisualPlan[];
   };
   engagement: {
     total: number;
@@ -232,6 +294,25 @@ function statusTone(status: ReplyQueueStatus | SignalDraftStatus) {
   }
 }
 
+function visualModeTone(mode?: string) {
+  switch (mode) {
+    case "generate":
+      return "border-purple-400/40 bg-purple-400/10 text-purple-100";
+    case "dry-run":
+      return "border-base-blue/40 bg-base-blue/10 text-base-blue-light";
+    case "disabled":
+      return "border-white/15 bg-white/[0.04] text-white/55";
+    default:
+      return "border-white/10 bg-white/[0.03] text-white/45";
+  }
+}
+
+function compactPrompt(value?: string, maxLength = 220) {
+  if (!value) return "—";
+  if (value.length <= maxLength) return value;
+  return `${value.slice(0, maxLength - 1)}…`;
+}
+
 export default function OpsDashboardPage() {
   const { address, connect, isConnecting, signMessage } = useWallet();
   const [metrics, setMetrics] = useState<SocialMetrics | null>(null);
@@ -242,19 +323,34 @@ export default function OpsDashboardPage() {
   const [metricsSignature, setMetricsSignature] = useState("");
   const [queueSignature, setQueueSignature] = useState("");
   const [signalDraftSignature, setSignalDraftSignature] = useState("");
+  const [visualPreviewSignature, setVisualPreviewSignature] = useState("");
   const [livePostSignature, setLivePostSignature] = useState("");
   const [timestamp, setTimestamp] = useState("");
   const [loading, setLoading] = useState(false);
   const [queueLoading, setQueueLoading] = useState(false);
   const [signalDraftLoading, setSignalDraftLoading] = useState(false);
+  const [visualPreviewLoading, setVisualPreviewLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [queueError, setQueueError] = useState<string | null>(null);
   const [signalDraftError, setSignalDraftError] = useState<string | null>(null);
+  const [visualPreviewError, setVisualPreviewError] = useState<string | null>(
+    null,
+  );
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [signalNotes, setSignalNotes] = useState<Record<string, string>>({});
   const [signalEdits, setSignalEdits] = useState<Record<string, string>>({});
+  const [visualPreview, setVisualPreview] = useState<VisualPreviewData | null>(
+    null,
+  );
+  const [visualPreviewForm, setVisualPreviewForm] = useState({
+    text: "",
+    style: "cinematic alpha",
+    topic: "Base x402 agents",
+    platform: "twitter",
+    note: "",
+  });
 
   const metricsMessage = useMemo(() => {
     if (!timestamp) return "";
@@ -269,6 +365,11 @@ export default function OpsDashboardPage() {
   const signalDraftMessage = useMemo(() => {
     if (!timestamp) return "";
     return `devio:admin:/api/admin/social/signal-drafts:${timestamp}`;
+  }, [timestamp]);
+
+  const visualPreviewMessage = useMemo(() => {
+    if (!timestamp) return "";
+    return `devio:admin:/api/admin/social/visual-preview:${timestamp}`;
   }, [timestamp]);
 
   const isAdminConnected =
@@ -366,6 +467,34 @@ export default function OpsDashboardPage() {
     }
   };
 
+  const loadVisualPreviewReceipts = async (
+    sig = visualPreviewSignature,
+    ts = timestamp,
+  ) => {
+    if (!sig || !ts) {
+      setVisualPreviewError(
+        "Connect Cody/Scott admin wallet and sign the visual preview message first.",
+      );
+      return;
+    }
+
+    setVisualPreviewLoading(true);
+    setVisualPreviewError(null);
+    try {
+      const res = await fetch(
+        `/api/admin/social/visual-preview?sig=${encodeURIComponent(sig)}&ts=${encodeURIComponent(ts)}`,
+      );
+      const data = await res.json();
+      if (data.status !== "success")
+        throw new Error(data.message || "Visual preview request failed.");
+      setVisualPreview(data.data);
+    } catch (err) {
+      setVisualPreviewError((err as Error).message);
+    } finally {
+      setVisualPreviewLoading(false);
+    }
+  };
+
   const signAndLoad = async () => {
     if (!address) {
       connect?.();
@@ -379,36 +508,44 @@ export default function OpsDashboardPage() {
     const metricsMsg = `devio:admin:/api/admin/social/metrics:${ts}`;
     const queueMsg = `devio:admin:/api/admin/social/queue:${ts}`;
     const signalDraftMsg = `devio:admin:/api/admin/social/signal-drafts:${ts}`;
+    const visualPreviewMsg = `devio:admin:/api/admin/social/visual-preview:${ts}`;
     const postMsg = `devio:admin:/api/admin/social/queue/post:${ts}`;
     setLoading(true);
     setQueueLoading(true);
     setSignalDraftLoading(true);
+    setVisualPreviewLoading(true);
     setError(null);
     setQueueError(null);
     setSignalDraftError(null);
+    setVisualPreviewError(null);
     try {
       const sig = await signMessage(metricsMsg);
       const queueSig = await signMessage(queueMsg);
       const signalDraftSig = await signMessage(signalDraftMsg);
+      const visualPreviewSig = await signMessage(visualPreviewMsg);
       const postSig = await signMessage(postMsg);
       setTimestamp(ts);
       setMetricsSignature(sig);
       setQueueSignature(queueSig);
       setSignalDraftSignature(signalDraftSig);
+      setVisualPreviewSignature(visualPreviewSig);
       setLivePostSignature(postSig);
       await Promise.all([
         loadMetrics(sig, ts),
         loadQueue(queueSig, ts),
         loadSignalDrafts(signalDraftSig, ts),
+        loadVisualPreviewReceipts(visualPreviewSig, ts),
       ]);
     } catch (err) {
       const message = (err as Error).message || "Signature rejected.";
       setError(message);
       setQueueError(message);
       setSignalDraftError(message);
+      setVisualPreviewError(message);
       setLoading(false);
       setQueueLoading(false);
       setSignalDraftLoading(false);
+      setVisualPreviewLoading(false);
     }
   };
 
@@ -524,11 +661,42 @@ export default function OpsDashboardPage() {
     }
   };
 
+  const submitVisualPreview = async () => {
+    if (!visualPreviewSignature || !timestamp) {
+      setVisualPreviewError(
+        "Sign the visual preview message before previewing.",
+      );
+      return;
+    }
+
+    setVisualPreviewLoading(true);
+    setVisualPreviewError(null);
+    try {
+      const res = await fetch(
+        `/api/admin/social/visual-preview?sig=${encodeURIComponent(visualPreviewSignature)}&ts=${encodeURIComponent(timestamp)}`,
+        {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(visualPreviewForm),
+        },
+      );
+      const data = await res.json();
+      if (data.status !== "success")
+        throw new Error(data.message || "Visual preview failed.");
+      setVisualPreview(data.data);
+    } catch (err) {
+      setVisualPreviewError((err as Error).message);
+    } finally {
+      setVisualPreviewLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (
       !metricsSignature ||
       !queueSignature ||
       !signalDraftSignature ||
+      !visualPreviewSignature ||
       !timestamp
     )
       return;
@@ -536,10 +704,17 @@ export default function OpsDashboardPage() {
       loadMetrics();
       loadQueue();
       loadSignalDrafts();
+      loadVisualPreviewReceipts();
     }, 60_000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [metricsSignature, queueSignature, signalDraftSignature, timestamp]);
+  }, [
+    metricsSignature,
+    queueSignature,
+    signalDraftSignature,
+    visualPreviewSignature,
+    timestamp,
+  ]);
 
   return (
     <PageContainer activePage="admin">
@@ -578,10 +753,14 @@ export default function OpsDashboardPage() {
                     loading ||
                     queueLoading ||
                     signalDraftLoading ||
+                    visualPreviewLoading ||
                     isConnecting
                   }
                 >
-                  {loading || queueLoading || signalDraftLoading
+                  {loading ||
+                  queueLoading ||
+                  signalDraftLoading ||
+                  visualPreviewLoading
                     ? "Loading…"
                     : address
                       ? "Sign & Load Ops"
@@ -602,6 +781,11 @@ export default function OpsDashboardPage() {
                     {signalDraftMessage}
                   </p>
                 )}
+                {visualPreviewMessage && (
+                  <p className="max-w-md break-all font-mono text-[11px] text-white/25">
+                    {visualPreviewMessage}
+                  </p>
+                )}
               </div>
             </div>
           </DevioPanel>
@@ -612,20 +796,26 @@ export default function OpsDashboardPage() {
             className="mt-6"
           />
 
-          {(error || queueError || signalDraftError) && (
+          {(error || queueError || signalDraftError || visualPreviewError) && (
             <DevioPanel
               tone="danger"
               className="mt-6 rounded-2xl p-4 text-sm text-red-200"
             >
-              {error || queueError || signalDraftError}
+              {error || queueError || signalDraftError || visualPreviewError}
             </DevioPanel>
           )}
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <DevioMetricCard
               label="Posts 24h"
               value={metrics?.posting.posts24h ?? "—"}
               detail={`${metrics?.posting.posts7d ?? "—"} in 7d`}
+              hot
+            />
+            <DevioMetricCard
+              label="Visual Plans"
+              value={metrics?.visual?.totalPlanned ?? "—"}
+              detail={`${metrics?.visual?.generateReady ?? "—"} generate-ready`}
               hot
             />
             <DevioMetricCard
@@ -1151,15 +1341,249 @@ export default function OpsDashboardPage() {
                           {shortId(post.tweetId)}
                         </span>
                       )}
+                      {post.visualPlan && (
+                        <span
+                          className={cx(
+                            "rounded-full border px-2 py-1 font-bold uppercase tracking-[0.12em]",
+                            visualModeTone(post.visualPlan.mode),
+                          )}
+                        >
+                          visual {post.visualPlan.mode}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm leading-6 text-white/75">
                       {post.text ?? "—"}
                     </p>
+                    {post.visualPlan && (
+                      <div className="mt-3 rounded-xl border border-base-blue/10 bg-base-blue/[0.04] p-3 text-xs leading-5 text-white/50">
+                        <div className="mb-1 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.14em] text-base-blue-light/70">
+                          <span>
+                            {post.visualPlan.aspectRatio ?? "landscape"}
+                          </span>
+                          <span>
+                            {post.visualPlan.platform ??
+                              post.platform ??
+                              "twitter"}
+                          </span>
+                          <span>
+                            {post.visualPlan.shouldGenerate
+                              ? "generation gated ready"
+                              : "prompt-only"}
+                          </span>
+                        </div>
+                        <p>{compactPrompt(post.visualPlan.prompt)}</p>
+                        {post.visualPlan.reason && (
+                          <p className="mt-2 text-white/35">
+                            Gate: {post.visualPlan.reason}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
             </DevioPanel>
 
+            <DevioPanel tone="subtle" className="p-5">
+              <h2 className="mb-4 text-xl font-black text-white">
+                Visual Planner
+              </h2>
+              <div className="mb-4 rounded-2xl border border-base-blue/15 bg-base-blue/[0.04] p-4">
+                <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                  <div>
+                    <p className="text-xs font-black uppercase tracking-[0.18em] text-base-blue-light/70">
+                      Admin preview loop
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-white/45">
+                      Builds a sanitized prompt + gate receipt only. Provider
+                      calls, media uploads, and live posting remain disabled.
+                    </p>
+                  </div>
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-200">
+                    preview-only
+                  </span>
+                </div>
+                <textarea
+                  value={visualPreviewForm.text}
+                  onChange={(event) =>
+                    setVisualPreviewForm((prev) => ({
+                      ...prev,
+                      text: event.target.value,
+                    }))
+                  }
+                  placeholder="Paste approved post copy or draft context to preview a Base-blue visual prompt"
+                  className="min-h-24 w-full rounded-xl border border-base-blue/20 bg-black/45 p-3 text-xs leading-5 text-white outline-none transition placeholder:text-white/25 focus:border-base-blue/60"
+                />
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {(
+                    [
+                      ["style", "Style"],
+                      ["topic", "Topic"],
+                      ["platform", "Platform"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <input
+                      key={key}
+                      value={visualPreviewForm[key]}
+                      onChange={(event) =>
+                        setVisualPreviewForm((prev) => ({
+                          ...prev,
+                          [key]: event.target.value,
+                        }))
+                      }
+                      placeholder={label}
+                      className="rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-base-blue/50"
+                    />
+                  ))}
+                </div>
+                <input
+                  value={visualPreviewForm.note}
+                  onChange={(event) =>
+                    setVisualPreviewForm((prev) => ({
+                      ...prev,
+                      note: event.target.value,
+                    }))
+                  }
+                  placeholder="Optional receipt note"
+                  className="mt-2 w-full rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-base-blue/50"
+                />
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <button
+                    onClick={submitVisualPreview}
+                    disabled={visualPreviewLoading || !visualPreviewSignature}
+                    className="rounded-xl bg-base-blue/90 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-white transition hover:bg-base-blue-light disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {visualPreviewLoading ? "Previewing…" : "Preview Visual"}
+                  </button>
+                  <button
+                    onClick={() => loadVisualPreviewReceipts()}
+                    disabled={visualPreviewLoading || !visualPreviewSignature}
+                    className="rounded-xl border border-base-blue/35 bg-base-blue/10 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-base-blue-light transition hover:bg-base-blue/20 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Refresh Receipts
+                  </button>
+                </div>
+                {visualPreview?.preview && (
+                  <div className="mt-4 rounded-xl border border-purple-400/15 bg-purple-400/[0.04] p-3 text-xs leading-5 text-white/55">
+                    <div className="mb-2 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.14em]">
+                      <span
+                        className={cx(
+                          "rounded-full border px-2 py-1",
+                          visualModeTone(visualPreview.preview.visualPlan.mode),
+                        )}
+                      >
+                        {visualPreview.preview.visualPlan.mode}
+                      </span>
+                      <span>provider calls: disabled</span>
+                      <span>live post: disabled</span>
+                    </div>
+                    <p>
+                      {compactPrompt(
+                        visualPreview.preview.visualPlan.prompt,
+                        260,
+                      )}
+                    </p>
+                    {visualPreview.preview.visualPlan.reason && (
+                      <p className="mt-2 text-white/35">
+                        Gate: {visualPreview.preview.visualPlan.reason}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+              <div className="mb-4 grid grid-cols-2 gap-3 text-xs">
+                <div className="rounded-2xl border border-base-blue/10 bg-base-blue/[0.06] p-3">
+                  <p className="text-white/35">Plans</p>
+                  <p className="mt-1 text-2xl font-black text-white">
+                    {metrics?.visual?.totalPlanned ?? "—"}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-purple-400/10 bg-purple-400/[0.06] p-3">
+                  <p className="text-white/35">Generate-ready</p>
+                  <p className="mt-1 text-2xl font-black text-white">
+                    {metrics?.visual?.generateReady ?? "—"}
+                  </p>
+                </div>
+              </div>
+              <div className="mb-4 flex flex-wrap gap-2 text-xs">
+                {Object.entries(metrics?.visual?.byMode ?? {}).map(
+                  ([mode, count]) => (
+                    <span
+                      key={mode}
+                      className={cx(
+                        "rounded-full border px-2 py-1 font-bold uppercase tracking-[0.12em]",
+                        visualModeTone(mode),
+                      )}
+                    >
+                      {mode}: {count}
+                    </span>
+                  ),
+                )}
+                {Object.keys(metrics?.visual?.byMode ?? {}).length === 0 && (
+                  <span className="text-white/40">
+                    No visual plans logged yet.
+                  </span>
+                )}
+              </div>
+              <div className="space-y-3">
+                {(visualPreview?.receipts ?? []).slice(0, 3).map((receipt) => (
+                  <div
+                    key={receipt.id}
+                    className="rounded-2xl border border-emerald-400/10 bg-emerald-400/[0.04] p-4"
+                  >
+                    <div className="mb-2 flex flex-wrap gap-2 text-xs text-white/35">
+                      <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 font-bold uppercase text-emerald-200">
+                        previewed
+                      </span>
+                      <span>{formatDate(receipt.createdAt)}</span>
+                      <span>provider disabled</span>
+                    </div>
+                    <p className="text-xs leading-5 text-white/55">
+                      {compactPrompt(receipt.visualPlan.prompt, 220)}
+                    </p>
+                    {receipt.note && (
+                      <p className="mt-2 text-xs text-white/35">
+                        {receipt.note}
+                      </p>
+                    )}
+                  </div>
+                ))}
+                {(visualPreview?.receipts ?? []).slice(0, 3).length === 0 &&
+                  (metrics?.visual?.latest ?? []).slice(0, 4).map((plan, i) => (
+                    <div
+                      key={`${plan.tweetId ?? i}`}
+                      className="rounded-2xl border border-white/10 bg-black/25 p-4"
+                    >
+                      <div className="mb-2 flex flex-wrap gap-2 text-xs text-white/35">
+                        <span
+                          className={cx(
+                            "rounded-full border px-2 py-1 font-bold uppercase",
+                            visualModeTone(plan.mode),
+                          )}
+                        >
+                          {plan.mode}
+                        </span>
+                        <span>{formatDate(plan.postedAt)}</span>
+                        <span className="font-mono">
+                          {shortId(plan.tweetId)}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-5 text-white/55">
+                        {compactPrompt(plan.prompt, 260)}
+                      </p>
+                      {plan.reason && (
+                        <p className="mt-2 text-xs text-white/35">
+                          {plan.reason}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            </DevioPanel>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
             <DevioPanel tone="subtle" className="p-5">
               <h2 className="mb-4 text-xl font-black text-white">
                 Safety Rails

@@ -1,24 +1,15 @@
 /**
  * Admin Social Metrics — local model helpers.
  *
- * These helpers were previously imported from
- * `@/skills/social-engine/scripts/social-learning`, but that path is excluded
- * by `.vercelignore` (the `skills/` directory is not uploaded to Vercel).
- * Importing it from `app/**` breaks the production build even when local
- * builds pass.
- *
- * To keep the API route's runtime behavior unchanged while restoring a clean
- * Vercel deploy, the small set of helpers actually used by the metrics route
- * is co-located here. The implementations are intentionally a faithful copy of
- * the originals in `skills/social-engine/scripts/social-learning.ts`.
- *
- * If you change behavior here, please mirror the change in the source skill so
- * the admin dashboard and the live engine stay in sync.
+ * This file intentionally keeps Next `app/**` code independent from ignored
+ * deploy paths such as `skills/`. Vercel does not upload ignored paths, so app
+ * routes must not import skill scripts at build time.
  */
 
 import { existsSync, readFileSync } from "fs";
 import { resolve } from "path";
 
+export type JsonRecord = Record<string, unknown>;
 export type ContentStyle = "shitpost" | "alpha" | "scam-alert" | "community";
 
 export interface PerformanceMetrics {
@@ -35,7 +26,7 @@ export interface PerformanceMemoryEntry {
   createdAt: string;
   source?: string;
   text?: string;
-  metrics: PerformanceMetrics;
+  metrics?: Partial<PerformanceMetrics>;
 }
 
 export interface PerformanceMemory {
@@ -102,6 +93,29 @@ export interface LearningReport {
   };
 }
 
+export interface VisualPlanSummary {
+  shouldGenerate: boolean;
+  mode: string;
+  reason?: string;
+  prompt?: string;
+  aspectRatio?: string;
+  platform?: string;
+  postedAt?: string;
+  tweetId?: unknown;
+  text?: unknown;
+}
+
+export interface AdminSocialMetricsSource {
+  posts: JsonRecord[];
+  engagementLog: JsonRecord[];
+  performanceMemory: JsonRecord;
+  watchlist: JsonRecord;
+  killSwitch: JsonRecord;
+  circuitBreaker: JsonRecord;
+  env?: Record<string, string | undefined>;
+  now?: Date;
+}
+
 const DEFAULT_SCORE_WEIGHTS = {
   impressions: 0.05,
   likes: 1,
@@ -140,7 +154,7 @@ function scorePerformanceMetrics(
 }
 
 function scorePerformanceEntry(entry: PerformanceMemoryEntry): number {
-  return scorePerformanceMetrics(entry.metrics);
+  return scorePerformanceMetrics(entry.metrics ?? {});
 }
 
 function summarizeTopStyles(
@@ -196,13 +210,11 @@ function summarizeWinningTopics(
       lastSeenAt: 0,
     };
 
+    const entryTime = new Date(entry.createdAt).getTime();
     current.totalScore += scorePerformanceEntry(entry);
     current.sampleSize += 1;
-    current.lastSeenAt = Math.max(
-      current.lastSeenAt,
-      new Date(entry.createdAt).getTime(),
-    );
-    if (new Date(entry.createdAt).getTime() >= current.lastSeenAt) {
+    current.lastSeenAt = Math.max(current.lastSeenAt, entryTime);
+    if (entryTime >= current.lastSeenAt) {
       current.topic = entry.topic;
     }
     grouped.set(key, current);
@@ -395,6 +407,241 @@ export function buildLearningReport(
         ? `${insights.mlAvailability.status}:${insights.mlAvailability.modelVersion}:${insights.mlAvailability.accuracy}`
         : insights.mlAvailability.status,
       needsLiveMetrics: status !== "live",
+    },
+  };
+}
+
+export function asArray(value: unknown): JsonRecord[] {
+  return Array.isArray(value)
+    ? value.filter(
+        (item): item is JsonRecord =>
+          Boolean(item) && typeof item === "object" && !Array.isArray(item),
+      )
+    : [];
+}
+
+export function toTime(value: unknown) {
+  const time = new Date(
+    typeof value === "string" || typeof value === "number" ? value : 0,
+  ).getTime();
+  return Number.isFinite(time) ? time : 0;
+}
+
+export function summarizeRecent(
+  items: JsonRecord[],
+  timestampKey: string,
+  windowMs: number,
+  now: Date = new Date(),
+) {
+  const cutoff = now.getTime() - windowMs;
+  return items.filter((item) => toTime(item[timestampKey]) >= cutoff);
+}
+
+export function flattenWatchlistHandles(watchlist: JsonRecord) {
+  const lanes =
+    watchlist.lanes &&
+    typeof watchlist.lanes === "object" &&
+    !Array.isArray(watchlist.lanes)
+      ? (watchlist.lanes as Record<string, { handles?: unknown }>)
+      : {};
+  const handles = Object.values(lanes).flatMap((lane) =>
+    Array.isArray(lane?.handles) ? lane.handles : [],
+  );
+  return Array.from(
+    new Set(
+      handles
+        .map((handle) => String(handle).replace(/^@/, "").trim())
+        .filter(Boolean),
+    ),
+  );
+}
+
+export function engagementTypeCounts(log: JsonRecord[]) {
+  return log.reduce<Record<string, number>>((acc, entry) => {
+    const type = typeof entry.type === "string" ? entry.type : "unknown";
+    acc[type] = (acc[type] ?? 0) + 1;
+    return acc;
+  }, {});
+}
+
+export function normalizeLearningMemory(value: JsonRecord): PerformanceMemory {
+  return {
+    updatedAt:
+      typeof value.updatedAt === "string"
+        ? value.updatedAt
+        : new Date().toISOString(),
+    lastRefreshAt:
+      typeof value.lastRefreshAt === "string" ? value.lastRefreshAt : null,
+    lastLiveSyncAt:
+      typeof value.lastLiveSyncAt === "string" ? value.lastLiveSyncAt : null,
+    lastRefreshStatus: value.lastRefreshStatus === "live" ? "live" : "fallback",
+    entries: Array.isArray(value.entries)
+      ? (value.entries.filter(
+          (entry): entry is PerformanceMemory["entries"][number] =>
+            Boolean(entry) &&
+            typeof entry === "object" &&
+            !Array.isArray(entry),
+        ) as PerformanceMemory["entries"])
+      : [],
+  };
+}
+
+function normalizeVisualPlan(
+  value: unknown,
+): Omit<VisualPlanSummary, "postedAt" | "tweetId" | "text"> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const plan = value as JsonRecord;
+  if (typeof plan.mode !== "string") return null;
+  return {
+    shouldGenerate: Boolean(plan.shouldGenerate),
+    mode: plan.mode,
+    ...(typeof plan.reason === "string" ? { reason: plan.reason } : {}),
+    ...(typeof plan.prompt === "string" ? { prompt: plan.prompt } : {}),
+    ...(typeof plan.aspectRatio === "string"
+      ? { aspectRatio: plan.aspectRatio }
+      : {}),
+    ...(typeof plan.platform === "string" ? { platform: plan.platform } : {}),
+  };
+}
+
+function summarizeVisualPlans(posts: JsonRecord[]) {
+  const latest = posts
+    .slice()
+    .sort((a, b) => toTime(b.postedAt) - toTime(a.postedAt))
+    .map((post): VisualPlanSummary | null => {
+      const plan = normalizeVisualPlan(post.visualPlan);
+      if (!plan) return null;
+      return {
+        ...plan,
+        postedAt: typeof post.postedAt === "string" ? post.postedAt : undefined,
+        tweetId: post.tweetId ?? post.id,
+        text: post.text,
+      };
+    })
+    .filter((plan): plan is VisualPlanSummary => plan !== null)
+    .slice(0, 10);
+
+  const byMode = latest.reduce<Record<string, number>>((acc, plan) => {
+    acc[plan.mode] = (acc[plan.mode] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return {
+    totalPlanned: posts.filter((post) => normalizeVisualPlan(post.visualPlan))
+      .length,
+    generateReady: posts.filter(
+      (post) => normalizeVisualPlan(post.visualPlan)?.mode === "generate",
+    ).length,
+    byMode,
+    latest,
+  };
+}
+
+export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
+  const now = source.now ?? new Date();
+  const env = source.env ?? process.env;
+  const posts = asArray(source.posts);
+  const engagementLog = asArray(source.engagementLog);
+  const watchlist =
+    source.watchlist &&
+    typeof source.watchlist === "object" &&
+    !Array.isArray(source.watchlist)
+      ? source.watchlist
+      : {};
+  const posts24h = summarizeRecent(posts, "postedAt", 24 * 60 * 60 * 1000, now);
+  const posts7d = summarizeRecent(
+    posts,
+    "postedAt",
+    7 * 24 * 60 * 60 * 1000,
+    now,
+  );
+  const engagement24h = summarizeRecent(
+    engagementLog,
+    "timestamp",
+    24 * 60 * 60 * 1000,
+    now,
+  );
+  const engagement7d = summarizeRecent(
+    engagementLog,
+    "timestamp",
+    7 * 24 * 60 * 60 * 1000,
+    now,
+  );
+  const latestPosts = posts
+    .slice()
+    .sort((a, b) => toTime(b.postedAt) - toTime(a.postedAt))
+    .slice(0, 10)
+    .map((post) => ({
+      tweetId: post.tweetId ?? post.id,
+      text: post.text,
+      style: post.style,
+      platform: post.platform ?? "twitter",
+      dryRun: Boolean(post.dryRun),
+      postedAt: post.postedAt,
+      visualPlan: normalizeVisualPlan(post.visualPlan),
+    }));
+  const latestEngagement = engagementLog
+    .slice()
+    .sort((a, b) => toTime(b.timestamp) - toTime(a.timestamp))
+    .slice(0, 10)
+    .map((entry) => ({
+      tweetId: entry.tweetId,
+      type: entry.type,
+      targetTweetId: entry.targetTweetId,
+      replyText: entry.replyText,
+      reason: entry.reason,
+      timestamp: entry.timestamp,
+    }));
+  const learningMemory = normalizeLearningMemory(source.performanceMemory);
+  const learningReport = buildLearningReport(
+    learningMemory,
+    buildLearningInsights(learningMemory),
+  );
+
+  return {
+    timestamp: now.toISOString(),
+    social: {
+      account: env.TWITTER_USERNAME
+        ? `@${env.TWITTER_USERNAME.replace(/^@/, "")}`
+        : "@D0xedDevi0",
+      dryRun: env.SOCIAL_DRY_RUN !== "false",
+      schedulerEnabled: env.SOCIAL_ENABLE_SCHEDULED_POSTS === "true",
+      listenerEnabled: env.SOCIAL_ENABLE_MENTION_LISTENER !== "false",
+      pollIntervalMinutes: Number(env.SOCIAL_MENTION_POLL_INTERVAL_MINUTES ?? 3),
+    },
+    posting: {
+      total: posts.length,
+      live: posts.filter((p) => !p.dryRun).length,
+      dryRun: posts.filter((p) => p.dryRun).length,
+      posts24h: posts24h.length,
+      posts7d: posts7d.length,
+      lastPostAt: posts.length ? (latestPosts[0]?.postedAt ?? null) : null,
+      latest: latestPosts,
+    },
+    visual: summarizeVisualPlans(posts),
+    engagement: {
+      total: engagementLog.length,
+      last24h: engagement24h.length,
+      last7d: engagement7d.length,
+      byType: engagementTypeCounts(engagementLog),
+      byType24h: engagementTypeCounts(engagement24h),
+      latest: latestEngagement,
+    },
+    safety: {
+      killSwitch: source.killSwitch,
+      circuitBreaker: source.circuitBreaker,
+    },
+    watchlist: {
+      version: typeof watchlist.version === "number" ? watchlist.version : null,
+      updatedAt:
+        typeof watchlist.updatedAt === "string" ? watchlist.updatedAt : null,
+      lanes: watchlist.lanes ?? {},
+      handles: flattenWatchlistHandles(watchlist),
+      engagementPolicy: watchlist.engagementPolicy ?? {},
+    },
+    learning: {
+      memory: source.performanceMemory,
+      report: learningReport,
     },
   };
 }

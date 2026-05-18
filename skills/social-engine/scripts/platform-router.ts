@@ -25,11 +25,42 @@ export interface PlatformConfig {
 export interface CrossPostOptions {
   farcasterChannelId?: string;
   moltbookTags?: string[];
+  visualMediaReceipt?: VisualMediaAttachmentInput;
+}
+
+export interface VisualMediaAttachmentInput {
+  id: string;
+  provider: string;
+  status: string;
+  assetUrl?: string;
+  localPath?: string;
+  platform?: string;
+  aspectRatio?: string;
+  width?: number;
+  height?: number;
+  reason?: string;
+}
+
+export interface PlatformVisualMediaAttachment {
+  receiptId: string;
+  provider: string;
+  status: string;
+  ready: boolean;
+  uploadEnabled: false;
+  assetUrl?: string;
+  localPath?: string;
+  platform?: string;
+  aspectRatio?: string;
+  width?: number;
+  height?: number;
+  reason?: string;
 }
 
 export interface PlatformPostOptions {
   farcasterChannelId?: string;
   moltbookTags?: string[];
+  visualMediaAttachment?: PlatformVisualMediaAttachment;
+  mediaIds?: string[];
 }
 
 export interface PostResult {
@@ -72,6 +103,56 @@ function adaptContent(content: string, platform: Platform): string {
   return content.slice(0, limit - 1) + '…';
 }
 
+export function buildPlatformAttachmentMetadata(
+  receipt: VisualMediaAttachmentInput,
+): PlatformVisualMediaAttachment {
+  const hasAsset = Boolean(receipt.assetUrl?.trim() || receipt.localPath?.trim());
+  const ready = receipt.status === 'generated' && hasAsset;
+  const fallbackReason = ready
+    ? 'Generated media is ready for review; platform upload remains disabled in this lane.'
+    : receipt.reason ||
+      (receipt.status === 'planned'
+        ? 'Visual media is planned/dry-run only.'
+        : 'Generated media asset URL or local path is missing.');
+
+  return {
+    receiptId: receipt.id,
+    provider: receipt.provider,
+    status: receipt.status,
+    ready,
+    uploadEnabled: false,
+    ...(receipt.assetUrl?.trim() ? { assetUrl: receipt.assetUrl.trim() } : {}),
+    ...(receipt.localPath?.trim() ? { localPath: receipt.localPath.trim() } : {}),
+    ...(receipt.platform?.trim() ? { platform: receipt.platform.trim() } : {}),
+    ...(receipt.aspectRatio?.trim()
+      ? { aspectRatio: receipt.aspectRatio.trim() }
+      : {}),
+    ...(typeof receipt.width === 'number' && receipt.width > 0
+      ? { width: receipt.width }
+      : {}),
+    ...(typeof receipt.height === 'number' && receipt.height > 0
+      ? { height: receipt.height }
+      : {}),
+    reason: fallbackReason,
+  };
+}
+
+export function buildPlatformPostOptions(
+  options: CrossPostOptions = {},
+): PlatformPostOptions {
+  return {
+    ...(options.farcasterChannelId ? { farcasterChannelId: options.farcasterChannelId } : {}),
+    ...(options.moltbookTags ? { moltbookTags: options.moltbookTags } : {}),
+    ...(options.visualMediaReceipt
+      ? {
+          visualMediaAttachment: buildPlatformAttachmentMetadata(
+            options.visualMediaReceipt,
+          ),
+        }
+      : {}),
+  };
+}
+
 // ─── PlatformRouter class ─────────────────────────────────────────────────────
 
 export class PlatformRouter {
@@ -94,9 +175,10 @@ export class PlatformRouter {
    * Fire-and-forget per platform — if one fails, others still post.
    */
   async crossPost(content: string, options?: CrossPostOptions): Promise<CrossPostResult> {
+    const platformOptions = buildPlatformPostOptions(options);
     const results: PostResult[] = await Promise.all(
       this.platforms.map((platform) =>
-        this.postTo(platform, content, options).then(
+        this.postTo(platform, content, platformOptions).then(
           (r) => r,
           (err: Error) => ({
             platform,

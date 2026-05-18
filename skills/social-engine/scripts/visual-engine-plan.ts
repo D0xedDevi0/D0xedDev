@@ -1,0 +1,111 @@
+export const BASE_BLUE = "#0052FF";
+export const ELECTRIC_BLUE = "#0000FF";
+
+export type VisualPlatform = "twitter" | "farcaster" | "moltbook" | "telegram";
+export type VisualPlanMode = "disabled" | "dry-run" | "generate";
+
+export interface VisualPostInput {
+  text: string;
+  style?: string;
+  platform?: VisualPlatform | string;
+  topic?: string;
+  visualEngineEnabled?: boolean;
+  falApiKeyConfigured?: boolean;
+  socialDryRun?: boolean;
+}
+
+export interface VisualAttachmentPlan {
+  shouldGenerate: boolean;
+  mode: VisualPlanMode;
+  reason?: string;
+  prompt?: string;
+  aspectRatio?: "landscape";
+  platform?: string;
+}
+
+const SECRET_LINE_PATTERNS = [
+  /\b(private[_\s-]?key|api[_\s-]?key|secret|token|bearer|password)\b\s*[:=]\s*\S+/gi,
+  /https?:\/\/\S+/gi,
+];
+
+export function sanitizeVisualPromptSeed(value: string): string {
+  let sanitized = value;
+  for (const pattern of SECRET_LINE_PATTERNS) {
+    sanitized = sanitized.replace(pattern, "[redacted]");
+  }
+
+  return sanitized
+    .replace(/[\r\n\t]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 240);
+}
+
+export function buildVisualPrompt(input: VisualPostInput): string {
+  const postSeed =
+    sanitizeVisualPromptSeed(input.text) ||
+    "Based AI builder shipping agent-native x402 rails on Base.";
+  const style =
+    sanitizeVisualPromptSeed(input.style ?? "builder alpha") || "builder alpha";
+  const topic =
+    sanitizeVisualPromptSeed(input.topic ?? "Base ecosystem") ||
+    "Base ecosystem";
+
+  const prompt = [
+    "D0xedDev / DEVIO branded social image for a Base-native AI builder post.",
+    `Post context: ${postSeed}`,
+    `Topic: ${topic}. Style lane: ${style}.`,
+    `Palette: Base blue ${BASE_BLUE}, electric blue ${ELECTRIC_BLUE}, deep navy/black, cyan glow.`,
+    "Visual direction: premium cyberpunk HUD, clean high-contrast composition, tasteful grid/light trails, no clutter.",
+    "Brand locks: include subtle D0xedDev and DEVIO identity cues; no impersonation, no logos other than abstract Base-blue geometry unless provided by the operator.",
+    "Safety text: no financial advice, no guaranteed profits, no private data, no API keys, no wallet seed phrases.",
+    "Output: 16:9 landscape social card, readable on mobile, strong hook space, no tiny text.",
+  ].join(" ");
+
+  return prompt.slice(0, 900);
+}
+
+export function planVisualAttachment(
+  input: VisualPostInput,
+): VisualAttachmentPlan {
+  const prompt = buildVisualPrompt(input);
+
+  if (!input.visualEngineEnabled) {
+    return {
+      shouldGenerate: false,
+      mode: "disabled",
+      reason: "VISUAL_ENGINE_ENABLED is not true.",
+    };
+  }
+
+  if (!input.falApiKeyConfigured) {
+    return {
+      shouldGenerate: false,
+      mode: "dry-run",
+      reason: "FAL_AI_API_KEY is not configured; returning prompt only.",
+      prompt,
+      aspectRatio: "landscape",
+      platform: input.platform ?? "twitter",
+    };
+  }
+
+  if (input.socialDryRun) {
+    return {
+      shouldGenerate: false,
+      mode: "dry-run",
+      reason:
+        "SOCIAL_DRY_RUN is true; dry-run visual generation is planned but not executed.",
+      prompt,
+      aspectRatio: "landscape",
+      platform: input.platform ?? "twitter",
+    };
+  }
+
+  return {
+    shouldGenerate: true,
+    mode: "generate",
+    prompt,
+    aspectRatio: "landscape",
+    platform: input.platform ?? "twitter",
+  };
+}

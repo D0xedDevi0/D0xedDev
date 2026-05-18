@@ -19,7 +19,6 @@ const PERFORMANCE_MEMORY_PATH = resolve(
   'data',
   'performance-memory.json',
 );
-const ENGAGEMENT_LOG_PATH = resolve(__dirname, '..', 'data', 'engagement-log.json');
 const POSTED_TWEETS_PATH = resolve(__dirname, '..', 'data', 'posted-tweets.json');
 const ML_METRICS_PATH = resolve(__dirname, '../../../ml/models/metrics.json');
 
@@ -124,22 +123,6 @@ export interface RefreshPerformanceMemoryResult {
   fallbackReason?: string;
 }
 
-interface EngagementLogEntry {
-  id?: string;
-  topic?: string;
-  style?: ContentStyle;
-  source?: string;
-  text?: string;
-  createdAt?: string;
-  postedAt?: string;
-  likes?: number;
-  shares?: number;
-  retweets?: number;
-  replies?: number;
-  comments?: number;
-  impressions?: number;
-}
-
 export interface PostedTweetLogEntry {
   id: string;
   topic?: string;
@@ -147,6 +130,8 @@ export interface PostedTweetLogEntry {
   source?: string;
   text?: string;
   postedAt?: string;
+  dryRun?: boolean;
+  metrics?: Partial<PerformanceMetrics>;
 }
 
 function roundScore(value: number): number {
@@ -493,11 +478,22 @@ function normalizePerformanceEntry(
   };
 }
 
+function hasNonZeroMetrics(metrics: Partial<PerformanceMetrics> | undefined): boolean {
+  return Boolean(
+    metrics &&
+      ((metrics.impressions ?? 0) > 0 ||
+        (metrics.likes ?? 0) > 0 ||
+        (metrics.shares ?? 0) > 0 ||
+        (metrics.replies ?? 0) > 0),
+  );
+}
+
 export function buildPerformanceEntriesFromPostedTweets(
   entries: PostedTweetLogEntry[],
 ): PerformanceMemoryEntry[] {
   return sortEntriesNewestFirst(
     entries
+      .filter((entry) => !entry.dryRun && hasNonZeroMetrics(entry.metrics))
       .map((entry) =>
         normalizePerformanceEntry({
           id: entry.id,
@@ -507,10 +503,10 @@ export function buildPerformanceEntriesFromPostedTweets(
           text: entry.text,
           createdAt: entry.postedAt,
           metrics: {
-            impressions: 0,
-            likes: 0,
-            shares: 0,
-            replies: 0,
+            impressions: entry.metrics?.impressions ?? 0,
+            likes: entry.metrics?.likes ?? 0,
+            shares: entry.metrics?.shares ?? 0,
+            replies: entry.metrics?.replies ?? 0,
           },
         }),
       )
@@ -522,38 +518,9 @@ async function loadFallbackEntries(maxEntries: number): Promise<PerformanceMemor
   try {
     const raw = await readFile(POSTED_TWEETS_PATH, 'utf-8');
     const parsed = JSON.parse(raw) as PostedTweetLogEntry[];
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      return buildPerformanceEntriesFromPostedTweets(parsed).slice(0, maxEntries);
-    }
-  } catch {
-    // fall through to engagement log fallback
-  }
-
-  try {
-    const raw = await readFile(ENGAGEMENT_LOG_PATH, 'utf-8');
-    const parsed = JSON.parse(raw) as EngagementLogEntry[];
-    if (!Array.isArray(parsed)) return [];
-
-    return sortEntriesNewestFirst(
-      parsed
-        .map((entry) =>
-          normalizePerformanceEntry({
-            id: entry.id,
-            topic: entry.topic,
-            style: entry.style,
-            source: entry.source,
-            text: entry.text,
-            createdAt: entry.createdAt ?? entry.postedAt,
-            metrics: {
-              impressions: entry.impressions ?? 0,
-              likes: entry.likes ?? 0,
-              shares: entry.shares ?? entry.retweets ?? 0,
-              replies: entry.replies ?? entry.comments ?? 0,
-            },
-          }),
-        )
-        .filter(Boolean) as PerformanceMemoryEntry[],
-    ).slice(0, maxEntries);
+    return Array.isArray(parsed)
+      ? buildPerformanceEntriesFromPostedTweets(parsed).slice(0, maxEntries)
+      : [];
   } catch {
     return [];
   }
@@ -581,20 +548,26 @@ export async function refreshPerformanceMemory(
         nextEntries = normalizedLiveEntries;
         usedLiveMetrics = true;
       } else {
-        fallbackReason = 'live metrics unavailable';
-        nextEntries = await loadFallbackEntries(maxEntries);
+        fallbackReason = 'live metrics unavailable; no fallback metrics injected';
+        nextEntries = [];
       }
     } catch (err) {
-      fallbackReason = (err as Error).message || 'live metrics unavailable';
-      nextEntries = await loadFallbackEntries(maxEntries);
+      fallbackReason = `${(err as Error).message || 'live metrics unavailable'}; no fallback metrics injected`;
+      nextEntries = [];
     }
   } else {
-    fallbackReason = 'live metrics unavailable';
-    nextEntries = await loadFallbackEntries(maxEntries);
+    fallbackReason = 'live metrics unavailable; no fallback metrics injected';
+    nextEntries = [];
   }
 
   if (!usedLiveMetrics && nextEntries.length === 0) {
-    nextEntries = await loadFallbackEntries(maxEntries);
+    const fallbackEntries = await loadFallbackEntries(maxEntries);
+    if (fallbackEntries.length > 0) {
+      nextEntries = fallbackEntries;
+      fallbackReason = fallbackReason
+        ? `${fallbackReason}; seeded only from persisted live posts with non-zero metrics`
+        : 'seeded only from persisted live posts with non-zero metrics';
+    }
   }
 
   const mergedEntries = dedupeEntries(nextEntries).slice(0, maxEntries);

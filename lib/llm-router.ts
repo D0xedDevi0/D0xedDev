@@ -176,7 +176,7 @@ async function callOllama(
   messages: LlmMessage[],
   opts: LlmCallOptions,
 ): Promise<LlmResponse> {
-  const model = opts.model || process.env.OLLAMA_MODEL || "qwen2.5:7b";
+  const model = opts.model || process.env.OLLAMA_MODEL || "qwen2.5-coder:1.5b";
   const baseUrl = process.env.OLLAMA_BASE_URL || "http://localhost:11434";
 
   const json = await fetchJson(

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "test:vercel-boundaries": "npx tsx scripts/test-vercel-build-boundaries.ts",
+    "test:social-page-visual-status": "npx tsx scripts/test-social-page-visual-status-copy.ts",
     "social:doctor": "npx tsx scripts/social-deploy-doctor.ts",
     "social:doctor:strict": "npx tsx scripts/social-deploy-doctor.ts --strict",
     "social:start": "npx tsx skills/social-engine/scripts/start-engine.ts",

@@ -73,6 +73,20 @@ function StatusDot({ status }: { status: StatusResponse["mode"] | undefined }) {
   );
 }
 
+function visualMediaLabel(
+  mode: StatusResponse["visualMedia"]["mode"] | undefined,
+): string {
+  const labels: Record<string, string> = {
+    disabled: "Disabled",
+    planned: "Planned",
+    ready: "Ready",
+    generated: "Generated",
+    degraded: "Degraded",
+  };
+
+  return mode ? (labels[mode] ?? mode) : "Syncing";
+}
+
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SocialPage() {
@@ -185,6 +199,10 @@ export default function SocialPage() {
             { label: "Total Posts", value: stats?.totalPosted ?? "—" },
             { label: "Posts Today", value: postsToday },
             {
+              label: "Visuals 24h",
+              value: engineStatus?.visualMedia?.receiptCount24h ?? 0,
+            },
+            {
               label: "Mode",
               value:
                 engineStatus?.mode === "offline"
@@ -211,6 +229,63 @@ export default function SocialPage() {
               </div>
             </div>
           ))}
+        </div>
+
+        {/* ── Visual Media Safety Status ── */}
+        <div
+          className="rounded-2xl p-5 mb-10"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(0,82,255,0.16), rgba(255,255,255,0.035))",
+            border: "1px solid rgba(0,82,255,0.22)",
+          }}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-widest text-blue-200/80 mb-2">
+                Visual Media Readiness
+              </h2>
+              <p className="text-sm text-white/55 max-w-2xl leading-relaxed">
+                Public-safe visual lane status from sanitized receipts only — no
+                asset URLs, local paths, prompts, hashes, or provider secrets
+                are exposed here.
+              </p>
+            </div>
+            <div className="text-right">
+              <div className="text-2xl font-black text-white">
+                {visualMediaLabel(engineStatus?.visualMedia?.mode)}
+              </div>
+              <div className="text-[11px] uppercase tracking-widest text-white/35">
+                mode
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-5 text-sm">
+            <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+              <div className="text-white/35 text-[11px] uppercase tracking-widest mb-1">
+                visuals24h
+              </div>
+              <div className="text-white font-bold">
+                {engineStatus?.visualMedia?.receiptCount24h ?? 0}
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+              <div className="text-white/35 text-[11px] uppercase tracking-widest mb-1">
+                Provider calls
+              </div>
+              <div className="text-white font-bold">
+                {engineStatus?.visualMedia?.providerCallsEnabled ? "on" : "off"}
+              </div>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-black/20 p-3">
+              <div className="text-white/35 text-[11px] uppercase tracking-widest mb-1">
+                Upload
+              </div>
+              <div className="text-white font-bold">
+                {engineStatus?.visualMedia?.uploadEnabled ? "on" : "off"}
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* ── Content Calendar strip ── */}

@@ -325,14 +325,21 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ⚪ Document in `docs/FINE_TUNING.md`
 
 ## 25. 🎨 Phase 27 — Visual Engine Integration
-- **Goal:** Transform social engine from text-only to multi-modal (images, GIFs, branded assets).
-- **Status:** **PLANNED** ⚪
+- **Goal:** Transform social engine from text-only to multi-modal (images, GIFs, branded assets) with receipt-first safety gates.
+- **Status:** **✅ COMPLETED** — visual generation lane is finished through receipt-only media readiness; public upload adapters remain a future gated phase.
 - **Tasks:**
-  - ⚪ Add Fal.ai/Flux image generation to content-generator.ts
-  - ⚪ Auto-attach images to social posts (Twitter media upload, Farcaster embed)
-  - ⚪ Hardcode Base Blue (#0052FF) / Electric Blue (#0000FF) in image prompts
-  - ⚪ Add `visual-engine` PM2 process for async image queue
-  - ⚪ Add `VISUAL_ENGINE_ENABLED`, `FAL_AI_API_KEY` to `.env.example`
+  - ✅ Deterministic visual planner with Base Blue (#0052FF) / Electric Blue (#0000FF) prompt locks — `skills/social-engine/scripts/visual-engine-plan.ts`
+  - ✅ Admin preview/readiness contract remains preview-only; no provider calls from preview endpoint
+  - ✅ Visual media receipt store — `skills/social-engine/scripts/visual-media-assets.ts`
+  - ✅ Injectable provider boundary with fail-closed gates — `skills/social-engine/scripts/visual-media-provider.ts`
+  - ✅ Real Fal.ai/Flux HTTP client behind explicit paid-provider approval, API-key, dry-run, and per-run budget gates — `skills/social-engine/scripts/fal-visual-media-client.ts`
+  - ✅ Safe one-shot visual smoke runner with receipt-only verification and upload-disabled metadata — `skills/social-engine/scripts/one-shot-visual-media-smoke.ts`
+  - ✅ Scheduler handoff records planned/generated/blocked visual media receipts without blocking text posts
+  - ✅ Platform attachment metadata is review-only; public upload/media IDs remain disabled
+  - ✅ Added `VISUAL_ENGINE_ENABLED`, `VISUAL_MEDIA_PROVIDER`, `VISUAL_MEDIA_PROVIDER_CALLS_ENABLED`, `VISUAL_MEDIA_PROVIDER_APPROVED`, `VISUAL_MEDIA_MAX_IMAGES_PER_RUN`, `FAL_AI_MODEL_ID`, `FAL_AI_API_KEY` to `.env.example`
+  - ⚪ Future gated phase: auto-attach approved images to social posts after platform upload adapters and live-write gates are extended
+  - ⚪ Future gated phase: add `visual-engine` PM2 process for async image queue only after queue/retry budget rules are defined
+
 
 ## 26. 🚀 Phase 29 — Production Go-Live Checklist
 - **Goal:** Final activation sequence for fully autonomous operation.

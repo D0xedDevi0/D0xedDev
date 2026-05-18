@@ -2,6 +2,13 @@ export type CockpitDataStatus = "ready" | "degraded";
 
 export type SocialEngineMode = "active" | "dry-run" | "offline";
 
+export type PublicVisualMediaMode =
+  | "disabled"
+  | "planned"
+  | "ready"
+  | "generated"
+  | "degraded";
+
 export interface PublicStatusEnvelope {
   status: CockpitDataStatus;
   updatedAt: string;
@@ -52,6 +59,25 @@ export interface SocialStatusResponse extends PublicStatusEnvelope {
   mentionCount24h: number;
   schedulerInterval: number;
   twitterConnected: boolean;
+  visualMedia: PublicVisualMediaStatus;
+}
+
+export interface PublicVisualMediaStatus {
+  mode: PublicVisualMediaMode;
+  providerCallsEnabled: false;
+  uploadEnabled: false;
+  latestReceiptStatus?: string;
+  receiptCount24h?: number;
+}
+
+export interface PublicVisualMediaStatusOptions {
+  now?: string | Date;
+  visualEngineEnabled?: boolean;
+}
+
+interface PublicVisualMediaAssetReceiptSummary {
+  status?: string;
+  createdAt?: string;
 }
 
 export interface PublicSocialPost {
@@ -233,6 +259,36 @@ export function asNumber(value: unknown, fallback = 0): number {
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
+export async function buildPublicVisualMediaStatus(
+  receiptsPath: string,
+  options: PublicVisualMediaStatusOptions = {},
+): Promise<PublicVisualMediaStatus> {
+  const { readFile } = await import("node:fs/promises");
+  try {
+    const parsed = JSON.parse(await readFile(receiptsPath, "utf-8"));
+    const receipts = normalizePublicVisualMediaReceiptSummaries(parsed);
+    const latest = receipts[0];
+    const receiptCount24h = countReceiptsInLastDay(
+      receipts,
+      options.now ?? new Date(),
+    );
+    return normalizePublicVisualMediaStatus({
+      mode: latest
+        ? publicVisualMediaModeFromReceiptStatus(latest.status)
+        : options.visualEngineEnabled
+          ? "ready"
+          : "disabled",
+      latestReceiptStatus: latest?.status,
+      receiptCount24h,
+    });
+  } catch {
+    return normalizePublicVisualMediaStatus({
+      mode: options.visualEngineEnabled ? "ready" : "disabled",
+      receiptCount24h: 0,
+    });
+  }
+}
+
 export function normalizeTokenStatsResponse(
   value: unknown,
   updatedAt = new Date().toISOString(),
@@ -317,6 +373,7 @@ export function normalizeSocialStatusResponse(
       typeof source.twitterConnected === "boolean"
         ? source.twitterConnected
         : false,
+    visualMedia: normalizePublicVisualMediaStatus(source.visualMedia),
   };
 }
 
@@ -588,6 +645,91 @@ function normalizeSocialEngineMode(value: unknown): SocialEngineMode {
   return value === "active" || value === "dry-run" || value === "offline"
     ? value
     : "offline";
+}
+
+export function normalizePublicVisualMediaStatus(
+  value: unknown,
+): PublicVisualMediaStatus {
+  const source = isObject(value) ? value : {};
+  return {
+    mode: normalizePublicVisualMediaMode(source.mode),
+    providerCallsEnabled: false,
+    uploadEnabled: false,
+    ...(publicVisualMediaReceiptStatusOrUndefined(source.latestReceiptStatus)
+      ? {
+          latestReceiptStatus: publicVisualMediaReceiptStatusOrUndefined(
+            source.latestReceiptStatus,
+          ),
+        }
+      : {}),
+    ...(typeof source.receiptCount24h === "number" &&
+    Number.isFinite(source.receiptCount24h) &&
+    source.receiptCount24h >= 0
+      ? { receiptCount24h: Math.floor(source.receiptCount24h) }
+      : {}),
+  };
+}
+
+function normalizePublicVisualMediaMode(value: unknown): PublicVisualMediaMode {
+  return value === "disabled" ||
+    value === "planned" ||
+    value === "ready" ||
+    value === "generated" ||
+    value === "degraded"
+    ? value
+    : "disabled";
+}
+
+function publicVisualMediaModeFromReceiptStatus(
+  value: unknown,
+): PublicVisualMediaMode {
+  if (value === "generated") return "generated";
+  if (value === "planned") return "planned";
+  if (value === "blocked" || value === "failed" || value === "skipped") {
+    return "degraded";
+  }
+  return "degraded";
+}
+
+function normalizePublicVisualMediaReceiptSummaries(
+  value: unknown,
+): PublicVisualMediaAssetReceiptSummary[] {
+  if (!isObject(value) || !Array.isArray(value.receipts)) return [];
+  return value.receipts
+    .filter(isObject)
+    .map((receipt) => ({
+      status: publicVisualMediaReceiptStatusOrUndefined(receipt.status),
+      createdAt: stringOrUndefined(receipt.createdAt),
+    }))
+    .filter((receipt) =>
+      Boolean(receipt.status && Number.isFinite(Date.parse(receipt.createdAt ?? ""))),
+    )
+    .sort((a, b) => Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""));
+}
+
+function publicVisualMediaReceiptStatusOrUndefined(
+  value: unknown,
+): string | undefined {
+  return value === "planned" ||
+    value === "generated" ||
+    value === "blocked" ||
+    value === "skipped" ||
+    value === "failed"
+    ? value
+    : undefined;
+}
+
+function countReceiptsInLastDay(
+  receipts: PublicVisualMediaAssetReceiptSummary[],
+  now: string | Date,
+): number {
+  const nowMs = now instanceof Date ? now.getTime() : Date.parse(now);
+  const cutoff = (Number.isFinite(nowMs) ? nowMs : Date.now()) -
+    24 * 60 * 60 * 1000;
+  return receipts.filter((receipt) => {
+    const createdAtMs = Date.parse(receipt.createdAt ?? "");
+    return Number.isFinite(createdAtMs) && createdAtMs >= cutoff;
+  }).length;
 }
 
 function asPositiveNumber(value: unknown, fallback: number): number {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { resolve } from "path";
 import {
+  buildPublicVisualMediaStatus,
   normalizePublicSocialPost,
   normalizeSocialStatusResponse,
   type PublicSocialPost,
@@ -18,6 +19,10 @@ const POSTED_TWEETS_PATH = resolve(
 const REPLY_QUEUE_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/reply-queue.json",
+);
+const VISUAL_MEDIA_ASSETS_PATH = resolve(
+  process.cwd(),
+  "skills/social-engine/data/visual-media-assets.json",
 );
 
 export async function GET() {
@@ -60,6 +65,12 @@ export async function GET() {
   }).length;
 
   const mode = !twitterConnected ? "offline" : dryRun ? "dry-run" : "active";
+  const visualMedia = await buildPublicVisualMediaStatus(
+    VISUAL_MEDIA_ASSETS_PATH,
+    {
+      visualEngineEnabled: process.env.VISUAL_ENGINE_ENABLED === "true",
+    },
+  );
 
   const payload = normalizeSocialStatusResponse(
     {
@@ -70,6 +81,7 @@ export async function GET() {
       mentionCount24h: replyQueueSummary.pending,
       schedulerInterval: Number(process.env.SOCIAL_POST_INTERVAL_MINUTES ?? 60),
       twitterConnected,
+      visualMedia,
     },
     updatedAt,
     degradedReason,

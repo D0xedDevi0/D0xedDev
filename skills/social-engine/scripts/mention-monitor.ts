@@ -55,6 +55,15 @@ async function appendEngagementLog(entry: EngagementEntry): Promise<void> {
   await writeFile(ENGAGEMENT_LOG_PATH, JSON.stringify(trimmed, null, 2));
 }
 
+export async function getRecentReplyTexts(limit = 12): Promise<string[]> {
+  const log = await loadEngagementLog();
+  return log
+    .filter((entry) => entry.type === 'reply' && typeof entry.replyText === 'string')
+    .slice(-Math.max(1, limit))
+    .map((entry) => entry.replyText as string)
+    .reverse();
+}
+
 // Track the last mention ID seen so we don't re-process
 let lastSeenMentionId: string | undefined = process.env.SOCIAL_LAST_SEEN_MENTION_ID;
 let lastSeenMentionIdLoaded = false;
@@ -277,10 +286,11 @@ async function pollMentionsOnce(): Promise<void> {
     }
 
     const replyContext = `${await buildMentionReplyContext(mention.text)}\n\n${screenerContext}`;
+    const recentReplies = await getRecentReplyTexts(12);
 
     let replyText: string | null = null;
     try {
-      replyText = await generateReply(mention.text, replyContext);
+      replyText = await generateReply(mention.text, replyContext, { recentReplies });
     } catch (err) {
       console.error(
         `[mention-monitor] Failed to generate reply for ${mention.id}:`,

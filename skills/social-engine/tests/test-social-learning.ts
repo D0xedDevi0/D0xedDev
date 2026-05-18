@@ -198,30 +198,53 @@ async function main(): Promise<void> {
     );
   });
 
-  await test("posted tweet log entries can seed performance memory", () => {
+  await test("posted tweet log entries require real non-zero metrics before seeding performance memory", () => {
     const postedTweets: PostedTweetLogEntry[] = [
       {
-        id: "tweet-1",
+        id: "dry-run-tweet",
         topic: "Gm builders",
         style: "community",
         postedAt: "2026-05-10T11:00:00.000Z",
         source: "scheduler",
         text: "gm builders",
+        dryRun: true,
+        metrics: { likes: 99 },
       },
       {
-        id: "tweet-2",
+        id: "zero-metric-live-tweet",
         topic: "Base AI agents",
         style: "alpha",
         postedAt: "2026-05-10T12:00:00.000Z",
         source: "scheduler",
         text: "alpha thread",
+        dryRun: false,
+      },
+      {
+        id: "zero-engagement-shape",
+        topic: "Legacy engagement log",
+        style: "community",
+        postedAt: "2026-05-10T12:30:00.000Z",
+        source: "engagement-log",
+        text: "legacy fallback should not seed zeros",
+        dryRun: false,
+        metrics: { impressions: 0, likes: 0, shares: 0, replies: 0 },
+      },
+      {
+        id: "live-metric-tweet",
+        topic: "x402 usage",
+        style: "alpha",
+        postedAt: "2026-05-10T13:00:00.000Z",
+        source: "scheduler",
+        text: "x402 alpha",
+        dryRun: false,
+        metrics: { impressions: 120, likes: 7, shares: 2, replies: 1 },
       },
     ];
 
     const entries = buildPerformanceEntriesFromPostedTweets(postedTweets);
-    assert.equal(entries.length, 2);
-    assert.equal(entries[0].topic, "Base AI agents");
-    assert.equal(entries[0].metrics.likes, 0);
+    assert.equal(entries.length, 1);
+    assert.equal(entries[0].id, "live-metric-tweet");
+    assert.equal(entries[0].metrics.likes, 7);
     assert.equal(entries[0].style, "alpha");
   });
 

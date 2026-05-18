@@ -6,23 +6,69 @@
  *   SOCIAL_POST_INTERVAL_MINUTES (default: 60)
  */
 
-import { readFile, writeFile } from 'fs/promises';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { generateTweet, ContentStyle } from './content-generator.js';
-import { PlatformRouter } from './platform-router.js';
-import { getNextTopic } from './topic-engine.js';
-import { circuitBreaker } from './circuit-breaker.js';
-import { killSwitch } from './kill-switch.js';
+import { readFile, writeFile } from "fs/promises";
+import { resolve, dirname } from "path";
+import { fileURLToPath } from "url";
+import { generateTweet, ContentStyle, type GeneratedContent } from "./content-generator.js";
+import { PlatformRouter } from "./platform-router.js";
+import { getNextTopic } from "./topic-engine.js";
+import { circuitBreaker } from "./circuit-breaker.js";
+import { killSwitch } from "./kill-switch.js";
 import {
   resolveScheduleContext,
   inferScheduleBrief,
   buildSchedulePromptContext,
-} from './social-strategy.js';
-import { refreshPerformanceMemory } from './social-learning.js';
+} from "./social-strategy.js";
+import { refreshPerformanceMemory } from "./social-learning.js";
+import {
+  appendVisualMediaAssetReceipt,
+  buildMediaAssetReceipt,
+  type VisualMediaAssetReceipt,
+  type VisualMediaAssetStatus,
+} from "./visual-media-assets.js";
+import {
+  buildFalVisualMediaClient,
+  buildFalVisualMediaRuntimeConfig,
+} from "./fal-visual-media-client.js";
+import {
+  generateVisualMedia,
+  type VisualMediaGenerationStatus,
+  type VisualMediaProviderClient,
+} from "./visual-media-provider.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const POSTED_TWEETS_PATH = resolve(__dirname, '../data/posted-tweets.json');
+const POSTED_TWEETS_PATH = resolve(__dirname, "../data/posted-tweets.json");
+const VISUAL_MEDIA_ASSETS_PATH = resolve(
+  __dirname,
+  "../data/visual-media-assets.json",
+);
+
+export type SchedulerVisualMediaProviderClient = VisualMediaProviderClient;
+
+export interface SchedulerVisualMediaHandoffOptions {
+  receiptsPath?: string;
+  provider?: string;
+  allowProviderCall?: boolean;
+  apiKeyConfigured?: boolean;
+  client?: SchedulerVisualMediaProviderClient;
+  now?: string | Date;
+  maxReceipts?: number;
+}
+
+export interface SchedulerVisualMediaHandoffResult {
+  status: VisualMediaGenerationStatus;
+  receipt?: VisualMediaAssetReceipt;
+  reason?: string;
+}
+
+export interface SchedulerVisualMediaTimeoutOptions {
+  timeoutMs?: number;
+  handoff?: () => Promise<SchedulerVisualMediaHandoffResult>;
+  onLateResult?: (result: SchedulerVisualMediaHandoffResult) => void;
+  onLateError?: (err: unknown) => void;
+}
+
+const DEFAULT_VISUAL_MEDIA_HANDOFF_TIMEOUT_MS = 2500;
 
 // ─── Posted tweets log ────────────────────────────────────────────────────────
 
@@ -39,11 +85,33 @@ interface PostedTweet {
   learningPromptContext?: string;
   schedulePromptContext?: string;
   platformPostIds?: Record<string, string>;
+  metrics?: {
+    impressions?: number;
+    likes?: number;
+    shares?: number;
+    replies?: number;
+  };
+  visualPlan?: {
+    shouldGenerate: boolean;
+    mode: string;
+    reason?: string;
+    prompt?: string;
+    aspectRatio?: string;
+    platform?: string;
+  };
+  visualMediaReceipt?: {
+    id: string;
+    provider: string;
+    status: string;
+    assetUrl?: string;
+    localPath?: string;
+    reason?: string;
+  };
 }
 
 async function loadPostedTweets(): Promise<PostedTweet[]> {
   try {
-    const raw = await readFile(POSTED_TWEETS_PATH, 'utf-8');
+    const raw = await readFile(POSTED_TWEETS_PATH, "utf-8");
     return JSON.parse(raw);
   } catch {
     return [];
@@ -58,6 +126,135 @@ async function appendPostedTweet(entry: PostedTweet): Promise<void> {
   await writeFile(POSTED_TWEETS_PATH, JSON.stringify(trimmed, null, 2));
 }
 
+function mapVisualMediaStatus(
+  status: VisualMediaGenerationStatus,
+): VisualMediaAssetStatus {
+  return status;
+}
+
+function buildVisualPlanId(content: GeneratedContent): string {
+  const seed = [content.generatedAt, content.topic, content.style]
+    .filter(Boolean)
+    .join("-");
+  return `scheduled-${seed || Date.now().toString()}`;
+}
+
+export async function maybeGenerateVisualMediaForContent(
+  content: GeneratedContent,
+  options: SchedulerVisualMediaHandoffOptions = {},
+): Promise<SchedulerVisualMediaHandoffResult> {
+  const plan = content.visualPlan;
+  if (!plan) {
+    return {
+      status: "skipped",
+      reason: "Content does not include a visual plan.",
+    };
+  }
+
+  const runtimeConfig = buildFalVisualMediaRuntimeConfig(process.env);
+  const allowProviderCall = options.allowProviderCall ?? runtimeConfig.allowProviderCall;
+  const apiKeyConfigured = options.apiKeyConfigured ?? runtimeConfig.apiKeyConfigured;
+  const provider = options.provider ?? runtimeConfig.provider;
+  const client =
+    options.client ??
+    (allowProviderCall
+      ? buildFalVisualMediaClient({
+          apiKey: process.env.FAL_AI_API_KEY ?? "",
+          modelId: runtimeConfig.modelId,
+        })
+      : undefined);
+
+  const result = await generateVisualMedia(plan, {
+    provider,
+    allowProviderCall,
+    apiKeyConfigured,
+    client,
+  });
+  const runtimeReason = options.allowProviderCall === undefined ? runtimeConfig.reason : undefined;
+  const resultReason = result.reason?.trim().length
+    ? runtimeReason
+      ? `${result.reason} ${runtimeReason}`
+      : result.reason
+    : runtimeReason;
+
+  if (!result.prompt) {
+    return {
+      status: result.status,
+      reason: resultReason,
+    };
+  }
+
+  const receipt = buildMediaAssetReceipt(
+    {
+      visualPlanId: buildVisualPlanId(content),
+      provider: result.provider,
+      status: mapVisualMediaStatus(result.status),
+      prompt: result.prompt,
+      assetUrl: result.assetUrl,
+      localPath: result.localPath,
+      platform: plan.platform,
+      aspectRatio: plan.aspectRatio,
+      width: result.width,
+      height: result.height,
+      reason: resultReason,
+    },
+    { now: options.now },
+  );
+
+  await appendVisualMediaAssetReceipt(
+    options.receiptsPath ?? VISUAL_MEDIA_ASSETS_PATH,
+    receipt,
+    options.maxReceipts ?? 500,
+  );
+
+  return {
+    status: result.status,
+    receipt,
+    reason: resultReason,
+  };
+}
+
+export async function maybeGenerateVisualMediaForContentWithTimeout(
+  content: GeneratedContent,
+  options: SchedulerVisualMediaTimeoutOptions = {},
+): Promise<SchedulerVisualMediaHandoffResult> {
+  const timeoutMs = Math.max(0, options.timeoutMs ?? DEFAULT_VISUAL_MEDIA_HANDOFF_TIMEOUT_MS);
+  const handoff = options.handoff ?? (() => maybeGenerateVisualMediaForContent(content));
+  let settled = false;
+
+  const handoffPromise = handoff()
+    .then((result) => {
+      settled = true;
+      return result;
+    })
+    .catch((err) => {
+      settled = true;
+      throw err;
+    });
+
+  if (timeoutMs === 0) {
+    handoffPromise.then(options.onLateResult).catch(options.onLateError);
+    return {
+      status: "skipped",
+      reason: "Visual media handoff deferred so text posting can continue.",
+    };
+  }
+
+  const timeoutPromise = new Promise<SchedulerVisualMediaHandoffResult>((resolve) => {
+    setTimeout(() => {
+      if (!settled) {
+        handoffPromise.then(options.onLateResult).catch(options.onLateError);
+        resolve({
+          status: "skipped",
+          reason: `Visual media handoff exceeded ${timeoutMs}ms and was deferred so text posting can continue.`,
+        });
+      }
+    }, timeoutMs);
+  });
+
+  return Promise.race([handoffPromise, timeoutPromise]);
+}
+
 // ─── Core post action ─────────────────────────────────────────────────────────
 
 /**
@@ -66,19 +263,19 @@ async function appendPostedTweet(entry: PostedTweet): Promise<void> {
 export async function runScheduledPost(): Promise<void> {
   // ── Kill switch check ──
   if (await killSwitch.isKilled()) {
-    console.log('[scheduler] Kill switch is active — skipping post');
+    console.log("[scheduler] Kill switch is active — skipping post");
     return;
   }
 
   // ── Circuit breaker check ──
   if (await circuitBreaker.isTripped()) {
-    console.log('[scheduler] Circuit breaker is tripped — skipping post');
+    console.log("[scheduler] Circuit breaker is tripped — skipping post");
     return;
   }
 
   const learning = await refreshPerformanceMemory({
     fetchLiveMetrics: async () => {
-      const { getRecentTweetMetrics } = await import('./twitter-client.js');
+      const { getRecentTweetMetrics } = await import("./twitter-client.js");
       const metrics = await getRecentTweetMetrics(10);
       if (metrics.length === 0) {
         return [];
@@ -132,7 +329,7 @@ export async function runScheduledPost(): Promise<void> {
   const compositePromptContext = [
     schedulePromptContext,
     `Learning context: ${learning.insights.promptContext}`,
-  ].join('\n\n');
+  ].join("\n\n");
 
   console.log(
     `[scheduler] Generating ${style} tweet about: "${topic}" (source: ${source}, slot: ${scheduleContext.slotKey})`,
@@ -144,24 +341,66 @@ export async function runScheduledPost(): Promise<void> {
       promptContext: compositePromptContext,
     });
   } catch (err) {
-    console.error('[scheduler] Content generation failed:', (err as Error).message);
+    console.error(
+      "[scheduler] Content generation failed:",
+      (err as Error).message,
+    );
     return;
   }
 
   if (!content) {
-    console.warn('[scheduler] Content safety filter blocked the generated tweet.');
+    console.warn(
+      "[scheduler] Content safety filter blocked the generated tweet.",
+    );
     circuitBreaker.recordBlock().catch(console.error);
     return;
+  }
+
+  let mediaHandoff: SchedulerVisualMediaHandoffResult | undefined;
+  try {
+    mediaHandoff = await maybeGenerateVisualMediaForContentWithTimeout(content, {
+      onLateResult: (lateHandoff) => {
+        if (lateHandoff.receipt) {
+          console.log(
+            `[scheduler] Visual media ${lateHandoff.status} completed after text post: ${lateHandoff.receipt.id}`,
+          );
+        }
+      },
+      onLateError: (err) => {
+        console.warn(
+          "[scheduler] Deferred visual media handoff failed after text post:",
+          (err as Error).message,
+        );
+      },
+    });
+    if (mediaHandoff.receipt) {
+      console.log(
+        `[scheduler] Visual media ${mediaHandoff.status}: ${mediaHandoff.receipt.id}`,
+      );
+    } else if (mediaHandoff.reason) {
+      console.log(`[scheduler] ${mediaHandoff.reason}`);
+    }
+  } catch (err) {
+    console.warn(
+      "[scheduler] Visual media handoff failed without blocking text post:",
+      (err as Error).message,
+    );
   }
 
   let result;
   try {
     const router = new PlatformRouter();
-    const crossPostResult = await router.crossPost(content.text);
+    const crossPostResult = await router.crossPost(content.text, {
+      visualMediaReceipt: mediaHandoff?.receipt,
+    });
     // Use primary result (first successful platform, or first overall)
-    const primary = crossPostResult.results.find((r) => r.success) ?? crossPostResult.results[0];
+    const primary =
+      crossPostResult.results.find((r) => r.success) ??
+      crossPostResult.results[0];
     if (!primary || !primary.success || crossPostResult.successCount === 0) {
-      console.warn('[scheduler] Cross-post failed on all enabled platforms — skipping post log.');
+      console.warn(
+        "[scheduler] Cross-post failed on all enabled platforms — skipping post log.",
+      );
       return;
     }
     const platformPostIds = Object.fromEntries(
@@ -169,14 +408,17 @@ export async function runScheduledPost(): Promise<void> {
         .filter((entry) => entry.success && entry.postId)
         .map((entry) => [entry.platform, entry.postId as string]),
     );
+    const primaryMetrics =
+      "metrics" in primary && primary.metrics ? primary.metrics : undefined;
     result = {
       id: primary.postId ?? `multi-${Date.now()}`,
       text: content.text,
-      dryRun: process.env.SOCIAL_DRY_RUN !== 'false',
+      dryRun: process.env.SOCIAL_DRY_RUN !== "false",
       platformPostIds,
+      metrics: primaryMetrics,
     };
   } catch (err) {
-    console.error('[scheduler] Failed to cross-post:', (err as Error).message);
+    console.error("[scheduler] Failed to cross-post:", (err as Error).message);
     return;
   }
 
@@ -195,10 +437,24 @@ export async function runScheduledPost(): Promise<void> {
     learningPromptContext: learning.insights.promptContext,
     schedulePromptContext,
     platformPostIds: result.platformPostIds,
+    metrics: result.metrics,
+    visualPlan: content.visualPlan,
+    ...(mediaHandoff?.receipt
+      ? {
+          visualMediaReceipt: {
+            id: mediaHandoff.receipt.id,
+            provider: mediaHandoff.receipt.provider,
+            status: mediaHandoff.receipt.status,
+            assetUrl: mediaHandoff.receipt.assetUrl,
+            localPath: mediaHandoff.receipt.localPath,
+            reason: mediaHandoff.receipt.reason,
+          },
+        }
+      : {}),
   });
 
   console.log(
-    `[scheduler] Posted (${result.dryRun ? 'DRY RUN' : 'LIVE'}) [${style}] (${source}): "${result.text}"`,
+    `[scheduler] Posted (${result.dryRun ? "DRY RUN" : "LIVE"}) [${style}] (${source}): "${result.text}"`,
   );
 }
 
@@ -212,7 +468,9 @@ export function startScheduler(intervalMs?: number): NodeJS.Timeout {
   const minutes = Number(process.env.SOCIAL_POST_INTERVAL_MINUTES ?? 60);
   const ms = intervalMs ?? minutes * 60 * 1000;
 
-  console.log(`[scheduler] Starting — posting every ${Math.round(ms / 60_000)} minute(s)`);
+  console.log(
+    `[scheduler] Starting — posting every ${Math.round(ms / 60_000)} minute(s)`,
+  );
 
   // Post on schedule. The social-engine.ts orchestrator fires an immediate post
   // on startup; subsequent posts follow the interval.
@@ -222,6 +480,6 @@ export function startScheduler(intervalMs?: number): NodeJS.Timeout {
 
   // Keep the production social engine alive by default. Tests or one-shot scripts
   // can opt into unref so the interval does not hold the Node process open.
-  if (process.env.SOCIAL_TIMER_UNREF === 'true' && timer.unref) timer.unref();
+  if (process.env.SOCIAL_TIMER_UNREF === "true" && timer.unref) timer.unref();
   return timer;
 }

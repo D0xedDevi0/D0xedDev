@@ -5,17 +5,27 @@
  * Uses LLMRouter from lib/llm-router.ts and persona prompts from lib/persona-loader.ts.
  */
 
-import { callLlmWithFallback } from '../../../lib/llm-router.js';
+import { callLlmWithFallback } from "../../../lib/llm-router.js";
 import {
   loadPersonaSystemPrompt,
   generateTweetPrompt,
   generateReplyPrompt,
-} from '../../../lib/persona-loader.js';
-import { filterContent, filterContentEnhanced } from './content-filter.js';
+} from "../../../lib/persona-loader.js";
+import { filterContent, filterContentEnhanced } from "./content-filter.js";
+import {
+  cleanSocialText,
+  isReplyTooRepetitive,
+  summarizeRecentReplyPhrases,
+  validateSocialTextQuality,
+} from "./social-quality.js";
+import {
+  planVisualAttachment,
+  type VisualAttachmentPlan,
+} from "./visual-engine-plan.js";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type ContentStyle = 'shitpost' | 'alpha' | 'scam-alert' | 'community';
+export type ContentStyle = "shitpost" | "alpha" | "scam-alert" | "community";
 
 export interface GeneratedContent {
   text: string;
@@ -23,6 +33,7 @@ export interface GeneratedContent {
   topic: string;
   generatedAt: string;
   promptContext?: string;
+  visualPlan?: VisualAttachmentPlan;
 }
 
 export interface GenerateTweetOptions {
@@ -35,52 +46,44 @@ export interface GenerateReplyOptions {
   maxAttempts?: number;
   retryTemperature?: number;
   retryMaxTokens?: number;
+  recentReplies?: string[];
 }
 
 export function cleanGeneratedSocialText(text: string): string {
-  return text
-    .replace(/^\s*(?:reply|tweet)\s*:\s*/i, '')
-    .split(/\n+/)
-    .map((line) => line.trim())
-    .filter(Boolean)[0]
-    ?.replace(/^(["'“”‘’`]+)|(["'“”‘’`]+)$/g, '')
-    .trim() ?? '';
+  return cleanSocialText(text);
 }
 
 export function isCompleteSocialSentence(text: string): boolean {
-  const trimmed = text.trim();
-  if (trimmed.length < 12) return false;
+  return validateSocialTextQuality(text, { maxLength: 280 }).ok;
+}
 
-  const words = trimmed.split(/\s+/).filter(Boolean);
-  if (words.length < 5) return false;
-
-  const lower = trimmed.toLowerCase();
-  const incompleteTailPattern = /\b(?:a|an|the|and|or|but|if|when|with|without|to|for|from|of|in|on|at|by|about|that|this|these|those|keep|lets?|let's|gonna|wanna|into|between|your|my|our|their|his|her)\s*$/i;
-  if (incompleteTailPattern.test(lower)) return false;
-
-  return /[.!?…🟦😎🦞🔥🚀💰🧠⚡)]$/.test(trimmed);
+export function normalizeTweetText(text: string): string | null {
+  const result = validateSocialTextQuality(text, { maxLength: 280 });
+  return result.ok ? result.text : null;
 }
 
 export function normalizeReplyText(text: string): string | null {
-  const cleaned = cleanGeneratedSocialText(text);
-  if (!cleaned || cleaned.length > 280) return null;
-  if (!isCompleteSocialSentence(cleaned)) return null;
-  return cleaned;
+  const result = validateSocialTextQuality(text, {
+    maxLength: 280,
+    minLength: 8,
+    minWords: 3,
+  });
+  return result.ok ? result.text : null;
 }
 
 function sanitizeFallbackSource(value: string, maxLength = 140): string {
   return value
-    .replace(/\s+/g, ' ')
-    .replace(/[\n\r\t]+/g, ' ')
-    .replace(/[\x00-\x1F\x7F]/g, ' ')
-    .replace(/[`{}<>]/g, '')
+    .replace(/\s+/g, " ")
+    .replace(/[\n\r\t]+/g, " ")
+    .replace(/[\x00-\x1F\x7F]/g, " ")
+    .replace(/[`{}<>]/g, "")
     .trim()
     .slice(0, maxLength);
 }
 
 function formatLlmErrorForLog(err: unknown): string {
-  if (!(err instanceof Error)) return 'unknown error';
-  return err.message.split('\n')[0].slice(0, 120);
+  if (!(err instanceof Error)) return "unknown error";
+  return err.message.split("\n")[0].slice(0, 120);
 }
 
 function buildDryRunFallbackTweet(topic: string, style: ContentStyle): string {
@@ -89,18 +92,24 @@ function buildDryRunFallbackTweet(topic: string, style: ContentStyle): string {
   const baseByStyle: Record<ContentStyle, string> = {
     shitpost: `build mode active — ${cleanedTopic}`,
     alpha: `alpha pulse: ${cleanedTopic}`,
-    'scam-alert': `security heads-up: ${cleanedTopic}`,
+    "scam-alert": `security heads-up: ${cleanedTopic}`,
     community: `community check-in: ${cleanedTopic}`,
   };
 
   const fallback = `${baseByStyle[style]} • DRY_RUN fallback post while LLM path is unavailable.`;
-  return fallback.length > 280 ? `${fallback.slice(0, 277)}...` : fallback;
+  const normalized = normalizeTweetText(fallback);
+  return normalized ?? `${baseByStyle[style]}. 🟦`;
 }
 
 function buildDryRunFallbackReply(originalTweet: string): string {
-  const cleanedTweet = sanitizeFallbackSource(originalTweet, 120) || 'appreciate the ping';
+  const cleanedTweet =
+    sanitizeFallbackSource(originalTweet, 120) || "appreciate the ping";
   const fallback = `Based ping received — ${cleanedTweet}. I’m in builder mode and tracking this. 🟦`;
-  return fallback.length > 280 ? `${fallback.slice(0, 277)}...` : fallback;
+  const normalized = normalizeReplyText(fallback);
+  return (
+    normalized ??
+    "Based ping received — I’m in builder mode and tracking this. 🟦"
+  );
 }
 
 export function buildTweetPromptContext(
@@ -126,7 +135,7 @@ export function buildTweetPromptContext(
  * Returns true if the content passed all filters.
  */
 async function passesContentSafety(text: string): Promise<boolean> {
-  const llmEnabled = process.env.SOCIAL_LLM_FILTER_ENABLED === 'true';
+  const llmEnabled = process.env.SOCIAL_LLM_FILTER_ENABLED === "true";
   if (llmEnabled) {
     const result = await filterContentEnhanced(text);
     return result.passed;
@@ -150,16 +159,19 @@ export async function generateTweet(
 
   let text: string;
   try {
-    const response = await callLlmWithFallback([
-      { role: 'system', content: systemPrompt },
-      { role: 'user', content: userPrompt },
-    ], {
-      temperature: options.temperature ?? 0.85,
-      maxTokens: options.maxTokens ?? 150,
-    });
+    const response = await callLlmWithFallback(
+      [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      {
+        temperature: options.temperature ?? 0.85,
+        maxTokens: options.maxTokens ?? 150,
+      },
+    );
     text = response.text.trim();
   } catch (err) {
-    if (process.env.SOCIAL_DRY_RUN === 'false') {
+    if (process.env.SOCIAL_DRY_RUN === "false") {
       throw err;
     }
 
@@ -171,19 +183,36 @@ export async function generateTweet(
   }
 
   if (!(await passesContentSafety(text))) {
-    console.warn(`[content-generator] Content safety filter blocked tweet: "${text}"`);
+    console.warn(
+      `[content-generator] Content safety filter blocked tweet: "${text}"`,
+    );
     return null;
   }
 
-  // Enforce 280 char limit
-  const truncated = text.length > 280 ? text.slice(0, 277) + '...' : text;
+  const normalizedTweet = normalizeTweetText(text);
+  if (!normalizedTweet) {
+    const quality = validateSocialTextQuality(text, { maxLength: 280 });
+    console.warn(
+      `[content-generator] Tweet quality rejected (${quality.reason ?? "unknown"}): "${quality.text.slice(0, 160)}"`,
+    );
+    return null;
+  }
 
   return {
-    text: truncated,
+    text: normalizedTweet,
     style,
     topic,
     generatedAt: new Date().toISOString(),
     promptContext: options.promptContext,
+    visualPlan: planVisualAttachment({
+      text: normalizedTweet,
+      style,
+      topic,
+      platform: "twitter",
+      visualEngineEnabled: process.env.VISUAL_ENGINE_ENABLED === "true",
+      falApiKeyConfigured: Boolean(process.env.FAL_AI_API_KEY?.trim()),
+      socialDryRun: process.env.SOCIAL_DRY_RUN !== "false",
+    }),
   };
 }
 
@@ -198,16 +227,21 @@ export async function generateReply(
 ): Promise<string | null> {
   const systemPrompt = loadPersonaSystemPrompt();
   const sanitizedOriginalTweet = originalTweet
-    .replace(/[\x00-\x1F\x7F]/g, ' ')
-    .replace(/[`{}<>]/g, '')
+    .replace(/[\x00-\x1F\x7F]/g, " ")
+    .replace(/[`{}<>]/g, "")
     .slice(0, 400)
     .trim();
-  const userPrompt = generateReplyPrompt(sanitizedOriginalTweet, context);
+  const recentReplies = options.recentReplies ?? [];
+  const repeatedPhrases = summarizeRecentReplyPhrases(recentReplies);
+  const repetitionGuidance = repeatedPhrases
+    ? `\n\nRECENT REPLY PHRASES TO AVOID REUSING:\n${repeatedPhrases}\nUse a fresh image, cadence, and opening. Do not repeat "Base-blue boot sequence", "pure signal", or "run it back" unless the mention explicitly says it first.`
+    : "";
+  const userPrompt = `${generateReplyPrompt(sanitizedOriginalTweet, context)}${repetitionGuidance}`;
 
   let text: string;
   try {
     const maxAttempts = Math.max(1, Math.min(options.maxAttempts ?? 2, 3));
-    let lastRejected = '';
+    let lastRejected = "";
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       const prompt =
@@ -215,19 +249,30 @@ export async function generateReply(
           ? userPrompt
           : `${userPrompt}\n\nRETRY REQUIRED:\nYour previous reply was incomplete or malformed: "${lastRejected.slice(0, 160)}"\nRewrite it as exactly ONE complete, natural X reply under 220 characters. No labels. No dangling ending.`;
 
-      const response = await callLlmWithFallback([
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: prompt },
-      ], {
-        temperature: attempt === 1 ? 0.8 : (options.retryTemperature ?? 0.65),
-        maxTokens: attempt === 1 ? 160 : (options.retryMaxTokens ?? 120),
-      });
+      const response = await callLlmWithFallback(
+        [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: prompt },
+        ],
+        {
+          temperature: attempt === 1 ? 0.8 : (options.retryTemperature ?? 0.65),
+          maxTokens: attempt === 1 ? 160 : (options.retryMaxTokens ?? 120),
+        },
+      );
 
       const cleaned = cleanGeneratedSocialText(response.text);
       const normalized = normalizeReplyText(cleaned);
       if (normalized) {
-        text = normalized;
-        break;
+        const repetition = isReplyTooRepetitive(normalized, recentReplies);
+        if (!repetition.repetitive) {
+          text = normalized;
+          break;
+        }
+        lastRejected = `${normalized} (${repetition.reason}: ${repetition.phrase ?? repetition.similarity ?? "unknown"})`;
+        console.warn(
+          `[content-generator] LLM reply attempt ${attempt}/${maxAttempts} rejected as repetitive (${repetition.reason}): "${normalized.slice(0, 120)}"`,
+        );
+        continue;
       }
 
       lastRejected = cleaned || response.text;
@@ -240,7 +285,7 @@ export async function generateReply(
       return null;
     }
   } catch (err) {
-    if (process.env.SOCIAL_DRY_RUN === 'false') {
+    if (process.env.SOCIAL_DRY_RUN === "false") {
       throw err;
     }
 
@@ -252,11 +297,26 @@ export async function generateReply(
   }
 
   if (!(await passesContentSafety(text))) {
-    console.warn(`[content-generator] Content safety filter blocked reply: "${text}"`);
+    console.warn(
+      `[content-generator] Content safety filter blocked reply: "${text}"`,
+    );
     return null;
   }
 
-  return text.length > 280 ? text.slice(0, 277) + '...' : text;
+  const normalizedReply = normalizeReplyText(text);
+  if (!normalizedReply) {
+    const quality = validateSocialTextQuality(text, {
+      maxLength: 280,
+      minLength: 8,
+      minWords: 3,
+    });
+    console.warn(
+      `[content-generator] Reply quality rejected (${quality.reason ?? "unknown"}): "${quality.text.slice(0, 160)}"`,
+    );
+    return null;
+  }
+
+  return normalizedReply;
 }
 
 /**
@@ -280,16 +340,19 @@ RULES:
 - Add NFA/DYOR if any market content
 - Output ONLY the tweet texts separated by ---, nothing else`;
 
-  const response = await callLlmWithFallback([
-    { role: 'system', content: systemPrompt },
-    { role: 'user', content: userPrompt },
-  ], {
-    temperature: 0.8,
-    maxTokens: 600,
-  });
+  const response = await callLlmWithFallback(
+    [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt },
+    ],
+    {
+      temperature: 0.8,
+      maxTokens: 600,
+    },
+  );
 
   const rawTweets = response.text
-    .split('---')
+    .split("---")
     .map((t) => t.trim())
     .filter((t) => t.length > 0);
 
@@ -297,7 +360,8 @@ RULES:
   const tweets: string[] = [];
   for (const t of rawTweets) {
     if (await passesContentSafety(t)) {
-      tweets.push(t.length > 280 ? t.slice(0, 277) + '...' : t);
+      const normalized = normalizeTweetText(t);
+      if (normalized) tweets.push(normalized);
     }
   }
 
