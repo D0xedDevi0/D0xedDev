@@ -5,6 +5,37 @@ import { withSentryConfig } from "@sentry/nextjs";
 const repoRoot = dirname(fileURLToPath(import.meta.url));
 
 /** @type {import('next').NextConfig} */
+const adminHostRewrite = {
+  type: "host",
+  value: "admin\\.d0xeddev\\.com",
+};
+
+const adminSubdomainRewrites = [
+  {
+    source: "/",
+    has: [adminHostRewrite],
+    destination: "/admin",
+  },
+  {
+    // Preserve real app routes/assets such as /admin, /api, /_next, and static files.
+    // Everything else on admin.d0xeddev.com should land in the dashboard instead
+    // of serving the public homepage or an error-boundary-only shell.
+    source:
+      "/:path((?!admin(?:/|$)|api(?:/|$)|_next(?:/|$)|favicon.ico|robots.txt|sitemap.xml).*)",
+    has: [adminHostRewrite],
+    destination: "/admin",
+  },
+];
+
+const externalApiRewrites = process.env.NEXT_PUBLIC_API_URL
+  ? [
+      {
+        source: "/api/:path*",
+        destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
+      },
+    ]
+  : [];
+
 const nextConfig = {
   reactStrictMode: true,
 
@@ -12,17 +43,14 @@ const nextConfig = {
     root: resolve(repoRoot),
   },
 
-  // API endpoint configuration
-  // Keep Next app routes authoritative by default. Only proxy /api/* when an
-  // explicit external API origin is configured for that deployment.
+  // Route admin.d0xeddev.com directly into the dashboard while keeping Next app
+  // routes authoritative by default. Only proxy /api/* when an explicit external
+  // API origin is configured for that deployment.
   async rewrites() {
-    if (!process.env.NEXT_PUBLIC_API_URL) return [];
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
-      },
-    ];
+    return {
+      beforeFiles: adminSubdomainRewrites,
+      afterFiles: externalApiRewrites,
+    };
   },
 
   // Environment variables exposed to browser

@@ -62,7 +62,7 @@ interface AuditEntry {
 function StatusBadge({ status }: { status: string }) {
   const cls =
     TASK_STATUS_COLORS[status] ??
-    "bg-gray-500/20 border-gray-500/40 text-gray-400";
+    "bg-cyan-300/10 border-cyan-300/30 text-cyan-100";
   return (
     <span
       className={`px-2 py-0.5 border rounded-full text-xs font-semibold uppercase ${cls}`}
@@ -100,15 +100,15 @@ function AdminSection({
   const [sig, setSig] = useState("");
   const [ts, setTs] = useState("");
   return (
-    <div className="bg-black/50 border border-base-blue/20 rounded-xl p-5 mb-6">
+    <div className="admin-panel p-5 mb-6">
       <h3 className="text-lg font-bold mb-1">{title}</h3>
-      <p className="text-gray-600 text-xs font-mono mb-3">
+      <p className="admin-readable-muted text-xs font-mono mb-3">
         {"Sign: "}
-        <span className="text-base-blue">
+        <span className="admin-code-accent">
           devio:admin:{signPath}:{"<timestamp>"}
         </span>
         {" · endpoint: "}
-        <span className="text-gray-500">{endpoint}</span>
+        <span className="text-cyan-100/62">{endpoint}</span>
       </p>
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <input
@@ -116,19 +116,19 @@ function AdminSection({
           value={sig}
           onChange={(e) => setSig(e.target.value)}
           placeholder="0x… signature"
-          className="flex-1 px-3 py-2 bg-black/50 border border-base-blue/30 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-base-blue transition text-xs font-mono"
+          className="flex-1 px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 focus:outline-none focus:border-cyan-300/75 focus:ring-2 focus:ring-cyan-300/15 transition text-xs font-mono"
         />
         <input
           type="text"
           value={ts}
           onChange={(e) => setTs(e.target.value)}
           placeholder="Unix timestamp (s)"
-          className="w-44 px-3 py-2 bg-black/50 border border-base-blue/30 rounded-lg text-white placeholder-gray-600 focus:outline-none focus:border-base-blue transition text-xs font-mono"
+          className="w-44 px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 focus:outline-none focus:border-cyan-300/75 focus:ring-2 focus:ring-cyan-300/15 transition text-xs font-mono"
         />
         <button
           onClick={() => onLoad(sig, ts)}
           disabled={loading}
-          className="px-4 py-2 bg-base-blue hover:bg-base-blue-dark rounded-lg font-semibold text-xs transition disabled:opacity-50 glow-base"
+          className="px-4 py-2 rounded-xl bg-cyan-300 text-black hover:bg-white font-bold text-xs transition disabled:opacity-50 shadow-[0_0_24px_rgba(0,212,255,0.24)]"
         >
           {loading ? "⏳" : "🔓 Load"}
         </button>
@@ -219,20 +219,32 @@ export default function AdminPage() {
   return (
     <PageContainer activePage="admin">
       {/* Header */}
-      <section className="pt-32 pb-10 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="inline-flex items-center space-x-2 px-4 py-2 bg-base-blue/10 border border-base-blue/30 rounded-full mb-6">
-            <span className="text-base-blue text-sm font-semibold">
+      <section className="pt-36 pb-10 px-4 relative overflow-hidden">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_20%_0%,rgba(0,212,255,0.18),transparent_38%),radial-gradient(circle_at_80%_10%,rgba(0,82,255,0.16),transparent_35%)]" />
+        <div className="max-w-7xl mx-auto relative">
+          <div className="inline-flex items-center space-x-2 px-4 py-2 bg-cyan-300/14 border border-cyan-200/40 rounded-full mb-6 shadow-[0_0_28px_rgba(0,212,255,0.14)]">
+            <span className="text-cyan-50 text-sm font-black tracking-[0.14em]">
               🔐 ADMIN — MULTI-AGENT MONITORING
             </span>
           </div>
-          <h2 className="text-4xl font-bold mb-4">
-            Admin{" "}
-            <span className="bg-gradient-base bg-clip-text text-transparent">
-              Dashboard
+          <div className="mb-5 grid max-w-3xl grid-cols-1 gap-2 text-xs font-mono text-cyan-100/72 sm:grid-cols-3">
+            <span className="rounded-full border border-cyan-300/16 bg-cyan-300/7 px-3 py-2">
+              Live product preview
+            </span>
+            <span className="rounded-full border border-cyan-300/16 bg-cyan-300/7 px-3 py-2">
+              Wallet-gated by design
+            </span>
+            <span className="rounded-full border border-cyan-300/16 bg-cyan-300/7 px-3 py-2">
+              Receipts over promises
+            </span>
+          </div>
+          <h2 className="text-5xl md:text-6xl font-black mb-5 tracking-[-0.055em] leading-[0.95]">
+            Admin
+            <span className="bg-gradient-to-r from-cyan-200 via-white to-base-blue-light bg-clip-text text-transparent">
+              {" Dashboard"}
             </span>
           </h2>
-          <p className="text-gray-400 text-lg max-w-2xl">
+          <p className="text-cyan-50/82 text-lg max-w-2xl leading-8">
             Monitor multi-agent runs, task routing, agent health, and handoff
             chains. Each section requires a separate admin wallet ECDSA
             signature for its specific endpoint path.
@@ -244,48 +256,48 @@ export default function AdminPage() {
       <section className="pb-8 px-4">
         <div className="max-w-7xl mx-auto">
           {/* Signature Guide Banner */}
-          <div className="bg-yellow-500/5 border border-yellow-500/30 rounded-2xl p-6 mb-6">
-            <h3 className="text-yellow-400 font-bold text-lg mb-2">
+          <div className="admin-panel admin-panel-warm p-6 mb-6">
+            <h3 className="text-cyan-50 font-bold text-lg mb-2">
               🔐 Admin Access Required
             </h3>
-            <p className="text-gray-400 text-sm mb-3">
+            <p className="admin-readable-muted text-sm mb-3">
               Each section below requires a wallet signature from the admin
               wallet
               {" ("}
-              <code className="text-base-blue bg-black/50 px-1 rounded">
+              <code className="admin-code-accent bg-black/50 px-1 rounded">
                 0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e
               </code>
               {")."}
               {" Sign the canonical message "}
-              <code className="text-base-blue bg-black/50 px-1 rounded">
+              <code className="admin-code-accent bg-black/50 px-1 rounded">
                 {"devio:admin:<path>:<timestamp>"}
               </code>
               {" where "}
-              <code className="text-base-blue bg-black/50 px-1 rounded">
+              <code className="admin-code-accent bg-black/50 px-1 rounded">
                 {"<path>"}
               </code>
               {" is the full endpoint path and "}
-              <code className="text-base-blue bg-black/50 px-1 rounded">
+              <code className="admin-code-accent bg-black/50 px-1 rounded">
                 {"<timestamp>"}
               </code>
               {" is a Unix timestamp in seconds (±5 min freshness window)."}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-gray-500">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-cyan-100/72">
               <div>
                 {"Dashboard: "}
-                <span className="text-base-blue">
+                <span className="admin-code-accent">
                   {"devio:admin:/api/admin/dashboard:<ts>"}
                 </span>
               </div>
               <div>
                 {"Health: "}
-                <span className="text-base-blue">
+                <span className="admin-code-accent">
                   {"devio:admin:/api/admin/agents/health:<ts>"}
                 </span>
               </div>
               <div>
                 {"Audit: "}
-                <span className="text-base-blue">
+                <span className="admin-code-accent">
                   {"devio:admin:/api/admin/audit-log:<ts>"}
                 </span>
               </div>
@@ -304,8 +316,8 @@ export default function AdminPage() {
             {dashboard ? (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-                  <div className="bg-black/30 border border-base-blue/10 rounded-lg p-4">
-                    <p className="text-gray-500 text-xs uppercase mb-2">
+                  <div className="rounded-2xl border border-cyan-300/12 bg-white/[0.035] p-4 shadow-[inset_0_0_24px_rgba(0,212,255,0.035)]">
+                    <p className="text-cyan-100/62 text-xs uppercase mb-2">
                       Agent Stats
                     </p>
                     <p className="text-3xl font-bold text-white mb-1">
@@ -315,13 +327,13 @@ export default function AdminPage() {
                       <span className="text-green-400">
                         🟢 {dashboard.agents.active} active
                       </span>
-                      <span className="text-gray-500">
+                      <span className="text-cyan-100/62">
                         ⚫ {dashboard.agents.inactive} inactive
                       </span>
                     </div>
                   </div>
-                  <div className="bg-black/30 border border-base-blue/10 rounded-lg p-4 sm:col-span-1 lg:col-span-2">
-                    <p className="text-gray-500 text-xs uppercase mb-2">
+                  <div className="rounded-2xl border border-cyan-300/12 bg-white/[0.035] p-4 shadow-[inset_0_0_24px_rgba(0,212,255,0.035)] sm:col-span-1 lg:col-span-2">
+                    <p className="text-cyan-100/62 text-xs uppercase mb-2">
                       Task Stats
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -336,39 +348,41 @@ export default function AdminPage() {
                         ),
                       )}
                       {Object.keys(dashboard.tasks).length === 0 && (
-                        <span className="text-gray-600 text-sm">
+                        <span className="admin-readable-muted text-sm">
                           No tasks yet
                         </span>
                       )}
                     </div>
                   </div>
-                  <div className="bg-black/30 border border-base-blue/10 rounded-lg p-4">
-                    <p className="text-gray-500 text-xs uppercase mb-2">
+                  <div className="rounded-2xl border border-cyan-300/12 bg-white/[0.035] p-4 shadow-[inset_0_0_24px_rgba(0,212,255,0.035)]">
+                    <p className="text-cyan-100/62 text-xs uppercase mb-2">
                       Server
                     </p>
-                    <p className="text-base-blue font-bold text-sm">
+                    <p className="admin-code-accent font-bold text-sm">
                       {formatUptime(dashboard.uptime)}
                     </p>
-                    <p className="text-gray-500 text-xs mt-1">Uptime</p>
-                    <p className="text-gray-400 text-xs mt-2 truncate">
+                    <p className="text-cyan-100/62 text-xs mt-1">Uptime</p>
+                    <p className="text-cyan-100/72 text-xs mt-2 truncate">
                       {dashboard.network.name}
                     </p>
-                    <p className="text-gray-600 text-xs font-mono">
+                    <p className="admin-readable-muted text-xs font-mono">
                       {dashboard.network.caip2}
                     </p>
                   </div>
                 </div>
 
-                <p className="text-gray-400 text-sm font-semibold mb-2">
+                <p className="text-cyan-50/86 text-sm font-semibold mb-2">
                   Recent Tasks
                 </p>
                 {dashboard.recentTasks.length === 0 ? (
-                  <p className="text-gray-600 text-sm mb-4">No tasks found.</p>
+                  <p className="admin-readable-muted text-sm mb-4">
+                    No tasks found.
+                  </p>
                 ) : (
                   <div className="overflow-x-auto mb-4">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-gray-500 text-xs uppercase border-b border-base-blue/10">
+                        <tr className="text-cyan-100/62 text-xs uppercase border-b border-cyan-300/12">
                           <th className="text-left pb-2 pr-4">Title</th>
                           <th className="text-left pb-2 pr-4">Status</th>
                           <th className="text-left pb-2 pr-4">Capability</th>
@@ -380,7 +394,7 @@ export default function AdminPage() {
                         {dashboard.recentTasks.map((task) => (
                           <tr
                             key={task.id}
-                            className="border-b border-base-blue/5 hover:bg-base-blue/5 transition"
+                            className="border-b border-cyan-300/10 hover:bg-cyan-300/7 transition"
                           >
                             <td
                               className="py-2 pr-4 text-white max-w-[200px] truncate"
@@ -391,13 +405,13 @@ export default function AdminPage() {
                             <td className="py-2 pr-4">
                               <StatusBadge status={task.status} />
                             </td>
-                            <td className="py-2 pr-4 text-base-blue text-xs font-mono">
+                            <td className="py-2 pr-4 admin-code-accent text-xs font-mono">
                               {task.capability_required}
                             </td>
-                            <td className="py-2 pr-4 text-gray-400 text-xs">
+                            <td className="py-2 pr-4 text-cyan-100/72 text-xs">
                               {task.assigned_agent?.name ?? "—"}
                             </td>
-                            <td className="py-2 text-gray-600 text-xs">
+                            <td className="py-2 admin-readable-muted text-xs">
                               {new Date(task.created_at).toLocaleString()}
                             </td>
                           </tr>
@@ -407,11 +421,11 @@ export default function AdminPage() {
                   </div>
                 )}
 
-                <p className="text-gray-400 text-sm font-semibold mb-2">
+                <p className="text-cyan-50/86 text-sm font-semibold mb-2">
                   Recent Agent Registrations
                 </p>
                 {dashboard.recentAgents.length === 0 ? (
-                  <p className="text-gray-600 text-sm">
+                  <p className="admin-readable-muted text-sm">
                     No agents registered yet.
                   </p>
                 ) : (
@@ -419,7 +433,7 @@ export default function AdminPage() {
                     {dashboard.recentAgents.map((agent) => (
                       <div
                         key={agent.id}
-                        className="flex items-center justify-between py-2 border-b border-base-blue/5"
+                        className="flex items-center justify-between py-2 border-b border-cyan-300/10"
                       >
                         <div>
                           <span className="text-white font-semibold text-sm">
@@ -429,7 +443,7 @@ export default function AdminPage() {
                             {agent.capabilities.map((cap) => (
                               <span
                                 key={cap}
-                                className="px-1.5 py-0.5 bg-base-blue/10 border border-base-blue/20 rounded text-xs text-base-blue"
+                                className="px-1.5 py-0.5 bg-base-blue/10 border border-base-blue/20 rounded text-xs admin-code-accent"
                               >
                                 {cap}
                               </span>
@@ -438,7 +452,7 @@ export default function AdminPage() {
                         </div>
                         <div className="text-right">
                           <StatusBadge status={agent.status} />
-                          <p className="text-gray-600 text-xs mt-1">
+                          <p className="admin-readable-muted text-xs mt-1">
                             {new Date(agent.created_at).toLocaleString()}
                           </p>
                         </div>
@@ -450,7 +464,7 @@ export default function AdminPage() {
             ) : (
               !dashLoading &&
               !dashError && (
-                <p className="text-gray-600 text-sm">
+                <p className="admin-readable-muted text-sm">
                   Enter your signature above to load dashboard data.
                 </p>
               )
@@ -468,14 +482,14 @@ export default function AdminPage() {
           >
             {health ? (
               health.length === 0 ? (
-                <p className="text-gray-600 text-sm">
+                <p className="admin-readable-muted text-sm">
                   No active agents with endpoint URLs.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
-                      <tr className="text-gray-500 text-xs uppercase border-b border-base-blue/10">
+                      <tr className="text-cyan-100/62 text-xs uppercase border-b border-cyan-300/12">
                         <th className="text-left pb-2 pr-4">Agent</th>
                         <th className="text-left pb-2 pr-4">Endpoint</th>
                         <th className="text-left pb-2 pr-4">Status</th>
@@ -486,20 +500,20 @@ export default function AdminPage() {
                       {health.map((h) => (
                         <tr
                           key={h.agent_id}
-                          className="border-b border-base-blue/5 hover:bg-base-blue/5 transition"
+                          className="border-b border-cyan-300/10 hover:bg-cyan-300/7 transition"
                         >
                           <td className="py-2 pr-4 text-white font-medium">
                             {h.name}
                           </td>
                           <td
-                            className="py-2 pr-4 text-gray-400 text-xs font-mono max-w-[200px] truncate"
+                            className="py-2 pr-4 text-cyan-100/72 text-xs font-mono max-w-[200px] truncate"
                             title={h.endpoint_url ?? ""}
                           >
                             {h.endpoint_url ?? "—"}
                           </td>
                           <td className="py-2 pr-4">
                             {h.reachable === null ? (
-                              <span className="text-gray-500 text-xs">
+                              <span className="text-cyan-100/62 text-xs">
                                 ⚫ No endpoint
                               </span>
                             ) : h.reachable ? (
@@ -515,7 +529,7 @@ export default function AdminPage() {
                               </span>
                             )}
                           </td>
-                          <td className="py-2 text-gray-500 text-xs">
+                          <td className="py-2 text-cyan-100/62 text-xs">
                             {h.response_time_ms != null
                               ? `${h.response_time_ms}ms`
                               : "—"}
@@ -529,7 +543,7 @@ export default function AdminPage() {
             ) : (
               !healthLoading &&
               !healthError && (
-                <p className="text-gray-600 text-sm">
+                <p className="admin-readable-muted text-sm">
                   Enter your signature above to load agent health data.
                 </p>
               )
@@ -547,7 +561,7 @@ export default function AdminPage() {
           >
             {audit ? (
               audit.length === 0 ? (
-                <p className="text-gray-600 text-sm">
+                <p className="admin-readable-muted text-sm">
                   No handoff activity yet.
                 </p>
               ) : (
@@ -555,23 +569,27 @@ export default function AdminPage() {
                   {audit.map((entry, i) => (
                     <div
                       key={i}
-                      className="flex items-start gap-3 py-2 border-b border-base-blue/5"
+                      className="flex items-start gap-3 py-2 border-b border-cyan-300/10"
                     >
-                      <span className="text-base-blue text-lg mt-0.5">⟳</span>
+                      <span className="admin-code-accent text-lg mt-0.5">
+                        ⟳
+                      </span>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-white text-sm font-medium truncate">
                             {entry.task_title}
                           </span>
                           <StatusBadge status={entry.task_status} />
-                          <span className="text-gray-600 text-xs font-mono">
+                          <span className="admin-readable-muted text-xs font-mono">
                             {entry.capability}
                           </span>
                         </div>
                         {entry.type && (
-                          <p className="text-gray-500 text-xs mt-0.5">
+                          <p className="text-cyan-100/62 text-xs mt-0.5">
                             {"Type: "}
-                            <span className="text-base-blue">{entry.type}</span>
+                            <span className="admin-code-accent">
+                              {entry.type}
+                            </span>
                             {entry.agent_id && (
                               <>
                                 {" · Agent: "}
@@ -583,7 +601,7 @@ export default function AdminPage() {
                           </p>
                         )}
                         {entry.timestamp && (
-                          <p className="text-gray-600 text-xs">
+                          <p className="admin-readable-muted text-xs">
                             {new Date(entry.timestamp).toLocaleString()}
                           </p>
                         )}
@@ -595,7 +613,7 @@ export default function AdminPage() {
             ) : (
               !auditLoading &&
               !auditError && (
-                <p className="text-gray-600 text-sm">
+                <p className="admin-readable-muted text-sm">
                   Enter your signature above to load audit log.
                 </p>
               )
