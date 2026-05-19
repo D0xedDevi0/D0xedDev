@@ -1,5 +1,7 @@
 import { strict as assert } from 'node:assert';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,6 +36,8 @@ assertIncludes(script, 'MOLTBOOK_DRY_RUN=false', 'rehearsal must inspect Moltboo
 assertIncludes(script, 'VISUAL_MEDIA_PROVIDER_CALLS_ENABLED=true', 'rehearsal must inspect paid visual provider gate');
 assertIncludes(script, 'VISUAL_MEDIA_PROVIDER_APPROVED=APPROVE VISUAL GENERATION', 'rehearsal must inspect paid visual provider approval token');
 assertIncludes(script, 'SOCIAL_LIVE_POSTING_APPROVED=APPROVE\\ EXECUTION', 'rehearsal must inspect hard live-posting approval token');
+assertIncludes(script, 'normalize_env_value', 'rehearsal must normalize quoted env values before gate inspection');
+assertNotIncludes(script, '^VISUAL_MEDIA_PROVIDER_APPROVED=APPROVE VISUAL GENERATION$', 'rehearsal must not rely on raw unquoted approval-token grep');
 assertIncludes(script, 'openssl s_client', 'rehearsal must do strict TLS certificate inspection');
 assertIncludes(script, 'subjectAltName', 'TLS check must inspect SANs');
 assertIncludes(script, 'API_HOST="${API_HOST%%:*}"', 'TLS check must strip URL ports before SAN comparison');
@@ -42,6 +46,26 @@ assertIncludes(script, 'trap cleanup EXIT', 'rehearsal must clean up temporary p
 assertIncludes(script, '$API_ORIGIN/health', 'rehearsal must probe public API health');
 assertIncludes(script, '"status"', 'health check must require JSON status marker');
 assertIncludes(script, 'Do not run live activation yet', 'rehearsal failure must block go-live');
+
+const normalizer = script.match(/^normalize_env_value\(\) \{\n[\s\S]*?^}\n/m);
+assert.ok(normalizer, 'rehearsal must define normalize_env_value');
+const tempDir = mkdtempSync(join(tmpdir(), 'go-live-rehearsal-test-'));
+try {
+  const normalizerTest = join(tempDir, 'normalize-env-value.sh');
+  writeFileSync(
+    normalizerTest,
+    `#!/usr/bin/env bash
+set -euo pipefail
+${normalizer[0]}
+[[ "$(normalize_env_value '"APPROVE VISUAL GENERATION"')" == "APPROVE VISUAL GENERATION" ]]
+[[ "$(normalize_env_value "'APPROVE EXECUTION'")" == "APPROVE EXECUTION" ]]
+[[ "$(normalize_env_value $' false\\r')" == "false" ]]
+`,
+  );
+  execFileSync('bash', [normalizerTest], { stdio: 'inherit' });
+} finally {
+  rmSync(tempDir, { recursive: true, force: true });
+}
 
 const forbiddenSideEffects = [
   'bash "$SCRIPT_DIR/deploy.sh"',

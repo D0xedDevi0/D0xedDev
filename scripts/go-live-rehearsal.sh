@@ -98,6 +98,20 @@ run_optional() {
   fi
 }
 
+normalize_env_value() {
+  local value="$1"
+  value="${value//$'\r'/}"
+  value="$(printf '%s' "$value" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
+  if [[ "${#value}" -ge 2 ]]; then
+    if [[ "$value" == \"*\" && "$value" == *\" ]]; then
+      value="${value:1:${#value}-2}"
+    elif [[ "$value" == \'*\' && "$value" == *\' ]]; then
+      value="${value:1:${#value}-2}"
+    fi
+  fi
+  printf '%s' "$value"
+}
+
 http_code() {
   local url="$1"
   curl -sS -o "$TMP_DIR/body" -w "%{http_code}" --max-time 15 "$url" 2>"$TMP_DIR/curl.err" || true
@@ -137,12 +151,18 @@ for env_file in "${ENV_CANDIDATES[@]}"; do
   if [[ -f "$env_file" ]]; then
     FOUND_ENV=true
     pass "$env_file exists (values redacted)"
-    if grep -qE "^VISUAL_MEDIA_PROVIDER_APPROVED=APPROVE VISUAL GENERATION$" "$env_file"; then
+    value=""
+    if grep -qE "^VISUAL_MEDIA_PROVIDER_APPROVED=" "$env_file"; then
+      value="$(grep -E "^VISUAL_MEDIA_PROVIDER_APPROVED=" "$env_file" | tail -1 | cut -d= -f2-)"
+      value="$(normalize_env_value "$value")"
+    fi
+    if [[ "VISUAL_MEDIA_PROVIDER_APPROVED=${value:-}" == "VISUAL_MEDIA_PROVIDER_APPROVED=APPROVE VISUAL GENERATION" ]]; then
       fail "VISUAL_MEDIA_PROVIDER_APPROVED is live-approved in $env_file; rehearsal requires paid-provider approval gates closed"
     fi
     for key in X402_NETWORK NEXT_PUBLIC_API_URL SOCIAL_DRY_RUN FLYWHEEL_DRY_RUN FARCASTER_DRY_RUN MOLTBOOK_DRY_RUN VISUAL_MEDIA_PROVIDER_CALLS_ENABLED SOCIAL_LIVE_POSTING_APPROVED; do
       if grep -qE "^${key}=" "$env_file"; then
-        value="$(grep -E "^${key}=" "$env_file" | tail -1 | cut -d= -f2- | tr -d '\r')"
+        value="$(grep -E "^${key}=" "$env_file" | tail -1 | cut -d= -f2-)"
+        value="$(normalize_env_value "$value")"
         case "$key=$value" in
           SOCIAL_DRY_RUN=false|FLYWHEEL_DRY_RUN=false|FARCASTER_DRY_RUN=false|MOLTBOOK_DRY_RUN=false|VISUAL_MEDIA_PROVIDER_CALLS_ENABLED=true|SOCIAL_LIVE_POSTING_APPROVED=APPROVE\ EXECUTION)
             fail "$key is live-enabled in $env_file; rehearsal requires dry-run/approval gates closed"
