@@ -463,7 +463,7 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
     isWithinWindow(entry, ["timestamp", "createdAt", "postedAt"], nowMs, DAY_MS),
   );
   const replyBacklog = recentEngagement.filter(
-    (entry) => entry.type === "skipped" || entry.type === "queued" || entry.type === "draft",
+    (entry) => entry.type === "escalated" || entry.type === "queued" || entry.type === "draft",
   ).length;
   const killSwitchActive = snapshot.killSwitch?.killed === true;
 

@@ -171,6 +171,7 @@ async function main(): Promise<void> {
       engagementLog: [
         { type: "reply", timestamp: "2026-05-18T12:00:00.000Z" },
         { type: "skipped", timestamp: "2026-05-18T11:00:00.000Z" },
+        { type: "escalated", timestamp: "2026-05-18T10:00:00.000Z" },
         { type: "reply", timestamp: "2026-05-01T11:00:00.000Z" },
       ],
       performanceMemory: {
@@ -210,7 +211,7 @@ async function main(): Promise<void> {
       plan.dailyGoals.some(
         (goal) => goal.id === "daily-reply-review" && goal.targetCount === 1,
       ),
-      "expected skipped mentions to feed reply backlog",
+      "expected escalated mentions to feed reply backlog while skipped mentions are ignored",
     );
     assert.doesNotMatch(JSON.stringify(plan), /do-not-leak|APPROVE EXECUTION/);
   });
