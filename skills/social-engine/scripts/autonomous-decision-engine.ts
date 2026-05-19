@@ -42,6 +42,73 @@ export type CrossAgentActionType =
   | "draft_review"
   | "monitor"
   | "strategy_adjustment";
+export type AutonomyMemoryStatus = "active" | "paused";
+export type AutonomyMemoryStrategyStatus =
+  | "winning"
+  | "fatigued"
+  | "blocked"
+  | "neutral";
+export type AutonomyMemoryEventSeverity = "low" | "medium" | "high";
+
+export interface AutonomyMemoryStrategyInput {
+  id?: string;
+  label?: string;
+  status?: AutonomyMemoryStrategyStatus | string;
+  topic?: string;
+  style?: ContentStyle | string;
+  confidence?: number;
+  lastSeenAt?: string;
+  lesson?: string;
+}
+
+export interface AutonomyMemoryInteractionInput {
+  id?: string;
+  platform?: string;
+  author?: string;
+  intent?: string;
+  sentiment?: string;
+  topic?: string;
+  outcome?: string;
+  occurredAt?: string;
+  summary?: string;
+}
+
+export interface AutonomyMemoryEventInput {
+  id?: string;
+  type?: string;
+  severity?: AutonomyMemoryEventSeverity | string;
+  topic?: string;
+  occurredAt?: string;
+  summary?: string;
+}
+
+export interface AutonomyMemoryInput {
+  strategies?: AutonomyMemoryStrategyInput[];
+  interactions?: AutonomyMemoryInteractionInput[];
+  events?: AutonomyMemoryEventInput[];
+}
+
+export interface AutonomyMemoryPlanInput {
+  now?: Date | string | number;
+  safety: AutonomousSafetyInput;
+  memory?: AutonomyMemoryInput;
+}
+
+export interface AutonomyMemoryRecall {
+  strategyWins: string[];
+  strategyRisks: string[];
+  interactionOpportunities: string[];
+  riskEvents: string[];
+  recentEvents: string[];
+}
+
+export interface AutonomyMemoryPlan {
+  generatedAt: string;
+  status: AutonomyMemoryStatus;
+  recall: AutonomyMemoryRecall;
+  recommendations: string[];
+  constraints: string[];
+}
 
 export interface CrossAgentSocialInput {
   requestedNarrative?: string;
@@ -267,6 +334,7 @@ export interface AutonomousDecisionInput {
   marketNarrative?: MarketNarrativeInput;
   selfHealingStrategy?: SelfHealingStrategyPlanInput["performanceMemory"];
   crossAgentNegotiation?: CrossAgentNegotiationPlanInput;
+  autonomyMemory?: AutonomyMemoryInput;
 }
 
 export interface AutonomousRuntimeSnapshotInput {
@@ -278,6 +346,7 @@ export interface AutonomousRuntimeSnapshotInput {
   performanceMemory?: Record<string, unknown>;
   signalDraftQueue?: Record<string, unknown>;
   tradingSignals?: Record<string, unknown>;
+  autonomyMemory?: AutonomyMemoryInput | Record<string, unknown>;
   killSwitch?: Record<string, unknown>;
 }
 
@@ -316,6 +385,7 @@ export interface AutonomousGoalPlan {
   selfHealingStrategy?: SelfHealingStrategyPlan;
   marketNarrative?: MarketNarrativePlan;
   crossAgentNegotiation?: CrossAgentNegotiationPlan;
+  autonomyMemory?: AutonomyMemoryPlan;
   constraints: string[];
   contentFocus: AutonomousContentFocus;
   dailyGoals: AutonomousGoal[];
@@ -426,6 +496,91 @@ function average(values: number[]): number {
 function safeNumber(value: unknown, fallback = 0): number {
   const numeric = typeof value === "number" ? value : Number(value);
   return Number.isFinite(numeric) ? numeric : fallback;
+}
+
+function sanitizeMemoryText(value: unknown, fallback = "memory item"): string {
+  const raw = typeof value === "string" ? value : fallback;
+  const scrubbed = raw
+    .replace(/private\s+(?:key|wallet|seed phrase)[^,.;\n]*/gi, "sensitive credential detail")
+    .replace(/seed\s+phrase[^,.;\n]*/gi, "sensitive credential detail")
+    .replace(/secret(?:[-_\s]?token)?[^,.;\n]*/gi, "sensitive credential detail")
+    .replace(/APPROVE EXECUTION/gi, "approval gate")
+    .replace(/token[^,.;\n]*/gi, "credential detail")
+    .trim();
+  return (scrubbed || fallback).slice(0, 120);
+}
+
+function sanitizeTopic(value: unknown, fallback = "memory context"): string {
+  return sanitizeMemoryText(value, fallback);
+}
+
+function normalizeMemoryStatus(
+  value: unknown,
+): AutonomyMemoryStrategyStatus {
+  return value === "winning" ||
+    value === "fatigued" ||
+    value === "blocked" ||
+    value === "neutral"
+    ? value
+    : "neutral";
+}
+
+function normalizeMemorySeverity(
+  value: unknown,
+): AutonomyMemoryEventSeverity {
+  return value === "high" || value === "medium" || value === "low"
+    ? value
+    : "low";
+}
+
+function normalizeAutonomyMemoryInput(
+  value: AutonomyMemoryInput | Record<string, unknown> | undefined,
+): AutonomyMemoryInput {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  return {
+    strategies: asRecordArray(value.strategies).map((strategy) => ({
+      id: typeof strategy.id === "string" ? strategy.id : undefined,
+      label: sanitizeMemoryText(strategy.label, "strategy recall"),
+      status: normalizeMemoryStatus(strategy.status),
+      topic: sanitizeTopic(strategy.topic, "strategy topic"),
+      style: normalizeStyle(strategy.style),
+      confidence: Math.max(0, Math.min(1, safeNumber(strategy.confidence, 0))),
+      lastSeenAt:
+        typeof strategy.lastSeenAt === "string" ? strategy.lastSeenAt : undefined,
+      lesson: sanitizeMemoryText(strategy.lesson, "strategy lesson"),
+    })),
+    interactions: asRecordArray(value.interactions).map((interaction) => ({
+      id: typeof interaction.id === "string" ? interaction.id : undefined,
+      platform: sanitizeMemoryText(interaction.platform, "unknown platform"),
+      intent: sanitizeMemoryText(interaction.intent, "unknown intent"),
+      sentiment: sanitizeMemoryText(interaction.sentiment, "neutral"),
+      topic: sanitizeTopic(interaction.topic, "interaction topic"),
+      outcome: sanitizeMemoryText(interaction.outcome, "observed"),
+      occurredAt:
+        typeof interaction.occurredAt === "string"
+          ? interaction.occurredAt
+          : undefined,
+      summary: sanitizeMemoryText(interaction.summary, "interaction summary"),
+    })),
+    events: asRecordArray(value.events).map((event) => ({
+      id: typeof event.id === "string" ? event.id : undefined,
+      type: sanitizeMemoryText(event.type, "event"),
+      severity: normalizeMemorySeverity(event.severity),
+      topic: sanitizeTopic(event.topic, "event topic"),
+      occurredAt: typeof event.occurredAt === "string" ? event.occurredAt : undefined,
+      summary: sanitizeMemoryText(event.summary, "event summary"),
+    })),
+  };
+}
+
+function latestFirstByTime<T extends { lastSeenAt?: string; occurredAt?: string }>(
+  items: T[],
+): T[] {
+  return [...items].sort(
+    (a, b) =>
+      timeFrom(b.lastSeenAt ?? b.occurredAt) -
+      timeFrom(a.lastSeenAt ?? a.occurredAt),
+  );
 }
 
 function clampPercent(value: unknown): number {
@@ -783,6 +938,98 @@ export function buildSleepWakeSchedule(
     postingIntensity,
     recommendedDraftMultiplier,
     recommendation,
+    constraints,
+  };
+}
+
+export function buildAutonomyMemoryPlan(
+  input: AutonomyMemoryPlanInput,
+): AutonomyMemoryPlan {
+  const date = coerceDate(input.now);
+  const safeDate = new Date(
+    Number.isNaN(date.getTime()) ? Date.now() : date.getTime(),
+  );
+  const memory = normalizeAutonomyMemoryInput(input.memory);
+  const strategies = latestFirstByTime(memory.strategies ?? []);
+  const interactions = latestFirstByTime(memory.interactions ?? []);
+  const events = latestFirstByTime(memory.events ?? []);
+  const strategyWins = strategies
+    .filter((strategy) => strategy.status === "winning")
+    .map((strategy) => strategy.label ?? strategy.topic ?? "winning strategy")
+    .slice(0, 3);
+  const strategyRisks = strategies
+    .filter(
+      (strategy) =>
+        strategy.status === "fatigued" || strategy.status === "blocked",
+    )
+    .map((strategy) => strategy.label ?? strategy.topic ?? "strategy risk")
+    .slice(0, 3);
+  const interactionOpportunities = interactions
+    .filter((interaction) =>
+      /collab|praise|question|alpha_request|queued|review/i.test(
+        `${interaction.intent ?? ""} ${interaction.outcome ?? ""}`,
+      ),
+    )
+    .filter(
+      (interaction) =>
+        !/risk|escalated|sensitive|credential/i.test(
+          `${interaction.intent ?? ""} ${interaction.outcome ?? ""} ${interaction.topic ?? ""}`,
+        ),
+    )
+    .map(
+      (interaction) =>
+        `${interaction.platform ?? "platform"}: ${interaction.topic ?? interaction.summary ?? "follow-up"}`,
+    )
+    .slice(0, 3);
+  const riskEvents = events
+    .filter(
+      (event) =>
+        event.severity === "high" ||
+        /risk|policy|market|security|scam/i.test(
+          `${event.type ?? ""} ${event.topic ?? ""} ${event.summary ?? ""}`,
+        ),
+    )
+    .map((event) => `${event.severity ?? "low"}: ${event.topic ?? event.type ?? "event"}`)
+    .slice(0, 5);
+  const recentEvents = events
+    .map((event) => `${event.type ?? "event"}: ${event.topic ?? event.summary ?? "recent event"}`)
+    .slice(0, 5);
+  const status: AutonomyMemoryStatus = input.safety.killSwitchActive
+    ? "paused"
+    : "active";
+  const recommendations = [
+    strategyWins[0]
+      ? `Re-use remembered winning strategy: ${strategyWins[0]}.`
+      : "Collect more strategy receipts before changing the mix.",
+    interactionOpportunities[0]
+      ? `Prioritize remembered interaction opportunity: ${interactionOpportunities[0]}.`
+      : "Keep interaction memory in review mode until a safe opportunity appears.",
+    riskEvents[0]
+      ? `Respect remembered risk/event context: ${riskEvents[0]}.`
+      : "No major remembered risk event is active; keep default safety gates.",
+  ];
+  const constraints = [
+    "Autonomy memory recall is advisory only; no direct platform write is performed.",
+    "Memory inputs are sanitized before prompt/context use and must not keep sensitive credential details or private identifiers.",
+    "Remembered interactions/events can route work to review, but never bypass live-post, trade, wallet, or provider gates.",
+  ];
+  if (status === "paused") {
+    constraints.unshift(
+      "Kill switch is active — memory recall may inform observation only.",
+    );
+  }
+
+  return {
+    generatedAt: safeDate.toISOString(),
+    status,
+    recall: {
+      strategyWins,
+      strategyRisks,
+      interactionOpportunities,
+      riskEvents,
+      recentEvents,
+    },
+    recommendations,
     constraints,
   };
 }
@@ -1962,6 +2209,7 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
       market: marketNarrativeInput,
       scamDetector: extractScamDetectorInput(snapshot.tradingSignals),
     },
+    autonomyMemory: normalizeAutonomyMemoryInput(snapshot.autonomyMemory),
     schedule: {
       now: safeDate,
       timezone: snapshot.timezone,
@@ -2027,6 +2275,13 @@ export function buildAutonomousGoalPlan(
         safety: input.crossAgentNegotiation.safety ?? input.safety,
       })
     : undefined;
+  const autonomyMemory = input.autonomyMemory
+    ? buildAutonomyMemoryPlan({
+        now: safeDate,
+        safety: input.safety,
+        memory: input.autonomyMemory,
+      })
+    : undefined;
   const selfHealingStrategy = buildSelfHealingStrategyPlan({
     now: safeDate,
     safety: input.safety,
@@ -2050,6 +2305,11 @@ export function buildAutonomousGoalPlan(
   if (crossAgentNegotiation && crossAgentNegotiation.status === "active") {
     recommendedNextActions.push(
       `Cross-agent negotiation: ${crossAgentNegotiation.consensus} consensus with ${crossAgentNegotiation.sharedContext.length} shared context items; keep actions advisory/review-only.`,
+    );
+  }
+  if (autonomyMemory && autonomyMemory.status === "active") {
+    recommendedNextActions.push(
+      `Memory recommendations: ${autonomyMemory.recommendations.join(" ")}`,
     );
   }
   if (selfHealingStrategy.status === "active") {
@@ -2085,12 +2345,31 @@ export function buildAutonomousGoalPlan(
     selfHealingStrategy,
     ...(marketNarrative ? { marketNarrative } : {}),
     ...(crossAgentNegotiation ? { crossAgentNegotiation } : {}),
+    ...(autonomyMemory ? { autonomyMemory } : {}),
     constraints: buildConstraints(input.safety, sleepWake),
     contentFocus,
     dailyGoals,
     weeklyGoals,
     recommendedNextActions,
   };
+}
+
+export function buildAutonomyMemoryPromptContext(
+  memory: AutonomyMemoryPlan,
+): string {
+  return [
+    `Autonomy memory status: ${memory.status}`,
+    `Generated at: ${memory.generatedAt}`,
+    `strategy wins: ${memory.recall.strategyWins.join(", ") || "none"}`,
+    `strategy risks: ${memory.recall.strategyRisks.join(", ") || "none"}`,
+    `interaction opportunities: ${memory.recall.interactionOpportunities.join(", ") || "none"}`,
+    `risk events: ${memory.recall.riskEvents.join(", ") || "none"}`,
+    `recent events: ${memory.recall.recentEvents.join(", ") || "none"}`,
+    "recommendations:",
+    ...memory.recommendations.map((recommendation) => `- ${recommendation}`),
+    "constraints:",
+    ...memory.constraints.map((constraint) => `- ${constraint}`),
+  ].join("\n");
 }
 
 export function buildAutonomousGoalPromptContext(
@@ -2142,6 +2421,14 @@ export function buildAutonomousGoalPromptContext(
         `- recommended actions: ${plan.crossAgentNegotiation.recommendedActions.length}`,
       ].join("\n")
     : "- none";
+  const autonomyMemory = plan.autonomyMemory
+    ? [
+        `- status: ${plan.autonomyMemory.status}`,
+        `- strategy wins: ${plan.autonomyMemory.recall.strategyWins.join(", ") || "none"}`,
+        `- memory recommendations: ${plan.autonomyMemory.recommendations.length}`,
+        `- risk events: ${plan.autonomyMemory.recall.riskEvents.length}`,
+      ].join("\n")
+    : "- none";
 
   return [
     `Autonomous decision status: ${plan.status}`,
@@ -2169,6 +2456,8 @@ export function buildAutonomousGoalPromptContext(
     marketNarrative,
     "Cross-agent negotiation:",
     crossAgentNegotiation,
+    "Autonomy memory:",
+    autonomyMemory,
     "Constraints:",
     ...plan.constraints.map((constraint) => `- ${constraint}`),
     "Recommended next actions:",

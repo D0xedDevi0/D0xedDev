@@ -363,5 +363,5 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Self-healing: detect engagement decline → auto-adjust content strategy (advisory topic/style rotation, runtime prompt context, public-safe gates) — `buildSelfHealingStrategyPlan`, `docs/social/phase30-self-healing-strategy-2026-05-19.md`
   - ✅ Sleep/wake cycle: reduce posting during low-engagement hours
   - ✅ Cross-agent negotiation: social + trading + scam detector share context (advisory consensus, review-only actions, runtime prompt context) — `buildCrossAgentNegotiationPlan`, `docs/social/phase30-cross-agent-negotiation-2026-05-19.md`
-  - ⚪ Memory system: long-term memory of strategies, interactions, events
+  - ✅ Memory system: long-term memory of strategies, interactions, events (sanitized advisory recall + runtime prompt context) — `buildAutonomyMemoryPlan`, `docs/social/phase30-memory-system-2026-05-19.md`
   - ✅ Goal-setting: autonomous daily/weekly content goals based on growth targets
