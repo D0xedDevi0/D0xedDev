@@ -9,7 +9,7 @@ function assertVercelIgnoreBoundary() {
   for (const required of ["skills/", ".openclaw/", ".hermes/"]) {
     assert.match(
       ignore,
-      new RegExp(`(^|\\n)${required.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}`),
+      new RegExp(`(^|\\n)${required.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`),
       `.vercelignore must exclude ${required} from production deploy uploads`,
     );
   }
