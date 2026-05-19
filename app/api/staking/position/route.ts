@@ -1,3 +1,4 @@
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 import { NextRequest, NextResponse } from "next/server";
 
 // Proxy to the x402 server's free staking position endpoint.
@@ -11,8 +12,7 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const apiBase =
-    process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+  const apiBase = getX402ApiBase();
   try {
     const res = await fetch(
       `${apiBase}/api/staking/position?wallet=${wallet}`,

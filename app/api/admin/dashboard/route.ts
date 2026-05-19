@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminRuntimeUnavailableResponse } from "../runtime";
-
-const apiBase = () =>
-  process.env.X402_SERVER_URL ||
-  process.env.NEXT_PUBLIC_X402_SERVER_URL ||
-  "https://api.d0xeddev.com";
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 
 // Proxy to the x402 server's admin dashboard endpoint.
 // The client must supply ?sig=<signature>&ts=<timestamp> query params.
@@ -13,7 +9,7 @@ export async function GET(req: NextRequest) {
   const qs = searchParams.toString();
   try {
     const res = await fetch(
-      `${apiBase()}/api/admin/dashboard${qs ? `?${qs}` : ""}`,
+      `${getX402ApiBase()}/api/admin/dashboard${qs ? `?${qs}` : ""}`,
       {
         cache: "no-store",
       },

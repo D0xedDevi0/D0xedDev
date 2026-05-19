@@ -3,14 +3,14 @@ import {
   hasTradingStatsDataShape,
   normalizeTradingStatsResponse,
 } from "@/app/lib/public-status";
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 
 // Proxy to the x402 server's free trading stats endpoint.
 // Always returns a public-safe, typed cockpit shape so the homepage/trading UI
 // can degrade gracefully when the upstream x402 server is unavailable.
 export async function GET() {
   const updatedAt = new Date().toISOString();
-  const apiBase =
-    process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+  const apiBase = getX402ApiBase();
 
   try {
     const res = await fetch(`${apiBase}/api/trading/stats`, {

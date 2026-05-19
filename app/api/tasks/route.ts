@@ -1,3 +1,4 @@
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 import { type NextRequest, NextResponse } from "next/server";
 import { proxyX402Get } from "@/app/api/lib/x402-proxy";
 
@@ -8,8 +9,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/tasks — free task submission
 export async function POST(req: NextRequest) {
-  const apiBase =
-    process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+  const apiBase = getX402ApiBase();
   const targetUrl = `${apiBase}/api/tasks`;
   try {
     const body = await req.json();
