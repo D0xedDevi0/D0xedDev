@@ -1,6 +1,8 @@
 # Ignore local-only services / contracts / bots that are not part of the Next.js deploy
 # (Vercel only needs the Next.js app at repo root)
 
+.openclaw/
+.hermes/
 d0xeddev-hub/
 d0xeddev-site/
 devio-x402-server/
