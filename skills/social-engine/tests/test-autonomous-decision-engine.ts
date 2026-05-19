@@ -12,6 +12,8 @@ import {
   buildAutonomousGoalPlan,
   buildAutonomousGoalPromptContext,
   buildAutonomousGoalPlanFromRuntimeSnapshot,
+  buildCrossAgentNegotiationPlan,
+  buildCrossAgentNegotiationPromptContext,
   buildMarketNarrativePlan,
   buildMarketNarrativePromptContext,
   buildSelfHealingStrategyPlan,
@@ -911,6 +913,176 @@ async function main(): Promise<void> {
     assert.ok(draft, "expected risk-on advisory draft");
     assert.match(draft.text, /0xABCDEF000000000000000000000000000000/);
     assert.match(draft.text, /82\/100 safety/);
+  });
+
+  await test("cross-agent negotiation escalates when trading wants action but scam detector blocks", () => {
+    const negotiation = buildCrossAgentNegotiationPlan({
+      now: "2026-05-19T15:00:00.000Z",
+      safety: {
+        dryRun: true,
+        livePostingEnabled: false,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+      social: {
+        requestedNarrative: "Base scanner alpha",
+        pendingDrafts: 2,
+        engagementGap: 18,
+      },
+      market: {
+        baseTvlChange24hPct: 5.5,
+        devioPriceChange24hPct: 3,
+        tradingSignalSummary: {
+          total: 4,
+          buy: 2,
+          caution: 1,
+          block: 1,
+          averageSafetyScore: 48,
+          invalidatedSignals: 2,
+        },
+        topSignals: [
+          {
+            pair: "RUG/WETH",
+            outcome: "BUY",
+            safetyScore: 76,
+            riskScore: 24,
+            liquidityEth: 3.2,
+            thesis: "Trading scanner sees momentum but risk review is pending.",
+            contractFlags: ["owner-can-mint"],
+          },
+        ],
+      },
+      scamDetector: {
+        verdict: "BLOCK",
+        safetyScore: 22,
+        criticalFlags: ["honeypot", "lp_not_locked"],
+        confidence: 0.91,
+      },
+    });
+
+    assert.equal(negotiation.status, "active");
+    assert.equal(negotiation.consensus, "risk_escalation");
+    assert.ok(
+      negotiation.participants.some(
+        (participant) =>
+          participant.agent === "scam_detector" && participant.stance === "block",
+      ),
+      "expected scam detector to veto the trading signal",
+    );
+    assert.ok(
+      negotiation.sharedContext.some((item) => /honeypot|lp_not_locked/i.test(item)),
+      "expected shared context to include scam-detector flags",
+    );
+    assert.ok(
+      negotiation.recommendedActions.some(
+        (action) =>
+          action.owner === "social" &&
+          action.action === "draft_review" &&
+          /safety/i.test(action.rationale),
+      ),
+      "expected social to receive a safety-first draft review action",
+    );
+    assert.ok(
+      negotiation.constraints.every((constraint) =>
+        /advisory|review|no trade|no autonomous/i.test(constraint),
+      ),
+    );
+    assert.doesNotMatch(
+      JSON.stringify(negotiation),
+      /APPROVE EXECUTION|private key|secret|must-not-leak/i,
+    );
+  });
+
+  await test("cross-agent negotiation prompt context is public-safe and action-oriented", () => {
+    const negotiation = buildCrossAgentNegotiationPlan({
+      now: "2026-05-19T15:00:00.000Z",
+      safety: {
+        dryRun: false,
+        livePostingEnabled: true,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+      social: {
+        requestedNarrative: "private key leak alpha",
+        pendingDrafts: 1,
+      },
+      market: {
+        tradingSignalSummary: {
+          total: 3,
+          buy: 3,
+          caution: 0,
+          block: 0,
+          averageSafetyScore: 86,
+        },
+      },
+      scamDetector: {
+        verdict: "CAUTION",
+        safetyScore: 67,
+        criticalFlags: [],
+        confidence: 0.72,
+      },
+    });
+    const context = buildCrossAgentNegotiationPromptContext(negotiation);
+
+    assert.match(context, /Cross-agent negotiation status: active/i);
+    assert.match(context, /consensus: market_watch/i);
+    assert.match(context, /Participants:/i);
+    assert.match(context, /Recommended actions:/i);
+    assert.doesNotMatch(context, /private key|APPROVE EXECUTION|secret|token/i);
+    assert.doesNotMatch(context, /execute_trade|publish_live/i);
+  });
+
+  await test("runtime snapshot wires cross-agent negotiation into autonomous plan context", () => {
+    const plan = buildAutonomousGoalPlanFromRuntimeSnapshot({
+      now: "2026-05-19T15:00:00.000Z",
+      env: {
+        SOCIAL_DRY_RUN: "false",
+        SOCIAL_LIVE_POSTING_APPROVED: "APPROVE EXECUTION",
+        TRADING_DRY_RUN: "false",
+        TRADING_LIVE_EXECUTION_APPROVED: "APPROVE EXECUTION",
+        SOCIAL_MARKET_BASE_TVL_CHANGE_24H_PCT: "7",
+        SECRET_TOKEN: "must-not-leak",
+      },
+      signalDraftQueue: {
+        items: [{ status: "pending" }, { status: "approved" }],
+      },
+      tradingSignals: {
+        signals: [
+          {
+            pair: "SAFE/WETH",
+            outcome: "BUY",
+            safetyScore: 88,
+            riskScore: 12,
+            liquidityEth: 9,
+          },
+        ],
+        summary: {
+          total: 1,
+          buy: 1,
+          caution: 0,
+          block: 0,
+          averageSafetyScore: 88,
+        },
+        scamDetector: {
+          verdict: "BUY",
+          safetyScore: 88,
+          criticalFlags: [],
+          confidence: 0.84,
+        },
+      },
+      killSwitch: { killed: false },
+    });
+    const context = buildAutonomousGoalPromptContext(plan);
+
+    assert.ok(plan.crossAgentNegotiation, "expected cross-agent negotiation plan");
+    assert.equal(plan.crossAgentNegotiation?.status, "active");
+    assert.equal(plan.crossAgentNegotiation?.consensus, "growth_watch");
+    assert.match(context, /Cross-agent negotiation:\n- consensus: growth_watch/i);
+    assert.match(context, /shared context/i);
+    assert.doesNotMatch(
+      JSON.stringify(plan) + context,
+      /APPROVE EXECUTION|must-not-leak|SECRET_TOKEN|private key/i,
+    );
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
