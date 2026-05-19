@@ -327,6 +327,18 @@ async function main(): Promise<void> {
     );
   });
 
+  await test("default sleep/wake windows cover every local hour", () => {
+    for (let hour = 0; hour < 24; hour++) {
+      const schedule = buildSleepWakeSchedule({
+        now: `2026-05-18T${String(hour).padStart(2, "0")}:00:00.000Z`,
+        timezone: "UTC",
+      });
+
+      assert.ok(schedule.currentWindow, `expected a default window for hour ${hour}`);
+      assert.doesNotMatch(schedule.recommendation, /default neutral window/i);
+    }
+  });
+
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

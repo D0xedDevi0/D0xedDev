@@ -134,10 +134,10 @@ const DEFAULT_TIMEZONE = "America/New_York";
 const DEFAULT_STYLES: ContentStyle[] = ["community", "alpha"];
 const DEFAULT_TOPICS = ["Base builders", "x402 agents", "on-chain safety"];
 const DEFAULT_SLEEP_WAKE_WINDOWS: SleepWakeWindow[] = [
-  { id: "prime-morning", label: "morning builder window", startHour: 9, endHour: 12, weight: 1.35 },
-  { id: "prime-afternoon", label: "afternoon builder window", startHour: 13, endHour: 17, weight: 1.15 },
-  { id: "maintenance-evening", label: "evening maintenance window", startHour: 18, endHour: 22, weight: 0.8 },
-  { id: "overnight-sleep", label: "overnight low-engagement window", startHour: 0, endHour: 6, weight: 0.25 },
+  { id: "prime-morning", label: "morning builder window", startHour: 9, endHour: 13, weight: 1.35 },
+  { id: "prime-afternoon", label: "afternoon builder window", startHour: 13, endHour: 18, weight: 1.15 },
+  { id: "maintenance-evening", label: "evening maintenance window", startHour: 18, endHour: 0, weight: 0.8 },
+  { id: "overnight-sleep", label: "overnight low-engagement window", startHour: 0, endHour: 9, weight: 0.25 },
 ];
 const MAX_DAILY_REVIEW_DRAFTS = 5;
 const MIN_DAILY_REVIEW_DRAFTS = 1;
