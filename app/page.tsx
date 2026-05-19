@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import AgentAura, { type AgentAuraTone } from "@/app/components/AgentAura";
+import BaseSignalField from "@/app/components/BaseSignalField";
 import NavBar from "@/app/components/NavBar";
 import FeatureCard from "@/app/components/FeatureCard";
 import {
@@ -539,6 +541,26 @@ export default function Home() {
   }, []);
 
   const latestPost = feed?.posts?.[0];
+  const auraTone: AgentAuraTone = useMemo(() => {
+    if (
+      token?.status === "degraded" ||
+      social?.status === "degraded" ||
+      feed?.status === "degraded" ||
+      trading?.status === "degraded"
+    ) {
+      return "orange";
+    }
+    if (social?.mode === "active") return "green";
+    if (social?.mode === "dry-run") return "orange";
+    if (social?.mode === "offline") return "red";
+    return "blue";
+  }, [
+    feed?.status,
+    social?.mode,
+    social?.status,
+    token?.status,
+    trading?.status,
+  ]);
   const socialLabel = useMemo(() => {
     if (!social?.mode) return "SYNCING";
     if (social.mode === "active") return "LIVE POSTING";
@@ -553,6 +575,8 @@ export default function Home() {
       {/* ── HERO SECTION ── */}
       <section className="relative flex min-h-screen items-center overflow-hidden pt-20">
         <ParallaxHero />
+        {/* Signature hero hook: Base Signal Field turns the first viewport into a live Base agent world. */}
+        <BaseSignalField />
         <div
           className="absolute inset-0 z-[1]"
           style={{
@@ -628,20 +652,20 @@ export default function Home() {
                 {...stagger(3)}
                 className="mt-10 flex flex-wrap gap-4"
               >
-                <DevioAction href="/trading" className="px-9 py-4">
+                <DevioAction href="/trading" className="devio-action--hero">
                   OPEN COCKPIT
                 </DevioAction>
                 <DevioAction
                   href="/social"
                   variant="ghost"
-                  className="px-9 py-4"
+                  className="devio-action--hero"
                 >
                   VIEW SOCIAL PULSE
                 </DevioAction>
                 <DevioAction
                   href="/token"
                   variant="secondary"
-                  className="px-9 py-4"
+                  className="devio-action--hero"
                 >
                   BUY $DEVIO
                 </DevioAction>
@@ -701,6 +725,8 @@ export default function Home() {
               <DevioPanel tone="hot" className="p-5">
                 <div className="relative grid grid-cols-[116px_1fr] gap-4 sm:grid-cols-[160px_1fr]">
                   <div className="relative overflow-hidden rounded-2xl border border-white/10">
+                    {/* Signature hero hook: Agent Aura maps live status into connected Base/social/intel/trading topology. */}
+                    <AgentAura tone={auraTone} />
                     <Image
                       src={ASSETS.character}
                       alt="D0xedDev"
