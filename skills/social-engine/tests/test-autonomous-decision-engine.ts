@@ -599,6 +599,98 @@ async function main(): Promise<void> {
     );
   });
 
+  await test("market narrative risk-off cooldown copy references drawdown instead of blocks", () => {
+    const narrative = buildMarketNarrativePlan({
+      now: "2026-05-19T13:00:00.000Z",
+      market: {
+        baseTvlChange24hPct: -1.2,
+        devioPriceChange24hPct: -14.5,
+        tradingSignalSummary: {
+          total: 4,
+          buy: 1,
+          caution: 3,
+          block: 0,
+          averageSafetyScore: 62,
+          invalidatedSignals: 0,
+        },
+      },
+      safety: {
+        dryRun: false,
+        livePostingEnabled: true,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+    });
+
+    assert.equal(narrative.posture, "risk_off");
+    assert.ok(
+      narrative.triggers.some((trigger) => trigger.id === "market-cooldown"),
+    );
+    assert.ok(
+      narrative.triggers.every((trigger) => trigger.id !== "risk-filter-spike"),
+    );
+    const [draft] = narrative.recommendedDrafts;
+    assert.ok(draft, "expected a risk-off draft");
+    assert.doesNotMatch(draft.text, /scanner blocked/i);
+    assert.match(draft.text, /cool|TVL|DEVIO/i);
+  });
+
+  await test("market narrative normalizes raw token-scanner signal fields", () => {
+    const plan = buildAutonomousGoalPlanFromRuntimeSnapshot({
+      now: "2026-05-19T13:00:00.000Z",
+      env: {
+        SOCIAL_MARKET_BASE_TVL_CHANGE_24H_PCT: "6.4",
+        SOCIAL_MARKET_DEVIO_PRICE_CHANGE_24H_PCT: "1",
+      },
+      tradingSignals: {
+        signals: [
+          {
+            tokenAddress: "0xABCDEF0000000000000000000000000000000001",
+            poolAddress: "0xDEADBEEF000000000000000000000000000000FF",
+            outcome: "BUY",
+            initialLiquidityEth: 12.345,
+            safetyScore: 82,
+            riskProfile: {
+              safetyScore: 82,
+              recommendation: "BUY",
+              flags: [
+                {
+                  id: "honeypot",
+                  description: "Honeypot risk",
+                  detected: false,
+                },
+                {
+                  id: "owner-can-mint",
+                  description: "Owner can mint",
+                  detected: true,
+                },
+                {
+                  id: "low-liquidity",
+                  description: "Low liquidity",
+                  detected: true,
+                },
+              ],
+            },
+          },
+        ],
+        summary: {
+          total: 1,
+          buy: 1,
+          caution: 0,
+          block: 0,
+          averageSafetyScore: 82,
+        },
+      },
+      killSwitch: { killed: false },
+    });
+
+    assert.equal(plan.marketNarrative?.posture, "risk_on");
+    const [draft] = plan.marketNarrative?.recommendedDrafts ?? [];
+    assert.ok(draft, "expected risk-on advisory draft");
+    assert.match(draft.text, /0xABCDEF000000000000000000000000000000/);
+    assert.match(draft.text, /82\/100 safety/);
+  });
+
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
   if (failed > 0) process.exit(1);
 }

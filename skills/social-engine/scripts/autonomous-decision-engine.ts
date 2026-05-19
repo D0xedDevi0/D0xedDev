@@ -335,24 +335,66 @@ function normalizeMarketOutcome(value: unknown): MarketSignalOutcome {
 function normalizeMarketSignal(
   value: Record<string, unknown>,
 ): MarketSignalInput {
+  const riskProfile =
+    value.riskProfile &&
+    typeof value.riskProfile === "object" &&
+    !Array.isArray(value.riskProfile)
+      ? (value.riskProfile as Record<string, unknown>)
+      : undefined;
+  const pairCandidate =
+    typeof value.pair === "string" && value.pair.trim().length > 0
+      ? value.pair
+      : typeof value.tokenAddress === "string"
+        ? value.tokenAddress
+        : undefined;
+  const safetyScoreRaw = safeNumber(
+    value.safetyScore,
+    safeNumber(riskProfile?.safetyScore, 0),
+  );
+  const liquidityEthRaw = safeNumber(
+    value.liquidityEth,
+    safeNumber(value.initialLiquidityEth, 0),
+  );
+  const explicitContractFlags = Array.isArray(value.contractFlags)
+    ? (value.contractFlags as unknown[])
+    : [];
+  const derivedContractFlags =
+    explicitContractFlags.length === 0 && Array.isArray(riskProfile?.flags)
+      ? (riskProfile!.flags as unknown[])
+          .filter(
+            (flag): flag is Record<string, unknown> =>
+              typeof flag === "object" && flag !== null && !Array.isArray(flag),
+          )
+          .filter((flag) => flag.detected !== false)
+          .map((flag) =>
+            typeof flag.id === "string"
+              ? flag.id
+              : typeof flag.description === "string"
+                ? flag.description
+                : "",
+          )
+      : [];
+  const contractFlagsSource =
+    explicitContractFlags.length > 0
+      ? explicitContractFlags
+      : derivedContractFlags;
   return {
-    pair: typeof value.pair === "string" ? value.pair.slice(0, 40) : undefined,
-    outcome: normalizeMarketOutcome(value.outcome),
-    safetyScore: clampInteger(safeNumber(value.safetyScore, 0), 0, 100),
+    pair: pairCandidate ? pairCandidate.slice(0, 40) : undefined,
+    outcome: normalizeMarketOutcome(
+      value.outcome ?? riskProfile?.recommendation,
+    ),
+    safetyScore: clampInteger(safetyScoreRaw, 0, 100),
     riskScore: clampInteger(safeNumber(value.riskScore, 0), 0, 100),
-    liquidityEth:
-      Math.round(Math.max(0, safeNumber(value.liquidityEth, 0)) * 100) / 100,
+    liquidityEth: Math.round(Math.max(0, liquidityEthRaw) * 100) / 100,
     thesis:
       typeof value.thesis === "string" ? value.thesis.slice(0, 180) : undefined,
-    contractFlags: Array.isArray(value.contractFlags)
-      ? value.contractFlags
-          .filter(
-            (flag): flag is string =>
-              typeof flag === "string" && flag.trim().length > 0,
-          )
-          .map((flag) => flag.trim().slice(0, 40))
-          .slice(0, 5)
-      : [],
+    contractFlags: contractFlagsSource
+      .filter(
+        (flag): flag is string =>
+          typeof flag === "string" && flag.trim().length > 0,
+      )
+      .map((flag) => flag.trim().slice(0, 40))
+      .slice(0, 5),
   };
 }
 
@@ -857,11 +899,10 @@ function buildMarketTriggers(
     ),
   );
   const hasAverageSafety = typeof summary.averageSafetyScore !== "undefined";
-  const averageSafety = clampInteger(
-    safeNumber(summary.averageSafetyScore, 0),
-    0,
-    100,
-  );
+  const averageSafetyRaw = safeNumber(summary.averageSafetyScore, 0);
+  const averageSafety = Number.isFinite(averageSafetyRaw)
+    ? Math.min(100, Math.max(0, Math.round(averageSafetyRaw)))
+    : 0;
 
   if (baseTvl >= 5) {
     triggers.push({
@@ -1006,6 +1047,7 @@ function buildMarketDrafts(
   posture: MarketNarrativePosture,
   market: MarketNarrativeInput,
   focus: MarketNarrativeFocus,
+  triggers: MarketNarrativeTrigger[],
 ): MarketNarrativeDraft[] {
   if (posture === "observe") return [];
 
@@ -1016,15 +1058,41 @@ function buildMarketDrafts(
 
   if (posture === "risk_off") {
     const blocked = positiveNumber(safeNumber(summary.block, 0));
+    const invalidated = positiveNumber(
+      safeNumber(summary.invalidatedSignals, 0),
+    );
     const flags = topSignal?.contractFlags?.length
       ? topSignal.contractFlags.join(" + ")
       : "risk filters";
+    const hasBlockTrigger =
+      blocked > 0 &&
+      triggers.some((trigger) => trigger.id === "risk-filter-spike");
+    const hasCooldownTrigger = triggers.some(
+      (trigger) => trigger.id === "market-cooldown",
+    );
+    const hasInvalidationTrigger =
+      invalidated > 0 &&
+      triggers.some((trigger) => trigger.id === "risk-filter-spike");
+
+    let text: string;
+    if (hasBlockTrigger) {
+      text = `Scanner blocked ${blocked} sketch signals today. ${flags} is exactly why Base builders need safety rails before chasing candles. Learn the pattern, protect the bag. NFA.`;
+    } else if (hasCooldownTrigger) {
+      const baseTvl = clampPercent(market.baseTvlChange24hPct);
+      const devioPrice = clampPercent(market.devioPriceChange24hPct);
+      text = `Market cooled off: TVL ${baseTvl >= 0 ? "+" : ""}${baseTvl}% / $DEVIO ${devioPrice >= 0 ? "+" : ""}${devioPrice}% over 24h. Calm beats hype — keep building, keep verifying, keep safety rails on. NFA.`;
+    } else if (hasInvalidationTrigger) {
+      text = `Scanner invalidated ${invalidated} watchlist signals today. ${flags} is why disciplined Base builders wait for clean setups instead of forcing trades. NFA.`;
+    } else {
+      text = `Risk filters are loud today — average safety score dropped under the line. Builder move: pause, verify, and keep every market take advisory. NFA.`;
+    }
+
     return [
       {
         id: "market-risk-education-draft",
         action: "draft_review",
         safetyGate: gate,
-        text: `Scanner blocked ${blocked || "multiple"} sketch signals today. ${flags} is exactly why Base builders need safety rails before chasing candles. Learn the pattern, protect the bag. NFA.`,
+        text,
       },
     ];
   }
@@ -1074,6 +1142,7 @@ export function buildMarketNarrativePlan(
     posture,
     market,
     primaryNarrative,
+    triggers,
   );
   const constraints = [
     "Market narrative output is advisory strategy only.",
