@@ -222,7 +222,7 @@ export function DevioAction({
   className?: string;
 }) {
   const classes = cx(
-    "tap-scale inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-black uppercase tracking-[0.16em] no-underline transition disabled:cursor-not-allowed disabled:opacity-50",
+    "tap-scale devio-action inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-black uppercase tracking-[0.16em] no-underline transition disabled:cursor-not-allowed disabled:opacity-50",
     variant === "primary" &&
       "border border-base-blue bg-gradient-base text-white shadow-[0_0_30px_rgba(0,82,255,0.34)] hover:scale-[1.01]",
     variant === "secondary" &&

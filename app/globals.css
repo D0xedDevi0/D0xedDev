@@ -176,6 +176,13 @@
 }
 
 /* Buttons */
+.devio-action {
+  padding: var(--devio-action-py, 0.75rem) var(--devio-action-px, 1.25rem);
+}
+.devio-action--hero {
+  --devio-action-px: 2.25rem;
+  --devio-action-py: 1rem;
+}
 .btn-primary {
   background-color: rgba(0, 82, 255, 0.8);
   color: #fff;
@@ -486,6 +493,16 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .agent-aura,
+  .agent-aura *,
+  .base-signal-field,
+  .base-signal-field * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .base-signal-field__label {
+    opacity: 0.58;
+  }
 }
 
 /* ── UE5 animated grid ─────────────────────────────────────────────── */
@@ -520,6 +537,266 @@ body {
   );
   pointer-events: none;
   z-index: 1;
+}
+
+/* ── Signature hero: Agent Aura + Base Signal Field ─────────────────── */
+.agent-aura {
+  --aura-rgb: 0, 82, 255;
+  --aura-soft: rgba(var(--aura-rgb), 0.14);
+  --aura-mid: rgba(var(--aura-rgb), 0.42);
+  --aura-hot: rgba(var(--aura-rgb), 0.82);
+  position: absolute;
+  inset: -18%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.agent-aura--green {
+  --aura-rgb: 66, 255, 158;
+}
+.agent-aura--orange {
+  --aura-rgb: 255, 176, 32;
+}
+.agent-aura--red {
+  --aura-rgb: 255, 77, 94;
+}
+.agent-aura__halo {
+  position: absolute;
+  inset: 9%;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle, rgba(var(--aura-rgb), 0.3), transparent 28%),
+    conic-gradient(
+      from 110deg,
+      transparent 0deg,
+      rgba(var(--aura-rgb), 0.38) 56deg,
+      transparent 104deg,
+      rgba(0, 212, 255, 0.2) 184deg,
+      transparent 260deg,
+      rgba(var(--aura-rgb), 0.3) 322deg,
+      transparent 360deg
+    );
+  filter: blur(14px);
+  opacity: 0.86;
+  animation: agentAuraPulse 4.8s ease-in-out infinite;
+}
+.agent-aura__ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid var(--aura-mid);
+  box-shadow:
+    inset 0 0 28px rgba(var(--aura-rgb), 0.14),
+    0 0 34px rgba(var(--aura-rgb), 0.18);
+}
+.agent-aura__ring--outer {
+  width: 86%;
+  height: 86%;
+  border-style: dashed;
+  animation: agentAuraOrbit 18s linear infinite;
+}
+.agent-aura__ring--inner {
+  width: 54%;
+  height: 54%;
+  animation: agentAuraOrbit 12s linear infinite reverse;
+}
+.agent-aura__topology {
+  position: absolute;
+  width: 74%;
+  height: 74%;
+  overflow: visible;
+  fill: transparent;
+  stroke: rgba(var(--aura-rgb), 0.5);
+  stroke-width: 0.62;
+  filter: drop-shadow(0 0 12px rgba(var(--aura-rgb), 0.45));
+}
+.agent-aura__topology circle {
+  fill: rgba(var(--aura-rgb), 0.28);
+}
+.agent-aura__core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: min(58%, 11rem);
+  aspect-ratio: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(var(--aura-rgb), 0.52);
+  background:
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(255, 255, 255, 0.16),
+      transparent 34%
+    ),
+    rgba(3, 5, 12, 0.64);
+  text-align: center;
+  box-shadow:
+    inset 0 0 26px rgba(var(--aura-rgb), 0.18),
+    0 0 42px rgba(var(--aura-rgb), 0.24);
+  backdrop-filter: blur(10px);
+}
+.agent-aura__core-kicker,
+.agent-aura__core-status,
+.agent-aura__module {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.agent-aura__core-kicker {
+  font-size: clamp(0.46rem, 1.6vw, 0.62rem);
+  color: rgba(224, 251, 255, 0.62);
+}
+.agent-aura__core-name {
+  margin-top: 0.32rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4vw, 2rem);
+  font-weight: 950;
+  letter-spacing: -0.07em;
+  line-height: 0.86;
+  color: white;
+  text-shadow: 0 0 20px rgba(var(--aura-rgb), 0.58);
+}
+.agent-aura__core-status {
+  margin-top: 0.45rem;
+  max-width: 8rem;
+  font-size: clamp(0.44rem, 1.45vw, 0.56rem);
+  color: rgb(var(--aura-rgb));
+}
+.agent-aura__module {
+  position: absolute;
+  z-index: 3;
+  min-width: 4.6rem;
+  border: 1px solid rgba(var(--aura-rgb), 0.36);
+  border-radius: 0.95rem;
+  background: rgba(3, 5, 12, 0.72);
+  padding: 0.52rem 0.62rem;
+  text-align: center;
+  box-shadow:
+    inset 0 0 18px rgba(var(--aura-rgb), 0.13),
+    0 0 24px rgba(var(--aura-rgb), 0.18);
+  backdrop-filter: blur(12px);
+}
+.agent-aura__module span {
+  display: block;
+  font-size: 0.52rem;
+  color: rgba(224, 251, 255, 0.66);
+}
+.agent-aura__module strong {
+  display: block;
+  margin-top: 0.18rem;
+  font-size: 0.64rem;
+  color: rgb(var(--aura-rgb));
+}
+.base-signal-field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.78;
+}
+.base-signal-field__grid {
+  position: absolute;
+  inset: -20%;
+  background-image:
+    linear-gradient(rgba(0, 82, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 212, 255, 0.055) 1px, transparent 1px),
+    radial-gradient(circle at 72% 38%, rgba(0, 82, 255, 0.22), transparent 26%);
+  background-size:
+    92px 92px,
+    92px 92px,
+    100% 100%;
+  transform: perspective(900px) rotateX(58deg) translateY(-12%);
+  transform-origin: center top;
+  animation: baseSignalDrift 22s linear infinite;
+}
+.base-signal-field__beam {
+  position: absolute;
+  height: 1px;
+  width: 52vw;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 212, 255, 0.38),
+    transparent
+  );
+  filter: drop-shadow(0 0 12px rgba(0, 82, 255, 0.6));
+  opacity: 0.62;
+}
+.base-signal-field__beam--one {
+  left: 4%;
+  top: 34%;
+  transform: rotate(-18deg);
+}
+.base-signal-field__beam--two {
+  right: -5%;
+  top: 62%;
+  transform: rotate(16deg);
+}
+.base-signal-field__label {
+  --signal-delay: 0s;
+  position: absolute;
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  border-radius: 9999px;
+  background: rgba(0, 82, 255, 0.075);
+  padding: 0.42rem 0.62rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.55rem, 1vw, 0.68rem);
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  color: rgba(224, 251, 255, 0.6);
+  text-transform: uppercase;
+  box-shadow: 0 0 22px rgba(0, 82, 255, 0.13);
+  animation: baseSignalFloat 6.4s ease-in-out infinite;
+  animation-delay: var(--signal-delay);
+}
+@keyframes agentAuraOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes agentAuraPulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.04);
+    opacity: 0.96;
+  }
+}
+@keyframes baseSignalDrift {
+  from {
+    background-position:
+      0 0,
+      0 0,
+      center;
+  }
+  to {
+    background-position:
+      92px 92px,
+      92px 92px,
+      center;
+  }
+}
+@keyframes baseSignalFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+    opacity: 0.86;
+  }
 }
 
 /* ── Gradient text ─────────────────────────────────────────────────── */
