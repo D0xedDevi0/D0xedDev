@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 
 async function assertAdminSubdomainRoutesToAdminDashboard() {
   const nextConfig = await readFile("next.config.mjs", "utf-8");
+  const proxy = await readFile("proxy.ts", "utf-8");
 
   assert.match(
     nextConfig,
@@ -28,6 +29,21 @@ async function assertAdminSubdomainRoutesToAdminDashboard() {
     nextConfig,
     /destination:\s*["']\/admin["']/,
     "admin.d0xeddev.com root and unknown paths should render the admin dashboard",
+  );
+  assert.match(
+    proxy,
+    /ADMIN_HOST\s*=\s*["']admin\.d0xeddev\.com["']/,
+    "middleware should pin the production admin host explicitly",
+  );
+  assert.match(
+    proxy,
+    /NextResponse\.rewrite\(new URL\(["']\/admin["'],\s*request\.url\)\)/,
+    "middleware should force admin.d0xeddev.com root and unknown paths to /admin before stale static routing can win",
+  );
+  assert.match(
+    proxy,
+    /isPreservedAdminPath/,
+    "middleware should preserve /admin, /api, /_next, and static asset paths on the admin host",
   );
 }
 
@@ -193,11 +209,54 @@ async function assertCommandMenuSupportsKnownIntentSearch() {
   );
 }
 
+async function assertAdminRuntimeFallbacksAreOperatorReadable() {
+  const admin = await readFile("app/admin/page.tsx", "utf-8");
+  const dashboardRoute = await readFile("app/api/admin/dashboard/route.ts", "utf-8");
+  const healthRoute = await readFile(
+    "app/api/admin/agents/health/route.ts",
+    "utf-8",
+  );
+  const auditRoute = await readFile("app/api/admin/audit-log/route.ts", "utf-8");
+
+  assert.match(
+    admin,
+    /RuntimeStatusCard/,
+    "admin page should include a visible runtime status card for root/API triage",
+  );
+  assert.match(
+    admin,
+    /x402 backend unreachable/i,
+    "admin page should explain x402 reachability failures without looking broken",
+  );
+  assert.match(
+    admin,
+    /Admin shell online/i,
+    "admin page should distinguish the working dashboard shell from backend data readiness",
+  );
+  for (const [label, source] of [
+    ["dashboard", dashboardRoute],
+    ["health", healthRoute],
+    ["audit", auditRoute],
+  ] as const) {
+    assert.match(
+      source,
+      /process\.env\.X402_SERVER_URL\s*\|\|\s*process\.env\.NEXT_PUBLIC_X402_SERVER_URL/,
+      `${label} admin API route should prefer server-only X402_SERVER_URL before public fallback`,
+    );
+    assert.match(
+      source,
+      /adminRuntimeUnavailableResponse/,
+      `${label} admin API route should use the shared operator-readable x402 fallback response`,
+    );
+  }
+}
+
 async function main() {
   await assertAdminSubdomainRoutesToAdminDashboard();
   await assertNavHasReadableCommandMenu();
   await assertAdminCopyUsesCyanWhiteReadableText();
   await assertCommandMenuSupportsKnownIntentSearch();
+  await assertAdminRuntimeFallbacksAreOperatorReadable();
   console.log("admin dashboard UX contract checks passed");
 }
 
