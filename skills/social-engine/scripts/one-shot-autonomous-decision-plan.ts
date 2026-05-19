@@ -16,6 +16,7 @@ export interface AutonomousDecisionPlanRuntimePaths {
   engagementLogPath?: string;
   performanceMemoryPath?: string;
   signalDraftQueuePath?: string;
+  tradingSignalsPath?: string;
   killSwitchPath?: string;
 }
 
@@ -43,29 +44,42 @@ export async function buildAutonomousDecisionPlanFromRuntime(
   options: AutonomousDecisionPlanRuntimeOptions = {},
 ): Promise<AutonomousDecisionPlanRuntimeResult> {
   const paths = options.paths ?? {};
-  const [posts, engagementLog, performanceMemory, signalDraftQueue, killSwitch] =
-    await Promise.all([
-      readJsonFile<Array<Record<string, unknown>>>(
-        paths.postsPath ?? resolve(DATA_DIR, "posted-tweets.json"),
-        [],
-      ),
-      readJsonFile<Array<Record<string, unknown>>>(
-        paths.engagementLogPath ?? resolve(DATA_DIR, "engagement-log.json"),
-        [],
-      ),
-      readJsonFile<Record<string, unknown>>(
-        paths.performanceMemoryPath ?? resolve(DATA_DIR, "performance-memory.json"),
-        {},
-      ),
-      readJsonFile<Record<string, unknown>>(
-        paths.signalDraftQueuePath ?? resolve(DATA_DIR, "signal-draft-queue.json"),
-        {},
-      ),
-      readJsonFile<Record<string, unknown>>(
-        paths.killSwitchPath ?? resolve(DATA_DIR, "kill-switch.json"),
-        {},
-      ),
-    ]);
+  const [
+    posts,
+    engagementLog,
+    performanceMemory,
+    signalDraftQueue,
+    tradingSignals,
+    killSwitch,
+  ] = await Promise.all([
+    readJsonFile<Array<Record<string, unknown>>>(
+      paths.postsPath ?? resolve(DATA_DIR, "posted-tweets.json"),
+      [],
+    ),
+    readJsonFile<Array<Record<string, unknown>>>(
+      paths.engagementLogPath ?? resolve(DATA_DIR, "engagement-log.json"),
+      [],
+    ),
+    readJsonFile<Record<string, unknown>>(
+      paths.performanceMemoryPath ??
+        resolve(DATA_DIR, "performance-memory.json"),
+      {},
+    ),
+    readJsonFile<Record<string, unknown>>(
+      paths.signalDraftQueuePath ??
+        resolve(DATA_DIR, "signal-draft-queue.json"),
+      {},
+    ),
+    readJsonFile<Record<string, unknown>>(
+      paths.tradingSignalsPath ??
+        resolve(__dirname, "../../trading-engine/data/signals-log.json"),
+      {},
+    ),
+    readJsonFile<Record<string, unknown>>(
+      paths.killSwitchPath ?? resolve(DATA_DIR, "kill-switch.json"),
+      {},
+    ),
+  ]);
 
   const plan = buildAutonomousGoalPlanFromRuntimeSnapshot({
     now: options.now,
@@ -75,6 +89,7 @@ export async function buildAutonomousDecisionPlanFromRuntime(
     engagementLog,
     performanceMemory,
     signalDraftQueue,
+    tradingSignals,
     killSwitch,
   });
 

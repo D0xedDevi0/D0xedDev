@@ -359,7 +359,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
 - **Goal:** Build the self-healing, adaptive decision layer for full AI autonomy on Base.
 - **Status:** **IN PROGRESS** 🟡
 - **Tasks:**
-  - ⚪ Market condition → social narrative pipeline (on-chain data → aligned content)
+  - ✅ Market condition → social narrative pipeline (on-chain/market data + scanner summaries → advisory aligned content) — `buildMarketNarrativePlan`, runtime wiring, `docs/social/phase30-market-narrative-pipeline-2026-05-19.md`
   - ⚪ Self-healing: detect engagement decline → auto-adjust content strategy
   - ✅ Sleep/wake cycle: reduce posting during low-engagement hours
   - ⚪ Cross-agent negotiation: social + trading + scam detector share context

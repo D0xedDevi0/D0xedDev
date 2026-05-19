@@ -12,6 +12,8 @@ import {
   buildAutonomousGoalPlan,
   buildAutonomousGoalPromptContext,
   buildAutonomousGoalPlanFromRuntimeSnapshot,
+  buildMarketNarrativePlan,
+  buildMarketNarrativePromptContext,
   buildSleepWakeSchedule,
   type AutonomousDecisionInput,
 } from "../scripts/autonomous-decision-engine.js";
@@ -34,7 +36,9 @@ async function test(
   }
 }
 
-function baseInput(overrides: Partial<AutonomousDecisionInput> = {}): AutonomousDecisionInput {
+function baseInput(
+  overrides: Partial<AutonomousDecisionInput> = {},
+): AutonomousDecisionInput {
   return {
     now: "2026-05-18T13:00:00.000Z",
     timezone: "America/New_York",
@@ -106,7 +110,9 @@ async function main(): Promise<void> {
     assert.equal(plan.status, "paused");
     assert.equal(plan.autonomyTier, "observer");
     assert.equal(plan.safety.livePostingAllowed, false);
-    assert.ok(plan.constraints.some((constraint) => /kill switch/i.test(constraint)));
+    assert.ok(
+      plan.constraints.some((constraint) => /kill switch/i.test(constraint)),
+    );
     assert.ok(
       plan.dailyGoals.every((goal) => goal.action !== "publish_live"),
       "paused plans must not contain live publish goals",
@@ -231,7 +237,11 @@ async function main(): Promise<void> {
     assert.equal(schedule.currentWindow?.id, "morning-builders");
     assert.equal(schedule.postingIntensity, "boost");
     assert.equal(schedule.recommendedDraftMultiplier, 1.4);
-    assert.ok(schedule.constraints.every((constraint) => /advisory|no direct platform write/i.test(constraint)));
+    assert.ok(
+      schedule.constraints.every((constraint) =>
+        /advisory|no direct platform write/i.test(constraint),
+      ),
+    );
   });
 
   await test("sleep/wake model reduces posting during low-engagement hours", () => {
@@ -269,7 +279,9 @@ async function main(): Promise<void> {
       "expected sleep/wake advisory constraint",
     );
     assert.ok(
-      plan.recommendedNextActions.some((action) => /reduce posting/i.test(action)),
+      plan.recommendedNextActions.some((action) =>
+        /reduce posting/i.test(action),
+      ),
       "expected sleep/wake recommendation",
     );
     assert.ok(
@@ -301,12 +313,16 @@ async function main(): Promise<void> {
           approvedSignalDrafts: 0,
         },
         schedule: {
-          windows: [{ id: "dead-zone", startHour: 2, endHour: 5, weight: 0.25 }],
+          windows: [
+            { id: "dead-zone", startHour: 2, endHour: 5, weight: 0.25 },
+          ],
         },
       }),
     );
 
-    const growthGoal = plan.dailyGoals.find((goal) => goal.id === "daily-growth-posts");
+    const growthGoal = plan.dailyGoals.find(
+      (goal) => goal.id === "daily-growth-posts",
+    );
     assert.equal(plan.sleepWake.state, "sleep");
     assert.equal(plan.safety.livePostingAllowed, true);
     assert.equal(growthGoal?.action, "draft_review");
@@ -322,7 +338,9 @@ async function main(): Promise<void> {
 
     assert.equal(schedule.timezone, "America/New_York");
     assert.ok(
-      schedule.constraints.some((constraint) => /invalid timezone/i.test(constraint)),
+      schedule.constraints.some((constraint) =>
+        /invalid timezone/i.test(constraint),
+      ),
       "expected invalid timezone to become an advisory constraint",
     );
   });
@@ -334,9 +352,251 @@ async function main(): Promise<void> {
         timezone: "UTC",
       });
 
-      assert.ok(schedule.currentWindow, `expected a default window for hour ${hour}`);
+      assert.ok(
+        schedule.currentWindow,
+        `expected a default window for hour ${hour}`,
+      );
       assert.doesNotMatch(schedule.recommendation, /default neutral window/i);
     }
+  });
+
+  await test("market narrative plan boosts Base/x402 growth stories in risk-on conditions", () => {
+    const narrative = buildMarketNarrativePlan({
+      now: "2026-05-19T13:00:00.000Z",
+      market: {
+        baseTvlChange24hPct: 6.2,
+        devioPriceChange24hPct: 12.4,
+        tradingSignalSummary: {
+          total: 5,
+          buy: 3,
+          caution: 1,
+          block: 1,
+          averageSafetyScore: 81,
+          invalidatedSignals: 1,
+        },
+        topSignals: [
+          {
+            pair: "DEVIO/WETH",
+            outcome: "BUY",
+            safetyScore: 88,
+            riskScore: 12,
+            liquidityEth: 42,
+            thesis: "Liquidity improved while contract risk stayed low.",
+            contractFlags: [],
+          },
+        ],
+      },
+      safety: {
+        dryRun: true,
+        livePostingEnabled: false,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+    });
+
+    assert.equal(narrative.status, "active");
+    assert.equal(narrative.posture, "risk_on");
+    assert.equal(narrative.safety.livePostingAllowed, false);
+    assert.equal(narrative.safety.liveTradingAllowed, false);
+    assert.equal(narrative.primaryNarrative.style, "alpha");
+    assert.match(narrative.primaryNarrative.topic, /Base TVL/i);
+    assert.match(narrative.primaryNarrative.angle, /x402|DEVIO/i);
+    assert.ok(
+      narrative.triggers.some((trigger) => trigger.id === "base-tvl-breakout"),
+    );
+    assert.ok(
+      narrative.triggers.some(
+        (trigger) => trigger.id === "devio-price-breakout",
+      ),
+    );
+    assert.ok(
+      narrative.recommendedDrafts.some((draft) => /NFA/i.test(draft.text)),
+    );
+    assert.ok(
+      narrative.constraints.every((constraint) =>
+        /advisory|no trade|review/i.test(constraint),
+      ),
+    );
+  });
+
+  await test("market narrative plan shifts to safety education when risk signals dominate", () => {
+    const narrative = buildMarketNarrativePlan({
+      now: "2026-05-19T13:00:00.000Z",
+      market: {
+        baseTvlChange24hPct: -3.1,
+        devioPriceChange24hPct: -11.4,
+        tradingSignalSummary: {
+          total: 8,
+          buy: 1,
+          caution: 2,
+          block: 5,
+          averageSafetyScore: 31,
+          invalidatedSignals: 5,
+        },
+        topSignals: [
+          {
+            pair: "RUG/WETH",
+            outcome: "BLOCK",
+            safetyScore: 18,
+            riskScore: 82,
+            liquidityEth: 0.4,
+            thesis: "Scanner found owner-risk and low-liquidity danger.",
+            contractFlags: ["owner-risk", "low-liquidity"],
+          },
+        ],
+      },
+      safety: {
+        dryRun: false,
+        livePostingEnabled: true,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+    });
+
+    assert.equal(narrative.status, "active");
+    assert.equal(narrative.posture, "risk_off");
+    assert.equal(narrative.primaryNarrative.style, "scam-alert");
+    assert.match(narrative.primaryNarrative.topic, /safety|risk|scam/i);
+    assert.ok(
+      narrative.triggers.some((trigger) => trigger.id === "risk-filter-spike"),
+    );
+    assert.ok(
+      narrative.recommendedDrafts.every(
+        (draft) => draft.action === "draft_review",
+      ),
+    );
+    assert.ok(
+      narrative.recommendedDrafts.some((draft) =>
+        /scanner blocked/i.test(draft.text),
+      ),
+    );
+    assert.doesNotMatch(
+      JSON.stringify(narrative),
+      /private key|token|secret|APPROVE EXECUTION/i,
+    );
+  });
+
+  await test("market narrative plan keeps missing scanner data neutral instead of false risk-off", () => {
+    const narrative = buildMarketNarrativePlan({
+      now: "2026-05-19T13:00:00.000Z",
+      market: {
+        baseTvlChange24hPct: 0,
+        devioPriceChange24hPct: 0,
+      },
+      safety: {
+        dryRun: true,
+        livePostingEnabled: false,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+    });
+
+    assert.equal(narrative.status, "active");
+    assert.equal(narrative.posture, "mixed");
+    assert.equal(narrative.primaryNarrative.style, "community");
+    assert.ok(
+      narrative.triggers.some(
+        (trigger) => trigger.id === "market-neutral-watch",
+      ),
+    );
+    assert.ok(
+      narrative.triggers.every((trigger) => trigger.id !== "risk-filter-spike"),
+    );
+    assert.ok(
+      narrative.recommendedDrafts.every((draft) =>
+        /advisory|NFA/i.test(`${draft.text} ${draft.safetyGate}`),
+      ),
+    );
+  });
+
+  await test("market narrative kill switch pauses drafts and prompt context stays public-safe", () => {
+    const narrative = buildMarketNarrativePlan({
+      now: "2026-05-19T13:00:00.000Z",
+      market: {
+        baseTvlChange24hPct: 7,
+        devioPriceChange24hPct: 15,
+        tradingSignalSummary: {
+          total: 3,
+          buy: 3,
+          caution: 0,
+          block: 0,
+          averageSafetyScore: 92,
+          invalidatedSignals: 0,
+        },
+      },
+      safety: {
+        dryRun: false,
+        livePostingEnabled: true,
+        killSwitchActive: true,
+        liveTradingEnabled: true,
+      },
+    });
+    const context = buildMarketNarrativePromptContext(narrative);
+
+    assert.equal(narrative.status, "paused");
+    assert.equal(narrative.posture, "observe");
+    assert.equal(narrative.safety.livePostingAllowed, false);
+    assert.equal(narrative.safety.liveTradingAllowed, false);
+    assert.equal(narrative.recommendedDrafts.length, 0);
+    assert.match(context, /Market narrative status: paused/i);
+    assert.match(context, /kill switch/i);
+    assert.doesNotMatch(context, /APPROVE EXECUTION|private key|token|secret/i);
+  });
+
+  await test("runtime snapshot feeds market narrative without leaking raw env approvals", () => {
+    const plan = buildAutonomousGoalPlanFromRuntimeSnapshot({
+      now: "2026-05-19T13:00:00.000Z",
+      env: {
+        SOCIAL_DRY_RUN: "false",
+        SOCIAL_LIVE_POSTING_APPROVED: "APPROVE EXECUTION",
+        TRADING_LIVE_EXECUTION_APPROVED: "APPROVE EXECUTION",
+        SOCIAL_MARKET_BASE_TVL_CHANGE_24H_PCT: "5.5",
+        SOCIAL_MARKET_DEVIO_PRICE_CHANGE_24H_PCT: "-2",
+        PRIVATE_TOKEN: "must-not-leak",
+      },
+      tradingSignals: {
+        signals: [
+          {
+            pair: "AERO/WETH",
+            outcome: "BUY",
+            safetyScore: 84,
+            riskScore: 16,
+            liquidityEth: 28,
+            thesis: "Strong Base DEX liquidity with clean risk profile.",
+            contractFlags: [],
+          },
+          {
+            pair: "SKETCH/WETH",
+            outcome: "BLOCK",
+            safetyScore: 22,
+            riskScore: 78,
+            liquidityEth: 0.8,
+            thesis: "Low-liquidity sketch signal blocked by scanner.",
+            contractFlags: ["low-liquidity"],
+          },
+        ],
+      },
+      killSwitch: { killed: false },
+    });
+
+    assert.ok(
+      plan.marketNarrative,
+      "expected runtime plan to include a market narrative",
+    );
+    assert.equal(plan.marketNarrative?.status, "active");
+    assert.ok(
+      plan.marketNarrative?.triggers.some(
+        (trigger) => trigger.id === "base-tvl-breakout",
+      ),
+    );
+    assert.match(
+      buildAutonomousGoalPromptContext(plan),
+      /Market narrative:\n- posture:/i,
+    );
+    assert.doesNotMatch(
+      JSON.stringify(plan),
+      /APPROVE EXECUTION|must-not-leak|PRIVATE_TOKEN/i,
+    );
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

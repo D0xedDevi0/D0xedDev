@@ -7,7 +7,10 @@
  */
 
 import type { ContentStyle } from "./content-generator.js";
-import { buildLearningInsights, scorePerformanceMetrics } from "./social-learning.js";
+import {
+  buildLearningInsights,
+  scorePerformanceMetrics,
+} from "./social-learning.js";
 
 export type AutonomousPlanStatus = "active" | "paused";
 export type AutonomyTier = "observer" | "review_first" | "controlled_live";
@@ -18,6 +21,82 @@ export type AutonomousGoalAction =
   | "reply_review"
   | "strategy_adjustment"
   | "publish_live";
+export type MarketNarrativePosture =
+  | "risk_on"
+  | "risk_off"
+  | "mixed"
+  | "observe";
+export type MarketSignalOutcome = "BUY" | "CAUTION" | "BLOCK" | "AVOID";
+
+export interface MarketSignalSummaryInput {
+  total?: number;
+  buy?: number;
+  caution?: number;
+  block?: number;
+  averageSafetyScore?: number;
+  invalidatedSignals?: number;
+}
+
+export interface MarketSignalInput {
+  pair?: string;
+  outcome?: MarketSignalOutcome | string;
+  safetyScore?: number;
+  riskScore?: number;
+  liquidityEth?: number;
+  thesis?: string;
+  contractFlags?: string[];
+}
+
+export interface MarketNarrativeInput {
+  baseTvlChange24hPct?: number;
+  devioPriceChange24hPct?: number;
+  tradingSignalSummary?: MarketSignalSummaryInput;
+  topSignals?: MarketSignalInput[];
+}
+
+export interface MarketNarrativePlanInput {
+  now?: Date | string | number;
+  market?: MarketNarrativeInput;
+  safety: AutonomousSafetyInput;
+}
+
+export interface MarketNarrativeTrigger {
+  id: string;
+  label: string;
+  severity: "low" | "medium" | "high";
+  value: number;
+  rationale: string;
+}
+
+export interface MarketNarrativeFocus {
+  topic: string;
+  style: ContentStyle;
+  angle: string;
+}
+
+export interface MarketNarrativeDraft {
+  id: string;
+  text: string;
+  action: "draft_review";
+  safetyGate: string;
+}
+
+export interface MarketNarrativePlan {
+  generatedAt: string;
+  status: AutonomousPlanStatus;
+  posture: MarketNarrativePosture;
+  summary: string;
+  safety: {
+    dryRun: boolean;
+    livePostingAllowed: boolean;
+    liveTradingAllowed: boolean;
+    killSwitchActive: boolean;
+  };
+  triggers: MarketNarrativeTrigger[];
+  primaryNarrative: MarketNarrativeFocus;
+  recommendedDrafts: MarketNarrativeDraft[];
+  constraints: string[];
+}
 
 export interface AutonomousSafetyInput {
   dryRun: boolean;
@@ -78,6 +157,7 @@ export interface AutonomousDecisionInput {
   metrics: AutonomousMetricsInput;
   learning?: AutonomousLearningInput;
   schedule?: SleepWakeInput;
+  marketNarrative?: MarketNarrativeInput;
 }
 
 export interface AutonomousRuntimeSnapshotInput {
@@ -88,6 +168,7 @@ export interface AutonomousRuntimeSnapshotInput {
   engagementLog?: Array<Record<string, unknown>>;
   performanceMemory?: Record<string, unknown>;
   signalDraftQueue?: Record<string, unknown>;
+  tradingSignals?: Record<string, unknown>;
   killSwitch?: Record<string, unknown>;
 }
 
@@ -123,6 +204,7 @@ export interface AutonomousGoalPlan {
     killSwitchActive: boolean;
   };
   sleepWake: SleepWakeSchedule;
+  marketNarrative?: MarketNarrativePlan;
   constraints: string[];
   contentFocus: AutonomousContentFocus;
   dailyGoals: AutonomousGoal[];
@@ -134,10 +216,34 @@ const DEFAULT_TIMEZONE = "America/New_York";
 const DEFAULT_STYLES: ContentStyle[] = ["community", "alpha"];
 const DEFAULT_TOPICS = ["Base builders", "x402 agents", "on-chain safety"];
 const DEFAULT_SLEEP_WAKE_WINDOWS: SleepWakeWindow[] = [
-  { id: "prime-morning", label: "morning builder window", startHour: 9, endHour: 13, weight: 1.35 },
-  { id: "prime-afternoon", label: "afternoon builder window", startHour: 13, endHour: 18, weight: 1.15 },
-  { id: "maintenance-evening", label: "evening maintenance window", startHour: 18, endHour: 0, weight: 0.8 },
-  { id: "overnight-sleep", label: "overnight low-engagement window", startHour: 0, endHour: 9, weight: 0.25 },
+  {
+    id: "prime-morning",
+    label: "morning builder window",
+    startHour: 9,
+    endHour: 13,
+    weight: 1.35,
+  },
+  {
+    id: "prime-afternoon",
+    label: "afternoon builder window",
+    startHour: 13,
+    endHour: 18,
+    weight: 1.15,
+  },
+  {
+    id: "maintenance-evening",
+    label: "evening maintenance window",
+    startHour: 18,
+    endHour: 0,
+    weight: 0.8,
+  },
+  {
+    id: "overnight-sleep",
+    label: "overnight low-engagement window",
+    startHour: 0,
+    endHour: 9,
+    weight: 0.25,
+  },
 ];
 const MAX_DAILY_REVIEW_DRAFTS = 5;
 const MIN_DAILY_REVIEW_DRAFTS = 1;
@@ -182,7 +288,9 @@ function isWithinWindow(
   const timestamp = timestampKeys
     .map((key) => timeFrom(item[key]))
     .find((candidate) => candidate > 0);
-  return Boolean(timestamp && timestamp >= nowMs - windowMs && timestamp <= nowMs);
+  return Boolean(
+    timestamp && timestamp >= nowMs - windowMs && timestamp <= nowMs,
+  );
 }
 
 function normalizeStyle(value: unknown): ContentStyle {
@@ -197,7 +305,110 @@ function normalizeStyle(value: unknown): ContentStyle {
 function average(values: number[]): number {
   const usable = values.filter(Number.isFinite);
   if (usable.length === 0) return 0;
-  return Math.round((usable.reduce((sum, value) => sum + value, 0) / usable.length) * 100) / 100;
+  return (
+    Math.round(
+      (usable.reduce((sum, value) => sum + value, 0) / usable.length) * 100,
+    ) / 100
+  );
+}
+
+function safeNumber(value: unknown, fallback = 0): number {
+  const numeric = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(numeric) ? numeric : fallback;
+}
+
+function clampPercent(value: unknown): number {
+  return (
+    Math.round(Math.max(-100, Math.min(100, safeNumber(value, 0))) * 100) / 100
+  );
+}
+
+function normalizeMarketOutcome(value: unknown): MarketSignalOutcome {
+  return value === "BUY" ||
+    value === "CAUTION" ||
+    value === "BLOCK" ||
+    value === "AVOID"
+    ? value
+    : "CAUTION";
+}
+
+function normalizeMarketSignal(
+  value: Record<string, unknown>,
+): MarketSignalInput {
+  return {
+    pair: typeof value.pair === "string" ? value.pair.slice(0, 40) : undefined,
+    outcome: normalizeMarketOutcome(value.outcome),
+    safetyScore: clampInteger(safeNumber(value.safetyScore, 0), 0, 100),
+    riskScore: clampInteger(safeNumber(value.riskScore, 0), 0, 100),
+    liquidityEth:
+      Math.round(Math.max(0, safeNumber(value.liquidityEth, 0)) * 100) / 100,
+    thesis:
+      typeof value.thesis === "string" ? value.thesis.slice(0, 180) : undefined,
+    contractFlags: Array.isArray(value.contractFlags)
+      ? value.contractFlags
+          .filter(
+            (flag): flag is string =>
+              typeof flag === "string" && flag.trim().length > 0,
+          )
+          .map((flag) => flag.trim().slice(0, 40))
+          .slice(0, 5)
+      : [],
+  };
+}
+
+function extractMarketNarrativeInput(
+  env: Record<string, string | undefined>,
+  tradingSignals: Record<string, unknown> | undefined,
+): MarketNarrativeInput {
+  const rawSignals = asRecordArray(tradingSignals?.signals).map(
+    normalizeMarketSignal,
+  );
+  const explicitSummary =
+    tradingSignals?.summary &&
+    typeof tradingSignals.summary === "object" &&
+    !Array.isArray(tradingSignals.summary)
+      ? (tradingSignals.summary as Record<string, unknown>)
+      : {};
+  const buy = safeNumber(
+    explicitSummary.buy,
+    rawSignals.filter((signal) => signal.outcome === "BUY").length,
+  );
+  const caution = safeNumber(
+    explicitSummary.caution,
+    rawSignals.filter((signal) => signal.outcome === "CAUTION").length,
+  );
+  const block = safeNumber(
+    explicitSummary.block,
+    rawSignals.filter(
+      (signal) => signal.outcome === "BLOCK" || signal.outcome === "AVOID",
+    ).length,
+  );
+  const total = safeNumber(
+    explicitSummary.total,
+    rawSignals.length || buy + caution + block,
+  );
+  const averageSafetyScore = safeNumber(
+    explicitSummary.averageSafetyScore,
+    average(rawSignals.map((signal) => safeNumber(signal.safetyScore, 0))),
+  );
+
+  return {
+    baseTvlChange24hPct: clampPercent(
+      env.SOCIAL_MARKET_BASE_TVL_CHANGE_24H_PCT,
+    ),
+    devioPriceChange24hPct: clampPercent(
+      env.SOCIAL_MARKET_DEVIO_PRICE_CHANGE_24H_PCT,
+    ),
+    tradingSignalSummary: {
+      total,
+      buy,
+      caution,
+      block,
+      averageSafetyScore,
+      invalidatedSignals: safeNumber(explicitSummary.invalidatedSignals, block),
+    },
+    topSignals: rawSignals.slice(0, 3),
+  };
 }
 
 function countSignalDrafts(queue: Record<string, unknown> | undefined): {
@@ -218,7 +429,10 @@ function extractLearningFromRuntimeMemory(
   averageEngagementScore: number;
 } {
   const entries = asRecordArray(performanceMemory?.entries).map((entry) => ({
-    id: typeof entry.id === "string" ? entry.id : `${entry.createdAt ?? "runtime"}`,
+    id:
+      typeof entry.id === "string"
+        ? entry.id
+        : `${entry.createdAt ?? "runtime"}`,
     topic: typeof entry.topic === "string" ? entry.topic : DEFAULT_TOPICS[0],
     style: normalizeStyle(entry.style),
     createdAt:
@@ -226,7 +440,9 @@ function extractLearningFromRuntimeMemory(
         ? entry.createdAt
         : new Date(0).toISOString(),
     metrics:
-      entry.metrics && typeof entry.metrics === "object" && !Array.isArray(entry.metrics)
+      entry.metrics &&
+      typeof entry.metrics === "object" &&
+      !Array.isArray(entry.metrics)
         ? (entry.metrics as Record<string, number>)
         : {},
   }));
@@ -265,7 +481,8 @@ function extractLearningFromRuntimeMemory(
 
 function coerceDate(input?: Date | string | number): Date {
   if (input instanceof Date) return new Date(input.getTime());
-  if (typeof input === "string" || typeof input === "number") return new Date(input);
+  if (typeof input === "string" || typeof input === "number")
+    return new Date(input);
   return new Date();
 }
 
@@ -280,9 +497,14 @@ function getLocalHour(date: Date, timezone: string): number {
   return value === 24 ? 0 : value;
 }
 
-function resolveTimezone(timezone: string): { timezone: string; warning?: string } {
+function resolveTimezone(timezone: string): {
+  timezone: string;
+  warning?: string;
+} {
   try {
-    new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(new Date(0));
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(
+      new Date(0),
+    );
     return { timezone };
   } catch {
     return {
@@ -300,7 +522,13 @@ function clampMultiplier(value: number): number {
 function normalizeWindow(window: SleepWakeWindow): SleepWakeWindow | null {
   const startHour = Math.floor(window.startHour);
   const endHour = Math.floor(window.endHour);
-  if (!window.id || startHour < 0 || startHour > 23 || endHour < 0 || endHour > 23) {
+  if (
+    !window.id ||
+    startHour < 0 ||
+    startHour > 23 ||
+    endHour < 0 ||
+    endHour > 23
+  ) {
     return null;
   }
 
@@ -332,25 +560,36 @@ function stateFromMultiplier(multiplier: number): SleepWakeState {
   return "awake";
 }
 
-export function buildSleepWakeSchedule(input: SleepWakeInput = {}): SleepWakeSchedule {
+export function buildSleepWakeSchedule(
+  input: SleepWakeInput = {},
+): SleepWakeSchedule {
   const timezoneResult = resolveTimezone(input.timezone ?? DEFAULT_TIMEZONE);
   const timezone = timezoneResult.timezone;
   const date = coerceDate(input.now);
-  const safeDate = new Date(Number.isNaN(date.getTime()) ? Date.now() : date.getTime());
+  const safeDate = new Date(
+    Number.isNaN(date.getTime()) ? Date.now() : date.getTime(),
+  );
   const localHour = getLocalHour(safeDate, timezone);
-  const windows = (input.windows?.length ? input.windows : DEFAULT_SLEEP_WAKE_WINDOWS)
+  const windows = (
+    input.windows?.length ? input.windows : DEFAULT_SLEEP_WAKE_WINDOWS
+  )
     .map(normalizeWindow)
     .filter(Boolean) as SleepWakeWindow[];
-  const currentWindow = windows.find((window) => windowContainsHour(window, localHour)) ?? null;
-  const recommendedDraftMultiplier = clampMultiplier(currentWindow?.weight ?? 1);
+  const currentWindow =
+    windows.find((window) => windowContainsHour(window, localHour)) ?? null;
+  const recommendedDraftMultiplier = clampMultiplier(
+    currentWindow?.weight ?? 1,
+  );
   const postingIntensity = intensityFromMultiplier(recommendedDraftMultiplier);
   const state = stateFromMultiplier(recommendedDraftMultiplier);
-  const windowName = currentWindow?.label ?? currentWindow?.id ?? "default neutral window";
-  const recommendation = postingIntensity === "boost"
-    ? `Boost draft preparation during ${windowName}; this is a high-signal audience window.`
-    : postingIntensity === "reduce"
-      ? `Reduce posting during ${windowName}; keep work to drafts, monitoring, and review.`
-      : `Maintain normal posting prep during ${windowName}; avoid forcing extra cadence.`;
+  const windowName =
+    currentWindow?.label ?? currentWindow?.id ?? "default neutral window";
+  const recommendation =
+    postingIntensity === "boost"
+      ? `Boost draft preparation during ${windowName}; this is a high-signal audience window.`
+      : postingIntensity === "reduce"
+        ? `Reduce posting during ${windowName}; keep work to drafts, monitoring, and review.`
+        : `Maintain normal posting prep during ${windowName}; avoid forcing extra cadence.`;
   const constraints = [
     "Sleep/wake schedule is advisory only; no direct platform write is performed.",
     "Advisory schedule intensity may prioritize drafts/reviews, but never bypasses social approval gates.",
@@ -378,7 +617,10 @@ function positiveNumber(value: number): number {
   return Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 
-function uniqueStrings(values: Array<string | null | undefined>, fallback: string[]): string[] {
+function uniqueStrings(
+  values: Array<string | null | undefined>,
+  fallback: string[],
+): string[] {
   const seen = new Set<string>();
   const normalized: string[] = [];
 
@@ -394,7 +636,9 @@ function uniqueStrings(values: Array<string | null | undefined>, fallback: strin
   return normalized.length ? normalized : fallback;
 }
 
-function uniqueStyles(values: Array<ContentStyle | null | undefined>): ContentStyle[] {
+function uniqueStyles(
+  values: Array<ContentStyle | null | undefined>,
+): ContentStyle[] {
   const seen = new Set<ContentStyle>();
   const normalized: ContentStyle[] = [];
 
@@ -429,25 +673,35 @@ function buildConstraints(
   ];
 
   if (safety.killSwitchActive) {
-    constraints.unshift("Kill switch is active — pause posting/reply goals and observe only.");
+    constraints.unshift(
+      "Kill switch is active — pause posting/reply goals and observe only.",
+    );
   }
 
   if (safety.dryRun || !safety.livePostingEnabled) {
-    constraints.push("Live posting is disabled — route output to draft/review queues only.");
+    constraints.push(
+      "Live posting is disabled — route output to draft/review queues only.",
+    );
   }
 
   if (!safety.liveTradingEnabled) {
-    constraints.push("Live trading is disabled — trading signals may inform drafts only.");
+    constraints.push(
+      "Live trading is disabled — trading signals may inform drafts only.",
+    );
   }
 
   if (sleepWake) {
-    constraints.push(...sleepWake.constraints.map((constraint) => `Sleep/wake: ${constraint}`));
+    constraints.push(
+      ...sleepWake.constraints.map((constraint) => `Sleep/wake: ${constraint}`),
+    );
   }
 
   return constraints;
 }
 
-function buildContentFocus(learning?: AutonomousLearningInput): AutonomousContentFocus {
+function buildContentFocus(
+  learning?: AutonomousLearningInput,
+): AutonomousContentFocus {
   return {
     primaryStyles: uniqueStyles(learning?.leanStyles ?? []),
     primaryTopics: uniqueStrings(learning?.leanTopics ?? [], DEFAULT_TOPICS),
@@ -461,8 +715,12 @@ function buildDailyGrowthGoal(
   liveAllowed: boolean,
   sleepWake?: SleepWakeSchedule,
 ): AutonomousGoal {
-  const followerGap = positiveNumber(metrics.followerTarget - metrics.followers);
-  const weeklyPostGap = positiveNumber(metrics.weeklyPostTarget - metrics.weeklyPostCount);
+  const followerGap = positiveNumber(
+    metrics.followerTarget - metrics.followers,
+  );
+  const weeklyPostGap = positiveNumber(
+    metrics.weeklyPostTarget - metrics.weeklyPostCount,
+  );
   const baseTargetCount = clampInteger(
     Math.max(weeklyPostGap / 7, followerGap / 150),
     MIN_DAILY_REVIEW_DRAFTS,
@@ -476,9 +734,8 @@ function buildDailyGrowthGoal(
         MAX_DAILY_REVIEW_DRAFTS,
       )
     : baseTargetCount;
-  const action: AutonomousGoalAction = liveAllowed && !isSleepReduction
-    ? "publish_live"
-    : "draft_review";
+  const action: AutonomousGoalAction =
+    liveAllowed && !isSleepReduction ? "publish_live" : "draft_review";
 
   return {
     id: "daily-growth-posts",
@@ -497,27 +754,33 @@ function buildDailyGrowthGoal(
   };
 }
 
-function buildWeeklyCadenceGoal(metrics: AutonomousMetricsInput): AutonomousGoal {
+function buildWeeklyCadenceGoal(
+  metrics: AutonomousMetricsInput,
+): AutonomousGoal {
   return {
     id: "weekly-cadence",
     horizon: "weekly",
     label: "Hit weekly content cadence target",
     targetCount: clampInteger(metrics.weeklyPostTarget, 1, 100),
     currentCount: clampInteger(metrics.weeklyPostCount, 0, 100),
-    priority: metrics.weeklyPostCount < metrics.weeklyPostTarget ? "high" : "low",
+    priority:
+      metrics.weeklyPostCount < metrics.weeklyPostTarget ? "high" : "low",
     action: "strategy_adjustment",
     rationale: `Weekly cadence is ${metrics.weeklyPostCount}/${metrics.weeklyPostTarget}.`,
     safetyGate: "strategy-only goal; no direct platform write",
   };
 }
 
-function buildSelfHealingGoal(metrics: AutonomousMetricsInput): AutonomousGoal | null {
+function buildSelfHealingGoal(
+  metrics: AutonomousMetricsInput,
+): AutonomousGoal | null {
   const engagementGap = positiveNumber(
     metrics.engagementTarget - metrics.averageEngagementScore,
   );
-  const engagementRatio = metrics.engagementTarget > 0
-    ? metrics.averageEngagementScore / metrics.engagementTarget
-    : 1;
+  const engagementRatio =
+    metrics.engagementTarget > 0
+      ? metrics.averageEngagementScore / metrics.engagementTarget
+      : 1;
 
   if (engagementGap <= 0 && engagementRatio >= 0.8) return null;
 
@@ -534,7 +797,9 @@ function buildSelfHealingGoal(metrics: AutonomousMetricsInput): AutonomousGoal |
   };
 }
 
-function buildReplyGoal(metrics: AutonomousMetricsInput): AutonomousGoal | null {
+function buildReplyGoal(
+  metrics: AutonomousMetricsInput,
+): AutonomousGoal | null {
   const replyLoad = positiveNumber(metrics.replyBacklog || metrics.mentions24h);
   if (replyLoad <= 0) return null;
 
@@ -547,11 +812,14 @@ function buildReplyGoal(metrics: AutonomousMetricsInput): AutonomousGoal | null 
     priority: replyLoad >= 5 ? "high" : "medium",
     action: "reply_review",
     rationale: `${metrics.mentions24h} mentions in 24h with ${metrics.replyBacklog} replies in backlog.`,
-    safetyGate: "safe-only replies must stay in human/admin review unless separately approved",
+    safetyGate:
+      "safe-only replies must stay in human/admin review unless separately approved",
   };
 }
 
-function buildSignalDraftGoal(metrics: AutonomousMetricsInput): AutonomousGoal | null {
+function buildSignalDraftGoal(
+  metrics: AutonomousMetricsInput,
+): AutonomousGoal | null {
   const pending = positiveNumber(metrics.pendingSignalDrafts);
   const approved = positiveNumber(metrics.approvedSignalDrafts);
   if (pending + approved <= 0) return null;
@@ -565,8 +833,320 @@ function buildSignalDraftGoal(metrics: AutonomousMetricsInput): AutonomousGoal |
     priority: pending >= 3 ? "high" : "medium",
     action: "draft_review",
     rationale: `${pending} pending signal drafts and ${approved} approved drafts need admin attention.`,
-    safetyGate: "signal approval is not publication and never triggers trade execution",
+    safetyGate:
+      "signal approval is not publication and never triggers trade execution",
   };
+}
+
+function buildMarketTriggers(
+  market: MarketNarrativeInput,
+): MarketNarrativeTrigger[] {
+  const summary = market.tradingSignalSummary ?? {};
+  const triggers: MarketNarrativeTrigger[] = [];
+  const baseTvl = clampPercent(market.baseTvlChange24hPct);
+  const devioPrice = clampPercent(market.devioPriceChange24hPct);
+  const buy = positiveNumber(safeNumber(summary.buy, 0));
+  const block = positiveNumber(safeNumber(summary.block, 0));
+  const invalidated = positiveNumber(
+    safeNumber(summary.invalidatedSignals, block),
+  );
+  const totalSignals = positiveNumber(
+    safeNumber(
+      summary.total,
+      buy + block + positiveNumber(safeNumber(summary.caution, 0)),
+    ),
+  );
+  const hasAverageSafety = typeof summary.averageSafetyScore !== "undefined";
+  const averageSafety = clampInteger(
+    safeNumber(summary.averageSafetyScore, 0),
+    0,
+    100,
+  );
+
+  if (baseTvl >= 5) {
+    triggers.push({
+      id: "base-tvl-breakout",
+      label: "Base TVL breakout",
+      severity: baseTvl >= 10 ? "high" : "medium",
+      value: baseTvl,
+      rationale: `Base TVL is up ${baseTvl}% in 24h; translate the market move into builder-facing x402/Base narrative.`,
+    });
+  }
+
+  if (devioPrice >= 10) {
+    triggers.push({
+      id: "devio-price-breakout",
+      label: "$DEVIO price acceleration",
+      severity: devioPrice >= 20 ? "high" : "medium",
+      value: devioPrice,
+      rationale: `$DEVIO is up ${devioPrice}% in 24h; keep commentary educational and avoid buy/sell instructions.`,
+    });
+  }
+
+  if (devioPrice <= -10 || baseTvl <= -5) {
+    triggers.push({
+      id: "market-cooldown",
+      label: "Market cooldown",
+      severity: devioPrice <= -20 || baseTvl <= -10 ? "high" : "medium",
+      value: Math.min(devioPrice, baseTvl),
+      rationale:
+        "Market momentum cooled; prefer calm safety education over hype.",
+    });
+  }
+
+  if (buy >= 3 && averageSafety >= 70) {
+    triggers.push({
+      id: "safe-signal-cluster",
+      label: "Safe scanner signal cluster",
+      severity: buy >= 5 ? "high" : "medium",
+      value: buy,
+      rationale: `${buy} BUY scanner signals with ${averageSafety}/100 average safety score can support an advisory market-watch draft.`,
+    });
+  }
+
+  if (
+    block >= 3 ||
+    invalidated >= 3 ||
+    (hasAverageSafety && totalSignals > 0 && averageSafety < 45)
+  ) {
+    triggers.push({
+      id: "risk-filter-spike",
+      label: "Risk filter spike",
+      severity: block >= 5 || averageSafety < 35 ? "high" : "medium",
+      value: Math.max(block, invalidated, 100 - averageSafety),
+      rationale: `${block} blocked signals / ${invalidated} invalidated signals; shift narrative toward scam education and scanner discipline.`,
+    });
+  }
+
+  if (triggers.length === 0) {
+    triggers.push({
+      id: "market-neutral-watch",
+      label: "Neutral market watch",
+      severity: "low",
+      value: 0,
+      rationale:
+        "No breakout or risk-spike trigger crossed threshold; maintain steady builder education.",
+    });
+  }
+
+  return triggers;
+}
+
+function resolveMarketPosture(
+  safety: AutonomousSafetyInput,
+  triggers: MarketNarrativeTrigger[],
+): MarketNarrativePosture {
+  if (safety.killSwitchActive) return "observe";
+  if (
+    triggers.some(
+      (trigger) =>
+        trigger.id === "risk-filter-spike" || trigger.id === "market-cooldown",
+    )
+  ) {
+    return "risk_off";
+  }
+  if (
+    triggers.some(
+      (trigger) =>
+        trigger.id === "base-tvl-breakout" ||
+        trigger.id === "devio-price-breakout" ||
+        trigger.id === "safe-signal-cluster",
+    )
+  ) {
+    return "risk_on";
+  }
+  return "mixed";
+}
+
+function buildMarketNarrativeFocus(
+  posture: MarketNarrativePosture,
+  triggers: MarketNarrativeTrigger[],
+): MarketNarrativeFocus {
+  if (posture === "observe") {
+    return {
+      topic: "Market monitoring paused by safety controls",
+      style: "community",
+      angle:
+        "Acknowledge the kill switch and keep market work read-only until admin review clears it.",
+    };
+  }
+
+  if (posture === "risk_off") {
+    return {
+      topic: "Base safety and scam-risk education",
+      style: "scam-alert",
+      angle:
+        "Explain what the scanner blocked, why low-liquidity/owner-risk flags matter, and how builders avoid getting clipped.",
+    };
+  }
+
+  if (posture === "risk_on") {
+    const hasBase = triggers.some(
+      (trigger) => trigger.id === "base-tvl-breakout",
+    );
+    return {
+      topic: hasBase
+        ? "Base TVL momentum and x402 builder flow"
+        : "Safe Base scanner momentum",
+      style: "alpha",
+      angle:
+        "Tie Base growth, x402 usage, and $DEVIO infrastructure into a calm NFA builder narrative.",
+    };
+  }
+
+  return {
+    topic: "Base market watch for builders",
+    style: "community",
+    angle:
+      "Keep the timeline informed without forcing a bullish or bearish call.",
+  };
+}
+
+function buildMarketDrafts(
+  posture: MarketNarrativePosture,
+  market: MarketNarrativeInput,
+  focus: MarketNarrativeFocus,
+): MarketNarrativeDraft[] {
+  if (posture === "observe") return [];
+
+  const topSignal = market.topSignals?.[0];
+  const summary = market.tradingSignalSummary ?? {};
+  const gate =
+    "review-first advisory draft; no trade execution and no autonomous platform write";
+
+  if (posture === "risk_off") {
+    const blocked = positiveNumber(safeNumber(summary.block, 0));
+    const flags = topSignal?.contractFlags?.length
+      ? topSignal.contractFlags.join(" + ")
+      : "risk filters";
+    return [
+      {
+        id: "market-risk-education-draft",
+        action: "draft_review",
+        safetyGate: gate,
+        text: `Scanner blocked ${blocked || "multiple"} sketch signals today. ${flags} is exactly why Base builders need safety rails before chasing candles. Learn the pattern, protect the bag. NFA.`,
+      },
+    ];
+  }
+
+  if (posture === "risk_on") {
+    const baseTvl = clampPercent(market.baseTvlChange24hPct);
+    const devioPrice = clampPercent(market.devioPriceChange24hPct);
+    const signalPhrase = topSignal?.pair
+      ? ` Cleanest watchlist signal: ${topSignal.pair} at ${topSignal.safetyScore ?? 0}/100 safety.`
+      : " Scanner stays in paper/review mode.";
+    return [
+      {
+        id: "market-growth-draft",
+        action: "draft_review",
+        safetyGate: gate,
+        text: `Base momentum check: TVL ${baseTvl >= 0 ? "+" : ""}${baseTvl}% / $DEVIO ${devioPrice >= 0 ? "+" : ""}${devioPrice}% over 24h. x402 agents turn attention into useful paid rails, not blind calls.${signalPhrase} NFA.`,
+      },
+    ];
+  }
+
+  return [
+    {
+      id: "market-neutral-builder-draft",
+      action: "draft_review",
+      safetyGate: gate,
+      text: `${focus.topic}: no breakout trigger crossed the line, so the edge is discipline — build, scan, verify, and keep every market take advisory. NFA.`,
+    },
+  ];
+}
+
+export function buildMarketNarrativePlan(
+  input: MarketNarrativePlanInput,
+): MarketNarrativePlan {
+  const date = coerceDate(input.now);
+  const safeDate = new Date(
+    Number.isNaN(date.getTime()) ? Date.now() : date.getTime(),
+  );
+  const safety = input.safety;
+  const market = input.market ?? {};
+  const triggers = buildMarketTriggers(market);
+  const posture = resolveMarketPosture(safety, triggers);
+  const status: AutonomousPlanStatus = safety.killSwitchActive
+    ? "paused"
+    : "active";
+  const primaryNarrative = buildMarketNarrativeFocus(posture, triggers);
+  const recommendedDrafts = buildMarketDrafts(
+    posture,
+    market,
+    primaryNarrative,
+  );
+  const constraints = [
+    "Market narrative output is advisory strategy only.",
+    "Review gates remain required before any social platform write.",
+    "No trade execution, wallet transfer, or buy/sell instruction may come from a market narrative.",
+  ];
+
+  if (safety.killSwitchActive) {
+    constraints.unshift(
+      "Kill switch is active — observe market conditions only until admin review clears it.",
+    );
+  }
+  if (safety.dryRun || !safety.livePostingEnabled) {
+    constraints.push(
+      "Social live posting is disabled or dry-run — keep market copy in draft review.",
+    );
+  }
+  if (!safety.liveTradingEnabled) {
+    constraints.push(
+      "Live trading is disabled — scanner signals may inform copy only, with no trade path.",
+    );
+  }
+
+  return {
+    generatedAt: safeDate.toISOString(),
+    status,
+    posture,
+    summary:
+      status === "paused"
+        ? "Market narrative paused by kill switch; monitoring only."
+        : `${posture} narrative from ${triggers.map((trigger) => trigger.label).join(" + ")}.`,
+    safety: {
+      dryRun: safety.dryRun,
+      livePostingAllowed: livePostingAllowed(safety),
+      liveTradingAllowed: Boolean(
+        safety.liveTradingEnabled && !safety.killSwitchActive,
+      ),
+      killSwitchActive: safety.killSwitchActive,
+    },
+    triggers,
+    primaryNarrative,
+    recommendedDrafts,
+    constraints,
+  };
+}
+
+export function buildMarketNarrativePromptContext(
+  plan: MarketNarrativePlan,
+): string {
+  const drafts = plan.recommendedDrafts.length
+    ? plan.recommendedDrafts
+        .map((draft) => `- ${draft.id}: ${draft.text} [${draft.safetyGate}]`)
+        .join("\n")
+    : "- none while paused";
+
+  return [
+    `Market narrative status: ${plan.status}`,
+    `Market posture: ${plan.posture}`,
+    `Primary topic: ${plan.primaryNarrative.topic}`,
+    `Primary style: ${plan.primaryNarrative.style}`,
+    `Narrative angle: ${plan.primaryNarrative.angle}`,
+    `Live posting allowed: ${plan.safety.livePostingAllowed}`,
+    `Live trading allowed: ${plan.safety.liveTradingAllowed}`,
+    "Triggers:",
+    ...plan.triggers.map(
+      (trigger) =>
+        `- [${trigger.severity}] ${trigger.label}: ${trigger.rationale}`,
+    ),
+    "Recommended market drafts:",
+    drafts,
+    "Constraints:",
+    ...plan.constraints.map((constraint) => `- ${constraint}`),
+  ].join("\n");
 }
 
 function buildRecommendations(
@@ -584,7 +1164,9 @@ function buildRecommendations(
 
   const recommendations = goals
     .filter((goal) => goal.priority === "high")
-    .map((goal) => `Prioritize ${goal.label.toLowerCase()} — ${goal.rationale}`);
+    .map(
+      (goal) => `Prioritize ${goal.label.toLowerCase()} — ${goal.rationale}`,
+    );
 
   if (sleepWake) {
     recommendations.push(sleepWake.recommendation);
@@ -611,20 +1193,35 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
 ): AutonomousGoalPlan {
   const env = snapshot.env ?? process.env;
   const date = coerceDate(snapshot.now);
-  const safeDate = new Date(Number.isNaN(date.getTime()) ? Date.now() : date.getTime());
+  const safeDate = new Date(
+    Number.isNaN(date.getTime()) ? Date.now() : date.getTime(),
+  );
   const nowMs = safeDate.getTime();
   const posts = asRecordArray(snapshot.posts);
   const engagementLog = asRecordArray(snapshot.engagementLog);
   const signalDrafts = countSignalDrafts(snapshot.signalDraftQueue);
   const learning = extractLearningFromRuntimeMemory(snapshot.performanceMemory);
   const recentPosts = posts.filter((post) =>
-    isWithinWindow(post, ["postedAt", "createdAt", "timestamp"], nowMs, WEEK_MS),
+    isWithinWindow(
+      post,
+      ["postedAt", "createdAt", "timestamp"],
+      nowMs,
+      WEEK_MS,
+    ),
   );
   const recentEngagement = engagementLog.filter((entry) =>
-    isWithinWindow(entry, ["timestamp", "createdAt", "postedAt"], nowMs, DAY_MS),
+    isWithinWindow(
+      entry,
+      ["timestamp", "createdAt", "postedAt"],
+      nowMs,
+      DAY_MS,
+    ),
   );
   const replyBacklog = recentEngagement.filter(
-    (entry) => entry.type === "escalated" || entry.type === "queued" || entry.type === "draft",
+    (entry) =>
+      entry.type === "escalated" ||
+      entry.type === "queued" ||
+      entry.type === "draft",
   ).length;
   const killSwitchActive = snapshot.killSwitch?.killed === true;
 
@@ -664,6 +1261,7 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
       approvedSignalDrafts: signalDrafts.approved,
     },
     learning: learning.learning,
+    marketNarrative: extractMarketNarrativeInput(env, snapshot.tradingSignals),
     schedule: {
       now: safeDate,
       timezone: snapshot.timezone,
@@ -675,9 +1273,13 @@ export function buildAutonomousGoalPlan(
   input: AutonomousDecisionInput,
 ): AutonomousGoalPlan {
   const date = coerceDate(input.now);
-  const safeDate = new Date(Number.isNaN(date.getTime()) ? Date.now() : date.getTime());
+  const safeDate = new Date(
+    Number.isNaN(date.getTime()) ? Date.now() : date.getTime(),
+  );
   const tier = resolveAutonomyTier(input.safety);
-  const status: AutonomousPlanStatus = input.safety.killSwitchActive ? "paused" : "active";
+  const status: AutonomousPlanStatus = input.safety.killSwitchActive
+    ? "paused"
+    : "active";
   const liveAllowed = livePostingAllowed(input.safety);
   const contentFocus = buildContentFocus(input.learning);
   const sleepWake = buildSleepWakeSchedule({
@@ -690,7 +1292,9 @@ export function buildAutonomousGoalPlan(
   const weeklyGoals: AutonomousGoal[] = [buildWeeklyCadenceGoal(input.metrics)];
 
   if (!input.safety.killSwitchActive) {
-    dailyGoals.push(buildDailyGrowthGoal(input.metrics, liveAllowed, sleepWake));
+    dailyGoals.push(
+      buildDailyGrowthGoal(input.metrics, liveAllowed, sleepWake),
+    );
 
     const selfHealingGoal = buildSelfHealingGoal(input.metrics);
     if (selfHealingGoal) dailyGoals.push(selfHealingGoal);
@@ -703,10 +1307,30 @@ export function buildAutonomousGoalPlan(
   }
 
   const allGoals = [...dailyGoals, ...weeklyGoals];
-  const followerGap = positiveNumber(input.metrics.followerTarget - input.metrics.followers);
+  const followerGap = positiveNumber(
+    input.metrics.followerTarget - input.metrics.followers,
+  );
   const engagementGap = positiveNumber(
     input.metrics.engagementTarget - input.metrics.averageEngagementScore,
   );
+  const marketNarrative = input.marketNarrative
+    ? buildMarketNarrativePlan({
+        now: safeDate,
+        market: input.marketNarrative,
+        safety: input.safety,
+      })
+    : undefined;
+  const recommendedNextActions = buildRecommendations(
+    status,
+    allGoals,
+    contentFocus,
+    sleepWake,
+  );
+  if (marketNarrative && marketNarrative.status === "active") {
+    recommendedNextActions.push(
+      `Market narrative: ${marketNarrative.primaryNarrative.topic} — ${marketNarrative.primaryNarrative.angle}`,
+    );
+  }
 
   return {
     generatedAt: safeDate.toISOString(),
@@ -726,15 +1350,18 @@ export function buildAutonomousGoalPlan(
       killSwitchActive: input.safety.killSwitchActive,
     },
     sleepWake,
+    ...(marketNarrative ? { marketNarrative } : {}),
     constraints: buildConstraints(input.safety, sleepWake),
     contentFocus,
     dailyGoals,
     weeklyGoals,
-    recommendedNextActions: buildRecommendations(status, allGoals, contentFocus, sleepWake),
+    recommendedNextActions,
   };
 }
 
-export function buildAutonomousGoalPromptContext(plan: AutonomousGoalPlan): string {
+export function buildAutonomousGoalPromptContext(
+  plan: AutonomousGoalPlan,
+): string {
   const dailyGoals = plan.dailyGoals.length
     ? plan.dailyGoals
         .map(
@@ -750,6 +1377,14 @@ export function buildAutonomousGoalPromptContext(plan: AutonomousGoalPlan): stri
         `- [${goal.priority}] ${goal.label}: ${goal.currentCount}/${goal.targetCount}, action ${goal.action}`,
     )
     .join("\n");
+  const marketNarrative = plan.marketNarrative
+    ? [
+        `- posture: ${plan.marketNarrative.posture}`,
+        `- topic: ${plan.marketNarrative.primaryNarrative.topic}`,
+        `- angle: ${plan.marketNarrative.primaryNarrative.angle}`,
+        `- drafts: ${plan.marketNarrative.recommendedDrafts.length}`,
+      ].join("\n")
+    : "- none";
 
   return [
     `Autonomous decision status: ${plan.status}`,
@@ -771,6 +1406,8 @@ export function buildAutonomousGoalPromptContext(plan: AutonomousGoalPlan): stri
     dailyGoals,
     "Weekly goals:",
     weeklyGoals,
+    "Market narrative:",
+    marketNarrative,
     "Constraints:",
     ...plan.constraints.map((constraint) => `- ${constraint}`),
     "Recommended next actions:",
