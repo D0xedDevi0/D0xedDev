@@ -17,6 +17,7 @@ export interface AutonomousDecisionPlanRuntimePaths {
   performanceMemoryPath?: string;
   signalDraftQueuePath?: string;
   tradingSignalsPath?: string;
+  autonomyMemoryPath?: string;
   killSwitchPath?: string;
 }
 
@@ -50,6 +51,7 @@ export async function buildAutonomousDecisionPlanFromRuntime(
     performanceMemory,
     signalDraftQueue,
     tradingSignals,
+    autonomyMemory,
     killSwitch,
   ] = await Promise.all([
     readJsonFile<Array<Record<string, unknown>>>(
@@ -76,6 +78,10 @@ export async function buildAutonomousDecisionPlanFromRuntime(
       {},
     ),
     readJsonFile<Record<string, unknown>>(
+      paths.autonomyMemoryPath ?? resolve(DATA_DIR, "autonomy-memory.json"),
+      {},
+    ),
+    readJsonFile<Record<string, unknown>>(
       paths.killSwitchPath ?? resolve(DATA_DIR, "kill-switch.json"),
       {},
     ),
@@ -90,6 +96,7 @@ export async function buildAutonomousDecisionPlanFromRuntime(
     performanceMemory,
     signalDraftQueue,
     tradingSignals,
+    autonomyMemory,
     killSwitch,
   });
 

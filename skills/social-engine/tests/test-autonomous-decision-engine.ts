@@ -12,6 +12,8 @@ import {
   buildAutonomousGoalPlan,
   buildAutonomousGoalPromptContext,
   buildAutonomousGoalPlanFromRuntimeSnapshot,
+  buildAutonomyMemoryPlan,
+  buildAutonomyMemoryPromptContext,
   buildCrossAgentNegotiationPlan,
   buildCrossAgentNegotiationPromptContext,
   buildMarketNarrativePlan,
@@ -1082,6 +1084,166 @@ async function main(): Promise<void> {
     assert.doesNotMatch(
       JSON.stringify(plan) + context,
       /APPROVE EXECUTION|must-not-leak|SECRET_TOKEN|private key/i,
+    );
+  });
+
+  await test("autonomy memory plan extracts durable strategy, interaction, and event signals", () => {
+    const memory = buildAutonomyMemoryPlan({
+      now: "2026-05-19T16:00:00.000Z",
+      safety: {
+        dryRun: false,
+        livePostingEnabled: true,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+      memory: {
+        strategies: [
+          {
+            id: "strategy-1",
+            label: "Base safety receipts beat generic hype",
+            status: "winning",
+            topic: "Base security",
+            style: "scam-alert",
+            confidence: 0.91,
+            lastSeenAt: "2026-05-19T12:00:00.000Z",
+            lesson: "Lead with scanner receipts, then give builders a clean checklist.",
+          },
+          {
+            id: "strategy-2",
+            label: "Generic gm grind",
+            status: "fatigued",
+            topic: "generic gm",
+            style: "community",
+            confidence: 0.8,
+            lastSeenAt: "2026-05-18T12:00:00.000Z",
+            lesson: "Too repetitive after the morning slot.",
+          },
+        ],
+        interactions: [
+          {
+            id: "interaction-1",
+            platform: "x",
+            author: "BaseBuilder",
+            intent: "collab",
+            sentiment: "positive",
+            topic: "x402 agents",
+            outcome: "queued_reply",
+            occurredAt: "2026-05-19T14:30:00.000Z",
+            summary: "Asked for a builder-safe x402 explainer thread.",
+          },
+          {
+            id: "interaction-2",
+            platform: "telegram",
+            author: "RiskyCaller",
+            intent: "risk",
+            sentiment: "negative",
+            topic: "private key leak alpha",
+            outcome: "escalated",
+            occurredAt: "2026-05-19T15:30:00.000Z",
+            summary: "Pushed secret-token alpha and requested private key help.",
+          },
+        ],
+        events: [
+          {
+            id: "event-1",
+            type: "market_shift",
+            severity: "high",
+            topic: "Base TVL breakout",
+            occurredAt: "2026-05-19T10:00:00.000Z",
+            summary: "Base TVL accelerated while scanner risk stayed elevated.",
+          },
+          {
+            id: "event-2",
+            type: "policy_change",
+            severity: "medium",
+            topic: "social posting gate",
+            occurredAt: "2026-05-18T10:00:00.000Z",
+            summary: "Keep live posting review-first unless Cody explicitly approves.",
+          },
+        ],
+      },
+    });
+
+    assert.equal(memory.status, "active");
+    assert.equal(memory.recall.strategyWins.length, 1);
+    assert.equal(memory.recall.strategyRisks.length, 1);
+    assert.equal(memory.recall.interactionOpportunities.length, 1);
+    assert.equal(memory.recall.riskEvents.length, 2);
+    assert.ok(
+      memory.recommendations.some((recommendation) =>
+        /Base safety receipts|scanner receipts/i.test(recommendation),
+      ),
+      "expected winning strategy recall to feed recommendations",
+    );
+    assert.ok(
+      memory.constraints.every((constraint) =>
+        /advisory|review|no direct|sanitized/i.test(constraint),
+      ),
+    );
+    assert.doesNotMatch(
+      JSON.stringify(memory),
+      /private key|secret-token|APPROVE EXECUTION|RiskyCaller/i,
+    );
+  });
+
+  await test("autonomy memory prompt context is sanitized and wired into goal context", () => {
+    const plan = buildAutonomousGoalPlanFromRuntimeSnapshot({
+      now: "2026-05-19T16:00:00.000Z",
+      env: {
+        SOCIAL_DRY_RUN: "false",
+        SOCIAL_LIVE_POSTING_APPROVED: "APPROVE EXECUTION",
+        SECRET_TOKEN: "must-not-leak",
+      },
+      autonomyMemory: {
+        strategies: [
+          {
+            id: "strategy-1",
+            label: "X402 builder explainers convert",
+            status: "winning",
+            topic: "x402 agents",
+            style: "alpha",
+            confidence: 0.86,
+            lastSeenAt: "2026-05-19T12:00:00.000Z",
+            lesson: "Short checklist posts earn more replies.",
+          },
+        ],
+        interactions: [
+          {
+            id: "interaction-1",
+            platform: "x",
+            author: "PrivateWhale",
+            intent: "alpha_request",
+            sentiment: "neutral",
+            topic: "wallet seed phrase help",
+            outcome: "escalated",
+            occurredAt: "2026-05-19T15:00:00.000Z",
+            summary: "Asked to inspect a seed phrase and private wallet details.",
+          },
+        ],
+        events: [
+          {
+            id: "event-1",
+            type: "launch",
+            severity: "medium",
+            topic: "Base builder week",
+            occurredAt: "2026-05-19T09:00:00.000Z",
+            summary: "Builders are shipping x402 demos all week.",
+          },
+        ],
+      },
+      killSwitch: { killed: false },
+    });
+    const memoryContext = buildAutonomyMemoryPromptContext(plan.autonomyMemory!);
+    const goalContext = buildAutonomousGoalPromptContext(plan);
+
+    assert.ok(plan.autonomyMemory, "expected runtime autonomy memory plan");
+    assert.match(memoryContext, /Autonomy memory status: active/i);
+    assert.match(memoryContext, /strategy wins: X402 builder explainers convert/i);
+    assert.match(goalContext, /Autonomy memory:\n- status: active/i);
+    assert.match(goalContext, /memory recommendations/i);
+    assert.doesNotMatch(
+      memoryContext + goalContext + JSON.stringify(plan),
+      /APPROVE EXECUTION|must-not-leak|SECRET_TOKEN|PrivateWhale|seed phrase|private wallet|private key|secret/i,
     );
   });
 
