@@ -72,6 +72,26 @@ async function assertNavHasReadableCommandMenu() {
   );
   assert.match(
     nav,
+    /aria-haspopup=["']dialog["']/,
+    "command menu trigger should advertise dialog semantics instead of ARIA menu semantics",
+  );
+  assert.match(
+    nav,
+    /role=["']dialog["']/,
+    "command menu panel should use dialog semantics because it contains search and grouped layout content",
+  );
+  assert.match(
+    nav,
+    /aria-labelledby=["']d0xed-command-menu-title["']/,
+    "command menu dialog should be labelled by its visible title",
+  );
+  assert.doesNotMatch(
+    nav,
+    /role=["']menu["']|role=["']menuitem["']/,
+    "command menu should not use ARIA menu/menuitem roles for mixed dialog content",
+  );
+  assert.match(
+    nav,
     /fixed left-4 right-4 top-\[88px\]/,
     "command menu should be viewport-anchored so it cannot clip off-screen",
   );
