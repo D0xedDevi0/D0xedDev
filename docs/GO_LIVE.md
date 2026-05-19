@@ -2,7 +2,7 @@
 
 > The definitive checklist for taking D0xedDev from testnet to production on Base Mainnet.
 
-See also: [DEPLOYMENT.md](./DEPLOYMENT.md) for general deployment reference, [TESTING.md](./TESTING.md) for smoke-test instructions.
+See also: [DEPLOYMENT.md](./DEPLOYMENT.md) for general deployment reference, [TESTING.md](./TESTING.md) for smoke-test instructions, and [GO_LIVE_REHEARSAL.md](./GO_LIVE_REHEARSAL.md) for the non-mutating dry-run rehearsal.
 
 ---
 
@@ -19,6 +19,19 @@ Before starting the go-live sequence, confirm the following:
 - [ ] CDP API key in ECDSA P-256 / ES256 format (not Ed25519)
 - [ ] `ALCHEMY_API_KEY` set to a valid Base Mainnet endpoint
 - [ ] PM2 installed globally: `npm install -g pm2`
+
+---
+
+## Step 0: Dry-Run Rehearsal (Non-Mutating)
+
+Before any real go-live attempt, rehearse the activation checklist without deployment, PM2 restarts, env edits, social posts, provider calls, or on-chain transactions:
+
+```bash
+npm run test:go-live-rehearsal
+npm run go-live:rehearsal
+```
+
+The rehearsal must have no hard blockers before production activation. It is safe to run locally or on the VPS, but local runtime probes may warn when services are not running. See [GO_LIVE_REHEARSAL.md](./GO_LIVE_REHEARSAL.md).
 
 ---
 

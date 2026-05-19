@@ -178,6 +178,8 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Redis rate limiter production-ready (with in-memory fallback for single-process deployments)
   - ✅ Mainnet go-live orchestrator (`scripts/go-live.sh`) — interactive env-check → deploy → verify sequence with confirmation prompts and full logging
   - ✅ Mainnet activation runbook (`docs/GO_LIVE.md`) — step-by-step guide covering all five phases, rollback procedure, and emergency contacts
+  - ✅ Dry-run go-live rehearsal (`scripts/go-live-rehearsal.sh`, `docs/GO_LIVE_REHEARSAL.md`) — non-mutating syntax/gate/TLS/health rehearsal before real activation
+  - ⚪ **VPS operational:** Run `npm run go-live:rehearsal` and resolve hard blockers before `./scripts/go-live.sh` on VPS (see `docs/GO_LIVE_REHEARSAL.md`)
   - ⚪ **VPS operational:** Run `./scripts/go-live.sh` on VPS to execute the full activation sequence (see `docs/GO_LIVE.md`)
   - ⚪ **VPS operational:** Flip `SOCIAL_DRY_RUN=false` once content quality is verified
   - ⚪ **VPS operational:** Flip `FLYWHEEL_DRY_RUN=false` to enable live on-chain token burns

@@ -48,6 +48,12 @@ This document summarises every completed phase, current blockers, and the priori
   - Full logging to `logs/go-live-*.log`
   - Phase D prints dry-run flag activation instructions (social + flywheel) without auto-flipping them
   - Final summary with per-phase pass/fail and overall exit code
+- **`scripts/go-live-rehearsal.sh`** — Non-mutating Step 5 dry-run rehearsal:
+  - Syntax-checks go-live/deploy/verify scripts and smoke-test parser
+  - Inspects dry-run/live-write gates without printing secret values
+  - Probes public frontend, API TLS SAN, and API `/health` JSON status
+  - Blocks real activation when hard blockers remain
+- **`docs/GO_LIVE_REHEARSAL.md`** — Rehearsal runbook and result interpretation
 - **`docs/GO_LIVE.md`** — Comprehensive mainnet activation runbook:
   - Automated quick-start via `./scripts/go-live.sh`
   - Manual step-by-step for each phase (A: Pre-flight, B: Deploy, C: Verify, D: Live features, E: Monitoring)

@@ -137,8 +137,10 @@ cd devio-x402-server && npm run test:coverage
 |---|---|
 | `scripts/smoke-test.ts` | E2E API smoke test — tests every endpoint on a live server |
 | `scripts/validate-deploy.sh` | Post-deploy VPS validator — services, SSL, DB, disk, smoke test |
+| `scripts/go-live-rehearsal.sh` | Non-mutating go-live rehearsal — syntax, gate, TLS, and health checks before real activation |
+| `scripts/test-go-live-rehearsal.ts` | Static contract test proving the rehearsal does not contain deploy/restart/live-write side effects |
 
-Neither script requires a local database connection. The smoke test only hits HTTP endpoints.
+Neither smoke testing nor the rehearsal requires a local database connection. The smoke test only hits HTTP endpoints; the rehearsal inspects source, safety gates, public TLS/health, and optional local runtime health.
 
 ### Running Smoke Tests Locally
 
@@ -158,6 +160,18 @@ npx tsx scripts/smoke-test.ts http://localhost:4020
 ```bash
 npx tsx scripts/smoke-test.ts https://api.d0xeddev.com
 ```
+
+### Dry-run go-live rehearsal
+
+```bash
+# Static no-side-effect contract
+npm run test:go-live-rehearsal
+
+# Non-mutating checklist rehearsal
+npm run go-live:rehearsal
+```
+
+If the rehearsal reports API TLS/health blockers, do not claim public API/x402 production readiness yet.
 
 ### Verbose mode
 
@@ -232,6 +246,8 @@ Runs frontend lint/typecheck, server smoke-test validation, multi-agent schema t
 | `devio-x402-server/.env.test` | Test environment variables (safe to commit) |
 | `scripts/smoke-test.ts` | E2E smoke test runner |
 | `scripts/validate-deploy.sh` | Production deploy validator |
+| `scripts/go-live-rehearsal.sh` | Dry-run go-live rehearsal |
+| `scripts/test-go-live-rehearsal.ts` | Rehearsal no-side-effect contract test |
 | `devio-x402-server/lib/utils.js` | `ENDPOINT_PRICING` — source of truth for gated endpoints |
 | `devio-contracts/test/` | Hardhat unit tests for Solidity contracts |
 | `.github/workflows/x402-server-tests.yml` | x402 server test CI workflow |
