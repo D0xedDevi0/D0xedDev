@@ -30,6 +30,64 @@ export type MarketNarrativePosture =
 export type MarketSignalOutcome = "BUY" | "CAUTION" | "BLOCK" | "AVOID";
 export type SelfHealingStrategyStatus = "active" | "stable" | "paused";
 export type SelfHealingSeverity = "none" | "watch" | "critical" | "paused";
+export type CrossAgentNegotiationStatus = "active" | "paused";
+export type CrossAgentConsensus =
+  | "growth_watch"
+  | "market_watch"
+  | "risk_escalation"
+  | "observe";
+export type CrossAgentName = "social" | "trading" | "scam_detector";
+export type CrossAgentStance = "promote" | "caution" | "block" | "observe";
+export type CrossAgentActionType =
+  | "draft_review"
+  | "monitor"
+  | "strategy_adjustment";
+
+export interface CrossAgentSocialInput {
+  requestedNarrative?: string;
+  pendingDrafts?: number;
+  engagementGap?: number;
+}
+
+export interface CrossAgentScamDetectorInput {
+  verdict?: MarketSignalOutcome | string;
+  safetyScore?: number;
+  criticalFlags?: string[];
+  confidence?: number;
+}
+
+export interface CrossAgentNegotiationPlanInput {
+  now?: Date | string | number;
+  safety: AutonomousSafetyInput;
+  social?: CrossAgentSocialInput;
+  market?: MarketNarrativeInput;
+  scamDetector?: CrossAgentScamDetectorInput;
+}
+
+export interface CrossAgentParticipant {
+  agent: CrossAgentName;
+  stance: CrossAgentStance;
+  confidence: number;
+  rationale: string;
+}
+
+export interface CrossAgentRecommendedAction {
+  owner: CrossAgentName;
+  action: CrossAgentActionType;
+  priority: "low" | "medium" | "high";
+  rationale: string;
+  safetyGate: string;
+}
+
+export interface CrossAgentNegotiationPlan {
+  generatedAt: string;
+  status: CrossAgentNegotiationStatus;
+  consensus: CrossAgentConsensus;
+  participants: CrossAgentParticipant[];
+  sharedContext: string[];
+  recommendedActions: CrossAgentRecommendedAction[];
+  constraints: string[];
+}
 
 export interface SelfHealingPerformanceEntryInput {
   id?: string;
@@ -208,6 +266,7 @@ export interface AutonomousDecisionInput {
   schedule?: SleepWakeInput;
   marketNarrative?: MarketNarrativeInput;
   selfHealingStrategy?: SelfHealingStrategyPlanInput["performanceMemory"];
+  crossAgentNegotiation?: CrossAgentNegotiationPlanInput;
 }
 
 export interface AutonomousRuntimeSnapshotInput {
@@ -256,6 +315,7 @@ export interface AutonomousGoalPlan {
   sleepWake: SleepWakeSchedule;
   selfHealingStrategy?: SelfHealingStrategyPlan;
   marketNarrative?: MarketNarrativePlan;
+  crossAgentNegotiation?: CrossAgentNegotiationPlan;
   constraints: string[];
   contentFocus: AutonomousContentFocus;
   dailyGoals: AutonomousGoal[];
@@ -501,6 +561,32 @@ function extractMarketNarrativeInput(
       invalidatedSignals: safeNumber(explicitSummary.invalidatedSignals, block),
     },
     topSignals: rawSignals.slice(0, 3),
+  };
+}
+
+function extractScamDetectorInput(
+  tradingSignals: Record<string, unknown> | undefined,
+): CrossAgentScamDetectorInput | undefined {
+  const raw = tradingSignals?.scamDetector;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return undefined;
+  const record = raw as Record<string, unknown>;
+  const criticalFlags = Array.isArray(record.criticalFlags)
+    ? record.criticalFlags
+    : Array.isArray(record.flags)
+      ? record.flags
+      : [];
+
+  return {
+    verdict: normalizeMarketOutcome(record.verdict ?? record.recommendation),
+    safetyScore: clampInteger(safeNumber(record.safetyScore, 0), 0, 100),
+    criticalFlags: criticalFlags
+      .filter(
+        (flag): flag is string =>
+          typeof flag === "string" && flag.trim().length > 0,
+      )
+      .map((flag) => publicSafeTopic(flag, "risk flag").slice(0, 40))
+      .slice(0, 6),
+    confidence: Math.round(Math.max(0, Math.min(1, safeNumber(record.confidence, 0))) * 100) / 100,
   };
 }
 
@@ -1466,6 +1552,268 @@ export function buildMarketNarrativePromptContext(
   ].join("\n");
 }
 
+function stanceFromScamDetector(
+  scamDetector?: CrossAgentScamDetectorInput,
+): CrossAgentStance {
+  const verdict = normalizeMarketOutcome(scamDetector?.verdict);
+  const score = clampInteger(safeNumber(scamDetector?.safetyScore, 0), 0, 100);
+  const flags = scamDetector?.criticalFlags?.length ?? 0;
+  if (verdict === "BLOCK" || verdict === "AVOID" || score < 40 || flags > 0) {
+    return "block";
+  }
+  if (verdict === "CAUTION" || score < 70) return "caution";
+  return "promote";
+}
+
+function stanceFromMarket(market?: MarketNarrativeInput): CrossAgentStance {
+  const summary = market?.tradingSignalSummary ?? {};
+  const buy = positiveNumber(safeNumber(summary.buy, 0));
+  const block = positiveNumber(safeNumber(summary.block, 0));
+  const avgSafety = clampInteger(safeNumber(summary.averageSafetyScore, 0), 0, 100);
+  if (block > buy || avgSafety < 45) return "block";
+  if (buy > 0 && avgSafety >= 70) return "promote";
+  if (buy > 0 || block > 0) return "caution";
+  return "observe";
+}
+
+function resolveCrossAgentConsensus(
+  safety: AutonomousSafetyInput,
+  participants: CrossAgentParticipant[],
+  market?: MarketNarrativeInput,
+): CrossAgentConsensus {
+  if (safety.killSwitchActive) return "observe";
+  if (participants.some((participant) => participant.stance === "block")) {
+    return "risk_escalation";
+  }
+
+  const summary = market?.tradingSignalSummary ?? {};
+  const buy = positiveNumber(safeNumber(summary.buy, 0));
+  const avgSafety = clampInteger(safeNumber(summary.averageSafetyScore, 0), 0, 100);
+  const scamPromotes = participants.some(
+    (participant) =>
+      participant.agent === "scam_detector" && participant.stance === "promote",
+  );
+
+  if (buy > 0 && avgSafety >= 80 && scamPromotes && safety.liveTradingEnabled) {
+    return "growth_watch";
+  }
+  if (buy > 0 || avgSafety >= 65) return "market_watch";
+  return "observe";
+}
+
+function buildCrossAgentSharedContext(
+  input: CrossAgentNegotiationPlanInput,
+): string[] {
+  const summary = input.market?.tradingSignalSummary ?? {};
+  const topSignal = input.market?.topSignals?.[0];
+  const scamFlags = uniqueStrings(input.scamDetector?.criticalFlags ?? [], []);
+  const context = [
+    `Social requested narrative: ${publicSafeTopic(input.social?.requestedNarrative, "Base builder safety")}`,
+    `Social draft pressure: ${positiveNumber(safeNumber(input.social?.pendingDrafts, 0))} pending drafts; engagement gap ${positiveNumber(safeNumber(input.social?.engagementGap, 0))}.`,
+    `Trading summary: ${positiveNumber(safeNumber(summary.buy, 0))} buy / ${positiveNumber(safeNumber(summary.caution, 0))} caution / ${positiveNumber(safeNumber(summary.block, 0))} block signals at ${clampInteger(safeNumber(summary.averageSafetyScore, 0), 0, 100)}/100 average safety.`,
+    `Top signal: ${publicSafeTopic(topSignal?.pair, "none")} ${normalizeMarketOutcome(topSignal?.outcome)} at ${clampInteger(safeNumber(topSignal?.safetyScore, 0), 0, 100)}/100 safety with ${positiveNumber(safeNumber(topSignal?.liquidityEth, 0))} ETH liquidity.`,
+    `Scam detector verdict: ${normalizeMarketOutcome(input.scamDetector?.verdict)} at ${clampInteger(safeNumber(input.scamDetector?.safetyScore, 0), 0, 100)}/100 safety; flags ${scamFlags.join(" + ") || "none"}.`,
+  ];
+  return context.map((item) => publicSafeTopic(item, "redacted context"));
+}
+
+function buildCrossAgentActions(
+  consensus: CrossAgentConsensus,
+): CrossAgentRecommendedAction[] {
+  const reviewGate =
+    "review-first advisory gate; no trade execution and no autonomous live write";
+  if (consensus === "risk_escalation") {
+    return [
+      {
+        owner: "social",
+        action: "draft_review",
+        priority: "high",
+        rationale:
+          "Convert the conflict into safety education instead of market hype.",
+        safetyGate: reviewGate,
+      },
+      {
+        owner: "trading",
+        action: "monitor",
+        priority: "high",
+        rationale:
+          "Pause execution pathways and keep the signal in paper/watch mode until risk review clears.",
+        safetyGate: "no trade execution; monitor/review only",
+      },
+      {
+        owner: "scam_detector",
+        action: "monitor",
+        priority: "high",
+        rationale:
+          "Surface blocking flags as shared context for social and trading agents.",
+        safetyGate: "advisory risk review only; no autonomous write",
+      },
+    ];
+  }
+
+  if (consensus === "growth_watch") {
+    return [
+      {
+        owner: "social",
+        action: "draft_review",
+        priority: "medium",
+        rationale:
+          "Draft a growth-watch recap that explains clean scanner context without calling a trade.",
+        safetyGate: reviewGate,
+      },
+      {
+        owner: "trading",
+        action: "monitor",
+        priority: "medium",
+        rationale:
+          "Keep watchlist telemetry flowing for strategy context only.",
+        safetyGate: "no trade execution; monitor/review only",
+      },
+      {
+        owner: "scam_detector",
+        action: "monitor",
+        priority: "medium",
+        rationale:
+          "Continue safety sampling before any future escalation.",
+        safetyGate: "advisory risk review only; no autonomous write",
+      },
+    ];
+  }
+
+  if (consensus === "market_watch") {
+    return [
+      {
+        owner: "social",
+        action: "draft_review",
+        priority: "medium",
+        rationale:
+          "Draft market-watch commentary with explicit safety caveats and NFA posture.",
+        safetyGate: reviewGate,
+      },
+      {
+        owner: "trading",
+        action: "monitor",
+        priority: "medium",
+        rationale:
+          "Keep signals in watch mode while scam detector confidence is not fully clean.",
+        safetyGate: "no trade execution; monitor/review only",
+      },
+    ];
+  }
+
+  return [
+    {
+      owner: "social",
+      action: "strategy_adjustment",
+      priority: "low",
+      rationale:
+        "Hold narrative steady and wait for clearer social/trading/risk alignment.",
+      safetyGate: "advisory strategy review only; no autonomous live write",
+    },
+  ];
+}
+
+export function buildCrossAgentNegotiationPlan(
+  input: CrossAgentNegotiationPlanInput,
+): CrossAgentNegotiationPlan {
+  const date = coerceDate(input.now);
+  const safeDate = new Date(
+    Number.isNaN(date.getTime()) ? Date.now() : date.getTime(),
+  );
+  const marketStance = stanceFromMarket(input.market);
+  const scamStance = stanceFromScamDetector(input.scamDetector);
+  const socialPressure =
+    positiveNumber(safeNumber(input.social?.pendingDrafts, 0)) > 0 ||
+    positiveNumber(safeNumber(input.social?.engagementGap, 0)) > 0;
+  const participants: CrossAgentParticipant[] = [
+    {
+      agent: "social",
+      stance: input.safety.killSwitchActive
+        ? "observe"
+        : socialPressure
+          ? "promote"
+          : "observe",
+      confidence: socialPressure ? 0.7 : 0.45,
+      rationale: `Social wants ${publicSafeTopic(input.social?.requestedNarrative, "Base builder safety")} with ${positiveNumber(safeNumber(input.social?.pendingDrafts, 0))} drafts queued.`,
+    },
+    {
+      agent: "trading",
+      stance: input.safety.killSwitchActive ? "observe" : marketStance,
+      confidence: marketStance === "promote" ? 0.78 : marketStance === "block" ? 0.82 : 0.6,
+      rationale:
+        marketStance === "promote"
+          ? "Trading signals lean constructive, but remain context-only."
+          : marketStance === "block"
+            ? "Trading signal summary is dominated by blocked or low-safety signals."
+            : marketStance === "caution"
+              ? "Trading signal summary is mixed and needs review."
+              : "Trading signal summary has no actionable momentum.",
+    },
+    {
+      agent: "scam_detector",
+      stance: input.safety.killSwitchActive ? "observe" : scamStance,
+      confidence: Math.round(
+        Math.max(0.4, Math.min(0.99, safeNumber(input.scamDetector?.confidence, scamStance === "block" ? 0.9 : 0.65))) * 100,
+      ) / 100,
+      rationale:
+        scamStance === "block"
+          ? `Scam detector vetoed with ${uniqueStrings(input.scamDetector?.criticalFlags ?? [], ["risk flags"]).join(" + ")}.`
+          : scamStance === "caution"
+            ? "Scam detector allows discussion only with safety caveats."
+            : "Scam detector sees no blocking flags in the shared snapshot.",
+    },
+  ];
+  const consensus = resolveCrossAgentConsensus(input.safety, participants, input.market);
+  const constraints = [
+    "Cross-agent negotiation is advisory context sharing only.",
+    "Review gates remain required before any social platform write.",
+    "No trade execution, wallet transfer, or buy/sell instruction may come from negotiation output.",
+    "No autonomous live write is allowed from cross-agent negotiation decisions.",
+  ];
+  if (input.safety.killSwitchActive) {
+    constraints.unshift(
+      "Kill switch active — advisory observe-only mode; no autonomous action.",
+    );
+  }
+
+  return {
+    generatedAt: safeDate.toISOString(),
+    status: input.safety.killSwitchActive ? "paused" : "active",
+    consensus,
+    participants,
+    sharedContext: buildCrossAgentSharedContext(input),
+    recommendedActions: input.safety.killSwitchActive
+      ? []
+      : buildCrossAgentActions(consensus),
+    constraints,
+  };
+}
+
+export function buildCrossAgentNegotiationPromptContext(
+  plan: CrossAgentNegotiationPlan,
+): string {
+  return [
+    `Cross-agent negotiation status: ${plan.status}`,
+    `Cross-agent consensus: ${plan.consensus}`,
+    "Participants:",
+    ...plan.participants.map(
+      (participant) =>
+        `- ${participant.agent}: ${participant.stance} (${participant.confidence}) — ${participant.rationale}`,
+    ),
+    "Shared context:",
+    ...plan.sharedContext.map((item) => `- ${item}`),
+    "Recommended actions:",
+    ...(plan.recommendedActions.length
+      ? plan.recommendedActions.map(
+          (action) =>
+            `- ${action.owner}: ${action.action} [${action.priority}] — ${action.rationale}; gate ${action.safetyGate}`,
+        )
+      : ["- none while paused"]),
+    "Constraints:",
+    ...plan.constraints.map((constraint) => `- ${constraint}`),
+  ].join("\n");
+}
+
 function buildRecommendations(
   planStatus: AutonomousPlanStatus,
   goals: AutonomousGoal[],
@@ -1541,22 +1889,27 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
       entry.type === "draft",
   ).length;
   const killSwitchActive = snapshot.killSwitch?.killed === true;
+  const safety: AutonomousSafetyInput = {
+    dryRun: env.SOCIAL_DRY_RUN !== "false",
+    livePostingEnabled:
+      env.SOCIAL_DRY_RUN === "false" &&
+      env.SOCIAL_LIVE_POSTING_APPROVED === "APPROVE EXECUTION" &&
+      !killSwitchActive,
+    killSwitchActive,
+    liveTradingEnabled:
+      env.TRADING_DRY_RUN === "false" &&
+      env.TRADING_LIVE_EXECUTION_APPROVED === "APPROVE EXECUTION" &&
+      !killSwitchActive,
+  };
+  const marketNarrativeInput = extractMarketNarrativeInput(
+    env,
+    snapshot.tradingSignals,
+  );
 
   return buildAutonomousGoalPlan({
     now: safeDate,
     timezone: snapshot.timezone,
-    safety: {
-      dryRun: env.SOCIAL_DRY_RUN !== "false",
-      livePostingEnabled:
-        env.SOCIAL_DRY_RUN === "false" &&
-        env.SOCIAL_LIVE_POSTING_APPROVED === "APPROVE EXECUTION" &&
-        !killSwitchActive,
-      killSwitchActive,
-      liveTradingEnabled:
-        env.TRADING_DRY_RUN === "false" &&
-        env.TRADING_LIVE_EXECUTION_APPROVED === "APPROVE EXECUTION" &&
-        !killSwitchActive,
-    },
+    safety,
     metrics: {
       followers: numberFromEnv(
         env,
@@ -1592,7 +1945,23 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
             : undefined,
       })),
     },
-    marketNarrative: extractMarketNarrativeInput(env, snapshot.tradingSignals),
+    marketNarrative: marketNarrativeInput,
+    crossAgentNegotiation: {
+      now: safeDate,
+      safety,
+      social: {
+        requestedNarrative: marketNarrativeInput.topSignals?.[0]?.pair
+          ? `${marketNarrativeInput.topSignals[0].pair} market watch`
+          : "Base builder safety",
+        pendingDrafts: signalDrafts.pending,
+        engagementGap: positiveNumber(
+          numberFromEnv(env, ["SOCIAL_ENGAGEMENT_TARGET"], 25) -
+            learning.averageEngagementScore,
+        ),
+      },
+      market: marketNarrativeInput,
+      scamDetector: extractScamDetectorInput(snapshot.tradingSignals),
+    },
     schedule: {
       now: safeDate,
       timezone: snapshot.timezone,
@@ -1651,6 +2020,13 @@ export function buildAutonomousGoalPlan(
         safety: input.safety,
       })
     : undefined;
+  const crossAgentNegotiation = input.crossAgentNegotiation
+    ? buildCrossAgentNegotiationPlan({
+        ...input.crossAgentNegotiation,
+        now: input.crossAgentNegotiation.now ?? safeDate,
+        safety: input.crossAgentNegotiation.safety ?? input.safety,
+      })
+    : undefined;
   const selfHealingStrategy = buildSelfHealingStrategyPlan({
     now: safeDate,
     safety: input.safety,
@@ -1669,6 +2045,11 @@ export function buildAutonomousGoalPlan(
   if (marketNarrative && marketNarrative.status === "active") {
     recommendedNextActions.push(
       `Market narrative: ${marketNarrative.primaryNarrative.topic} — ${marketNarrative.primaryNarrative.angle}`,
+    );
+  }
+  if (crossAgentNegotiation && crossAgentNegotiation.status === "active") {
+    recommendedNextActions.push(
+      `Cross-agent negotiation: ${crossAgentNegotiation.consensus} consensus with ${crossAgentNegotiation.sharedContext.length} shared context items; keep actions advisory/review-only.`,
     );
   }
   if (selfHealingStrategy.status === "active") {
@@ -1703,6 +2084,7 @@ export function buildAutonomousGoalPlan(
     sleepWake,
     selfHealingStrategy,
     ...(marketNarrative ? { marketNarrative } : {}),
+    ...(crossAgentNegotiation ? { crossAgentNegotiation } : {}),
     constraints: buildConstraints(input.safety, sleepWake),
     contentFocus,
     dailyGoals,
@@ -1751,6 +2133,15 @@ export function buildAutonomousGoalPromptContext(
         ].join(", ") || "none"}`,
       ].join("\n")
     : "- none";
+  const crossAgentNegotiation = plan.crossAgentNegotiation
+    ? [
+        `- consensus: ${plan.crossAgentNegotiation.consensus}`,
+        `- status: ${plan.crossAgentNegotiation.status}`,
+        `- participants: ${plan.crossAgentNegotiation.participants.map((participant) => `${participant.agent}:${participant.stance}`).join(", ")}`,
+        `- shared context: ${plan.crossAgentNegotiation.sharedContext.length}`,
+        `- recommended actions: ${plan.crossAgentNegotiation.recommendedActions.length}`,
+      ].join("\n")
+    : "- none";
 
   return [
     `Autonomous decision status: ${plan.status}`,
@@ -1776,6 +2167,8 @@ export function buildAutonomousGoalPromptContext(
     selfHealingStrategy,
     "Market narrative:",
     marketNarrative,
+    "Cross-agent negotiation:",
+    crossAgentNegotiation,
     "Constraints:",
     ...plan.constraints.map((constraint) => `- ${constraint}`),
     "Recommended next actions:",

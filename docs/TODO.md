@@ -362,6 +362,6 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Market condition → social narrative pipeline (on-chain/market data + scanner summaries → advisory aligned content) — `buildMarketNarrativePlan`, runtime wiring, `docs/social/phase30-market-narrative-pipeline-2026-05-19.md`
   - ✅ Self-healing: detect engagement decline → auto-adjust content strategy (advisory topic/style rotation, runtime prompt context, public-safe gates) — `buildSelfHealingStrategyPlan`, `docs/social/phase30-self-healing-strategy-2026-05-19.md`
   - ✅ Sleep/wake cycle: reduce posting during low-engagement hours
-  - ⚪ Cross-agent negotiation: social + trading + scam detector share context
+  - ✅ Cross-agent negotiation: social + trading + scam detector share context (advisory consensus, review-only actions, runtime prompt context) — `buildCrossAgentNegotiationPlan`, `docs/social/phase30-cross-agent-negotiation-2026-05-19.md`
   - ⚪ Memory system: long-term memory of strategies, interactions, events
   - ✅ Goal-setting: autonomous daily/weekly content goals based on growth targets
