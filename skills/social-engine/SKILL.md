@@ -97,6 +97,8 @@ The content generator includes a safety filter that blocks output containing:
 - Private key or seed phrase mentions
 - Other high-risk phrases
 
+4. **Market narrative planner:** Convert market conditions and scanner summaries into risk-on/risk-off/mixed/observe social narrative focus with `buildMarketNarrativePlan(...)`. This is advisory only and always emits `draft_review` copy.
+
 ---
 
 ## Data Files
