@@ -10,6 +10,7 @@ import type { ContentStyle } from "./content-generator.js";
 import {
   buildLearningInsights,
   scorePerformanceMetrics,
+  type PerformanceMetrics,
 } from "./social-learning.js";
 
 export type AutonomousPlanStatus = "active" | "paused";
@@ -27,6 +28,54 @@ export type MarketNarrativePosture =
   | "mixed"
   | "observe";
 export type MarketSignalOutcome = "BUY" | "CAUTION" | "BLOCK" | "AVOID";
+export type SelfHealingStrategyStatus = "active" | "stable" | "paused";
+export type SelfHealingSeverity = "none" | "watch" | "critical" | "paused";
+
+export interface SelfHealingPerformanceEntryInput {
+  id?: string;
+  topic?: string;
+  style?: ContentStyle | string;
+  createdAt?: string;
+  metrics?: Partial<PerformanceMetrics>;
+}
+
+export interface SelfHealingStrategyPlanInput {
+  now?: Date | string | number;
+  safety: AutonomousSafetyInput;
+  metrics: Pick<AutonomousMetricsInput, "averageEngagementScore" | "engagementTarget">;
+  performanceMemory?: {
+    entries?: SelfHealingPerformanceEntryInput[];
+  };
+}
+
+export interface SelfHealingTrigger {
+  id: string;
+  label: string;
+  severity: Exclude<SelfHealingSeverity, "none" | "paused">;
+  value: number;
+  rationale: string;
+}
+
+export interface SelfHealingStrategyAction {
+  id: string;
+  action: "strategy_adjustment" | "monitor";
+  rationale: string;
+  safetyGate: string;
+}
+
+export interface SelfHealingStrategyPlan {
+  generatedAt: string;
+  status: SelfHealingStrategyStatus;
+  severity: SelfHealingSeverity;
+  summary: string;
+  triggers: SelfHealingTrigger[];
+  promotedTopics: string[];
+  promotedStyles: ContentStyle[];
+  reducedTopics: string[];
+  reducedStyles: ContentStyle[];
+  actions: SelfHealingStrategyAction[];
+  constraints: string[];
+}
 
 export interface MarketSignalSummaryInput {
   total?: number;
@@ -158,6 +207,7 @@ export interface AutonomousDecisionInput {
   learning?: AutonomousLearningInput;
   schedule?: SleepWakeInput;
   marketNarrative?: MarketNarrativeInput;
+  selfHealingStrategy?: SelfHealingStrategyPlanInput["performanceMemory"];
 }
 
 export interface AutonomousRuntimeSnapshotInput {
@@ -204,6 +254,7 @@ export interface AutonomousGoalPlan {
     killSwitchActive: boolean;
   };
   sleepWake: SleepWakeSchedule;
+  selfHealingStrategy?: SelfHealingStrategyPlan;
   marketNarrative?: MarketNarrativePlan;
   constraints: string[];
   contentFocus: AutonomousContentFocus;
@@ -880,6 +931,203 @@ function buildSignalDraftGoal(
   };
 }
 
+function publicSafeTopic(value: unknown, fallback = DEFAULT_TOPICS[0]): string {
+  const topic = typeof value === "string" ? value.trim() : "";
+  if (!topic) return fallback;
+  if (/private\s*key|secret|token|password|approve execution/i.test(topic)) {
+    return "redacted unsafe topic";
+  }
+  return topic.slice(0, 80);
+}
+
+function normalizeSelfHealingEntry(
+  entry: SelfHealingPerformanceEntryInput,
+  index: number,
+): {
+  id: string;
+  topic: string;
+  style: ContentStyle;
+  createdAt: string;
+  metrics: PerformanceMetrics;
+} {
+  return {
+    id: entry.id ?? `self-healing-${index}`,
+    topic: publicSafeTopic(entry.topic),
+    style: normalizeStyle(entry.style),
+    createdAt: entry.createdAt ?? new Date(0).toISOString(),
+    metrics: {
+      impressions: safeNumber(entry.metrics?.impressions, 0),
+      likes: safeNumber(entry.metrics?.likes, 0),
+      shares: safeNumber(entry.metrics?.shares, 0),
+      replies: safeNumber(entry.metrics?.replies, 0),
+    },
+  };
+}
+
+function summarizeWeakStyles(
+  entries: Array<{ style: ContentStyle; metrics: PerformanceMetrics }>,
+  engagementTarget: number,
+): ContentStyle[] {
+  const grouped = new Map<ContentStyle, { totalScore: number; sampleSize: number }>();
+  for (const entry of entries) {
+    const current = grouped.get(entry.style) ?? { totalScore: 0, sampleSize: 0 };
+    current.totalScore += scorePerformanceMetrics(entry.metrics);
+    current.sampleSize += 1;
+    grouped.set(entry.style, current);
+  }
+
+  const weakThreshold = Math.max(1, engagementTarget * 0.5);
+  return Array.from(grouped.entries())
+    .map(([style, summary]) => ({
+      style,
+      averageScore: summary.totalScore / Math.max(1, summary.sampleSize),
+      sampleSize: summary.sampleSize,
+    }))
+    .filter((summary) => summary.averageScore < weakThreshold)
+    .sort(
+      (a, b) => a.averageScore - b.averageScore || b.sampleSize - a.sampleSize,
+    )
+    .map((summary) => summary.style)
+    .slice(0, 2);
+}
+
+export function buildSelfHealingStrategyPlan(
+  input: SelfHealingStrategyPlanInput,
+): SelfHealingStrategyPlan {
+  const date = coerceDate(input.now);
+  const safeDate = new Date(
+    Number.isNaN(date.getTime()) ? Date.now() : date.getTime(),
+  );
+  const baseConstraints = [
+    "Self-healing output is advisory strategy only.",
+    "Keep changes in review queues; no autonomous live write is performed.",
+    "Strategy adjustments may change topics/styles only and must stay in review gates without bypassing social approval.",
+  ];
+
+  if (input.safety.killSwitchActive) {
+    return {
+      generatedAt: safeDate.toISOString(),
+      status: "paused",
+      severity: "paused",
+      summary: "Self-healing strategy paused by kill switch; observe only.",
+      triggers: [],
+      promotedTopics: [],
+      promotedStyles: [],
+      reducedTopics: [],
+      reducedStyles: [],
+      actions: [],
+      constraints: [
+        "Kill switch is active — pause self-healing adjustments until admin review clears it.",
+        ...baseConstraints,
+      ],
+    };
+  }
+
+  const entries = (input.performanceMemory?.entries ?? []).map(
+    normalizeSelfHealingEntry,
+  );
+  const insights = buildLearningInsights({
+    updatedAt: safeDate.toISOString(),
+    lastRefreshAt: null,
+    lastLiveSyncAt: null,
+    lastRefreshStatus: "fallback",
+    entries,
+  });
+  const engagementTarget = Math.max(0, input.metrics.engagementTarget);
+  const engagementScore = Math.max(0, input.metrics.averageEngagementScore);
+  const engagementRatio = engagementTarget > 0 ? engagementScore / engagementTarget : 1;
+  const engagementGap = positiveNumber(engagementTarget - engagementScore);
+  const triggers: SelfHealingTrigger[] = [];
+
+  if (engagementTarget > 0 && engagementRatio < 0.8) {
+    triggers.push({
+      id: "engagement-decline",
+      label: "Engagement decline",
+      severity: engagementRatio < 0.5 ? "critical" : "watch",
+      value: Math.round(engagementRatio * 100) / 100,
+      rationale: `Average engagement score ${engagementScore} trails target ${engagementTarget} by ${engagementGap}.`,
+    });
+  }
+
+  const status: SelfHealingStrategyStatus = triggers.length ? "active" : "stable";
+  const severity: SelfHealingSeverity = triggers.some(
+    (trigger) => trigger.severity === "critical",
+  )
+    ? "critical"
+    : triggers.length
+      ? "watch"
+      : "none";
+  const reducedTopics =
+    status === "active"
+      ? uniqueStrings(
+          [
+            ...insights.recommendations.avoidTopics,
+            ...insights.recommendations.reduceTopics,
+          ],
+          [],
+        )
+      : [];
+  const reducedTopicKeys = new Set(reducedTopics.map((topic) => topic.toLowerCase()));
+  const reducedStyles =
+    status === "active" ? summarizeWeakStyles(entries, engagementTarget) : [];
+  const reducedStyleSet = new Set(reducedStyles);
+  const promotedTopics = insights.recommendations.leanTopics
+    .filter((topic) => !reducedTopicKeys.has(topic.toLowerCase()))
+    .slice(0, 3);
+  const promotedStyles = insights.recommendations.leanStyles
+    .filter((style) => !reducedStyleSet.has(style))
+    .slice(0, 3);
+  const actions: SelfHealingStrategyAction[] =
+    status === "active"
+      ? [
+          {
+            id: "rotate-content-mix",
+            action: "strategy_adjustment",
+            rationale: `Rotate away from ${[
+              ...reducedTopics,
+              ...reducedStyles,
+            ].join(" + ") || "low-signal content"} and test ${[
+              ...promotedTopics,
+              ...promotedStyles,
+            ].join(" + ") || "fresh Base builder angles"}.`,
+            safetyGate: "review-first strategy gate; no autonomous live write",
+          },
+          {
+            id: "measure-next-cycle",
+            action: "monitor",
+            rationale:
+              "Compare the next posting cycle against the engagement target before escalating further.",
+            safetyGate: "metrics-only observation gate",
+          },
+        ]
+      : [
+          {
+            id: "maintain-current-mix",
+            action: "monitor",
+            rationale:
+              "Engagement is stable; keep collecting receipts before changing strategy.",
+            safetyGate: "metrics-only observation gate",
+          },
+        ];
+
+  return {
+    generatedAt: safeDate.toISOString(),
+    status,
+    severity,
+    summary:
+      status === "active"
+        ? `Self-healing active: engagement ratio ${Math.round(engagementRatio * 100)}% of target.`
+        : "Self-healing stable: no engagement decline trigger crossed threshold.",
+    triggers,
+    promotedTopics,
+    promotedStyles,
+    reducedTopics,
+    reducedStyles,
+    actions,
+    constraints: baseConstraints,
+  };
+}
+
 function buildMarketTriggers(
   market: MarketNarrativeInput,
 ): MarketNarrativeTrigger[] {
@@ -1330,6 +1578,20 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
       approvedSignalDrafts: signalDrafts.approved,
     },
     learning: learning.learning,
+    selfHealingStrategy: {
+      entries: asRecordArray(snapshot.performanceMemory?.entries).map((entry) => ({
+        id: typeof entry.id === "string" ? entry.id : undefined,
+        topic: typeof entry.topic === "string" ? entry.topic : undefined,
+        style: typeof entry.style === "string" ? entry.style : undefined,
+        createdAt: typeof entry.createdAt === "string" ? entry.createdAt : undefined,
+        metrics:
+          entry.metrics &&
+          typeof entry.metrics === "object" &&
+          !Array.isArray(entry.metrics)
+            ? (entry.metrics as Partial<PerformanceMetrics>)
+            : undefined,
+      })),
+    },
     marketNarrative: extractMarketNarrativeInput(env, snapshot.tradingSignals),
     schedule: {
       now: safeDate,
@@ -1389,6 +1651,15 @@ export function buildAutonomousGoalPlan(
         safety: input.safety,
       })
     : undefined;
+  const selfHealingStrategy = buildSelfHealingStrategyPlan({
+    now: safeDate,
+    safety: input.safety,
+    metrics: {
+      averageEngagementScore: input.metrics.averageEngagementScore,
+      engagementTarget: input.metrics.engagementTarget,
+    },
+    performanceMemory: input.selfHealingStrategy,
+  });
   const recommendedNextActions = buildRecommendations(
     status,
     allGoals,
@@ -1398,6 +1669,17 @@ export function buildAutonomousGoalPlan(
   if (marketNarrative && marketNarrative.status === "active") {
     recommendedNextActions.push(
       `Market narrative: ${marketNarrative.primaryNarrative.topic} — ${marketNarrative.primaryNarrative.angle}`,
+    );
+  }
+  if (selfHealingStrategy.status === "active") {
+    recommendedNextActions.push(
+      `Self-healing strategy: rotate away from ${[
+        ...selfHealingStrategy.reducedTopics,
+        ...selfHealingStrategy.reducedStyles,
+      ].join(" + ") || "low-signal content"} and test ${[
+        ...selfHealingStrategy.promotedTopics,
+        ...selfHealingStrategy.promotedStyles,
+      ].join(" + ") || "fresh Base builder angles"}.`,
     );
   }
 
@@ -1419,6 +1701,7 @@ export function buildAutonomousGoalPlan(
       killSwitchActive: input.safety.killSwitchActive,
     },
     sleepWake,
+    selfHealingStrategy,
     ...(marketNarrative ? { marketNarrative } : {}),
     constraints: buildConstraints(input.safety, sleepWake),
     contentFocus,
@@ -1454,6 +1737,20 @@ export function buildAutonomousGoalPromptContext(
         `- drafts: ${plan.marketNarrative.recommendedDrafts.length}`,
       ].join("\n")
     : "- none";
+  const selfHealingStrategy = plan.selfHealingStrategy
+    ? [
+        `- status: ${plan.selfHealingStrategy.status}`,
+        `- severity: ${plan.selfHealingStrategy.severity}`,
+        `- promote: ${[
+          ...plan.selfHealingStrategy.promotedTopics,
+          ...plan.selfHealingStrategy.promotedStyles,
+        ].join(", ") || "none"}`,
+        `- reduce: ${[
+          ...plan.selfHealingStrategy.reducedTopics,
+          ...plan.selfHealingStrategy.reducedStyles,
+        ].join(", ") || "none"}`,
+      ].join("\n")
+    : "- none";
 
   return [
     `Autonomous decision status: ${plan.status}`,
@@ -1475,6 +1772,8 @@ export function buildAutonomousGoalPromptContext(
     dailyGoals,
     "Weekly goals:",
     weeklyGoals,
+    "Self-healing strategy:",
+    selfHealingStrategy,
     "Market narrative:",
     marketNarrative,
     "Constraints:",
