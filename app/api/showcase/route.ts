@@ -1,7 +1,7 @@
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 import { NextResponse } from "next/server";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+const API_BASE = getX402ApiBase();
 
 // GET /api/showcase — Free proxy to the Express showcase endpoint.
 // Returns community-built D0xedDev fork projects with revenue stats.

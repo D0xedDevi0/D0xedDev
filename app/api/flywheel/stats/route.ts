@@ -1,3 +1,4 @@
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 import { NextResponse } from "next/server";
 
 /**
@@ -7,8 +8,7 @@ import { NextResponse } from "next/server";
  * Returns deflationary burn statistics or a "not deployed" stub.
  */
 export async function GET() {
-  const apiBase =
-    process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+  const apiBase = getX402ApiBase();
   try {
     const res = await fetch(`${apiBase}/api/flywheel/stats`, {
       next: { revalidate: 30 },

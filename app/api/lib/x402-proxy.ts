@@ -1,11 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-
-// Prefer the server-only env var; fall back to the public one for backward
-// compatibility, then to the production default.
-const X402_API_BASE =
-  process.env.X402_SERVER_URL ||
-  process.env.NEXT_PUBLIC_X402_SERVER_URL ||
-  "https://api.d0xeddev.com";
+import { getX402ApiBase } from "./x402-upstream";
 
 /** Build the forwarded headers object from the incoming request. */
 function buildForwardHeaders(req: NextRequest): Record<string, string> {
@@ -47,7 +41,7 @@ export async function proxyX402Get(
 ): Promise<NextResponse> {
   let upstreamRes: Response;
   try {
-    upstreamRes = await fetch(`${X402_API_BASE}${serverPath}`, {
+    upstreamRes = await fetch(`${getX402ApiBase()}${serverPath}`, {
       headers: buildForwardHeaders(req),
       // Disable Next.js cache for payment-gated routes
       cache: "no-store",
@@ -93,7 +87,7 @@ export async function proxyX402Post(
 
   let upstreamRes: Response;
   try {
-    upstreamRes = await fetch(`${X402_API_BASE}${serverPath}`, {
+    upstreamRes = await fetch(`${getX402ApiBase()}${serverPath}`, {
       method: "POST",
       headers: buildForwardHeaders(req),
       body: bodyText,

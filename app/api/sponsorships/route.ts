@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
-
-const X402_API_BASE =
-  process.env.X402_SERVER_URL ||
-  process.env.NEXT_PUBLIC_X402_SERVER_URL ||
-  "https://admin.d0xeddev.com";
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 
 function buildProxyHeaders(req: Request): Headers {
   const headers = new Headers();
@@ -38,7 +34,7 @@ function withRateLimitHeaders(
 
 export async function GET() {
   try {
-    const upstream = await fetch(`${X402_API_BASE}/api/sponsorships`, {
+    const upstream = await fetch(`${getX402ApiBase()}/api/sponsorships`, {
       cache: "no-store",
     });
 
@@ -58,7 +54,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.text();
 
-    const upstream = await fetch(`${X402_API_BASE}/api/sponsorships`, {
+    const upstream = await fetch(`${getX402ApiBase()}/api/sponsorships`, {
       method: "POST",
       headers: buildProxyHeaders(req),
       body,

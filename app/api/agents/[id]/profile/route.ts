@@ -1,11 +1,11 @@
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 import { NextRequest, NextResponse } from "next/server";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
 }
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+const API_BASE = getX402ApiBase();
 
 // GET /api/agents/[id]/profile — free public agent profile proxy
 export async function GET(_req: NextRequest, context: RouteContext) {

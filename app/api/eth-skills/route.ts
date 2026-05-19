@@ -1,7 +1,7 @@
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 import { NextResponse } from "next/server";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_X402_SERVER_URL || "https://api.d0xeddev.com";
+const API_BASE = getX402ApiBase();
 
 // GET /api/eth-skills — Free proxy to the Express eth-skills catalog endpoint.
 export async function GET() {

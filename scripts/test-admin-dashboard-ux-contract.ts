@@ -240,8 +240,13 @@ async function assertAdminRuntimeFallbacksAreOperatorReadable() {
   ] as const) {
     assert.match(
       source,
-      /process\.env\.X402_SERVER_URL\s*\|\|\s*process\.env\.NEXT_PUBLIC_X402_SERVER_URL/,
-      `${label} admin API route should prefer server-only X402_SERVER_URL before public fallback`,
+      /getX402ApiBase\(\)/,
+      `${label} admin API route should use the shared x402 upstream resolver`,
+    );
+    assert.doesNotMatch(
+      source,
+      /https:\/\/(api|admin)\.d0xeddev\.com/,
+      `${label} admin API route should not hardcode public D0xedDev hosts for server-to-server x402 calls`,
     );
     assert.match(
       source,

@@ -195,6 +195,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Backend API (devio-x402-server/routes/governance.js — staking + governance stats endpoints)
   - ✅ Deploy tooling delivered: `scripts/deploy-mainnet.sh`, `devio-contracts/scripts/deploy-all.js`, `scripts/verify-contracts.sh`, `docs/TOKEN_LAUNCH.md` (Step 9)
   - ⚪ Run `./scripts/deploy-mainnet.sh` on VPS to deploy contracts to Base Mainnet and set DEVIO_GOVERNOR_ADDRESS / DEVIO_STAKING_ADDRESS in .env
+  - ⚪ Review Base `contract-deployments` install/task-signing pattern before mainnet cutover: clone https://github.com/base/contract-deployments, run `make install-foundry` if Foundry is missing, use network-scoped `.env`/task directories, compile/simulate first, generate validation/signature artifacts for signer review, then execute only after multisig approval. Apply this as a go-live checklist overlay to our `devio-contracts` deploy/verify flow.
   - ⚪ Governance vote for flywheel burn parameters (requires live deployment)
 
 ## 15. 🧪 Phase 18 — E2E Smoke Test Suite + Production Deploy Validator
