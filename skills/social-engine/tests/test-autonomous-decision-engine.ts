@@ -12,6 +12,7 @@ import {
   buildAutonomousGoalPlan,
   buildAutonomousGoalPromptContext,
   buildAutonomousGoalPlanFromRuntimeSnapshot,
+  buildSleepWakeSchedule,
   type AutonomousDecisionInput,
 } from "../scripts/autonomous-decision-engine.js";
 
@@ -214,6 +215,116 @@ async function main(): Promise<void> {
       "expected escalated mentions to feed reply backlog while skipped mentions are ignored",
     );
     assert.doesNotMatch(JSON.stringify(plan), /do-not-leak|APPROVE EXECUTION/);
+  });
+
+  await test("sleep/wake model boosts high-signal windows without platform side effects", () => {
+    const schedule = buildSleepWakeSchedule({
+      now: "2026-05-18T14:00:00.000Z",
+      timezone: "America/New_York",
+      windows: [
+        { id: "morning-builders", startHour: 9, endHour: 12, weight: 1.4 },
+        { id: "dead-zone", startHour: 2, endHour: 5, weight: 0.25 },
+      ],
+    });
+
+    assert.equal(schedule.state, "awake");
+    assert.equal(schedule.currentWindow?.id, "morning-builders");
+    assert.equal(schedule.postingIntensity, "boost");
+    assert.equal(schedule.recommendedDraftMultiplier, 1.4);
+    assert.ok(schedule.constraints.every((constraint) => /advisory|no direct platform write/i.test(constraint)));
+  });
+
+  await test("sleep/wake model reduces posting during low-engagement hours", () => {
+    const schedule = buildSleepWakeSchedule({
+      now: "2026-05-18T06:30:00.000Z",
+      timezone: "America/New_York",
+      windows: [
+        { id: "morning-builders", startHour: 9, endHour: 12, weight: 1.4 },
+        { id: "dead-zone", startHour: 2, endHour: 5, weight: 0.25 },
+      ],
+    });
+
+    assert.equal(schedule.state, "sleep");
+    assert.equal(schedule.currentWindow?.id, "dead-zone");
+    assert.equal(schedule.postingIntensity, "reduce");
+    assert.equal(schedule.recommendedDraftMultiplier, 0.25);
+    assert.match(schedule.recommendation, /reduce posting/i);
+  });
+
+  await test("sleep/wake context feeds autonomous plan constraints and recommendations", () => {
+    const plan = buildAutonomousGoalPlan(
+      baseInput({
+        now: "2026-05-18T06:30:00.000Z",
+        schedule: {
+          windows: [
+            { id: "dead-zone", startHour: 2, endHour: 5, weight: 0.25 },
+          ],
+        },
+      }),
+    );
+
+    assert.equal(plan.sleepWake.state, "sleep");
+    assert.ok(
+      plan.constraints.some((constraint) => /sleep\/wake/i.test(constraint)),
+      "expected sleep/wake advisory constraint",
+    );
+    assert.ok(
+      plan.recommendedNextActions.some((action) => /reduce posting/i.test(action)),
+      "expected sleep/wake recommendation",
+    );
+    assert.ok(
+      plan.dailyGoals.every((goal) => goal.action !== "publish_live"),
+      "sleep/wake recommendations must not force live platform writes",
+    );
+  });
+
+  await test("sleep windows downgrade live publish goals and reduce target counts", () => {
+    const plan = buildAutonomousGoalPlan(
+      baseInput({
+        now: "2026-05-18T06:30:00.000Z",
+        safety: {
+          dryRun: false,
+          livePostingEnabled: true,
+          killSwitchActive: false,
+          liveTradingEnabled: false,
+        },
+        metrics: {
+          followers: 900,
+          followerTarget: 1500,
+          weeklyPostCount: 0,
+          weeklyPostTarget: 21,
+          averageEngagementScore: 25,
+          engagementTarget: 25,
+          mentions24h: 0,
+          replyBacklog: 0,
+          pendingSignalDrafts: 0,
+          approvedSignalDrafts: 0,
+        },
+        schedule: {
+          windows: [{ id: "dead-zone", startHour: 2, endHour: 5, weight: 0.25 }],
+        },
+      }),
+    );
+
+    const growthGoal = plan.dailyGoals.find((goal) => goal.id === "daily-growth-posts");
+    assert.equal(plan.sleepWake.state, "sleep");
+    assert.equal(plan.safety.livePostingAllowed, true);
+    assert.equal(growthGoal?.action, "draft_review");
+    assert.equal(growthGoal?.targetCount, 1);
+    assert.match(growthGoal?.safetyGate ?? "", /sleep\/wake/i);
+  });
+
+  await test("invalid timezone falls back safely instead of crashing", () => {
+    const schedule = buildSleepWakeSchedule({
+      now: "2026-05-18T14:00:00.000Z",
+      timezone: "Not/A_Timezone",
+    });
+
+    assert.equal(schedule.timezone, "America/New_York");
+    assert.ok(
+      schedule.constraints.some((constraint) => /invalid timezone/i.test(constraint)),
+      "expected invalid timezone to become an advisory constraint",
+    );
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

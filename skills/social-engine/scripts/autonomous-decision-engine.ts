@@ -11,6 +11,8 @@ import { buildLearningInsights, scorePerformanceMetrics } from "./social-learnin
 
 export type AutonomousPlanStatus = "active" | "paused";
 export type AutonomyTier = "observer" | "review_first" | "controlled_live";
+export type SleepWakeState = "awake" | "maintenance" | "sleep";
+export type PostingIntensity = "boost" | "normal" | "reduce";
 export type AutonomousGoalAction =
   | "draft_review"
   | "reply_review"
@@ -44,12 +46,38 @@ export interface AutonomousLearningInput {
   reduceTopics?: string[];
 }
 
+export interface SleepWakeWindow {
+  id: string;
+  startHour: number;
+  endHour: number;
+  weight: number;
+  label?: string;
+}
+
+export interface SleepWakeInput {
+  now?: Date | string | number;
+  timezone?: string;
+  windows?: SleepWakeWindow[];
+}
+
+export interface SleepWakeSchedule {
+  state: SleepWakeState;
+  timezone: string;
+  localHour: number;
+  currentWindow: SleepWakeWindow | null;
+  postingIntensity: PostingIntensity;
+  recommendedDraftMultiplier: number;
+  recommendation: string;
+  constraints: string[];
+}
+
 export interface AutonomousDecisionInput {
   now?: Date | string | number;
   timezone?: string;
   safety: AutonomousSafetyInput;
   metrics: AutonomousMetricsInput;
   learning?: AutonomousLearningInput;
+  schedule?: SleepWakeInput;
 }
 
 export interface AutonomousRuntimeSnapshotInput {
@@ -94,6 +122,7 @@ export interface AutonomousGoalPlan {
     liveTradingAllowed: boolean;
     killSwitchActive: boolean;
   };
+  sleepWake: SleepWakeSchedule;
   constraints: string[];
   contentFocus: AutonomousContentFocus;
   dailyGoals: AutonomousGoal[];
@@ -104,6 +133,12 @@ export interface AutonomousGoalPlan {
 const DEFAULT_TIMEZONE = "America/New_York";
 const DEFAULT_STYLES: ContentStyle[] = ["community", "alpha"];
 const DEFAULT_TOPICS = ["Base builders", "x402 agents", "on-chain safety"];
+const DEFAULT_SLEEP_WAKE_WINDOWS: SleepWakeWindow[] = [
+  { id: "prime-morning", label: "morning builder window", startHour: 9, endHour: 12, weight: 1.35 },
+  { id: "prime-afternoon", label: "afternoon builder window", startHour: 13, endHour: 17, weight: 1.15 },
+  { id: "maintenance-evening", label: "evening maintenance window", startHour: 18, endHour: 22, weight: 0.8 },
+  { id: "overnight-sleep", label: "overnight low-engagement window", startHour: 0, endHour: 6, weight: 0.25 },
+];
 const MAX_DAILY_REVIEW_DRAFTS = 5;
 const MIN_DAILY_REVIEW_DRAFTS = 1;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -234,6 +269,106 @@ function coerceDate(input?: Date | string | number): Date {
   return new Date();
 }
 
+function getLocalHour(date: Date, timezone: string): number {
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    hour12: false,
+    timeZone: timezone,
+  });
+  const value = Number(formatter.format(date));
+  if (!Number.isFinite(value)) return date.getUTCHours();
+  return value === 24 ? 0 : value;
+}
+
+function resolveTimezone(timezone: string): { timezone: string; warning?: string } {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: timezone }).format(new Date(0));
+    return { timezone };
+  } catch {
+    return {
+      timezone: DEFAULT_TIMEZONE,
+      warning: `Invalid timezone ${timezone}; falling back to ${DEFAULT_TIMEZONE}.`,
+    };
+  }
+}
+
+function clampMultiplier(value: number): number {
+  if (!Number.isFinite(value)) return 1;
+  return Math.round(Math.min(2, Math.max(0.1, value)) * 100) / 100;
+}
+
+function normalizeWindow(window: SleepWakeWindow): SleepWakeWindow | null {
+  const startHour = Math.floor(window.startHour);
+  const endHour = Math.floor(window.endHour);
+  if (!window.id || startHour < 0 || startHour > 23 || endHour < 0 || endHour > 23) {
+    return null;
+  }
+
+  return {
+    ...window,
+    startHour,
+    endHour,
+    weight: clampMultiplier(window.weight),
+  };
+}
+
+function windowContainsHour(window: SleepWakeWindow, hour: number): boolean {
+  if (window.startHour === window.endHour) return true;
+  if (window.startHour < window.endHour) {
+    return hour >= window.startHour && hour < window.endHour;
+  }
+  return hour >= window.startHour || hour < window.endHour;
+}
+
+function intensityFromMultiplier(multiplier: number): PostingIntensity {
+  if (multiplier >= 1.15) return "boost";
+  if (multiplier <= 0.6) return "reduce";
+  return "normal";
+}
+
+function stateFromMultiplier(multiplier: number): SleepWakeState {
+  if (multiplier <= 0.6) return "sleep";
+  if (multiplier < 1) return "maintenance";
+  return "awake";
+}
+
+export function buildSleepWakeSchedule(input: SleepWakeInput = {}): SleepWakeSchedule {
+  const timezoneResult = resolveTimezone(input.timezone ?? DEFAULT_TIMEZONE);
+  const timezone = timezoneResult.timezone;
+  const date = coerceDate(input.now);
+  const safeDate = new Date(Number.isNaN(date.getTime()) ? Date.now() : date.getTime());
+  const localHour = getLocalHour(safeDate, timezone);
+  const windows = (input.windows?.length ? input.windows : DEFAULT_SLEEP_WAKE_WINDOWS)
+    .map(normalizeWindow)
+    .filter(Boolean) as SleepWakeWindow[];
+  const currentWindow = windows.find((window) => windowContainsHour(window, localHour)) ?? null;
+  const recommendedDraftMultiplier = clampMultiplier(currentWindow?.weight ?? 1);
+  const postingIntensity = intensityFromMultiplier(recommendedDraftMultiplier);
+  const state = stateFromMultiplier(recommendedDraftMultiplier);
+  const windowName = currentWindow?.label ?? currentWindow?.id ?? "default neutral window";
+  const recommendation = postingIntensity === "boost"
+    ? `Boost draft preparation during ${windowName}; this is a high-signal audience window.`
+    : postingIntensity === "reduce"
+      ? `Reduce posting during ${windowName}; keep work to drafts, monitoring, and review.`
+      : `Maintain normal posting prep during ${windowName}; avoid forcing extra cadence.`;
+  const constraints = [
+    "Sleep/wake schedule is advisory only; no direct platform write is performed.",
+    "Advisory schedule intensity may prioritize drafts/reviews, but never bypasses social approval gates.",
+  ];
+  if (timezoneResult.warning) constraints.push(timezoneResult.warning);
+
+  return {
+    state,
+    timezone,
+    localHour,
+    currentWindow,
+    postingIntensity,
+    recommendedDraftMultiplier,
+    recommendation,
+    constraints,
+  };
+}
+
 function clampInteger(value: number, min: number, max: number): number {
   if (!Number.isFinite(value)) return min;
   return Math.min(max, Math.max(min, Math.ceil(value)));
@@ -284,7 +419,10 @@ function livePostingAllowed(safety: AutonomousSafetyInput): boolean {
   );
 }
 
-function buildConstraints(safety: AutonomousSafetyInput): string[] {
+function buildConstraints(
+  safety: AutonomousSafetyInput,
+  sleepWake?: SleepWakeSchedule,
+): string[] {
   const constraints = [
     "All goals are advisory strategy outputs until an admin-approved runtime executes them.",
     "Never couple social approval to trade execution or wallet transfer behavior.",
@@ -302,6 +440,10 @@ function buildConstraints(safety: AutonomousSafetyInput): string[] {
     constraints.push("Live trading is disabled — trading signals may inform drafts only.");
   }
 
+  if (sleepWake) {
+    constraints.push(...sleepWake.constraints.map((constraint) => `Sleep/wake: ${constraint}`));
+  }
+
   return constraints;
 }
 
@@ -317,14 +459,26 @@ function buildContentFocus(learning?: AutonomousLearningInput): AutonomousConten
 function buildDailyGrowthGoal(
   metrics: AutonomousMetricsInput,
   liveAllowed: boolean,
+  sleepWake?: SleepWakeSchedule,
 ): AutonomousGoal {
   const followerGap = positiveNumber(metrics.followerTarget - metrics.followers);
   const weeklyPostGap = positiveNumber(metrics.weeklyPostTarget - metrics.weeklyPostCount);
-  const targetCount = clampInteger(
+  const baseTargetCount = clampInteger(
     Math.max(weeklyPostGap / 7, followerGap / 150),
     MIN_DAILY_REVIEW_DRAFTS,
     MAX_DAILY_REVIEW_DRAFTS,
   );
+  const isSleepReduction = sleepWake?.postingIntensity === "reduce";
+  const targetCount = isSleepReduction
+    ? clampInteger(
+        baseTargetCount * (sleepWake?.recommendedDraftMultiplier ?? 1),
+        MIN_DAILY_REVIEW_DRAFTS,
+        MAX_DAILY_REVIEW_DRAFTS,
+      )
+    : baseTargetCount;
+  const action: AutonomousGoalAction = liveAllowed && !isSleepReduction
+    ? "publish_live"
+    : "draft_review";
 
   return {
     id: "daily-growth-posts",
@@ -333,11 +487,13 @@ function buildDailyGrowthGoal(
     targetCount,
     currentCount: 0,
     priority: followerGap > 250 || weeklyPostGap > 7 ? "high" : "medium",
-    action: liveAllowed ? "publish_live" : "draft_review",
+    action,
     rationale: `Follower gap ${followerGap}; weekly post gap ${weeklyPostGap}.`,
-    safetyGate: liveAllowed
-      ? "controlled live posting gate enabled"
-      : "review-first gate: no autonomous live post",
+    safetyGate: isSleepReduction
+      ? "sleep/wake reduction gate: draft/review only during low-engagement window"
+      : liveAllowed
+        ? "controlled live posting gate enabled"
+        : "review-first gate: no autonomous live post",
   };
 }
 
@@ -417,6 +573,7 @@ function buildRecommendations(
   planStatus: AutonomousPlanStatus,
   goals: AutonomousGoal[],
   contentFocus: AutonomousContentFocus,
+  sleepWake?: SleepWakeSchedule,
 ): string[] {
   if (planStatus === "paused") {
     return [
@@ -428,6 +585,10 @@ function buildRecommendations(
   const recommendations = goals
     .filter((goal) => goal.priority === "high")
     .map((goal) => `Prioritize ${goal.label.toLowerCase()} — ${goal.rationale}`);
+
+  if (sleepWake) {
+    recommendations.push(sleepWake.recommendation);
+  }
 
   if (contentFocus.avoidTopics.length || contentFocus.reduceTopics.length) {
     recommendations.push(
@@ -503,6 +664,10 @@ export function buildAutonomousGoalPlanFromRuntimeSnapshot(
       approvedSignalDrafts: signalDrafts.approved,
     },
     learning: learning.learning,
+    schedule: {
+      now: safeDate,
+      timezone: snapshot.timezone,
+    },
   });
 }
 
@@ -515,12 +680,17 @@ export function buildAutonomousGoalPlan(
   const status: AutonomousPlanStatus = input.safety.killSwitchActive ? "paused" : "active";
   const liveAllowed = livePostingAllowed(input.safety);
   const contentFocus = buildContentFocus(input.learning);
+  const sleepWake = buildSleepWakeSchedule({
+    ...input.schedule,
+    now: input.schedule?.now ?? safeDate,
+    timezone: input.schedule?.timezone ?? input.timezone ?? DEFAULT_TIMEZONE,
+  });
 
   const dailyGoals: AutonomousGoal[] = [];
   const weeklyGoals: AutonomousGoal[] = [buildWeeklyCadenceGoal(input.metrics)];
 
   if (!input.safety.killSwitchActive) {
-    dailyGoals.push(buildDailyGrowthGoal(input.metrics, liveAllowed));
+    dailyGoals.push(buildDailyGrowthGoal(input.metrics, liveAllowed, sleepWake));
 
     const selfHealingGoal = buildSelfHealingGoal(input.metrics);
     if (selfHealingGoal) dailyGoals.push(selfHealingGoal);
@@ -555,11 +725,12 @@ export function buildAutonomousGoalPlan(
       ),
       killSwitchActive: input.safety.killSwitchActive,
     },
-    constraints: buildConstraints(input.safety),
+    sleepWake,
+    constraints: buildConstraints(input.safety, sleepWake),
     contentFocus,
     dailyGoals,
     weeklyGoals,
-    recommendedNextActions: buildRecommendations(status, allGoals, contentFocus),
+    recommendedNextActions: buildRecommendations(status, allGoals, contentFocus, sleepWake),
   };
 }
 
@@ -587,6 +758,10 @@ export function buildAutonomousGoalPromptContext(plan: AutonomousGoalPlan): stri
     `Timezone: ${plan.timezone}`,
     `Live posting allowed: ${plan.safety.livePostingAllowed}`,
     `Live trading allowed: ${plan.safety.liveTradingAllowed}`,
+    `Sleep/wake state: ${plan.sleepWake.state}`,
+    `Posting intensity: ${plan.sleepWake.postingIntensity}`,
+    `Draft multiplier: ${plan.sleepWake.recommendedDraftMultiplier}`,
+    `Schedule recommendation: ${plan.sleepWake.recommendation}`,
     `Summary: ${plan.summary}`,
     `Primary styles: ${plan.contentFocus.primaryStyles.join(", ")}`,
     `Primary topics: ${plan.contentFocus.primaryTopics.join(", ")}`,
