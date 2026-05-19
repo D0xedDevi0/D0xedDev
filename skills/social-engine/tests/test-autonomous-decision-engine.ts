@@ -14,6 +14,7 @@ import {
   buildAutonomousGoalPlanFromRuntimeSnapshot,
   buildMarketNarrativePlan,
   buildMarketNarrativePromptContext,
+  buildSelfHealingStrategyPlan,
   buildSleepWakeSchedule,
   type AutonomousDecisionInput,
 } from "../scripts/autonomous-decision-engine.js";
@@ -358,6 +359,227 @@ async function main(): Promise<void> {
       );
       assert.doesNotMatch(schedule.recommendation, /default neutral window/i);
     }
+  });
+
+  await test("self-healing strategy planner detects decline and rotates weak topics/styles", () => {
+    const strategy = buildSelfHealingStrategyPlan({
+      now: "2026-05-19T14:00:00.000Z",
+      safety: {
+        dryRun: true,
+        livePostingEnabled: false,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+      metrics: {
+        averageEngagementScore: 8,
+        engagementTarget: 24,
+      },
+      performanceMemory: {
+        entries: [
+          {
+            id: "recent-1",
+            topic: "generic gm",
+            style: "shitpost",
+            createdAt: "2026-05-19T12:00:00.000Z",
+            metrics: { impressions: 20, likes: 0, shares: 0, replies: 0 },
+          },
+          {
+            id: "recent-2",
+            topic: "generic gm",
+            style: "shitpost",
+            createdAt: "2026-05-19T11:00:00.000Z",
+            metrics: { impressions: 25, likes: 0, shares: 0, replies: 0 },
+          },
+          {
+            id: "recent-3",
+            topic: "generic gm",
+            style: "shitpost",
+            createdAt: "2026-05-19T10:00:00.000Z",
+            metrics: { impressions: 15, likes: 0, shares: 0, replies: 0 },
+          },
+          {
+            id: "winner-1",
+            topic: "Base security",
+            style: "scam-alert",
+            createdAt: "2026-05-18T14:00:00.000Z",
+            metrics: { impressions: 500, likes: 35, shares: 8, replies: 12 },
+          },
+          {
+            id: "winner-2",
+            topic: "x402 agents",
+            style: "alpha",
+            createdAt: "2026-05-18T13:00:00.000Z",
+            metrics: { impressions: 420, likes: 30, shares: 6, replies: 9 },
+          },
+        ],
+      },
+    });
+
+    assert.equal(strategy.status, "active");
+    assert.equal(strategy.severity, "critical");
+    assert.ok(
+      strategy.triggers.some((trigger) => trigger.id === "engagement-decline"),
+      "expected engagement decline trigger",
+    );
+    assert.ok(
+      strategy.reducedTopics.includes("generic gm"),
+      "expected fatigued weak topic to be reduced",
+    );
+    assert.ok(
+      strategy.reducedStyles.includes("shitpost"),
+      "expected weak style to be reduced",
+    );
+    assert.ok(
+      strategy.promotedTopics.includes("Base security"),
+      "expected winning topic promotion",
+    );
+    assert.ok(
+      strategy.promotedStyles.includes("scam-alert"),
+      "expected winning style promotion",
+    );
+    assert.ok(
+      strategy.actions.some((action) => /rotate/i.test(action.rationale)),
+      "expected topic/style rotation action",
+    );
+    assert.ok(
+      strategy.constraints.every((constraint) =>
+        /advisory|review|no autonomous live write/i.test(constraint),
+      ),
+    );
+  });
+
+  await test("self-healing strategy planner avoids overreacting to stable performance", () => {
+    const strategy = buildSelfHealingStrategyPlan({
+      now: "2026-05-19T14:00:00.000Z",
+      safety: {
+        dryRun: false,
+        livePostingEnabled: true,
+        killSwitchActive: false,
+        liveTradingEnabled: false,
+      },
+      metrics: {
+        averageEngagementScore: 26,
+        engagementTarget: 24,
+      },
+      performanceMemory: {
+        entries: [
+          {
+            id: "stable-1",
+            topic: "Base builders",
+            style: "community",
+            createdAt: "2026-05-19T12:00:00.000Z",
+            metrics: { impressions: 300, likes: 12, shares: 3, replies: 5 },
+          },
+          {
+            id: "stable-2",
+            topic: "x402 agents",
+            style: "alpha",
+            createdAt: "2026-05-19T11:00:00.000Z",
+            metrics: { impressions: 280, likes: 10, shares: 3, replies: 4 },
+          },
+        ],
+      },
+    });
+
+    assert.equal(strategy.status, "stable");
+    assert.equal(strategy.severity, "none");
+    assert.deepEqual(strategy.reducedTopics, []);
+    assert.deepEqual(strategy.reducedStyles, []);
+    assert.ok(
+      strategy.actions.every((action) => action.action !== "strategy_adjustment"),
+      "stable performance should not force a strategy adjustment",
+    );
+  });
+
+  await test("self-healing strategy kill switch pauses actions and stays public-safe", () => {
+    const strategy = buildSelfHealingStrategyPlan({
+      now: "2026-05-19T14:00:00.000Z",
+      safety: {
+        dryRun: false,
+        livePostingEnabled: true,
+        killSwitchActive: true,
+        liveTradingEnabled: true,
+      },
+      metrics: {
+        averageEngagementScore: 2,
+        engagementTarget: 30,
+      },
+      performanceMemory: {
+        entries: [
+          {
+            id: "secret-check",
+            topic: "private key alpha",
+            style: "alpha",
+            createdAt: "2026-05-19T12:00:00.000Z",
+            metrics: { impressions: 1, likes: 0, shares: 0, replies: 0 },
+          },
+        ],
+      },
+    });
+
+    assert.equal(strategy.status, "paused");
+    assert.equal(strategy.severity, "paused");
+    assert.deepEqual(strategy.actions, []);
+    assert.ok(strategy.constraints.some((constraint) => /kill switch/i.test(constraint)));
+    assert.doesNotMatch(
+      JSON.stringify(strategy),
+      /APPROVE EXECUTION|private key|secret|token/i,
+    );
+  });
+
+  await test("runtime snapshot wires self-healing strategy into plan and prompt context", () => {
+    const plan = buildAutonomousGoalPlanFromRuntimeSnapshot({
+      now: "2026-05-19T14:00:00.000Z",
+      env: {
+        SOCIAL_DRY_RUN: "true",
+        SOCIAL_ENGAGEMENT_TARGET: "80",
+      },
+      posts: [
+        { id: "fatigue-post-1", postedAt: "2026-05-19T12:00:00.000Z" },
+      ],
+      performanceMemory: {
+        entries: [
+          {
+            id: "fatigue-1",
+            topic: "generic gm",
+            style: "shitpost",
+            createdAt: "2026-05-19T12:00:00.000Z",
+            metrics: { impressions: 20, likes: 0, shares: 0, replies: 0 },
+          },
+          {
+            id: "fatigue-2",
+            topic: "generic gm",
+            style: "shitpost",
+            createdAt: "2026-05-19T11:00:00.000Z",
+            metrics: { impressions: 25, likes: 0, shares: 0, replies: 0 },
+          },
+          {
+            id: "fatigue-3",
+            topic: "generic gm",
+            style: "shitpost",
+            createdAt: "2026-05-19T10:00:00.000Z",
+            metrics: { impressions: 15, likes: 0, shares: 0, replies: 0 },
+          },
+          {
+            id: "winner-runtime",
+            topic: "Base security",
+            style: "scam-alert",
+            createdAt: "2026-05-18T14:00:00.000Z",
+            metrics: { impressions: 500, likes: 35, shares: 8, replies: 12 },
+          },
+        ],
+      },
+      killSwitch: { killed: false },
+    });
+    const context = buildAutonomousGoalPromptContext(plan);
+
+    assert.equal(plan.selfHealingStrategy?.status, "active");
+    assert.equal(plan.selfHealingStrategy?.severity, "critical");
+    assert.ok(plan.selfHealingStrategy?.reducedTopics.includes("generic gm"));
+    assert.match(context, /Self-healing strategy:\n- status: active/i);
+    assert.match(context, /promote: Base security/i);
+    assert.match(context, /reduce: generic gm/i);
+    assert.doesNotMatch(context, /APPROVE EXECUTION|private key|secret|token/i);
   });
 
   await test("market narrative plan boosts Base/x402 growth stories in risk-on conditions", () => {
