@@ -30,6 +30,10 @@ keep product behavior unchanged.
 - Applies targeted leaf/tooling overrides for `ws`, `path-to-regexp`,
   `fast-uri`, `follow-redirects`, `picomatch`, `postcss`, `defu`, and `vite`;
   these are covered by the x402 server unit test suite.
+- The `vite@7.3.2` override requires Node `^20.19.0 || >=22.12.0`. This is
+  codified via the `engines` field in `devio-x402-server/package.json` and the
+  CI server jobs pin `node-version: "20.19"` (see `.github/workflows/ci.yml`)
+  so installs/CI/deploys do not silently regress on older Node 20.x runtimes.
 
 ### `devio-contracts`
 
