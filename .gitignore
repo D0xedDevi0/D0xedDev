@@ -27,6 +27,7 @@ logs/
 
 # My Agent Stuff
 /memory/
+/.hermes/
 *.jsonl
 .env.production
 
