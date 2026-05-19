@@ -79,6 +79,38 @@ function formatUptime(seconds: number) {
   return `${h}h ${m}m ${s}s`;
 }
 
+function RuntimeStatusCard() {
+  return (
+    <div className="admin-panel mb-6 grid gap-4 p-5 md:grid-cols-[1.2fr_1fr]">
+      <div>
+        <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100/70">
+          Runtime readiness
+        </p>
+        <h3 className="mt-2 text-xl font-black text-cyan-50">
+          Admin shell online · x402 backend guarded
+        </h3>
+        <p className="admin-readable-muted mt-2 text-sm leading-6">
+          If signed admin widgets report "x402 backend unreachable", the
+          cockpit is still rendering correctly. The next ops move is checking
+          X402_SERVER_URL, the x402 process, and reverse-proxy reachability from
+          the deployed Next.js runtime.
+        </p>
+      </div>
+      <div className="grid gap-2 text-xs font-mono">
+        <div className="rounded-2xl border border-emerald-300/20 bg-emerald-300/10 px-4 py-3 text-emerald-100">
+          ✅ Admin shell online
+        </div>
+        <div className="rounded-2xl border border-cyan-300/16 bg-cyan-300/8 px-4 py-3 text-cyan-100/78">
+          🔐 Wallet-signed data sections stay gated
+        </div>
+        <div className="rounded-2xl border border-amber-300/20 bg-amber-300/10 px-4 py-3 text-amber-100">
+          🛠️ x402 backend unreachable = runtime wiring, not UI failure
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** Reusable signature input row + fetch button for a single admin section. */
 function AdminSection({
   title,
@@ -256,6 +288,8 @@ export default function AdminPage() {
       <section className="pb-8 px-4">
         <div className="max-w-7xl mx-auto">
           {/* Signature Guide Banner */}
+          <RuntimeStatusCard />
+
           <div className="admin-panel admin-panel-warm p-6 mb-6">
             <h3 className="text-cyan-50 font-bold text-lg mb-2">
               🔐 Admin Access Required
