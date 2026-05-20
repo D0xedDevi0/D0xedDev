@@ -1,5 +1,5 @@
 export const BASE_BLUE = "#0052FF";
-export const ELECTRIC_BLUE = "#0000FF";
+export const ELECTRIC_BLUE = "#00D4FF";
 
 export type VisualPlatform = "twitter" | "farcaster" | "moltbook" | "telegram";
 export type VisualPlanMode = "disabled" | "dry-run" | "generate";

@@ -25,6 +25,7 @@ import { circuitBreaker } from './circuit-breaker.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
+const NUMERIC_TWEET_ID_PATTERN = /^\d+$/;
 
 // ─── State file helpers ───────────────────────────────────────────────────────
 
@@ -89,6 +90,36 @@ function isReadOnlyListenerMode(): boolean {
   return process.env.SOCIAL_LISTENER_ONLY === 'true' || killSwitchAllowsReadOnlyPolls();
 }
 
+export function deriveLastSeenMentionCursor(log: EngagementEntry[]): string | undefined {
+  let newest: string | undefined;
+  for (const entry of log) {
+    if (
+      entry.type !== 'reply' &&
+      entry.type !== 'escalated' &&
+      entry.type !== 'skipped'
+    ) {
+      continue;
+    }
+
+    const candidate = entry.targetTweetId;
+    if (!candidate || !NUMERIC_TWEET_ID_PATTERN.test(candidate)) continue;
+    if (!newest || isSameOrOlderTweetId(newest, candidate)) {
+      newest = candidate;
+    }
+  }
+  return newest;
+}
+
+export function resolveLastSeenMentionCursor(
+  configuredCursor: string | undefined,
+  log: EngagementEntry[],
+): string | undefined {
+  if (configuredCursor && NUMERIC_TWEET_ID_PATTERN.test(configuredCursor)) {
+    return configuredCursor;
+  }
+  return deriveLastSeenMentionCursor(log);
+}
+
 async function ensureRepliedIdsLoaded(): Promise<void> {
   if (repliedIdsLoaded) return;
   repliedIdsLoaded = true;
@@ -100,10 +131,10 @@ async function ensureRepliedIdsLoaded(): Promise<void> {
       entry.type === 'skipped'
     ) {
       repliedIds.add(entry.targetTweetId);
-      if (!lastSeenMentionId && /^\d+$/.test(entry.targetTweetId)) {
-        lastSeenMentionId = entry.targetTweetId;
-      }
     }
+  }
+  if (!lastSeenMentionId || !NUMERIC_TWEET_ID_PATTERN.test(lastSeenMentionId)) {
+    lastSeenMentionId = resolveLastSeenMentionCursor(lastSeenMentionId, log);
   }
 }
 
@@ -116,7 +147,7 @@ function sanitizeMentionText(mentionText: string): string {
 }
 
 function isSameOrOlderTweetId(candidate: string, cursor: string): boolean {
-  if (!/^\d+$/.test(candidate) || !/^\d+$/.test(cursor)) {
+  if (!NUMERIC_TWEET_ID_PATTERN.test(candidate) || !NUMERIC_TWEET_ID_PATTERN.test(cursor)) {
     return candidate === cursor;
   }
   try {

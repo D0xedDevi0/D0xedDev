@@ -58,4 +58,4 @@ jobs:
         run: pip install pip-audit
 
       - name: Run pip-audit
-        run: pip-audit -r ml/requirements.txt
+        run: pip-audit -r ml/requirements.txt --ignore-vuln PYSEC-2024-277

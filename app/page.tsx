@@ -229,6 +229,62 @@ function statusColor(status?: string) {
   return "#00D4FF";
 }
 
+// ── Smooth ambient cursor glow ───────────────────────────────────────────────
+function SmoothCursorGlow() {
+  const glowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const prefersReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (prefersReduced) return;
+
+    let frame = 0;
+    const onPointerMove = (event: PointerEvent) => {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        if (!glowRef.current) return;
+        glowRef.current.style.setProperty("--cursor-x", `${event.clientX}px`);
+        glowRef.current.style.setProperty("--cursor-y", `${event.clientY}px`);
+        glowRef.current.dataset.active = "true";
+      });
+    };
+
+    const deactivateGlow = () => {
+      window.cancelAnimationFrame(frame);
+      if (glowRef.current) glowRef.current.dataset.active = "false";
+    };
+    const onPointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget === null) deactivateGlow();
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) deactivateGlow();
+    };
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    window.addEventListener("pointerout", onPointerOut);
+    window.addEventListener("blur", deactivateGlow);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerout", onPointerOut);
+      window.removeEventListener("blur", deactivateGlow);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={glowRef}
+      aria-hidden="true"
+      data-active="false"
+      className="pointer-events-none fixed inset-0 z-[3] hidden md:block smooth-cursor-glow"
+    />
+  );
+}
+
 // ── Parallax hero background ──────────────────────────────────────────────────
 function ParallaxHero() {
   const imgRef = useRef<HTMLDivElement>(null);
@@ -569,7 +625,8 @@ export default function Home() {
   }, [social?.mode]);
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-[#050505] text-white">
+    <main className="relative min-h-screen overflow-hidden bg-[#050505] text-white digital-noise">
+      <SmoothCursorGlow />
       <NavBar />
 
       {/* ── HERO SECTION ── */}

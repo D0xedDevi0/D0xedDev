@@ -113,8 +113,13 @@ async function assertNavHasReadableCommandMenu() {
   );
   assert.match(
     nav,
-    /fixed left-4 right-4 top-\[88px\]/,
-    "command menu should be viewport-anchored so it cannot clip off-screen",
+    /fixed left-3 right-3 top-\[82px\]/,
+    "command menu should be viewport-anchored near the top on mobile so it cannot clip off-screen",
+  );
+  assert.match(
+    nav,
+    /sm:max-h-\[min\(720px,calc\(100vh-116px\)\)\]/,
+    "command menu should clamp desktop height to the viewport instead of overflowing below the fold",
   );
   assert.match(
     nav,

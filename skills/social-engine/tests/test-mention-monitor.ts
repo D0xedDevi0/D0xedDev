@@ -11,6 +11,10 @@ import {
   shouldAutoReplyToMention,
   shouldEscalateMention,
 } from "../scripts/reply-strategy.js";
+import {
+  deriveLastSeenMentionCursor,
+  resolveLastSeenMentionCursor,
+} from "../scripts/mention-monitor.js";
 
 let passed = 0;
 let failed = 0;
@@ -117,6 +121,82 @@ async function main(): Promise<void> {
     const env = { SOCIAL_LISTENER_ONLY: "true" };
     assert.equal(killSwitchAllowsReadOnlyPolls(env), false);
     assert.equal(isReadOnlyListenerMode(env), true);
+  });
+
+  await test("last-seen mention cursor derives newest numeric handled target", () => {
+    const cursor = deriveLastSeenMentionCursor([
+      {
+        tweetId: "reply-1",
+        type: "reply",
+        targetTweetId: "2056858911420883211",
+        timestamp: "2026-05-19T22:07:45.295Z",
+      },
+      {
+        tweetId: "reply-2",
+        type: "reply",
+        targetTweetId: "2056858347249271222",
+        timestamp: "2026-05-19T22:04:46.649Z",
+      },
+      {
+        tweetId: "like-1",
+        type: "like",
+        targetTweetId: "9999999999999999999",
+        timestamp: "2026-05-19T22:10:00.000Z",
+      },
+    ]);
+
+    assert.equal(cursor, "2056858911420883211");
+  });
+
+  await test("last-seen mention cursor ignores malformed handled target IDs", () => {
+    const cursor = deriveLastSeenMentionCursor([
+      {
+        tweetId: "reply-bad",
+        type: "reply",
+        targetTweetId: "not-a-tweet-id",
+        timestamp: "2026-05-19T22:07:45.295Z",
+      },
+      {
+        tweetId: "skipped-empty",
+        type: "skipped",
+        targetTweetId: "",
+        timestamp: "2026-05-19T22:08:45.295Z",
+      },
+      {
+        tweetId: "reply-good",
+        type: "reply",
+        targetTweetId: "2056858911420883211",
+        timestamp: "2026-05-19T22:09:45.295Z",
+      },
+    ]);
+
+    assert.equal(cursor, "2056858911420883211");
+  });
+
+  await test("malformed configured mention cursor falls back to handled log cursor", () => {
+    const cursor = resolveLastSeenMentionCursor("not-a-tweet-id", [
+      {
+        tweetId: "reply-good",
+        type: "reply",
+        targetTweetId: "2056858911420883211",
+        timestamp: "2026-05-19T22:09:45.295Z",
+      },
+    ]);
+
+    assert.equal(cursor, "2056858911420883211");
+  });
+
+  await test("numeric configured mention cursor is preserved", () => {
+    const cursor = resolveLastSeenMentionCursor("2056859999999999999", [
+      {
+        tweetId: "reply-good",
+        type: "reply",
+        targetTweetId: "2056858911420883211",
+        timestamp: "2026-05-19T22:09:45.295Z",
+      },
+    ]);
+
+    assert.equal(cursor, "2056859999999999999");
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

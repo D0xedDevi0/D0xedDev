@@ -5,7 +5,7 @@ import { mkdir } from "fs/promises";
 export const DEFAULT_FAL_IMAGE_MODEL_ID = "fal-ai/flux/schnell";
 export const VISUAL_MEDIA_PROVIDER_APPROVAL = "APPROVE VISUAL GENERATION";
 export const BASE_BLUE = "#0052FF";
-export const ELECTRIC_BLUE = "#0000FF";
+export const ELECTRIC_BLUE = "#00D4FF";
 
 export type VisualPlatform = "twitter" | "farcaster" | "moltbook" | "telegram";
 export type VisualPlanMode = "disabled" | "dry-run" | "generate";
