@@ -542,7 +542,7 @@ function ReceiptsSection() {
             proof of work
           </p>
           <h2 className="text-4xl font-black tracking-[-0.04em] [font-family:var(--font-display)] md:text-6xl">
-            RECEIPTS, <span className="text-base-blue">NOT PROMISES.</span>
+            RECEIPTS, <span className="text-cyan-blue">NOT PROMISES.</span>
           </h2>
           <p className="mt-4 text-white/55">
             The site should feel alive because the agent is alive: posting,
@@ -894,7 +894,7 @@ export default function Home() {
               title={
                 <>
                   <span>BUILT FOR </span>
-                  <span className="text-base-blue">BASE</span>
+                  <span className="text-cyan-blue">BASE</span>
                 </>
               }
               copy="The complete stack for social signal, trading intelligence, and monetized agent coordination."
@@ -941,7 +941,7 @@ export default function Home() {
                 title={
                   <>
                     <span>OPEN TO LEGIT </span>
-                    <span className="text-base-blue">BASED SPONSORSHIPS</span>
+                    <span className="text-amber-300">BASED SPONSORSHIPS</span>
                   </>
                 }
                 copy="We accept community allocation and sponsorship requests through a risk-screened review lane. Scam signals, malicious contract behavior, weak liquidity structure, and farm-wallet nonsense get filtered out first."

@@ -37,6 +37,26 @@ async function assertAdminSubdomainRoutesToAdminDashboard() {
   );
   assert.match(
     proxy,
+    /getAdminHostname\(request\)/,
+    "proxy should resolve admin host from forwarded/original host headers as well as request.nextUrl.hostname",
+  );
+  assert.match(
+    proxy,
+    /x-forwarded-host|x-original-host|host/,
+    "proxy should inspect forwarded host headers so production reverse proxies cannot bypass the admin subdomain guard",
+  );
+  assert.match(
+    proxy,
+    /hostname\.split\(\":\",\s*1\)\[0\]/,
+    "proxy host matching should strip ports before comparing admin.d0xeddev.com",
+  );
+  assert.doesNotMatch(
+    proxy,
+    /hostname === ADMIN_HOST && !isPreservedAdminPath/,
+    "proxy should not rely only on request.nextUrl.hostname because deployed host headers can differ behind proxies",
+  );
+  assert.match(
+    proxy,
     /NextResponse\.rewrite\(new URL\(["']\/admin["'],\s*request\.url\)\)/,
     "middleware should force admin.d0xeddev.com root and unknown paths to /admin before stale static routing can win",
   );
@@ -118,6 +138,26 @@ async function assertNavHasReadableCommandMenu() {
   );
   assert.match(
     nav,
+    /max-h-\[min\(72vh,calc\(100dvh-96px\)\)\]/,
+    "command menu should stay compact on mobile instead of stretching to unreadable full-height panels",
+  );
+  assert.match(
+    nav,
+    /grid grid-cols-2 gap-2 md:grid-cols-4/,
+    "command menu should use a compact two-column mobile grid before expanding to four desktop groups",
+  );
+  assert.match(
+    nav,
+    /mt-0\.5 hidden text-\[11px\][^"`]*sm:block/,
+    "command menu should hide verbose route blurbs on mobile for readability",
+  );
+  assert.match(
+    nav,
+    /mt-1 hidden rounded-full[^"`]*sm:inline-flex/,
+    "command menu should hide proof pills on mobile for readability",
+  );
+  assert.match(
+    nav,
     /sm:max-h-\[min\(720px,calc\(100vh-116px\)\)\]/,
     "command menu should clamp desktop height to the viewport instead of overflowing below the fold",
   );
@@ -125,6 +165,21 @@ async function assertNavHasReadableCommandMenu() {
     nav,
     /if \(!menuOpen\) return;/,
     "command menu outside-click listener should attach only after menu opens so the opening pointer event cannot immediately close it",
+  );
+  assert.match(
+    nav,
+    /menuPanelRef\.current\?\.contains/,
+    "outside-click handling should treat the viewport-level command panel as inside the menu",
+  );
+  assert.match(
+    nav,
+    /buttonWrapRef\.current\?\.contains/,
+    "outside-click handling should keep trigger clicks inside the menu interaction boundary",
+  );
+  assert.match(
+    nav,
+    /<\/nav>\s*\{commandMenu\}/,
+    "command menu panel should be rendered after nav so fixed positioning is not trapped by the blurred nav containing block",
   );
   assert.match(
     nav,
@@ -266,12 +321,44 @@ async function assertAdminRuntimeFallbacksAreOperatorReadable() {
   }
 }
 
+async function assertAdminShellSkipsPreloaderFailurePath() {
+  const clientShell = await readFile("app/components/ClientShell.tsx", "utf-8");
+  const errorBoundary = await readFile("app/components/ErrorBoundary.tsx", "utf-8");
+
+  assert.match(
+    clientShell,
+    /usePathname\(\)/,
+    "client shell should know the active route so protected admin pages can bypass optional cinematic preloader code",
+  );
+  assert.match(
+    clientShell,
+    /pathname\?\.startsWith\(["']\/admin["']\)/,
+    "admin pages should skip the optional preloader that can trip the global error boundary on mobile/webview storage quirks",
+  );
+  assert.match(
+    clientShell,
+    /const skipOptionalPreloader/,
+    "client shell should name the admin preloader bypass as an intentional safety guard",
+  );
+  assert.match(
+    errorBoundary,
+    /devio-error-shell/,
+    "global error fallback should use branded styling for readability instead of a white-screen-looking default",
+  );
+  assert.match(
+    errorBoundary,
+    /try\s*{[\s\S]*catch\s*{/i,
+    "error-boundary retry should be guarded so a state-reset failure cannot leave the user stuck",
+  );
+}
+
 async function main() {
   await assertAdminSubdomainRoutesToAdminDashboard();
   await assertNavHasReadableCommandMenu();
   await assertAdminCopyUsesCyanWhiteReadableText();
   await assertCommandMenuSupportsKnownIntentSearch();
   await assertAdminRuntimeFallbacksAreOperatorReadable();
+  await assertAdminShellSkipsPreloaderFailurePath();
   console.log("admin dashboard UX contract checks passed");
 }
 

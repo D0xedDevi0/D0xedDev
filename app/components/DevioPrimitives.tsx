@@ -10,7 +10,7 @@ type PanelTone = "default" | "hot" | "danger" | "success" | "subtle";
 const panelTone: Record<PanelTone, string> = {
   default:
     "border-base-blue/24 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.18),transparent_36%),linear-gradient(135deg,rgba(255,255,255,0.055),rgba(255,255,255,0.018))] shadow-[0_0_70px_rgba(0,82,255,0.13)]",
-  hot: "border-base-blue/45 bg-[radial-gradient(circle_at_top_left,rgba(0,82,255,0.28),transparent_34%),linear-gradient(135deg,rgba(0,82,255,0.13),rgba(255,255,255,0.025))] shadow-[0_0_90px_rgba(0,82,255,0.2)]",
+  hot: "border-amber-300/45 bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,0.26),transparent_34%),linear-gradient(135deg,rgba(245,158,11,0.14),rgba(255,255,255,0.025))] shadow-[0_0_90px_rgba(251,191,36,0.18)]",
   danger:
     "border-red-400/35 bg-[radial-gradient(circle_at_top_left,rgba(248,113,113,0.18),transparent_36%),rgba(255,255,255,0.025)] shadow-[0_0_60px_rgba(248,113,113,0.11)]",
   success:

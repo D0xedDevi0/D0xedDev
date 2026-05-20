@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import Preloader, { shouldShowPreloader } from "@/app/components/Preloader";
 import Devi0Shell from "@/app/components/Devi0Shell";
 
@@ -13,16 +14,29 @@ export default function ClientShell({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const skipOptionalPreloader = pathname?.startsWith("/admin") ?? false;
   const [showPreloader, setShowPreloader] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(skipOptionalPreloader);
 
   useEffect(() => {
-    if (shouldShowPreloader()) {
-      setShowPreloader(true);
-    } else {
+    if (skipOptionalPreloader) {
+      setShowPreloader(false);
+      setReady(true);
+      return;
+    }
+
+    try {
+      if (shouldShowPreloader()) {
+        setShowPreloader(true);
+      } else {
+        setReady(true);
+      }
+    } catch {
+      setShowPreloader(false);
       setReady(true);
     }
-  }, []);
+  }, [skipOptionalPreloader]);
 
   const handlePreloaderComplete = () => {
     setShowPreloader(false);
