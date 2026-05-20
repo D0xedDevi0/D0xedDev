@@ -5,7 +5,16 @@ import PageContainer from "@/app/components/PageContainer";
 import { useWallet } from "@/app/components/WalletProvider";
 import { TASK_STATUS_COLORS } from "@/app/lib/constants";
 
-const ADMIN_WALLET = "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e";
+const ADMIN_WALLETS = new Set(
+  (
+    process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLETS ||
+    process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLET ||
+    "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+  )
+    .split(",")
+    .map((a) => a.trim().toLowerCase())
+    .filter(Boolean),
+);
 
 interface AgentStats {
   total: number;
@@ -180,7 +189,7 @@ function AdminSection({
 
 export default function AdminPage() {
   const { address, connect, isConnecting, signMessage } = useWallet();
-  const isAdminConnected = address?.toLowerCase() === ADMIN_WALLET.toLowerCase();
+  const isAdminConnected = ADMIN_WALLETS.has(address?.toLowerCase() ?? "");
 
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [dashLoading, setDashLoading] = useState(false);
@@ -257,11 +266,20 @@ export default function AdminPage() {
   const signAndLoad = async (
     path: string,
     loader: (sig: string, ts: string) => Promise<void>,
+    setError: (message: string | null) => void,
   ) => {
     const ts = String(Math.floor(Date.now() / 1000));
     const message = `devio:admin:${path}:${ts}`;
-    const signature = await signMessage(message);
-    await loader(signature, ts);
+    try {
+      const signature = await signMessage(message);
+      await loader(signature, ts);
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.message
+          ? err.message
+          : "Wallet signature was rejected or unavailable.";
+      setError(reason);
+    }
   };
 
   const loadAllWithAdminWallet = async () => {
@@ -275,11 +293,19 @@ export default function AdminPage() {
 
     const ts = String(Math.floor(Date.now() / 1000));
     const dashboardMessage = `devio:admin:/api/admin/dashboard:${ts}`;
-    const dashboardSig = await signMessage(dashboardMessage);
-    await loadDashboard(dashboardSig, ts);
+    try {
+      const dashboardSig = await signMessage(dashboardMessage);
+      await loadDashboard(dashboardSig, ts);
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.message
+          ? err.message
+          : "Wallet signature was rejected or unavailable.";
+      setDashError(reason);
+    }
 
-    await signAndLoad("/api/admin/agents/health", loadHealth);
-    await signAndLoad("/api/admin/audit-log", loadAudit);
+    await signAndLoad("/api/admin/agents/health", loadHealth, setHealthError);
+    await signAndLoad("/api/admin/audit-log", loadAudit, setAuditError);
   };
 
   return (
