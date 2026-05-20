@@ -116,11 +116,12 @@ async function assertHomepageLowerHalfUsesReadableCyanAndCautionYellow() {
   const page = await readFile("app/page.tsx", "utf-8");
   const primitives = await readFile("app/components/DevioPrimitives.tsx", "utf-8");
 
-  const lowerHalf = page.slice(page.indexOf("{/* ── BENTO GRID FEATURES"));
+  const lowerHalfStart = page.indexOf("{/* ── BENTO GRID FEATURES");
   assert.ok(
-    lowerHalf.length > 0,
+    lowerHalfStart !== -1,
     "homepage lower-half marker should exist for color regression coverage",
   );
+  const lowerHalf = page.slice(lowerHalfStart);
   assert.doesNotMatch(
     lowerHalf,
     /text-base-blue(?!-light)/,

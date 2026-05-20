@@ -22,7 +22,7 @@ function getAdminHostname(request: NextRequest): string {
     request.headers.get("host") ??
     request.nextUrl.hostname;
 
-  const hostname = headerHost.toLowerCase();
+  const hostname = (headerHost.split(",", 1)[0] ?? "").trim().toLowerCase();
   return hostname.split(":", 1)[0];
 }
 
