@@ -45,6 +45,11 @@ async function assertAdminSubdomainRoutesToAdminDashboard() {
     /isPreservedAdminPath/,
     "middleware should preserve /admin, /api, /_next, and static asset paths on the admin host",
   );
+  assert.doesNotMatch(
+    nextConfig,
+    /source:\s*["']\/api\/:path\*["'][\s\S]*destination:\s*`\$\{process\.env\.NEXT_PUBLIC_API_URL\}/,
+    "Next rewrites must not globally proxy /api/* through the browser-facing NEXT_PUBLIC_API_URL",
+  );
 }
 
 async function assertNavHasReadableCommandMenu() {

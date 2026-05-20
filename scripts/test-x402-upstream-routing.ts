@@ -26,8 +26,13 @@ assert.match(
 );
 assert.match(
   helper,
-  /process\.env\.X402_SERVER_URL[\s\S]*process\.env\.NEXT_PUBLIC_X402_SERVER_URL[\s\S]*process\.env\.NEXT_PUBLIC_API_URL/,
-  "x402 upstream helper should prefer server-only X402_SERVER_URL before compatibility public env vars",
+  /process\.env\.X402_SERVER_URL/,
+  "x402 upstream helper should honor the server-only X402_SERVER_URL override",
+);
+assert.doesNotMatch(
+  helper,
+  /NEXT_PUBLIC_(?:X402_SERVER_URL|API_URL)/,
+  "server-side x402 route handlers must not inherit public browser API origins that can point at the Next/Vercel host",
 );
 assert.match(
   helper,

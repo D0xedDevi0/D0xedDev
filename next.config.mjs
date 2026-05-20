@@ -27,15 +27,6 @@ const adminSubdomainRewrites = [
   },
 ];
 
-const externalApiRewrites = process.env.NEXT_PUBLIC_API_URL
-  ? [
-      {
-        source: "/api/:path*",
-        destination: `${process.env.NEXT_PUBLIC_API_URL}/:path*`,
-      },
-    ]
-  : [];
-
 const nextConfig = {
   reactStrictMode: true,
 
@@ -44,12 +35,11 @@ const nextConfig = {
   },
 
   // Route admin.d0xeddev.com directly into the dashboard while keeping Next app
-  // routes authoritative by default. Only proxy /api/* when an explicit external
-  // API origin is configured for that deployment.
+  // routes authoritative. Do not globally rewrite /api/* through public browser
+  // env origins; route handlers own server-to-server x402 routing.
   async rewrites() {
     return {
       beforeFiles: adminSubdomainRewrites,
-      afterFiles: externalApiRewrites,
     };
   },
 
