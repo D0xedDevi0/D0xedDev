@@ -1,0 +1,63 @@
+import { NextRequest, NextResponse } from "next/server";
+import { verifyMessage } from "ethers";
+
+export type AdminAuthResult =
+  | { ok: true; wallet: string; timestamp: number; pathname: string }
+  | { ok: false; status: number; message: string };
+
+export const ADMIN_WALLET = (
+  process.env.ADMIN_WALLET || "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+).toLowerCase();
+
+export function getAdminSignatureMessage(pathname: string, timestamp: number) {
+  return `devio:admin:${pathname}:${timestamp}`;
+}
+
+export function verifyAdminRequest(req: NextRequest): AdminAuthResult {
+  const { searchParams, pathname } = new URL(req.url);
+  const signature = searchParams.get("sig");
+  const timestampRaw = searchParams.get("ts");
+  const timestamp = Number(timestampRaw);
+
+  if (!signature) {
+    return { ok: false, status: 401, message: '"sig" query param is required.' };
+  }
+  if (!timestamp || Number.isNaN(timestamp)) {
+    return { ok: false, status: 401, message: '"ts" query param is required.' };
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (Math.abs(nowSec - timestamp) > 300) {
+    return {
+      ok: false,
+      status: 401,
+      message: "Timestamp out of allowed window (±5 min).",
+    };
+  }
+
+  try {
+    const recovered = verifyMessage(
+      getAdminSignatureMessage(pathname, timestamp),
+      signature,
+    ).toLowerCase();
+
+    if (recovered !== ADMIN_WALLET) {
+      return {
+        ok: false,
+        status: 403,
+        message: "Signature does not match admin wallet.",
+      };
+    }
+
+    return { ok: true, wallet: recovered, timestamp, pathname };
+  } catch {
+    return { ok: false, status: 401, message: "Invalid signature." };
+  }
+}
+
+export function adminAuthErrorResponse(auth: Extract<AdminAuthResult, { ok: false }>) {
+  return NextResponse.json(
+    { status: "error", message: auth.message },
+    { status: auth.status },
+  );
+}

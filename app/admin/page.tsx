@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import PageContainer from "@/app/components/PageContainer";
+import { useWallet } from "@/app/components/WalletProvider";
 import { TASK_STATUS_COLORS } from "@/app/lib/constants";
+
+const ADMIN_WALLET = "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e";
 
 interface AgentStats {
   total: number;
@@ -176,6 +179,9 @@ function AdminSection({
 }
 
 export default function AdminPage() {
+  const { address, connect, isConnecting, signMessage } = useWallet();
+  const isAdminConnected = address?.toLowerCase() === ADMIN_WALLET.toLowerCase();
+
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [dashLoading, setDashLoading] = useState(false);
   const [dashError, setDashError] = useState<string | null>(null);
@@ -248,6 +254,34 @@ export default function AdminPage() {
     setAuditLoading(false);
   };
 
+  const signAndLoad = async (
+    path: string,
+    loader: (sig: string, ts: string) => Promise<void>,
+  ) => {
+    const ts = String(Math.floor(Date.now() / 1000));
+    const message = `devio:admin:${path}:${ts}`;
+    const signature = await signMessage(message);
+    await loader(signature, ts);
+  };
+
+  const loadAllWithAdminWallet = async () => {
+    if (!isAdminConnected) {
+      const message = "Connect Cody/Scott admin wallet before loading data.";
+      setDashError(message);
+      setHealthError(message);
+      setAuditError(message);
+      return;
+    }
+
+    const ts = String(Math.floor(Date.now() / 1000));
+    const dashboardMessage = `devio:admin:/api/admin/dashboard:${ts}`;
+    const dashboardSig = await signMessage(dashboardMessage);
+    await loadDashboard(dashboardSig, ts);
+
+    await signAndLoad("/api/admin/agents/health", loadHealth);
+    await signAndLoad("/api/admin/audit-log", loadAudit);
+  };
+
   return (
     <PageContainer activePage="admin">
       {/* Header */}
@@ -290,7 +324,53 @@ export default function AdminPage() {
           {/* Signature Guide Banner */}
           <RuntimeStatusCard />
 
-          <div className="admin-panel admin-panel-warm p-6 mb-6">
+      <div className="admin-panel admin-panel-warm p-5 mb-6">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100/70">
+              Wallet session
+            </p>
+            <h3 className="mt-1 text-lg font-black text-cyan-50">
+              {isAdminConnected
+                ? "Admin wallet connected"
+                : address
+                  ? "Connected wallet is not authorized"
+                  : "Connect Cody/Scott admin wallet"}
+            </h3>
+            <p className="admin-readable-muted mt-2 text-sm leading-6">
+              The dashboard now signs fresh endpoint-specific messages in the
+              browser; no more manual signature paste-in for normal ops.
+            </p>
+            {address && (
+              <p className="mt-2 text-xs font-mono text-cyan-100/70">
+                Connected: {address}
+              </p>
+            )}
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {!address && (
+              <button
+                onClick={connect}
+                disabled={isConnecting}
+                className="rounded-xl bg-cyan-300 px-4 py-2 text-xs font-black text-black shadow-[0_0_24px_rgba(0,212,255,0.24)] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isConnecting ? "Connecting…" : "Connect Admin Wallet"}
+              </button>
+            )}
+            <button
+              onClick={loadAllWithAdminWallet}
+              disabled={!isAdminConnected || dashLoading || healthLoading || auditLoading}
+              className="rounded-xl bg-white px-4 py-2 text-xs font-black text-black shadow-[0_0_24px_rgba(255,255,255,0.18)] transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {dashLoading || healthLoading || auditLoading
+                ? "Signing & Loading…"
+                : "Sign Admin Wallet & Load Dashboard"}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="admin-panel admin-panel-warm p-6 mb-6">
             <h3 className="text-cyan-50 font-bold text-lg mb-2">
               🔐 Admin Access Required
             </h3>

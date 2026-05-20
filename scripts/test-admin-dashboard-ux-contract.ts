@@ -298,6 +298,26 @@ async function assertAdminRuntimeFallbacksAreOperatorReadable() {
     /Admin shell online/i,
     "admin page should distinguish the working dashboard shell from backend data readiness",
   );
+  assert.match(
+    admin,
+    /useWallet\(\)/,
+    "admin root dashboard should use the shared wallet provider instead of requiring manual signature paste-in",
+  );
+  assert.match(
+    admin,
+    /Sign Admin Wallet & Load Dashboard/i,
+    "admin root dashboard should expose a one-click wallet-sign load action",
+  );
+  assert.match(
+    admin,
+    /isAdminConnected/,
+    "admin root dashboard should visibly sense Cody/Scott admin wallet connection state",
+  );
+  assert.match(
+    admin,
+    /signMessage\(dashboardMessage\)/,
+    "admin root dashboard should sign the dashboard endpoint message itself",
+  );
   for (const [label, source] of [
     ["dashboard", dashboardRoute],
     ["health", healthRoute],
@@ -312,6 +332,11 @@ async function assertAdminRuntimeFallbacksAreOperatorReadable() {
       source,
       /https:\/\/(api|admin)\.d0xeddev\.com/,
       `${label} admin API route should not hardcode public D0xedDev hosts for server-to-server x402 calls`,
+    );
+    assert.match(
+      source,
+      /verifyAdminRequest\(req\)/,
+      `${label} admin API route should verify Cody/Scott wallet signatures locally before returning fallback data`,
     );
     assert.match(
       source,
@@ -352,6 +377,27 @@ async function assertAdminShellSkipsPreloaderFailurePath() {
   );
 }
 
+async function assertTailwindUtilitiesAreBuiltByPostCss() {
+  const esmConfig = await readFile("postcss.config.mjs", "utf-8");
+  const cjsConfig = await readFile("postcss.config.js", "utf-8");
+
+  for (const [label, config] of [
+    ["postcss.config.mjs", esmConfig],
+    ["postcss.config.js", cjsConfig],
+  ] as const) {
+    assert.match(
+      config,
+      /tailwindcss\s*:/,
+      `${label} should use the Tailwind v3 PostCSS plugin so utility classes are emitted in production CSS`,
+    );
+    assert.doesNotMatch(
+      config,
+      /@tailwindcss\/postcss/,
+      `${label} should not use the Tailwind v4 @tailwindcss/postcss adapter with the installed Tailwind v3 runtime`,
+    );
+  }
+}
+
 async function main() {
   await assertAdminSubdomainRoutesToAdminDashboard();
   await assertNavHasReadableCommandMenu();
@@ -359,6 +405,7 @@ async function main() {
   await assertCommandMenuSupportsKnownIntentSearch();
   await assertAdminRuntimeFallbacksAreOperatorReadable();
   await assertAdminShellSkipsPreloaderFailurePath();
+  await assertTailwindUtilitiesAreBuiltByPostCss();
   console.log("admin dashboard UX contract checks passed");
 }
 
