@@ -251,16 +251,27 @@ function SmoothCursorGlow() {
       });
     };
 
-    const onPointerLeave = () => {
+    const deactivateGlow = () => {
+      window.cancelAnimationFrame(frame);
       if (glowRef.current) glowRef.current.dataset.active = "false";
+    };
+    const onPointerOut = (event: PointerEvent) => {
+      if (event.relatedTarget === null) deactivateGlow();
+    };
+    const onVisibilityChange = () => {
+      if (document.hidden) deactivateGlow();
     };
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("pointerout", onPointerOut);
+    window.addEventListener("blur", deactivateGlow);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("pointerout", onPointerOut);
+      window.removeEventListener("blur", deactivateGlow);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, []);
 

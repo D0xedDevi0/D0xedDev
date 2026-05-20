@@ -11,7 +11,10 @@ import {
   shouldAutoReplyToMention,
   shouldEscalateMention,
 } from "../scripts/reply-strategy.js";
-import { deriveLastSeenMentionCursor } from "../scripts/mention-monitor.js";
+import {
+  deriveLastSeenMentionCursor,
+  resolveLastSeenMentionCursor,
+} from "../scripts/mention-monitor.js";
 
 let passed = 0;
 let failed = 0;
@@ -168,6 +171,32 @@ async function main(): Promise<void> {
     ]);
 
     assert.equal(cursor, "2056858911420883211");
+  });
+
+  await test("malformed configured mention cursor falls back to handled log cursor", () => {
+    const cursor = resolveLastSeenMentionCursor("not-a-tweet-id", [
+      {
+        tweetId: "reply-good",
+        type: "reply",
+        targetTweetId: "2056858911420883211",
+        timestamp: "2026-05-19T22:09:45.295Z",
+      },
+    ]);
+
+    assert.equal(cursor, "2056858911420883211");
+  });
+
+  await test("numeric configured mention cursor is preserved", () => {
+    const cursor = resolveLastSeenMentionCursor("2056859999999999999", [
+      {
+        tweetId: "reply-good",
+        type: "reply",
+        targetTweetId: "2056858911420883211",
+        timestamp: "2026-05-19T22:09:45.295Z",
+      },
+    ]);
+
+    assert.equal(cursor, "2056859999999999999");
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

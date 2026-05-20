@@ -81,6 +81,31 @@ async function assertTopTierDigitalVisualHooks() {
     /<SmoothCursorGlow \/>/,
     "homepage should include a smooth ambient cursor glow layer for modern digital polish",
   );
+  assert.doesNotMatch(
+    page,
+    /window\.addEventListener\("pointerleave"/,
+    "cursor glow should not rely on window pointerleave, which may not fire when leaving the viewport",
+  );
+  assert.match(
+    page,
+    /window\.addEventListener\("pointerout", onPointerOut\)/,
+    "cursor glow should clear when pointerout leaves the document/viewport",
+  );
+  assert.match(
+    page,
+    /event\.relatedTarget === null/,
+    "cursor glow pointerout handler should only clear when the pointer leaves the document",
+  );
+  assert.match(
+    page,
+    /window\.addEventListener\("blur", deactivateGlow\)/,
+    "cursor glow should clear when the window loses focus",
+  );
+  assert.match(
+    page,
+    /document\.addEventListener\("visibilitychange", onVisibilityChange\)/,
+    "cursor glow should clear when the document is hidden",
+  );
   assert.match(
     page,
     /className="relative min-h-screen overflow-hidden/,
