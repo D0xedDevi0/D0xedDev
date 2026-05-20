@@ -14,7 +14,9 @@ const LIVE_POST_AUDIT_PATH = resolve(
   "skills/social-engine/data/live-post-audit.json",
 );
 const ADMIN_WALLET = (
-  process.env.ADMIN_WALLET || "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+  process.env.TRUSTED_ADMIN_WALLET ||
+  process.env.ADMIN_WALLET ||
+  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
 ).toLowerCase();
 const MAX_REPLY_LENGTH = 280;
 const LIVE_POSTING_APPROVAL = "APPROVE EXECUTION";

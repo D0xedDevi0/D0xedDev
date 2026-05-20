@@ -15,7 +15,9 @@ const WATCHLIST_PATH = resolve(SOCIAL_DATA_DIR, "watchlist.json");
 const KILL_SWITCH_PATH = resolve(SOCIAL_DATA_DIR, "kill-switch.json");
 const CIRCUIT_BREAKER_PATH = resolve(SOCIAL_DATA_DIR, "circuit-breaker.json");
 const ADMIN_WALLET = (
-  process.env.ADMIN_WALLET || "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+  process.env.TRUSTED_ADMIN_WALLET ||
+  process.env.ADMIN_WALLET ||
+  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
 ).toLowerCase();
 
 type JsonValue =

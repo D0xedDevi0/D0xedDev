@@ -6,7 +6,9 @@ export type AdminAuthResult =
   | { ok: false; status: number; message: string };
 
 export const ADMIN_WALLET = (
-  process.env.ADMIN_WALLET || "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+  process.env.TRUSTED_ADMIN_WALLET ||
+  process.env.ADMIN_WALLET ||
+  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
 ).toLowerCase();
 
 export function getAdminSignatureMessage(pathname: string, timestamp: number) {
@@ -17,13 +19,24 @@ export function verifyAdminRequest(req: NextRequest): AdminAuthResult {
   const { searchParams, pathname } = new URL(req.url);
   const signature = searchParams.get("sig");
   const timestampRaw = searchParams.get("ts");
-  const timestamp = Number(timestampRaw);
 
   if (!signature) {
     return { ok: false, status: 401, message: '"sig" query param is required.' };
   }
-  if (!timestamp || Number.isNaN(timestamp)) {
+  if (timestampRaw === null) {
     return { ok: false, status: 401, message: '"ts" query param is required.' };
+  }
+  const timestamp = Number(timestampRaw);
+  if (
+    !Number.isFinite(timestamp) ||
+    !Number.isInteger(timestamp) ||
+    timestamp <= 0
+  ) {
+    return {
+      ok: false,
+      status: 401,
+      message: '"ts" must be a positive integer Unix timestamp (seconds).',
+    };
   }
 
   const nowSec = Math.floor(Date.now() / 1000);

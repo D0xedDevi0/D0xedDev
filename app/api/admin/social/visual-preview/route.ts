@@ -13,7 +13,9 @@ const VISUAL_PREVIEW_RECEIPTS_PATH = resolve(
   "skills/social-engine/data/visual-preview-receipts.json",
 );
 const ADMIN_WALLET = (
-  process.env.ADMIN_WALLET || "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+  process.env.TRUSTED_ADMIN_WALLET ||
+  process.env.ADMIN_WALLET ||
+  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
 ).toLowerCase();
 
 type AdminAuthResult =
