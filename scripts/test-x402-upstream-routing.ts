@@ -29,6 +29,11 @@ assert.match(
   /process\.env\.X402_SERVER_URL/,
   "x402 upstream helper should honor the server-only X402_SERVER_URL override",
 );
+assert.match(
+  helper,
+  /\?\?\s*LOCAL_X402_API_BASE/,
+  "x402 upstream helper must fall back to LOCAL_X402_API_BASE when no server-only override is configured",
+);
 assert.doesNotMatch(
   helper,
   /NEXT_PUBLIC_(?:X402_SERVER_URL|API_URL)/,

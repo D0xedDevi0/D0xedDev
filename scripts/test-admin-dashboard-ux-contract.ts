@@ -47,7 +47,7 @@ async function assertAdminSubdomainRoutesToAdminDashboard() {
   );
   assert.doesNotMatch(
     nextConfig,
-    /source:\s*["']\/api\/:path\*["'][\s\S]*destination:\s*`\$\{process\.env\.NEXT_PUBLIC_API_URL\}/,
+    /source:\s*["']\/api\/:path\*["'][\s\S]*?destination:\s*[^,\n}]*NEXT_PUBLIC_API_URL/,
     "Next rewrites must not globally proxy /api/* through the browser-facing NEXT_PUBLIC_API_URL",
   );
 }
