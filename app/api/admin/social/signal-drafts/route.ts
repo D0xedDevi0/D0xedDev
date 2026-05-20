@@ -23,12 +23,13 @@ const SIGNAL_DRAFT_QUEUE_PATH = resolve(
 const ADMIN_WALLETS = (() => {
   const multi = process.env.TRUSTED_ADMIN_WALLETS;
   if (multi) {
-    return new Set(
+    const parsed = new Set(
       multi
         .split(",")
         .map((a) => a.trim().toLowerCase())
         .filter(Boolean),
     );
+    if (parsed.size > 0) return parsed;
   }
   return new Set([
     (
