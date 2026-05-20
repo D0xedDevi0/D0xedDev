@@ -89,6 +89,26 @@ function isReadOnlyListenerMode(): boolean {
   return process.env.SOCIAL_LISTENER_ONLY === 'true' || killSwitchAllowsReadOnlyPolls();
 }
 
+export function deriveLastSeenMentionCursor(log: EngagementEntry[]): string | undefined {
+  let newest: string | undefined;
+  for (const entry of log) {
+    if (
+      entry.type !== 'reply' &&
+      entry.type !== 'escalated' &&
+      entry.type !== 'skipped'
+    ) {
+      continue;
+    }
+
+    const candidate = entry.targetTweetId;
+    if (!candidate || !/^\d+$/.test(candidate)) continue;
+    if (!newest || isSameOrOlderTweetId(newest, candidate)) {
+      newest = candidate;
+    }
+  }
+  return newest;
+}
+
 async function ensureRepliedIdsLoaded(): Promise<void> {
   if (repliedIdsLoaded) return;
   repliedIdsLoaded = true;
@@ -100,10 +120,10 @@ async function ensureRepliedIdsLoaded(): Promise<void> {
       entry.type === 'skipped'
     ) {
       repliedIds.add(entry.targetTweetId);
-      if (!lastSeenMentionId && /^\d+$/.test(entry.targetTweetId)) {
-        lastSeenMentionId = entry.targetTweetId;
-      }
     }
+  }
+  if (!lastSeenMentionId) {
+    lastSeenMentionId = deriveLastSeenMentionCursor(log);
   }
 }
 

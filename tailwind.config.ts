@@ -13,21 +13,21 @@ const config: Config = {
           blue: "#0052FF", // Coinbase/Base brand blue
           "blue-dark": "#0041CC",
           "blue-light": "#3374FF",
-          "blue-electric": "#0000ff", // Pure electric blue (UE5 accent)
-          "blue-neon": "#0033ff", // Neon blue mid-tone
+          "blue-electric": "#00D4FF", // Cyan electric accent for readable neon UI
+          "blue-neon": "#00E5FF", // Smooth cyan mid-tone
         },
         devio: {
           primary: "#0052FF",
           secondary: "#00D4FF",
           accent: "#FF3B57",
-          electric: "#0000ff",
+          electric: "#00D4FF",
         },
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",
         "gradient-base": "linear-gradient(135deg, #0052FF 0%, #00D4FF 100%)",
         "gradient-electric":
-          "linear-gradient(135deg, #0000ff 0%, #0052FF 50%, #00D4FF 100%)",
+          "linear-gradient(135deg, #67E8F9 0%, #00D4FF 50%, #0052FF 100%)",
         "gradient-ue5":
           "linear-gradient(135deg, #000000 0%, #00001a 40%, #000033 70%, #000066 100%)",
         "gradient-hero":
@@ -59,11 +59,11 @@ const config: Config = {
         glowPulse: {
           "0%, 100%": {
             boxShadow:
-              "0 0 20px rgba(0, 0, 255, 0.4), 0 0 40px rgba(0, 82, 255, 0.2)",
+              "0 0 20px rgba(0, 212, 255, 0.36), 0 0 40px rgba(0, 82, 255, 0.2)",
           },
           "50%": {
             boxShadow:
-              "0 0 40px rgba(0, 0, 255, 0.8), 0 0 80px rgba(0, 82, 255, 0.4)",
+              "0 0 40px rgba(0, 212, 255, 0.72), 0 0 80px rgba(0, 82, 255, 0.36)",
           },
         },
         gridScroll: {

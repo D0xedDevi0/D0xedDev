@@ -171,7 +171,7 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
                 role="dialog"
                 aria-labelledby="d0xed-command-menu-title"
                 aria-describedby="d0xed-command-menu-description"
-                className="fixed left-4 right-4 top-[88px] max-h-[calc(100vh-112px)] overflow-y-auto rounded-3xl border border-cyan-300/18 bg-[#050914]/96 p-3 text-left shadow-[0_24px_90px_rgba(0,0,0,0.72),0_0_70px_rgba(0,82,255,0.18)] backdrop-blur-2xl sm:left-auto sm:right-6 sm:w-[min(calc(100vw-3rem),760px)] lg:right-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
+                className="command-menu-chrome fixed left-3 right-3 top-[82px] max-h-[calc(100vh-100px)] transform-gpu animate-[commandMenuIn_180ms_cubic-bezier(0.22,1,0.36,1)] overflow-y-auto rounded-[2rem] border border-cyan-300/18 bg-[#050914]/96 p-3 text-left shadow-[0_24px_90px_rgba(0,0,0,0.72),0_0_70px_rgba(0,212,255,0.18)] backdrop-blur-2xl supports-[backdrop-filter:blur(0)]:bg-[rgba(5,9,20,0.88)] sm:left-auto sm:right-4 sm:top-[88px] sm:w-[min(calc(100vw-2rem),760px)] sm:max-h-[min(720px,calc(100vh-116px))] lg:right-[max(1rem,calc((100vw-80rem)/2+1rem))]"
               >
                 <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[0.035] px-4 py-3">
                   <div>
