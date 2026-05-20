@@ -15,10 +15,22 @@ function isPreservedAdminPath(pathname: string): boolean {
   );
 }
 
-export function proxy(request: NextRequest) {
-  const { hostname, pathname } = request.nextUrl;
+function getAdminHostname(request: NextRequest): string {
+  const headerHost =
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("x-original-host") ??
+    request.headers.get("host") ??
+    request.nextUrl.hostname;
 
-  if (hostname === ADMIN_HOST && !isPreservedAdminPath(pathname)) {
+  const hostname = (headerHost.split(",", 1)[0] ?? "").trim().toLowerCase();
+  return hostname.split(":", 1)[0];
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const adminHostname = getAdminHostname(request);
+
+  if (adminHostname === ADMIN_HOST && !isPreservedAdminPath(pathname)) {
     return NextResponse.rewrite(new URL("/admin", request.url));
   }
 
