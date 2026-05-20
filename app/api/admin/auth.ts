@@ -5,11 +5,24 @@ export type AdminAuthResult =
   | { ok: true; wallet: string; timestamp: number; pathname: string }
   | { ok: false; status: number; message: string };
 
-export const ADMIN_WALLET = (
-  process.env.TRUSTED_ADMIN_WALLET ||
-  process.env.ADMIN_WALLET ||
-  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-).toLowerCase();
+function parseAdminWallets(): Set<string> {
+  const multi = process.env.TRUSTED_ADMIN_WALLETS;
+  if (multi) {
+    return new Set(
+      multi
+        .split(",")
+        .map((a) => a.trim().toLowerCase())
+        .filter(Boolean),
+    );
+  }
+  const single =
+    process.env.TRUSTED_ADMIN_WALLET ||
+    process.env.ADMIN_WALLET ||
+    "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e";
+  return new Set([single.toLowerCase()]);
+}
+
+export const ADMIN_WALLETS = parseAdminWallets();
 
 export function getAdminSignatureMessage(pathname: string, timestamp: number) {
   return `devio:admin:${pathname}:${timestamp}`;
@@ -54,7 +67,7 @@ export function verifyAdminRequest(req: NextRequest): AdminAuthResult {
       signature,
     ).toLowerCase();
 
-    if (recovered !== ADMIN_WALLET) {
+    if (!ADMIN_WALLETS.has(recovered)) {
       return {
         ok: false,
         status: 403,

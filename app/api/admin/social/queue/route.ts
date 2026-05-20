@@ -13,11 +13,24 @@ const REPLY_QUEUE_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/reply-queue.json",
 );
-const ADMIN_WALLET = (
-  process.env.TRUSTED_ADMIN_WALLET ||
-  process.env.ADMIN_WALLET ||
-  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-).toLowerCase();
+const ADMIN_WALLETS = (() => {
+  const multi = process.env.TRUSTED_ADMIN_WALLETS;
+  if (multi) {
+    return new Set(
+      multi
+        .split(",")
+        .map((a) => a.trim().toLowerCase())
+        .filter(Boolean),
+    );
+  }
+  return new Set([
+    (
+      process.env.TRUSTED_ADMIN_WALLET ||
+      process.env.ADMIN_WALLET ||
+      "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+    ).toLowerCase(),
+  ]);
+})();
 const MAX_REGENERATED_REPLY_LENGTH = 280;
 
 type AdminAuthResult =
@@ -47,7 +60,7 @@ function verifyAdmin(req: NextRequest): AdminAuthResult {
   const message = `devio:admin:${pathname}:${timestamp}`;
   try {
     const recovered = verifyMessage(message, signature);
-    if (recovered.toLowerCase() !== ADMIN_WALLET) {
+    if (!ADMIN_WALLETS.has(recovered.toLowerCase())) {
       return authError("Signature does not match admin wallet.", 403);
     }
     return { ok: true as const, actor: recovered.toLowerCase() };

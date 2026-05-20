@@ -5,10 +5,16 @@ import PageContainer from "@/app/components/PageContainer";
 import { useWallet } from "@/app/components/WalletProvider";
 import { TASK_STATUS_COLORS } from "@/app/lib/constants";
 
-const ADMIN_WALLET = (
-  process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLET ||
-  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-).toLowerCase();
+const ADMIN_WALLETS = new Set(
+  (
+    process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLETS ||
+    process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLET ||
+    "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+  )
+    .split(",")
+    .map((a) => a.trim().toLowerCase())
+    .filter(Boolean),
+);
 
 interface AgentStats {
   total: number;
@@ -183,7 +189,7 @@ function AdminSection({
 
 export default function AdminPage() {
   const { address, connect, isConnecting, signMessage } = useWallet();
-  const isAdminConnected = address?.toLowerCase() === ADMIN_WALLET;
+  const isAdminConnected = ADMIN_WALLETS.has(address?.toLowerCase() ?? "");
 
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [dashLoading, setDashLoading] = useState(false);
