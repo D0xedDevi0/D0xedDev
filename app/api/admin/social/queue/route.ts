@@ -1,6 +1,6 @@
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyMessage } from "ethers";
+import { getAddress, verifyMessage } from "ethers";
 import {
   applyReplyQueueAction,
   isReplyQueueAction,
@@ -13,14 +13,22 @@ const REPLY_QUEUE_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/reply-queue.json",
 );
+function normalizeAdminWallet(address: string): string | null {
+  try {
+    return getAddress(address.trim()).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 const ADMIN_WALLETS = (() => {
   const multi = process.env.TRUSTED_ADMIN_WALLETS;
   if (multi) {
     const parsed = new Set(
       multi
         .split(",")
-        .map((a) => a.trim().toLowerCase())
-        .filter(Boolean),
+        .map(normalizeAdminWallet)
+        .filter((address): address is string => Boolean(address)),
     );
     if (parsed.size > 0) return parsed;
   }

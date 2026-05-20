@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyMessage } from "ethers";
+import { getAddress, verifyMessage } from "ethers";
 import { buildAdminSocialMetricsData } from "./metrics-model";
 
 const SOCIAL_DATA_DIR = resolve(process.cwd(), "skills/social-engine/data");
@@ -14,14 +14,22 @@ const PERFORMANCE_MEMORY_PATH = resolve(
 const WATCHLIST_PATH = resolve(SOCIAL_DATA_DIR, "watchlist.json");
 const KILL_SWITCH_PATH = resolve(SOCIAL_DATA_DIR, "kill-switch.json");
 const CIRCUIT_BREAKER_PATH = resolve(SOCIAL_DATA_DIR, "circuit-breaker.json");
+function normalizeAdminWallet(address: string): string | null {
+  try {
+    return getAddress(address.trim()).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 const ADMIN_WALLETS = (() => {
   const multi = process.env.TRUSTED_ADMIN_WALLETS;
   if (multi) {
     const parsed = new Set(
       multi
         .split(",")
-        .map((a) => a.trim().toLowerCase())
-        .filter(Boolean),
+        .map(normalizeAdminWallet)
+        .filter((address): address is string => Boolean(address)),
     );
     if (parsed.size > 0) return parsed;
   }
