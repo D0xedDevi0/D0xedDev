@@ -5,7 +5,8 @@
  * Run continuously or call pollMentions() on a schedule.
  */
 
-import { readFile, writeFile } from 'fs/promises';
+import { constants } from 'fs';
+import { mkdir, open, readFile, writeFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { searchMentions, replyToTweet, Tweet } from './twitter-client.js';
@@ -25,6 +26,7 @@ import { circuitBreaker } from './circuit-breaker.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
+const MENTION_CLAIMS_DIR = resolve(__dirname, '../data/mention-claims');
 const NUMERIC_TWEET_ID_PATTERN = /^\d+$/;
 
 // ─── State file helpers ───────────────────────────────────────────────────────
@@ -157,6 +159,34 @@ function isSameOrOlderTweetId(candidate: string, cursor: string): boolean {
   }
 }
 
+export function getMentionClaimLockPath(
+  mentionId: string,
+  claimRoot = MENTION_CLAIMS_DIR,
+): string {
+  const safeMentionId = mentionId.replace(/[^0-9A-Za-z_-]/g, '_');
+  return resolve(claimRoot, `${safeMentionId}.lock`);
+}
+
+export async function tryClaimMentionForReply(
+  mentionId: string,
+  claimRoot = MENTION_CLAIMS_DIR,
+): Promise<boolean> {
+  await mkdir(claimRoot, { recursive: true });
+  const claimPath = getMentionClaimLockPath(mentionId, claimRoot);
+  try {
+    const handle = await open(claimPath, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY);
+    try {
+      await handle.writeFile(JSON.stringify({ mentionId, claimedAt: new Date().toISOString() }));
+    } finally {
+      await handle.close();
+    }
+    return true;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false;
+    throw err;
+  }
+}
+
 async function buildMentionReplyContext(mentionText: string): Promise<string> {
   const sanitizedMentionText = sanitizeMentionText(mentionText);
   return buildReplyGenerationContext(sanitizedMentionText);
@@ -236,6 +266,11 @@ async function pollMentionsOnce(): Promise<void> {
 
   for (const mention of freshMentions) {
     if (repliedIds.has(mention.id)) continue;
+    const claimed = await tryClaimMentionForReply(mention.id);
+    if (!claimed) {
+      console.log(`[mention-monitor] Mention ${mention.id} is already claimed; skipping duplicate worker.`);
+      continue;
+    }
     repliedIds.add(mention.id);
 
     const screenerDecision = screenMentionWithBasedNukem({
