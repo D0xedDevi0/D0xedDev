@@ -359,11 +359,7 @@ export function normalizeSocialStatusResponse(
   const mode = normalizeSocialEngineMode(source.mode);
 
   return {
-    ...buildPublicStatusEnvelope(
-      status,
-      updatedAt,
-      degradedMessage ?? stringOrUndefined(source.message),
-    ),
+    ...buildPublicStatusEnvelope(status, updatedAt, degradedMessage),
     mode,
     lastPost: typeof source.lastPost === "string" ? source.lastPost : null,
     postCount24h: asNumber(source.postCount24h),
@@ -393,11 +389,7 @@ export function normalizeSocialFeedResponse(
   const stats = isObject(source.stats) ? source.stats : {};
 
   return {
-    ...buildPublicStatusEnvelope(
-      status,
-      updatedAt,
-      degradedMessage ?? stringOrUndefined(source.message),
-    ),
+    ...buildPublicStatusEnvelope(status, updatedAt, degradedMessage),
     timestamp:
       typeof source.timestamp === "string" ? source.timestamp : updatedAt,
     posts,
@@ -702,9 +694,13 @@ function normalizePublicVisualMediaReceiptSummaries(
       createdAt: stringOrUndefined(receipt.createdAt),
     }))
     .filter((receipt) =>
-      Boolean(receipt.status && Number.isFinite(Date.parse(receipt.createdAt ?? ""))),
+      Boolean(
+        receipt.status && Number.isFinite(Date.parse(receipt.createdAt ?? "")),
+      ),
     )
-    .sort((a, b) => Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""));
+    .sort(
+      (a, b) => Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""),
+    );
 }
 
 function publicVisualMediaReceiptStatusOrUndefined(
@@ -724,8 +720,8 @@ function countReceiptsInLastDay(
   now: string | Date,
 ): number {
   const nowMs = now instanceof Date ? now.getTime() : Date.parse(now);
-  const cutoff = (Number.isFinite(nowMs) ? nowMs : Date.now()) -
-    24 * 60 * 60 * 1000;
+  const cutoff =
+    (Number.isFinite(nowMs) ? nowMs : Date.now()) - 24 * 60 * 60 * 1000;
   return receipts.filter((receipt) => {
     const createdAtMs = Date.parse(receipt.createdAt ?? "");
     return Number.isFinite(createdAtMs) && createdAtMs >= cutoff;

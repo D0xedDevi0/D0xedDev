@@ -92,6 +92,20 @@ assert.equal(missingFeed.posts.length, 0);
 assert.equal(missingFeed.message, "feed missing");
 assert.equal(missingFeed.updatedAt, fixedNow);
 
+const socialFeedWithArbitraryUpstreamMessage = normalizeSocialFeedResponse(
+  { status: "degraded", posts: [], message: "leak /opt/data/.env path" },
+  fixedNow,
+);
+assert.equal(socialFeedWithArbitraryUpstreamMessage.status, "degraded");
+assert.equal(socialFeedWithArbitraryUpstreamMessage.message, undefined);
+
+const socialStatusWithArbitraryUpstreamMessage = normalizeSocialStatusResponse(
+  { status: "degraded", mode: "offline", message: "raw upstream stack trace" },
+  fixedNow,
+);
+assert.equal(socialStatusWithArbitraryUpstreamMessage.status, "degraded");
+assert.equal(socialStatusWithArbitraryUpstreamMessage.message, undefined);
+
 const tradingStats = normalizeTradingStatsResponse(
   {
     status: "success",
