@@ -65,4 +65,27 @@ describe('GET /api/agents database-unavailable behavior', () => {
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ status: 'error', message: 'Agent not found.' });
   });
+
+  it('serves public subsystem status instead of treating "status" as an agent id', async () => {
+    prismaMock.prisma.agent.findMany.mockRejectedValueOnce(
+      new Error('Database unavailable: DATABASE_URL is not configured'),
+    );
+    prismaMock.prisma.agent.findUnique.mockRejectedValueOnce(
+      new Error('Database unavailable: DATABASE_URL is not configured'),
+    );
+
+    const res = await supertest(buildApp()).get('/api/agents/status');
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      subsystems: {
+        x402Server: {
+          name: 'x402 Server',
+          status: 'running',
+        },
+      },
+    });
+    expect(prismaMock.prisma.agent.findMany).not.toHaveBeenCalled();
+    expect(prismaMock.prisma.agent.findUnique).not.toHaveBeenCalled();
+  });
 });
