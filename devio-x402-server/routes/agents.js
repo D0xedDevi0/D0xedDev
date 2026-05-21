@@ -13,6 +13,15 @@ import {
 
 const router = Router();
 
+function isDatabaseUnavailableError(err) {
+  const message = err?.message || '';
+  return message.includes('Database unavailable:')
+    || message.includes('DATABASE_URL is not configured')
+    || message.includes("Can't reach database server")
+    || message.includes('PrismaClientInitializationError')
+    || err?.name === 'PrismaClientInitializationError';
+}
+
 // GET /api/agents — public list with optional filtering by capability/status
 router.get('/agents', async (req, res) => {
   try {
@@ -35,6 +44,14 @@ router.get('/agents', async (req, res) => {
     res.json({ status: 'success', data: agents });
   } catch (err) {
     console.error('GET /api/agents error:', err.message);
+    if (isDatabaseUnavailableError(err)) {
+      return res.json({
+        status: 'success',
+        data: [],
+        degraded: true,
+        reason: 'database_unavailable',
+      });
+    }
     res.status(500).json({ status: 'error', message: 'Failed to fetch agents.' });
   }
 });
@@ -51,6 +68,9 @@ router.get('/agents/:id/profile', async (req, res) => {
     res.json({ status: 'success', data: agent });
   } catch (err) {
     console.error('GET /api/agents/:id/profile error:', err.message);
+    if (isDatabaseUnavailableError(err)) {
+      return res.status(404).json({ status: 'error', message: 'Agent not found.' });
+    }
     res.status(500).json({ status: 'error', message: 'Failed to fetch agent profile.' });
   }
 });
