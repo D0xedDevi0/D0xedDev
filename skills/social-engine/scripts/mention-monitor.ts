@@ -6,7 +6,7 @@
  */
 
 import { constants } from 'fs';
-import { mkdir, open, readFile, writeFile } from 'fs/promises';
+import { mkdir, open, readFile, unlink, writeFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { searchMentions, replyToTweet, Tweet } from './twitter-client.js';
@@ -187,6 +187,29 @@ export async function tryClaimMentionForReply(
   }
 }
 
+export async function releaseMentionClaimForRetry(
+  mentionId: string,
+  claimRoot = MENTION_CLAIMS_DIR,
+): Promise<void> {
+  try {
+    await unlink(getMentionClaimLockPath(mentionId, claimRoot));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+  }
+}
+
+async function markMentionRetryable(mentionId: string): Promise<void> {
+  repliedIds.delete(mentionId);
+  try {
+    await releaseMentionClaimForRetry(mentionId);
+  } catch (err) {
+    console.error(
+      `[mention-monitor] Failed to release claim lock for ${mentionId}:`,
+      (err as Error).message,
+    );
+  }
+}
+
 async function buildMentionReplyContext(mentionText: string): Promise<string> {
   const sanitizedMentionText = sanitizeMentionText(mentionText);
   return buildReplyGenerationContext(sanitizedMentionText);
@@ -362,6 +385,7 @@ async function pollMentionsOnce(): Promise<void> {
         `[mention-monitor] Failed to generate reply for ${mention.id}:`,
         (err as Error).message,
       );
+      await markMentionRetryable(mention.id);
       continue;
     }
 
@@ -403,6 +427,7 @@ async function pollMentionsOnce(): Promise<void> {
         `[mention-monitor] Failed to post reply to ${mention.id}:`,
         (err as Error).message,
       );
+      await markMentionRetryable(mention.id);
       continue;
     }
 
