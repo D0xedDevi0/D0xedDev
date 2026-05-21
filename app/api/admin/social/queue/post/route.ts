@@ -1,6 +1,6 @@
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyMessage } from "ethers";
+import { getAddress, verifyMessage } from "ethers";
 import { readReplyQueue, writeReplyQueue } from "../../queue-model";
 import { appendLivePostAuditReceipt } from "../../live-post-audit";
 import { replyToTweet } from "./twitter-post-client";
@@ -13,15 +13,24 @@ const LIVE_POST_AUDIT_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/live-post-audit.json",
 );
+function normalizeAdminWallet(address: string): string | null {
+  try {
+    return getAddress(address.trim()).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 const ADMIN_WALLETS = (() => {
   const multi = process.env.TRUSTED_ADMIN_WALLETS;
   if (multi) {
-    return new Set(
+    const parsed = new Set(
       multi
         .split(",")
-        .map((a) => a.trim().toLowerCase())
-        .filter(Boolean),
+        .map(normalizeAdminWallet)
+        .filter((address): address is string => Boolean(address)),
     );
+    if (parsed.size > 0) return parsed;
   }
   return new Set([
     (

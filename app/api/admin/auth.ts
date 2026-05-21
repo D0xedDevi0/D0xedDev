@@ -1,19 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyMessage } from "ethers";
+import { getAddress, verifyMessage } from "ethers";
 
 export type AdminAuthResult =
   | { ok: true; wallet: string; timestamp: number; pathname: string }
   | { ok: false; status: number; message: string };
 
+function normalizeAdminWallet(address: string): string | null {
+  try {
+    return getAddress(address.trim()).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 function parseAdminWallets(): Set<string> {
   const multi = process.env.TRUSTED_ADMIN_WALLETS;
   if (multi) {
-    return new Set(
+    const parsed = new Set(
       multi
         .split(",")
-        .map((a) => a.trim().toLowerCase())
-        .filter(Boolean),
+        .map(normalizeAdminWallet)
+        .filter((address): address is string => Boolean(address)),
     );
+    if (parsed.size > 0) return parsed;
   }
   const single =
     process.env.TRUSTED_ADMIN_WALLET ||

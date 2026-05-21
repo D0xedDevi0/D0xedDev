@@ -1,6 +1,6 @@
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyMessage } from "ethers";
+import { getAddress, verifyMessage } from "ethers";
 import {
   appendVisualPreviewReceipt,
   buildVisualPreview,
@@ -12,15 +12,24 @@ const VISUAL_PREVIEW_RECEIPTS_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/visual-preview-receipts.json",
 );
+function normalizeAdminWallet(address: string): string | null {
+  try {
+    return getAddress(address.trim()).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 const ADMIN_WALLETS = (() => {
   const multi = process.env.TRUSTED_ADMIN_WALLETS;
   if (multi) {
-    return new Set(
+    const parsed = new Set(
       multi
         .split(",")
-        .map((a) => a.trim().toLowerCase())
-        .filter(Boolean),
+        .map(normalizeAdminWallet)
+        .filter((address): address is string => Boolean(address)),
     );
+    if (parsed.size > 0) return parsed;
   }
   return new Set([
     (

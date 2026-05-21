@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { verifyMessage } from "ethers";
+import { getAddress, verifyMessage } from "ethers";
 import { normalizeTradingSignalIntel } from "../../../../lib/public-status";
 import {
   applySignalDraftAction,
@@ -20,15 +20,24 @@ const SIGNAL_DRAFT_QUEUE_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/signal-draft-queue.json",
 );
+function normalizeAdminWallet(address: string): string | null {
+  try {
+    return getAddress(address.trim()).toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 const ADMIN_WALLETS = (() => {
   const multi = process.env.TRUSTED_ADMIN_WALLETS;
   if (multi) {
-    return new Set(
+    const parsed = new Set(
       multi
         .split(",")
-        .map((a) => a.trim().toLowerCase())
-        .filter(Boolean),
+        .map(normalizeAdminWallet)
+        .filter((address): address is string => Boolean(address)),
     );
+    if (parsed.size > 0) return parsed;
   }
   return new Set([
     (
