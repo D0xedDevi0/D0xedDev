@@ -19,10 +19,12 @@ router.get('/revenue', async (req, res) => {
   }
 
   const alchemyKey = process.env.ALCHEMY_API_KEY;
-  if (!alchemyKey) {
+  const rpcUrl = process.env.BASE_RPC_URL ||
+    (alchemyKey ? `https://base-mainnet.g.alchemy.com/v2/${alchemyKey}` : null);
+  if (!rpcUrl) {
     return res.status(503).json({
       status: 'error',
-      message: 'ALCHEMY_API_KEY not configured. Set it in .env to enable revenue tracking.',
+      message: 'BASE_RPC_URL or ALCHEMY_API_KEY not configured. Set one in .env to enable revenue tracking.',
     });
   }
 
@@ -32,9 +34,7 @@ router.get('/revenue', async (req, res) => {
   }
 
   try {
-    const provider = new JsonRpcProvider(
-      `https://base-mainnet.g.alchemy.com/v2/${alchemyKey}`
-    );
+    const provider = new JsonRpcProvider(rpcUrl);
 
     // Fetch wallet balances and current block in parallel
     const usdcContract = new Contract(USDC_ADDRESS, USDC_ABI, provider);
