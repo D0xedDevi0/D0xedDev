@@ -5,16 +5,23 @@ import PageContainer from "@/app/components/PageContainer";
 import { useWallet } from "@/app/components/WalletProvider";
 import { TASK_STATUS_COLORS } from "@/app/lib/constants";
 
-const ADMIN_WALLETS = new Set(
-  (
-    process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLETS ||
-    process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLET ||
-    "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-  )
-    .split(",")
-    .map((a) => a.trim().toLowerCase())
-    .filter(Boolean),
-);
+const ADMIN_WALLET_LIST = (
+  process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLETS ||
+  process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLET ||
+  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+)
+  .split(",")
+  .map((a) => a.trim())
+  .filter(Boolean);
+
+const ADMIN_WALLETS = new Set(ADMIN_WALLET_LIST.map((a) => a.toLowerCase()));
+const ADMIN_WALLET_LABEL = ADMIN_WALLET_LIST.join(", ");
+const ADMIN_WALLET_NOUN =
+  ADMIN_WALLET_LIST.length > 1 ? "admin wallets" : "admin wallet";
+const ADMIN_WALLET_STATUS_LABEL =
+  ADMIN_WALLET_LIST.length > 1
+    ? "Required admin wallets"
+    : "Required admin wallet";
 
 interface AgentStats {
   total: number;
@@ -145,38 +152,54 @@ function AdminSection({
   const [ts, setTs] = useState("");
   return (
     <div className="admin-panel p-5 mb-6">
-      <h3 className="text-lg font-bold mb-1">{title}</h3>
-      <p className="admin-readable-muted text-xs font-mono mb-3">
-        {"Sign: "}
-        <span className="admin-code-accent">
-          devio:admin:{signPath}:{"<timestamp>"}
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div>
+          <h3 className="text-lg font-bold mb-1">{title}</h3>
+          <p className="admin-readable-muted text-xs font-mono">
+            {"Primary flow: use the top wallet button. Endpoint: "}
+            <span className="text-cyan-100/62">{endpoint}</span>
+          </p>
+        </div>
+        <span className="w-fit rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-[0.65rem] font-black uppercase tracking-[0.12em] text-cyan-100">
+          Wallet gated
         </span>
-        {" · endpoint: "}
-        <span className="text-cyan-100/62">{endpoint}</span>
-      </p>
-      <div className="flex flex-col sm:flex-row gap-2 mb-3">
-        <input
-          type="text"
-          value={sig}
-          onChange={(e) => setSig(e.target.value)}
-          placeholder="0x… signature"
-          className="flex-1 px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 focus:outline-none focus:border-cyan-300/75 focus:ring-2 focus:ring-cyan-300/15 transition text-xs font-mono"
-        />
-        <input
-          type="text"
-          value={ts}
-          onChange={(e) => setTs(e.target.value)}
-          placeholder="Unix timestamp (s)"
-          className="w-44 px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 focus:outline-none focus:border-cyan-300/75 focus:ring-2 focus:ring-cyan-300/15 transition text-xs font-mono"
-        />
-        <button
-          onClick={() => onLoad(sig, ts)}
-          disabled={loading}
-          className="px-4 py-2 rounded-xl bg-cyan-300 text-black hover:bg-white font-bold text-xs transition disabled:opacity-50 shadow-[0_0_24px_rgba(0,212,255,0.24)]"
-        >
-          {loading ? "⏳" : "🔓 Load"}
-        </button>
       </div>
+      <details className="mb-3 rounded-2xl border border-cyan-300/14 bg-black/25 p-3">
+        <summary className="cursor-pointer text-xs font-black uppercase tracking-[0.14em] text-cyan-100/75 transition hover:text-white">
+          Advanced manual signing
+        </summary>
+        <p className="admin-readable-muted mt-3 text-xs font-mono">
+          {"Sign: "}
+          <span className="admin-code-accent">
+            devio:admin:{signPath}:{"<timestamp>"}
+          </span>
+          {" · endpoint: "}
+          <span className="text-cyan-100/62">{endpoint}</span>
+        </p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            type="text"
+            value={sig}
+            onChange={(e) => setSig(e.target.value)}
+            placeholder="0x… signature"
+            className="flex-1 px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 focus:outline-none focus:border-cyan-300/75 focus:ring-2 focus:ring-cyan-300/15 transition text-xs font-mono"
+          />
+          <input
+            type="text"
+            value={ts}
+            onChange={(e) => setTs(e.target.value)}
+            placeholder="Unix timestamp (s)"
+            className="w-44 px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 focus:outline-none focus:border-cyan-300/75 focus:ring-2 focus:ring-cyan-300/15 transition text-xs font-mono"
+          />
+          <button
+            onClick={() => onLoad(sig, ts)}
+            disabled={loading}
+            className="px-4 py-2 rounded-xl bg-cyan-300 text-black hover:bg-white font-bold text-xs transition disabled:opacity-50 shadow-[0_0_24px_rgba(0,212,255,0.24)]"
+          >
+            {loading ? "⏳" : "🔓 Load manually"}
+          </button>
+        </div>
+      </details>
       {error && (
         <p className="mb-3 text-red-400 text-xs bg-red-500/10 border border-red-500/20 rounded px-3 py-2">
           ❌ {error}
@@ -284,7 +307,7 @@ export default function AdminPage() {
 
   const loadAllWithAdminWallet = async () => {
     if (!isAdminConnected) {
-      const message = "Connect Cody/Scott admin wallet before loading data.";
+      const message = `Connect required ${ADMIN_WALLET_NOUN} before loading data.`;
       setDashError(message);
       setHealthError(message);
       setAuditError(message);
@@ -361,7 +384,7 @@ export default function AdminPage() {
                 ? "Admin wallet connected"
                 : address
                   ? "Connected wallet is not authorized"
-                  : "Connect Cody/Scott admin wallet"}
+                  : `Connect required ${ADMIN_WALLET_NOUN}`}
             </h3>
             <p className="admin-readable-muted mt-2 text-sm leading-6">
               The dashboard now signs fresh endpoint-specific messages in the
@@ -372,6 +395,44 @@ export default function AdminPage() {
                 Connected: {address}
               </p>
             )}
+            <div className="mt-4 grid grid-cols-1 gap-2 text-xs font-mono text-cyan-100/75 sm:grid-cols-3">
+              <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
+                <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
+                  {ADMIN_WALLET_STATUS_LABEL}
+                </span>
+                <span className="mt-1 block truncate text-cyan-50">
+                  {ADMIN_WALLET_LABEL}
+                </span>
+              </div>
+              <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
+                <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
+                  Auth state
+                </span>
+                <span
+                  className={
+                    isAdminConnected
+                      ? "mt-1 block text-emerald-200"
+                      : address
+                        ? "mt-1 block text-amber-200"
+                        : "mt-1 block text-cyan-100/62"
+                  }
+                >
+                  {isAdminConnected
+                    ? "Authorized"
+                    : address
+                      ? "Wrong wallet"
+                      : "Wallet not connected"}
+                </span>
+              </div>
+              <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
+                <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
+                  Backend reachability
+                </span>
+                <span className="mt-1 block text-cyan-50">
+                  Shell online · data may be degraded
+                </span>
+              </div>
+            </div>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
             {!address && (
@@ -401,26 +462,12 @@ export default function AdminPage() {
               🔐 Admin Access Required
             </h3>
             <p className="admin-readable-muted text-sm mb-3">
-              Each section below requires a wallet signature from the admin
-              wallet
-              {" ("}
-              <code className="admin-code-accent bg-black/50 px-1 rounded">
-                0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e
-              </code>
-              {")."}
-              {" Sign the canonical message "}
-              <code className="admin-code-accent bg-black/50 px-1 rounded">
-                {"devio:admin:<path>:<timestamp>"}
-              </code>
-              {" where "}
-              <code className="admin-code-accent bg-black/50 px-1 rounded">
-                {"<path>"}
-              </code>
-              {" is the full endpoint path and "}
-              <code className="admin-code-accent bg-black/50 px-1 rounded">
-                {"<timestamp>"}
-              </code>
-              {" is a Unix timestamp in seconds (±5 min freshness window)."}
+              Normal ops use the wallet-connected action above: connect the
+              required {ADMIN_WALLET_NOUN},
+              sign in-browser, and load the dashboard without copy-pasting
+              signatures. The canonical message format remains available under
+              each section's Advanced manual signing panel for break-glass
+              debugging.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-cyan-100/72">
               <div>
