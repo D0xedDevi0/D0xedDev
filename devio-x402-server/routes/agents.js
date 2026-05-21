@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { verifyMessage } from 'ethers';
 import prisma from '../lib/prisma.js';
 import { checkRateLimit } from '../middleware/rate-limit.js';
@@ -20,6 +22,100 @@ function isDatabaseUnavailableError(err) {
     || message.includes("Can't reach database server")
     || message.includes('PrismaClientInitializationError')
     || err?.name === 'PrismaClientInitializationError';
+}
+
+async function readJson(relativePath, fallback) {
+  try {
+    const abs = join(process.cwd(), relativePath);
+    const raw = await readFile(abs, 'utf-8');
+    return JSON.parse(raw);
+  } catch {
+    return fallback;
+  }
+}
+
+async function getTradingEngineStatus() {
+  const positions = await readJson('skills/trading-engine/data/positions.json', {});
+  const signals = await readJson('skills/trading-engine/data/signals-log.json', { signals: [] });
+  const open = (positions.openPositions ?? []).length;
+  const stats = positions.stats ?? {};
+  const lastSignal = (signals.signals ?? []).slice(-1)[0]?.timestamp ?? null;
+
+  return {
+    name: 'Trading Engine',
+    status: open > 0 ? 'running' : 'idle',
+    openPositions: open,
+    totalTrades: stats.totalTrades ?? 0,
+    winRate: stats.winRate ?? 0,
+    totalPnlEth: stats.totalPnlEth ?? 0,
+    lastActivity: lastSignal,
+  };
+}
+
+async function getScamDetectorStatus() {
+  const data = await readJson('skills/scam-detector/data/known-scam-patterns.json', {});
+  const history = data.tradeHistory ?? [];
+  const blocked = history.filter((event) => event.isScam).length;
+  const approved = history.filter((event) => !event.isScam).length;
+  const patternsLoaded = (data.patterns?.knownBadDeployers ?? []).length
+    + (data.patterns?.honeypotSelectors ?? []).length;
+
+  return {
+    name: 'Scam Detector',
+    status: history.length > 0 ? 'running' : 'idle',
+    patternsLoaded,
+    tokensAnalyzed: history.length,
+    blocked,
+    approved,
+    lastActivity: history.slice(-1)[0]?.timestamp ?? data.lastUpdated ?? null,
+  };
+}
+
+async function getSocialEngineStatus() {
+  const tweets = await readJson('skills/social-engine/data/posted-tweets.json', []);
+
+  return {
+    name: 'Social Engine',
+    status: tweets.length > 0 ? 'running' : 'idle',
+    postsQueued: 0,
+    totalPosted: tweets.length,
+    lastPostTime: tweets.slice(-1)[0]?.postedAt ?? null,
+  };
+}
+
+async function getMLModelStatus() {
+  const metrics = await readJson('ml/models/metrics.json', {});
+
+  return {
+    name: 'ML Model',
+    status: metrics.trainedAt !== undefined ? 'trained' : 'untrained',
+    modelVersion: metrics.modelVersion ?? 'v1',
+    accuracy: metrics.accuracy ?? 0,
+    precision: metrics.precision ?? 0,
+    recall: metrics.recall ?? 0,
+    f1: metrics.f1 ?? 0,
+    trainSamples: metrics.trainSamples ?? 0,
+    lastTrained: metrics.trainedAt ?? null,
+  };
+}
+
+function getSecurityFrameworkStatus() {
+  return {
+    name: 'Security Framework',
+    status: 'active',
+    threatLevel: 'low',
+    lastScan: null,
+  };
+}
+
+function getX402ServerStatus() {
+  return {
+    name: 'x402 Server',
+    status: 'running',
+    endpointsActive: 0,
+    totalRevenue: 0,
+    lastActivity: null,
+  };
 }
 
 // GET /api/agents — public list with optional filtering by capability/status
@@ -54,6 +150,29 @@ router.get('/agents', async (req, res) => {
     }
     res.status(500).json({ status: 'error', message: 'Failed to fetch agents.' });
   }
+});
+
+// GET /api/agents/status — public subsystem status for API-subdomain callers.
+// Registered before /agents/:id so the reserved "status" slug is never treated as an agent id.
+router.get('/agents/status', async (_req, res) => {
+  const [tradingEngine, scamDetector, socialEngine, mlModel] = await Promise.all([
+    getTradingEngineStatus(),
+    getScamDetectorStatus(),
+    getSocialEngineStatus(),
+    getMLModelStatus(),
+  ]);
+
+  res.set('Cache-Control', 'no-store').json({
+    timestamp: new Date().toISOString(),
+    subsystems: {
+      tradingEngine,
+      scamDetector,
+      socialEngine,
+      mlModel,
+      securityFramework: getSecurityFrameworkStatus(),
+      x402Server: getX402ServerStatus(),
+    },
+  });
 });
 
 // GET /api/agents/:id/profile — free public profile endpoint (no x402 payment required)
