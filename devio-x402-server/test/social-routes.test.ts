@@ -229,6 +229,34 @@ describe('social routes', () => {
       expect(res.body.data.killSwitch.killed).toBe(false);
     });
 
+    it('degrades instead of 500ing when runtime social modules are unavailable', async () => {
+      vi.resetModules();
+      vi.doMock('../../skills/social-engine/scripts/kill-switch.js', () => ({
+        killSwitch: {
+          getStatus: vi.fn(async () => {
+            const error = new Error('Cannot find module \'/app/skills/social-engine/scripts/kill-switch.js\'');
+            (error as Error & { code: string }).code = 'ERR_MODULE_NOT_FOUND';
+            throw error;
+          }),
+        },
+      }));
+
+      const { default: isolatedRoutes } = await import('../routes/social.js');
+      const app = express();
+      app.use(express.json());
+      app.use('/api', isolatedRoutes);
+
+      const res = await supertest(app).get('/api/social/status');
+      expect(res.status).toBe(200);
+      expect(res.body.status).toBe('degraded');
+      expect(res.body.data.degraded).toBe(true);
+      expect(res.body.data.reason).toBe('social_runtime_unavailable');
+      expect(res.body.data.killSwitch.killed).toBe(true);
+      expect(res.body.data.circuitBreaker.tripped).toBe(true);
+      vi.doUnmock('../../skills/social-engine/scripts/kill-switch.js');
+      vi.resetModules();
+    });
+
     it('returns 429 when rate limited', async () => {
       rateState.allow = false;
       const res = await supertest(buildApp()).get('/api/social/status');

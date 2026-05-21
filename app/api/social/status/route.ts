@@ -46,10 +46,13 @@ export async function GET() {
 
   const dryRun = process.env.SOCIAL_DRY_RUN !== "false";
   const twitterConnected = Boolean(
-    process.env.TWITTER_API_KEY &&
-    process.env.TWITTER_API_SECRET &&
-    process.env.TWITTER_ACCESS_TOKEN &&
-    process.env.TWITTER_ACCESS_SECRET,
+    (process.env.TWITTER_API_KEY || process.env.X_API_KEY) &&
+    (process.env.TWITTER_API_SECRET || process.env.X_API_SECRET) &&
+    (process.env.TWITTER_ACCESS_TOKEN || process.env.X_ACCESS_TOKEN) &&
+    (process.env.TWITTER_ACCESS_SECRET ||
+      process.env.TWITTER_ACCESS_TOKEN_SECRET ||
+      process.env.X_ACCESS_SECRET ||
+      process.env.X_ACCESS_TOKEN_SECRET),
   );
 
   const lastPost =
