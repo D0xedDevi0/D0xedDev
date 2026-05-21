@@ -318,6 +318,26 @@ async function assertAdminRuntimeFallbacksAreOperatorReadable() {
     /signMessage\(dashboardMessage\)/,
     "admin root dashboard should sign the dashboard endpoint message itself",
   );
+  assert.match(
+    admin,
+    /<details[\s\S]*Advanced manual signing/i,
+    "admin root dashboard should collapse manual signature inputs behind an Advanced manual signing disclosure",
+  );
+  assert.match(
+    admin,
+    /Required admin wallet/i,
+    "admin wallet session should show the required admin wallet status chip",
+  );
+  assert.match(
+    admin,
+    /Auth state/i,
+    "admin wallet session should show the current authorization status chip",
+  );
+  assert.match(
+    admin,
+    /Backend reachability/i,
+    "admin wallet session should show backend reachability/degraded-state context",
+  );
   for (const [label, source] of [
     ["dashboard", dashboardRoute],
     ["health", healthRoute],
