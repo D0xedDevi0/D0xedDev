@@ -6,6 +6,9 @@
  */
 
 import assert from "node:assert/strict";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   buildReplyGenerationContext,
   shouldAutoReplyToMention,
@@ -13,7 +16,10 @@ import {
 } from "../scripts/reply-strategy.js";
 import {
   deriveLastSeenMentionCursor,
+  getMentionClaimLockPath,
+  releaseMentionClaimForRetry,
   resolveLastSeenMentionCursor,
+  tryClaimMentionForReply,
 } from "../scripts/mention-monitor.js";
 
 let passed = 0;
@@ -197,6 +203,53 @@ async function main(): Promise<void> {
     ]);
 
     assert.equal(cursor, "2056859999999999999");
+  });
+
+  await test("claim lock path is deterministic per mention id", () => {
+    assert.ok(
+      getMentionClaimLockPath("2057170949120671957").endsWith(
+        join("mention-claims", "2057170949120671957.lock"),
+      ),
+    );
+  });
+
+  await test("mention claim lock allows only one process to claim a target", async () => {
+    const claimRoot = await mkdtemp(join(tmpdir(), "mention-claims-"));
+    try {
+      const first = await tryClaimMentionForReply(
+        "2057170949120671957",
+        claimRoot,
+      );
+      const second = await tryClaimMentionForReply(
+        "2057170949120671957",
+        claimRoot,
+      );
+
+      assert.equal(first, true);
+      assert.equal(second, false);
+    } finally {
+      await rm(claimRoot, { recursive: true, force: true });
+    }
+  });
+
+  await test("mention claim lock can be released for retry", async () => {
+    const claimRoot = await mkdtemp(join(tmpdir(), "mention-claims-"));
+    try {
+      const first = await tryClaimMentionForReply(
+        "2057170949120671957",
+        claimRoot,
+      );
+      await releaseMentionClaimForRetry("2057170949120671957", claimRoot);
+      const second = await tryClaimMentionForReply(
+        "2057170949120671957",
+        claimRoot,
+      );
+
+      assert.equal(first, true);
+      assert.equal(second, true);
+    } finally {
+      await rm(claimRoot, { recursive: true, force: true });
+    }
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
