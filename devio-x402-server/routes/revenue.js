@@ -35,6 +35,13 @@ router.get('/revenue', async (req, res) => {
 
   try {
     const provider = new JsonRpcProvider(rpcUrl);
+    const network = await provider.getNetwork();
+    if (network.chainId !== 8453n) {
+      return res.status(503).json({
+        status: 'error',
+        message: 'Revenue tracking requires a Base Mainnet RPC URL (chainId 8453).',
+      });
+    }
 
     // Fetch wallet balances and current block in parallel
     const usdcContract = new Contract(USDC_ADDRESS, USDC_ABI, provider);

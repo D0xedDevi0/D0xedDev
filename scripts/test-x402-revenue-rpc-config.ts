@@ -27,6 +27,12 @@ assert.match(
   "revenue route should instantiate JsonRpcProvider with the resolved RPC URL",
 );
 
+assert.match(
+  revenueRoute,
+  /const network = await provider\.getNetwork\(\);\s*if \(network\.chainId !== 8453n\)/s,
+  "revenue route should validate the provider network is Base Mainnet (chainId 8453)",
+);
+
 assert.doesNotMatch(
   revenueRoute,
   /new JsonRpcProvider\(\s*`https:\/\/base-mainnet\.g\.alchemy\.com\/v2\/\$\{alchemyKey\}`\s*\)/,
