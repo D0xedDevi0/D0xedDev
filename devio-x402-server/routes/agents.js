@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { verifyMessage } from 'ethers';
 import prisma from '../lib/prisma.js';
 import { checkRateLimit } from '../middleware/rate-limit.js';
@@ -14,6 +15,7 @@ import {
 } from '../lib/security-utils.js';
 
 const router = Router();
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 function isDatabaseUnavailableError(err) {
   const message = err?.message || '';
@@ -26,7 +28,7 @@ function isDatabaseUnavailableError(err) {
 
 async function readJson(relativePath, fallback) {
   try {
-    const abs = join(process.cwd(), relativePath);
+    const abs = resolve(__dirname, '../../', relativePath);
     const raw = await readFile(abs, 'utf-8');
     return JSON.parse(raw);
   } catch {
