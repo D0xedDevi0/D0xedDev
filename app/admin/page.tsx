@@ -16,6 +16,12 @@ const ADMIN_WALLET_LIST = (
 
 const ADMIN_WALLETS = new Set(ADMIN_WALLET_LIST.map((a) => a.toLowerCase()));
 const ADMIN_WALLET_LABEL = ADMIN_WALLET_LIST.join(", ");
+const ADMIN_WALLET_NOUN =
+  ADMIN_WALLET_LIST.length > 1 ? "admin wallets" : "admin wallet";
+const ADMIN_WALLET_STATUS_LABEL =
+  ADMIN_WALLET_LIST.length > 1
+    ? "Required admin wallets"
+    : "Required admin wallet";
 
 interface AgentStats {
   total: number;
@@ -301,7 +307,7 @@ export default function AdminPage() {
 
   const loadAllWithAdminWallet = async () => {
     if (!isAdminConnected) {
-      const message = "Connect Cody/Scott admin wallet before loading data.";
+      const message = `Connect required ${ADMIN_WALLET_NOUN} before loading data.`;
       setDashError(message);
       setHealthError(message);
       setAuditError(message);
@@ -378,7 +384,7 @@ export default function AdminPage() {
                 ? "Admin wallet connected"
                 : address
                   ? "Connected wallet is not authorized"
-                  : "Connect Cody/Scott admin wallet"}
+                  : `Connect required ${ADMIN_WALLET_NOUN}`}
             </h3>
             <p className="admin-readable-muted mt-2 text-sm leading-6">
               The dashboard now signs fresh endpoint-specific messages in the
@@ -392,7 +398,7 @@ export default function AdminPage() {
             <div className="mt-4 grid grid-cols-1 gap-2 text-xs font-mono text-cyan-100/75 sm:grid-cols-3">
               <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
                 <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
-                  Required admin wallet
+                  {ADMIN_WALLET_STATUS_LABEL}
                 </span>
                 <span className="mt-1 block truncate text-cyan-50">
                   {ADMIN_WALLET_LABEL}
@@ -456,7 +462,8 @@ export default function AdminPage() {
               🔐 Admin Access Required
             </h3>
             <p className="admin-readable-muted text-sm mb-3">
-              Normal ops use the wallet-connected action above: connect Cody/Scott,
+              Normal ops use the wallet-connected action above: connect the
+              required {ADMIN_WALLET_NOUN},
               sign in-browser, and load the dashboard without copy-pasting
               signatures. The canonical message format remains available under
               each section's Advanced manual signing panel for break-glass
