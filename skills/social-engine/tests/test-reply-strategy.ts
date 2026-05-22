@@ -106,11 +106,17 @@ async function main(): Promise<void> {
     const offLaneMention = "what's your favorite pizza topping tonight?";
     const offLanePraise = "love your pizza topping choice, absolute fire";
     const offLaneXQuestion = "what do you think about x pizza?";
+    const offLaneBasedSlang = "that pizza take is based fr";
+    const offLaneAiSlang = "that pizza take is ai fr";
 
     assert.equal(classifyMentionIntent(offLaneMention).intent, "off_lane");
     assert.equal(classifyMentionIntent(offLanePraise).intent, "off_lane");
     assert.equal(classifyMentionIntent(offLaneXQuestion).intent, "off_lane");
+    assert.equal(classifyMentionIntent(offLaneBasedSlang).intent, "off_lane");
+    assert.equal(classifyMentionIntent(offLaneAiSlang).intent, "off_lane");
     assert.equal(shouldAutoReplyToMention(offLaneMention), false);
+    assert.equal(shouldAutoReplyToMention(offLaneBasedSlang), false);
+    assert.equal(shouldAutoReplyToMention(offLaneAiSlang), false);
     assert.equal(shouldEscalateMention(offLaneMention), false);
 
     const context = buildReplyGenerationContext(offLaneMention);
