@@ -32,7 +32,7 @@ jobs:
             local start end http_code elapsed_ms
 
             start=$(date +%s)
-            http_code=$(curl -s -o /tmp/resp_body -w "%{http_code}" \
+            http_code=$(curl -s -L -o /tmp/resp_body -w "%{http_code}" \
               --max-time 30 --connect-timeout 10 "$url" 2>/tmp/curl_err)
             local curl_exit=$?
             end=$(date +%s)
@@ -68,7 +68,7 @@ jobs:
           }
 
           check_endpoint "x402-API"  "https://api.d0xeddev.com/health"
-          check_endpoint "Frontend"  "https://d0xeddev.com"
+          check_endpoint "Frontend"  "https://www.d0xeddev.com"
 
           RESULTS_JSON="${RESULTS_JSON}]"
 

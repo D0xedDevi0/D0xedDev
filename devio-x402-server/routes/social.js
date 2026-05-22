@@ -170,6 +170,41 @@ function verifyAdminSignature(signature, timestamp, action) {
   }
 }
 
+function isSocialRuntimeUnavailable(err) {
+  const message = err instanceof Error ? err.message : String(err ?? '');
+  return err?.code === 'ERR_MODULE_NOT_FOUND'
+    || /Cannot find module .*skills\/social-engine\/scripts\//.test(message);
+}
+
+function degradedSocialStatus(detail) {
+  return {
+    status: 'degraded',
+    message: 'Social runtime modules are unavailable; public status is fail-closed.',
+    data: {
+      timestamp: new Date().toISOString(),
+      degraded: true,
+      reason: 'social_runtime_unavailable',
+      detail,
+      killSwitch: {
+        killed: true,
+        killedAt: null,
+        failClosed: true,
+      },
+      circuitBreaker: {
+        tripped: true,
+        consecutiveBlocks: 0,
+        threshold: 5,
+        trippedAt: null,
+        failClosed: true,
+      },
+      posting: {
+        totalPosts: 0,
+        lastPostAt: null,
+      },
+    },
+  };
+}
+
 // POST /api/social/kill — wallet-gated kill switch activation
 router.post('/social/kill', async (req, res) => {
   if (!checkRateLimit(req.ip)) {
@@ -257,6 +292,10 @@ router.get('/social/status', async (req, res) => {
       },
     });
   } catch (err) {
+    if (isSocialRuntimeUnavailable(err)) {
+      return res.status(200).json(degradedSocialStatus(err.message));
+    }
+
     res.status(500).json({ status: 'error', message: 'Failed to fetch status.', detail: err.message });
   }
 });
