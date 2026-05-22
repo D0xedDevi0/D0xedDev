@@ -272,6 +272,54 @@ async function main(): Promise<void> {
     );
   });
 
+  await test("repeated GM/Base slogans are summarized as phrases to avoid", async () => {
+    const { summarizeRecentReplyPhrases } = await import(
+      "../scripts/social-quality.js"
+    );
+    const repeated = summarizeRecentReplyPhrases([
+      "GM Base builders — keep the Base-blue signal loud. 🟦",
+      "GM Base builders — another Base-blue boot sequence is live. 🟦",
+      "GM Base builders — Base-blue energy locked for the timeline. 🟦",
+    ]);
+
+    assert.match(repeated, /base builders/i);
+    assert.match(repeated, /base-blue/i);
+  });
+
+  await test("repeated GM/Base candidate replies are rejected", async () => {
+    const { isReplyTooRepetitive } = await import("../scripts/social-quality.js");
+    const repetition = isReplyTooRepetitive(
+      "GM Base builders — Base-blue signal stays loud today. 🟦",
+      [
+        "GM Base builders — keep the Base-blue signal loud. 🟦",
+        "GM Base builders — another Base-blue boot sequence is live. 🟦",
+        "GM Base builders — Base-blue energy locked for the timeline. 🟦",
+      ],
+    );
+
+    assert.equal(repetition.repetitive, true);
+    assert.equal(repetition.reason, "repetitive_recent_phrase");
+    assert.ok(
+      ["base builders", "base-blue", "base-blue signal"].includes(
+        repetition.phrase ?? "",
+      ),
+    );
+  });
+
+  await test("fresh candidate replies are not rejected by GM/Base history", async () => {
+    const { isReplyTooRepetitive } = await import("../scripts/social-quality.js");
+    const repetition = isReplyTooRepetitive(
+      "Clean question — x402 turns API calls into native payment rails for agents. 🟦",
+      [
+        "GM Base builders — keep the Base-blue signal loud. 🟦",
+        "GM Base builders — another Base-blue boot sequence is live. 🟦",
+        "GM Base builders — Base-blue energy locked for the timeline. 🟦",
+      ],
+    );
+
+    assert.equal(repetition.repetitive, false);
+  });
+
   await test("watchlist config exposes public handles and prompt context", async () => {
     const {
       loadWatchlistConfig,

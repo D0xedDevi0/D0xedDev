@@ -13,7 +13,8 @@ export type MentionIntent =
   | 'collab'
   | 'alpha_request'
   | 'general_question'
-  | 'general_comment';
+  | 'general_comment'
+  | 'off_lane';
 
 export interface MentionIntentResult {
   intent: MentionIntent;
@@ -35,6 +36,8 @@ const COLLAB_REGEX =
   /\b(collab|collaborate|partnership|partner up|work together|team up|co-build)\b/i;
 const ALPHA_REGEX = /\b(alpha|any alpha|what are you watching|conviction play|what's the play)\b/i;
 const QUESTION_REGEX = /\?|\b(what|why|how|when|where|thoughts on|do you think|can you explain)\b/i;
+const ON_LANE_REGEX =
+  /\b(base|builder|builders|build|building|ship|shipping|agent|agents|ai|on[-\s]?chain|x402|crypto|defi|nft|token|wallet|contract|protocol|d0xeddev|devio|based|nukem|security|scam|rug|automation|social engine|bot|bots|farcaster|twitter|neon)\b/i;
 
 function normalizeMentionText(input: string): string {
   return input.trim().replace(/\s+/g, ' ');
@@ -106,13 +109,22 @@ function buildIntentResult(intent: MentionIntent): MentionIntentResult {
         escalate: false,
       };
     case 'general_comment':
-    default:
       return {
-        intent: 'general_comment',
+        intent,
         tone: 'friendly, light, and human',
         safetyGuidance:
           'Keep replies brief, natural, and non-committal unless there is real value to add.',
         autoReplyEligible: true,
+        escalate: false,
+      };
+    case 'off_lane':
+    default:
+      return {
+        intent: 'off_lane',
+        tone: 'do not auto-reply; keep the lane focused on D0xedDev/Base builder topics',
+        safetyGuidance:
+          'Mention is not relevant to D0xedDev, Base, agents, security, or builder/community context. Queue or skip instead of posting a generic public reply.',
+        autoReplyEligible: false,
         escalate: false,
       };
   }
@@ -131,6 +143,10 @@ export function classifyMentionIntent(mentionText: string): MentionIntentResult 
 
   if (LEGAL_REGEX.test(text)) {
     return buildIntentResult('legal_risk');
+  }
+
+  if (!ON_LANE_REGEX.test(text)) {
+    return buildIntentResult('off_lane');
   }
 
   if (COLLAB_REGEX.test(text)) {
