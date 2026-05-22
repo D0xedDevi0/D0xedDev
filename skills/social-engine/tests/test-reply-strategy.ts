@@ -66,7 +66,7 @@ async function main(): Promise<void> {
       "collab",
     );
     assert.equal(
-      classifyMentionIntent("any alpha on what you are watching this week?")
+      classifyMentionIntent("any alpha on Base or agent infra this week?")
         .intent,
       "alpha_request",
     );
@@ -100,6 +100,22 @@ async function main(): Promise<void> {
       ),
       false,
     );
+  });
+
+  await test("off-lane safe-looking mentions are not auto-reply eligible", () => {
+    const offLaneMention = "what's your favorite pizza topping tonight?";
+    const offLanePraise = "love your pizza topping choice, absolute fire";
+    const offLaneXQuestion = "what do you think about x pizza?";
+
+    assert.equal(classifyMentionIntent(offLaneMention).intent, "off_lane");
+    assert.equal(classifyMentionIntent(offLanePraise).intent, "off_lane");
+    assert.equal(classifyMentionIntent(offLaneXQuestion).intent, "off_lane");
+    assert.equal(shouldAutoReplyToMention(offLaneMention), false);
+    assert.equal(shouldEscalateMention(offLaneMention), false);
+
+    const context = buildReplyGenerationContext(offLaneMention);
+    assert.match(context, /intent:\s*off_lane/i);
+    assert.match(context, /not relevant to D0xedDev/i);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
