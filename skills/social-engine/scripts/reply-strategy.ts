@@ -37,7 +37,7 @@ const COLLAB_REGEX =
 const ALPHA_REGEX = /\b(alpha|any alpha|what are you watching|conviction play|what's the play)\b/i;
 const QUESTION_REGEX = /\?|\b(what|why|how|when|where|thoughts on|do you think|can you explain)\b/i;
 const ON_LANE_REGEX =
-  /\b(base|builder|builders|build|building|ship|shipping|agent|agents|ai|on[-\s]?chain|x402|crypto|defi|nft|token|wallet|contract|protocol|d0xeddev|devio|based|nukem|security|scam|rug|automation|social engine|bot|bots|farcaster|twitter|neon)\b/i;
+  /\b(base|builder|builders|build|building|ship|shipping|agent|agents|on[-\s]?chain|x402|crypto|defi|nft|token|wallet|contract|protocol|d0xeddev|devio|nukem|security|scam|rug|automation|social engine|bot|bots|farcaster|twitter|neon)\b/i;
 
 function normalizeMentionText(input: string): string {
   return input.trim().replace(/\s+/g, ' ');
