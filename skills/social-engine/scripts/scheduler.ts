@@ -320,16 +320,29 @@ export async function runScheduledPost(): Promise<void> {
     scheduleContext,
     scheduleBrief,
   );
+  const recentTopics = (await loadPostedTweets())
+    .slice(-12)
+    .map((entry) => entry.topic)
+    .filter((candidate): candidate is string => Boolean(candidate?.trim()));
   const topicSelection = await getNextTopic({
     preferredStyle: scheduleBrief.style,
     avoidTopics: learning.insights.recommendations.avoidTopics,
+    reduceTopics: learning.insights.recommendations.reduceTopics,
+    recentTopics,
   });
-  const { topic, style, source } = topicSelection;
+  const { topic, style, source, fatigueScore, fatigueReason } = topicSelection;
+  const fatigueContext = [
+    fatigueScore !== undefined ? `Selected topic freshness score: ${fatigueScore}/100.` : "",
+    fatigueReason ? `Selected topic was still marked ${fatigueReason}; force a substantially new angle.` : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const compositePromptContext = [
     schedulePromptContext,
     `Learning context: ${learning.insights.promptContext}`,
-  ].join("\n\n");
+    fatigueContext,
+  ].filter(Boolean).join("\n\n");
 
   console.log(
     `[scheduler] Generating ${style} tweet about: "${topic}" (source: ${source}, slot: ${scheduleContext.slotKey})`,
@@ -339,6 +352,11 @@ export async function runScheduledPost(): Promise<void> {
   try {
     content = await generateTweet(topic, style, {
       promptContext: compositePromptContext,
+      recentTopics,
+      reduceTopics: [
+        ...learning.insights.recommendations.reduceTopics,
+        ...learning.insights.recommendations.avoidTopics,
+      ],
     });
   } catch (err) {
     console.error(

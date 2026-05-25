@@ -29,11 +29,16 @@ export interface TopicEntry {
   topic: string;
   style: ContentStyle;
   source: string;
+  fatigueScore?: number;
+  fatigueReason?: 'avoid' | 'reduce' | 'recent';
 }
 
 export interface TopicSelectionOptions {
   preferredStyle?: ContentStyle;
   avoidTopics?: string[];
+  reduceTopics?: string[];
+  recentTopics?: string[];
+  random?: () => number;
 }
 
 export interface TopicSource {
@@ -182,25 +187,87 @@ const sources: TopicSource[] = [
   new TrendingTopicSource(),
 ];
 
-function pickTopic(pool: TopicEntry[], options: TopicSelectionOptions = {}): TopicEntry {
-  const avoid = new Set((options.avoidTopics ?? []).map((topic) => topic.trim().toLowerCase()));
+function normalizeTopicKey(topic: string): string {
+  return topic.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function topicSet(topics: string[] | undefined): Set<string> {
+  return new Set((topics ?? []).map(normalizeTopicKey).filter(Boolean));
+}
+
+export interface TopicCandidateScore {
+  score: number;
+  reason?: TopicEntry['fatigueReason'];
+}
+
+export function scoreTopicCandidate(
+  entry: TopicEntry,
+  options: Pick<TopicSelectionOptions, 'avoidTopics' | 'reduceTopics' | 'recentTopics'> = {},
+): number {
+  return scoreTopicCandidateWithReason(entry, options).score;
+}
+
+export function scoreTopicCandidateWithReason(
+  entry: TopicEntry,
+  options: Pick<TopicSelectionOptions, 'avoidTopics' | 'reduceTopics' | 'recentTopics'> = {},
+): TopicCandidateScore {
+  const topicKey = normalizeTopicKey(entry.topic);
+  const avoid = topicSet(options.avoidTopics);
+  const reduce = topicSet(options.reduceTopics);
+  const recent = topicSet(options.recentTopics);
+
+  let score = 100;
+  let reason: TopicEntry['fatigueReason'] | undefined;
+  if (recent.has(topicKey)) {
+    score -= 35;
+    reason = 'recent';
+  }
+  if (reduce.has(topicKey)) {
+    score -= 60;
+    reason = 'reduce';
+  }
+  if (avoid.has(topicKey)) {
+    score -= 90;
+    reason = 'avoid';
+  }
+
+  return { score, reason };
+}
+
+export function pickTopic(pool: TopicEntry[], options: TopicSelectionOptions = {}): TopicEntry {
+  const avoid = topicSet(options.avoidTopics);
+  const random = options.random ?? Math.random;
 
   const styleFiltered = options.preferredStyle
     ? pool.filter((entry) => entry.style === options.preferredStyle)
     : pool;
-  const fatigueFiltered = styleFiltered.filter(
-    (entry) => !avoid.has(entry.topic.trim().toLowerCase()),
+  const stylePool = styleFiltered.length > 0 ? styleFiltered : pool;
+  const fatigueFiltered = stylePool.filter(
+    (entry) => !avoid.has(normalizeTopicKey(entry.topic)),
   );
 
-  const candidatePool =
-    fatigueFiltered.length > 0
-      ? fatigueFiltered
-      : styleFiltered.length > 0
-        ? styleFiltered
-        : pool;
+  const candidatePool = fatigueFiltered.length > 0 ? fatigueFiltered : stylePool;
+  const scored = candidatePool
+    .map((entry, order) => {
+      const scoredCandidate = scoreTopicCandidateWithReason(entry, options);
+      return {
+        entry,
+        order,
+        score: scoredCandidate.score,
+        reason: scoredCandidate.reason,
+      };
+    })
+    .sort((a, b) => b.score - a.score || a.order - b.order);
 
-  const idx = Math.floor(Math.random() * candidatePool.length);
-  return candidatePool[idx];
+  const bestScore = scored[0]?.score ?? 0;
+  const topBand = scored.filter((candidate) => candidate.score === bestScore);
+  const idx = Math.floor(random() * topBand.length);
+  const selected = topBand[idx] ?? scored[0];
+  return {
+    ...selected.entry,
+    fatigueScore: Math.max(0, Math.min(100, selected.score)),
+    fatigueReason: selected.reason,
+  };
 }
 
 /**

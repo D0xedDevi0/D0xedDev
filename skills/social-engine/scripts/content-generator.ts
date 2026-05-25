@@ -40,6 +40,8 @@ export interface GenerateTweetOptions {
   promptContext?: string;
   temperature?: number;
   maxTokens?: number;
+  recentTopics?: string[];
+  reduceTopics?: string[];
 }
 
 export interface GenerateReplyOptions {
@@ -112,18 +114,51 @@ function buildDryRunFallbackReply(originalTweet: string): string {
   );
 }
 
+function buildTweetFatigueGuidance(options: GenerateTweetOptions): string {
+  const recentTopics = (options.recentTopics ?? [])
+    .map((topic) => sanitizeFallbackSource(topic, 80))
+    .filter(Boolean)
+    .slice(0, 6);
+  const reduceTopics = (options.reduceTopics ?? [])
+    .map((topic) => sanitizeFallbackSource(topic, 80))
+    .filter(Boolean)
+    .slice(0, 6);
+
+  const guidance: string[] = [];
+  if (recentTopics.length > 0) {
+    guidance.push(
+      `Recently used topics to avoid repeating: ${recentTopics.join("; ")}.`,
+    );
+  }
+  if (reduceTopics.length > 0) {
+    guidance.push(
+      `Topic fatigue warning: reduce these topics unless adding a clearly fresh angle: ${reduceTopics.join("; ")}.`,
+    );
+  }
+
+  if (guidance.length > 0) {
+    guidance.push(
+      "Use a fresh hook, concrete angle, and different cadence from recent scheduled posts.",
+    );
+  }
+
+  return guidance.join("\n");
+}
+
 export function buildTweetPromptContext(
   topic: string,
   style: ContentStyle,
   options: GenerateTweetOptions = {},
 ): string {
   const basePrompt = generateTweetPrompt(topic, style);
-  const trimmedContext = options.promptContext?.trim();
-  if (!trimmedContext) {
+  const fatigueGuidance = buildTweetFatigueGuidance(options);
+  const extraSections = [options.promptContext?.trim(), fatigueGuidance]
+    .filter((section): section is string => Boolean(section));
+  if (extraSections.length === 0) {
     return basePrompt;
   }
 
-  return `${basePrompt}\n\nEXTRA CONTEXT:\n${trimmedContext}`;
+  return `${basePrompt}\n\nEXTRA CONTEXT:\n${extraSections.join("\n")}`;
 }
 
 // ─── Safety filter ────────────────────────────────────────────────────────────

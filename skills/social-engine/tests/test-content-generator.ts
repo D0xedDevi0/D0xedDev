@@ -216,6 +216,18 @@ async function main(): Promise<void> {
     assert.match(prompt, /Learning:\s*lean into community/i);
   });
 
+  await test("tweet prompt context appends recent and reduced topic fatigue guidance", () => {
+    const prompt = buildTweetPromptContext("x402 agent payments", "alpha", {
+      recentTopics: ["GM builders", "Base AI agents"],
+      reduceTopics: ["Base AI agents"],
+    });
+
+    assert.match(prompt, /Recently used topics to avoid repeating/i);
+    assert.match(prompt, /GM builders/);
+    assert.match(prompt, /Topic fatigue warning/i);
+    assert.match(prompt, /fresh hook, concrete angle/i);
+  });
+
   await test("Exact duplicate content is rejected by deduplication", () => {
     const seen = new Set<string>(["existing tweet text"]);
     assert.equal(deduplicateContent("existing tweet text", seen), false);
