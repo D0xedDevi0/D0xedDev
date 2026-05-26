@@ -105,6 +105,36 @@ export interface VisualPlanSummary {
   text?: unknown;
 }
 
+export interface AutonomyDecisionReceiptSummary {
+  status?: string;
+  planStatus?: string;
+  autonomyTier?: string;
+  sleepWakeState?: string;
+  dailyGoalCount: number;
+  weeklyGoalCount: number;
+  recommendedActionCount: number;
+}
+
+export interface AutonomyDecisionReceiptPreview {
+  kind: "autonomy_decision_receipt";
+  generatedAt: string;
+  source: string;
+  summary: AutonomyDecisionReceiptSummary;
+  review: {
+    status: string;
+    operator?: string;
+    note?: string;
+  };
+  sideEffects: {
+    livePostExecuted: boolean;
+    tradeExecuted: boolean;
+    providerCallExecuted: boolean;
+  };
+  safetyGates: string[];
+  recommendedActions: string[];
+  constraints: string[];
+}
+
 export interface AdminSocialMetricsSource {
   posts: JsonRecord[];
   engagementLog: JsonRecord[];
@@ -112,6 +142,7 @@ export interface AdminSocialMetricsSource {
   watchlist: JsonRecord;
   killSwitch: JsonRecord;
   circuitBreaker: JsonRecord;
+  autonomyDecisionReceiptsPath?: string;
   env?: Record<string, string | undefined>;
   now?: Date;
 }
@@ -124,9 +155,45 @@ const DEFAULT_SCORE_WEIGHTS = {
 } as const;
 
 const ML_METRICS_PATH = resolve(process.cwd(), "ml/models/metrics.json");
+const DEFAULT_AUTONOMY_DECISION_RECEIPTS_PATH = resolve(
+  process.cwd(),
+  "skills/social-engine/data/autonomy-decision-receipts.json",
+);
 
 function roundScore(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+function sanitizeAutonomyReceiptText(
+  value: unknown,
+  fallback = "review detail",
+): string {
+  const raw = typeof value === "string" ? value : fallback;
+  const scrubbed = raw
+    .replace(
+      /\b[A-Z0-9_]*(?:API[_\s-]?KEY|ACCESS[_\s-]?TOKEN|REFRESH[_\s-]?TOKEN|SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE[_\s-]?KEY)[A-Z0-9_]*\b\s*(?:[:=]|is|of)?\s*[^,.;\n]*/gi,
+      "credential detail",
+    )
+    .replace(/private\s+(?:key|wallet|seed phrase)[^,.;\n]*/gi, "credential detail")
+    .replace(/seed\s+phrase[^,.;\n]*/gi, "credential detail")
+    .replace(
+      /\b(?:api\s*key|access\s*token|refresh\s*token|bearer\s+token|secret(?:[-_\s]?token)?|token|password|passwd|private\s*key)\b\s*(?:[:=]|is|of)?\s*[^,.;\n]*/gi,
+      "credential detail",
+    )
+    .replace(/\bBearer\s+[A-Za-z0-9._-]{8,}/gi, "credential detail")
+    .replace(/\b(?:sk|pk|rk|ghp|github_pat)[-_][A-Za-z0-9_.\-]{8,}/gi, "credential detail")
+    .replace(/APPROVE EXECUTION/gi, "approval gate")
+    .replace(/\bmust-not-leak\b/gi, "redacted detail")
+    .trim();
+  return (scrubbed || fallback).slice(0, 220);
+}
+
+function asStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value
+        .map((item) => sanitizeAutonomyReceiptText(item, "review detail"))
+        .filter(Boolean)
+    : [];
 }
 
 function normalizeTopic(topic: string): string {
@@ -537,6 +604,111 @@ function summarizeVisualPlans(posts: JsonRecord[]) {
   };
 }
 
+function normalizeAutonomyDecisionReceipt(
+  value: unknown,
+): AutonomyDecisionReceiptPreview | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const receipt = value as JsonRecord;
+  if (receipt.kind !== "autonomy_decision_receipt") return null;
+
+  const summary =
+    receipt.summary &&
+    typeof receipt.summary === "object" &&
+    !Array.isArray(receipt.summary)
+      ? (receipt.summary as JsonRecord)
+      : {};
+  const review =
+    receipt.review &&
+    typeof receipt.review === "object" &&
+    !Array.isArray(receipt.review)
+      ? (receipt.review as JsonRecord)
+      : {};
+  const sideEffects =
+    receipt.sideEffects &&
+    typeof receipt.sideEffects === "object" &&
+    !Array.isArray(receipt.sideEffects)
+      ? (receipt.sideEffects as JsonRecord)
+      : {};
+
+  return {
+    kind: "autonomy_decision_receipt",
+    generatedAt:
+      typeof receipt.generatedAt === "string"
+        ? receipt.generatedAt
+        : new Date(0).toISOString(),
+    source: sanitizeAutonomyReceiptText(receipt.source, "autonomy planner"),
+    summary: {
+      ...(typeof summary.status === "string"
+        ? { status: sanitizeAutonomyReceiptText(summary.status, "unknown") }
+        : {}),
+      ...(typeof summary.planStatus === "string"
+        ? { planStatus: sanitizeAutonomyReceiptText(summary.planStatus, "unknown") }
+        : {}),
+      ...(typeof summary.autonomyTier === "string"
+        ? {
+            autonomyTier: sanitizeAutonomyReceiptText(
+              summary.autonomyTier,
+              "review_first",
+            ),
+          }
+        : {}),
+      ...(typeof summary.sleepWakeState === "string"
+        ? {
+            sleepWakeState: sanitizeAutonomyReceiptText(
+              summary.sleepWakeState,
+              "unknown",
+            ),
+          }
+        : {}),
+      dailyGoalCount: safeMetricNumber(summary.dailyGoalCount),
+      weeklyGoalCount: safeMetricNumber(summary.weeklyGoalCount),
+      recommendedActionCount: safeMetricNumber(summary.recommendedActionCount),
+    },
+    review: {
+      status: sanitizeAutonomyReceiptText(review.status, "pending_review"),
+      ...(typeof review.operator === "string"
+        ? { operator: sanitizeAutonomyReceiptText(review.operator, "operator") }
+        : {}),
+      ...(typeof review.note === "string"
+        ? { note: sanitizeAutonomyReceiptText(review.note, "review note") }
+        : {}),
+    },
+    sideEffects: {
+      livePostExecuted: sideEffects.livePostExecuted === true,
+      tradeExecuted: sideEffects.tradeExecuted === true,
+      providerCallExecuted: sideEffects.providerCallExecuted === true,
+    },
+    safetyGates: asStringArray(receipt.safetyGates).slice(0, 8),
+    recommendedActions: asStringArray(receipt.recommendedActions).slice(0, 8),
+    constraints: asStringArray(receipt.constraints).slice(0, 8),
+  };
+}
+
+function safeMetricNumber(value: unknown): number {
+  const numeric = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(numeric) ? numeric : 0;
+}
+
+function loadAutonomyDecisionReceipts(path: string) {
+  try {
+    const raw = JSON.parse(readFileSync(path, "utf-8")) as unknown;
+    const values = Array.isArray(raw)
+      ? raw
+      : raw && typeof raw === "object" && Array.isArray((raw as JsonRecord).receipts)
+        ? ((raw as JsonRecord).receipts as unknown[])
+        : [];
+    const receipts = values
+      .map(normalizeAutonomyDecisionReceipt)
+      .filter(
+        (receipt): receipt is AutonomyDecisionReceiptPreview => receipt !== null,
+      )
+      .sort((a, b) => toTime(b.generatedAt) - toTime(a.generatedAt));
+    return receipts;
+  } catch {
+    return [];
+  }
+}
+
 export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
   const now = source.now ?? new Date();
   const env = source.env ?? process.env;
@@ -597,6 +769,9 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
     learningMemory,
     buildLearningInsights(learningMemory),
   );
+  const autonomyDecisionReceipts = loadAutonomyDecisionReceipts(
+    source.autonomyDecisionReceiptsPath ?? DEFAULT_AUTONOMY_DECISION_RECEIPTS_PATH,
+  );
 
   return {
     timestamp: now.toISOString(),
@@ -642,6 +817,28 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
     learning: {
       memory: source.performanceMemory,
       report: learningReport,
+    },
+    autonomy: {
+      receipts: {
+        total: autonomyDecisionReceipts.length,
+        pendingReview: autonomyDecisionReceipts.filter(
+          (receipt) => receipt.review.status === "pending_review",
+        ).length,
+        latest: autonomyDecisionReceipts[0] ?? null,
+      },
+      safety: {
+        reviewFirst:
+          autonomyDecisionReceipts[0]?.summary.autonomyTier === "review_first",
+        livePostExecuted: autonomyDecisionReceipts.some(
+          (receipt) => receipt.sideEffects.livePostExecuted,
+        ),
+        tradeExecuted: autonomyDecisionReceipts.some(
+          (receipt) => receipt.sideEffects.tradeExecuted,
+        ),
+        providerCallExecuted: autonomyDecisionReceipts.some(
+          (receipt) => receipt.sideEffects.providerCallExecuted,
+        ),
+      },
     },
   };
 }

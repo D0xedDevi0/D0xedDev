@@ -184,6 +184,34 @@ interface VisualPreviewData {
   receipts: VisualPreviewReceipt[];
 }
 
+interface AutonomyReceiptPreview {
+  kind: "autonomy_decision_receipt";
+  generatedAt: string;
+  source: string;
+  summary: {
+    status?: string;
+    planStatus?: string;
+    autonomyTier?: string;
+    sleepWakeState?: string;
+    dailyGoalCount: number;
+    weeklyGoalCount: number;
+    recommendedActionCount: number;
+  };
+  review: {
+    status: string;
+    operator?: string;
+    note?: string;
+  };
+  sideEffects: {
+    livePostExecuted: boolean;
+    tradeExecuted: boolean;
+    providerCallExecuted: boolean;
+  };
+  safetyGates: string[];
+  recommendedActions: string[];
+  constraints: string[];
+}
+
 interface SocialMetrics {
   timestamp: string;
   social: {
@@ -258,6 +286,19 @@ interface SocialMetrics {
         modelStatus: string;
         needsLiveMetrics: boolean;
       };
+    };
+  };
+  autonomy?: {
+    receipts: {
+      total: number;
+      pendingReview: number;
+      latest: AutonomyReceiptPreview | null;
+    };
+    safety: {
+      reviewFirst: boolean;
+      livePostExecuted: boolean;
+      tradeExecuted: boolean;
+      providerCallExecuted: boolean;
     };
   };
 }
@@ -805,7 +846,7 @@ export default function OpsDashboardPage() {
             </DevioPanel>
           )}
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
             <DevioMetricCard
               label="Posts 24h"
               value={metrics?.posting.posts24h ?? "—"}
@@ -816,6 +857,12 @@ export default function OpsDashboardPage() {
               label="Visual Plans"
               value={metrics?.visual?.totalPlanned ?? "—"}
               detail={`${metrics?.visual?.generateReady ?? "—"} generate-ready`}
+              hot
+            />
+            <DevioMetricCard
+              label="Autonomy Receipts"
+              value={metrics?.autonomy?.receipts.total ?? "—"}
+              detail={`${metrics?.autonomy?.receipts.pendingReview ?? "—"} pending review`}
               hot
             />
             <DevioMetricCard
@@ -1221,6 +1268,108 @@ export default function OpsDashboardPage() {
                 </div>
               ))}
             </div>
+          </DevioPanel>
+
+          <DevioPanel tone="default" className="mt-6 p-5">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-white">
+                  Autonomy Decision Receipts
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Latest review-first autonomy plan receipt. This surface is
+                  admin-only, advisory, and tracks whether any side-effect gate
+                  was crossed.
+                </p>
+              </div>
+              <span
+                className={cx(
+                  "rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em]",
+                  metrics?.autonomy?.safety.livePostExecuted ||
+                    metrics?.autonomy?.safety.tradeExecuted ||
+                    metrics?.autonomy?.safety.providerCallExecuted
+                    ? "border-red-400/40 bg-red-400/10 text-red-200"
+                    : "border-emerald-400/40 bg-emerald-400/10 text-emerald-200",
+                )}
+              >
+                {metrics?.autonomy?.safety.reviewFirst
+                  ? "review-first"
+                  : "awaiting sync"}
+              </span>
+            </div>
+            {metrics?.autonomy?.receipts.latest ? (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[0.8fr_1.2fr]">
+                <div className="rounded-2xl border border-base-blue/15 bg-base-blue/[0.05] p-4">
+                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded-full border border-base-blue/35 bg-base-blue/10 px-2 py-1 font-black uppercase tracking-[0.14em] text-base-blue-light">
+                      {metrics.autonomy.receipts.latest.review.status}
+                    </span>
+                    <span className="text-white/35">
+                      {formatDate(metrics.autonomy.receipts.latest.generatedAt)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="rounded-xl bg-black/25 p-3">
+                      <p className="text-white/35">Daily</p>
+                      <p className="text-lg font-black text-white">
+                        {metrics.autonomy.receipts.latest.summary.dailyGoalCount}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-black/25 p-3">
+                      <p className="text-white/35">Weekly</p>
+                      <p className="text-lg font-black text-white">
+                        {metrics.autonomy.receipts.latest.summary.weeklyGoalCount}
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-black/25 p-3">
+                      <p className="text-white/35">Actions</p>
+                      <p className="text-lg font-black text-white">
+                        {
+                          metrics.autonomy.receipts.latest.summary
+                            .recommendedActionCount
+                        }
+                      </p>
+                    </div>
+                  </div>
+                  <p className="mt-3 rounded-xl border border-white/10 bg-black/20 p-3 text-xs leading-5 text-white/45">
+                    Source: {metrics.autonomy.receipts.latest.source}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
+                  <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                    Recommended next actions
+                  </p>
+                  <div className="space-y-2">
+                    {metrics.autonomy.receipts.latest.recommendedActions.map(
+                      (item) => (
+                        <div
+                          key={item}
+                          className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70"
+                        >
+                          {item}
+                        </div>
+                      ),
+                    )}
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.14em]">
+                    <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-emerald-200">
+                      live post executed: {String(metrics.autonomy.safety.livePostExecuted)}
+                    </span>
+                    <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-emerald-200">
+                      trade executed: {String(metrics.autonomy.safety.tradeExecuted)}
+                    </span>
+                    <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-emerald-200">
+                      provider call executed: {String(metrics.autonomy.safety.providerCallExecuted)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <p className="rounded-2xl border border-white/10 bg-black/20 p-4 text-sm text-white/45">
+                No autonomy decision receipts persisted yet. Run the advisory
+                one-shot planner in dry-run/review mode to populate this lane.
+              </p>
+            )}
           </DevioPanel>
 
           <DevioPanel tone="default" className="mt-6 p-5">

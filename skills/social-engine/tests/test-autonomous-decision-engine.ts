@@ -7,7 +7,7 @@
  *   npx tsx skills/social-engine/tests/test-autonomous-decision-engine.ts
  */
 
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
@@ -1316,6 +1316,10 @@ async function main(): Promise<void> {
       const engagementLogPath = join(fixtureDir, "engagement-log.json");
       const signalDraftQueuePath = join(fixtureDir, "signal-draft-queue.json");
       const killSwitchPath = join(fixtureDir, "kill-switch.json");
+      const autonomyDecisionReceiptsPath = join(
+        fixtureDir,
+        "autonomy-decision-receipts.json",
+      );
       await Promise.all([
         writeFile(postsPath, JSON.stringify([{ id: "p1", postedAt: "2026-05-19T12:00:00.000Z", dryRun: false }])),
         writeFile(engagementLogPath, JSON.stringify([{ type: "reply", timestamp: "2026-05-19T15:30:00.000Z" }])),
@@ -1331,7 +1335,7 @@ async function main(): Promise<void> {
       const args = [
         "tsx",
         "-e",
-        `import { buildAutonomousDecisionPlanFromRuntime } from './skills/social-engine/scripts/one-shot-autonomous-decision-plan.ts';\n(async () => {\n  const result = await buildAutonomousDecisionPlanFromRuntime({ now: '2026-05-19T16:00:00.000Z', paths: { postsPath: ${JSON.stringify(postsPath)}, engagementLogPath: ${JSON.stringify(engagementLogPath)}, signalDraftQueuePath: ${JSON.stringify(signalDraftQueuePath)}, killSwitchPath: ${JSON.stringify(killSwitchPath)} }, env: process.env });\n  console.log(JSON.stringify(result));\n})().catch((err) => { console.error(err); process.exit(1); });`,
+        `import { buildAutonomousDecisionPlanFromRuntime } from './skills/social-engine/scripts/one-shot-autonomous-decision-plan.ts';\n(async () => {\n  const result = await buildAutonomousDecisionPlanFromRuntime({ now: '2026-05-19T16:00:00.000Z', paths: { postsPath: ${JSON.stringify(postsPath)}, engagementLogPath: ${JSON.stringify(engagementLogPath)}, signalDraftQueuePath: ${JSON.stringify(signalDraftQueuePath)}, killSwitchPath: ${JSON.stringify(killSwitchPath)}, autonomyDecisionReceiptsPath: ${JSON.stringify(autonomyDecisionReceiptsPath)} }, env: process.env });\n  console.log(JSON.stringify(result));\n})().catch((err) => { console.error(err); process.exit(1); });`,
       ];
       const jsonRun = spawnSync("npx", args, {
         cwd: REPO_ROOT,
@@ -1344,8 +1348,17 @@ async function main(): Promise<void> {
       assert.equal(parsed.receipt.review.status, "pending_review");
       assert.equal(parsed.receipt.sideEffects.livePostExecuted, false);
       assert.match(parsed.promptContext, /Autonomy decision receipt/i);
+      const persistedReceipts = JSON.parse(
+        await readFile(autonomyDecisionReceiptsPath, "utf-8"),
+      );
+      assert.equal(Array.isArray(persistedReceipts), true);
+      assert.equal(persistedReceipts[0].kind, "autonomy_decision_receipt");
+      assert.equal(persistedReceipts[0].review.status, "pending_review");
+      assert.equal(persistedReceipts[0].sideEffects.livePostExecuted, false);
+      assert.equal(persistedReceipts[0].sideEffects.tradeExecuted, false);
+      assert.equal(persistedReceipts[0].sideEffects.providerCallExecuted, false);
 
-      const combined = jsonRun.stdout + jsonRun.stderr;
+      const combined = jsonRun.stdout + jsonRun.stderr + JSON.stringify(persistedReceipts);
       assert.doesNotMatch(combined, /APPROVE EXECUTION|must-not-leak|SECRET_TOKEN|private key|seed phrase|\btoken\b/i);
     } finally {
       await rm(fixtureDir, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -22,6 +22,7 @@ export interface AutonomousDecisionPlanRuntimePaths {
   tradingSignalsPath?: string;
   autonomyMemoryPath?: string;
   killSwitchPath?: string;
+  autonomyDecisionReceiptsPath?: string;
 }
 
 export interface AutonomousDecisionPlanRuntimeOptions {
@@ -43,6 +44,23 @@ async function readJsonFile<T>(path: string, fallback: T): Promise<T> {
   } catch {
     return fallback;
   }
+}
+
+async function persistAutonomyDecisionReceipt(
+  path: string,
+  receipt: AutonomyDecisionReceipt,
+): Promise<void> {
+  const existing = await readJsonFile<unknown>(path, []);
+  const receipts = Array.isArray(existing)
+    ? existing
+    : existing &&
+        typeof existing === "object" &&
+        Array.isArray((existing as Record<string, unknown>).receipts)
+      ? ((existing as Record<string, unknown>).receipts as unknown[])
+      : [];
+  const next = [receipt, ...receipts].slice(0, 100);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, `${JSON.stringify(next, null, 2)}\n`, "utf-8");
 }
 
 export async function buildAutonomousDecisionPlanFromRuntime(
@@ -108,6 +126,10 @@ export async function buildAutonomousDecisionPlanFromRuntime(
     source: "one-shot-autonomous-decision-plan",
   });
 
+  if (paths.autonomyDecisionReceiptsPath) {
+    await persistAutonomyDecisionReceipt(paths.autonomyDecisionReceiptsPath, receipt);
+  }
+
   return {
     plan,
     receipt,
@@ -121,8 +143,16 @@ export async function buildAutonomousDecisionPlanFromRuntime(
 
 export async function runCli(): Promise<void> {
   const outputMode = process.argv.includes("--prompt") ? "prompt" : "json";
+  const persistReceipts = process.argv.includes("--persist-receipt");
   const result = await buildAutonomousDecisionPlanFromRuntime({
     timezone: process.env.SOCIAL_AUTONOMY_TIMEZONE,
+    paths: persistReceipts
+      ? {
+          autonomyDecisionReceiptsPath:
+            process.env.SOCIAL_AUTONOMY_DECISION_RECEIPTS_PATH ??
+            resolve(DATA_DIR, "autonomy-decision-receipts.json"),
+        }
+      : undefined,
   });
 
   if (outputMode === "prompt") {
