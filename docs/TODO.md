@@ -352,7 +352,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ⚪ Flip `FLYWHEEL_DRY_RUN=false` after governance vote
   - ⚪ Flip `FARCASTER_DRY_RUN=false` and `MOLTBOOK_DRY_RUN=false`
   - ⚪ Deploy DevioVault.sol to Base Mainnet
-  - ⚪ Set up PostgreSQL automated backups
+  - ✅ Set up PostgreSQL automated backups — `scripts/postgres-backup.sh`, `docs/POSTGRES_BACKUPS.md`
   - ⚪ Configure DataDog/Prometheus monitoring
   - ✅ Create incident response runbook — `docs/INCIDENT_RESPONSE.md`
 

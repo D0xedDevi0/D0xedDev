@@ -35,7 +35,9 @@
     "test:x402-upstream-routing": "npx tsx scripts/test-x402-upstream-routing.ts",
     "test:x402-revenue-rpc-config": "npx tsx scripts/test-x402-revenue-rpc-config.ts",
     "test:homepage-hero-aura": "npx tsx scripts/test-homepage-hero-aura-contract.ts",
+    "ops:postgres-backup": "bash scripts/postgres-backup.sh",
     "test:phase29-incident-response": "npx tsx scripts/test-phase29-incident-response-runbook.ts",
+    "test:phase29-postgres-backup": "npx tsx scripts/test-phase29-postgres-backup-guardrails.ts",
     "test:social-autonomy": "npx tsx skills/social-engine/tests/test-autonomous-decision-engine.ts"
   },
   "dependencies": {
