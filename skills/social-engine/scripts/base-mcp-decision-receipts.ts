@@ -20,7 +20,6 @@ export interface BaseMcpDecisionReceiptInput {
   amount?: string;
   token?: string;
   mcpTool?: string;
-  approvalUrlPresent?: boolean;
   riskLevel?: BaseMcpRiskLevel;
   riskNotes?: string[];
   scamScreenStatus?: 'not_run' | 'passed' | 'needs_review' | 'blocked';
@@ -125,6 +124,7 @@ export function buildBaseMcpDecisionReceipt(input: BaseMcpDecisionReceiptInput):
 }
 
 export async function appendBaseMcpDecisionReceipt(path: string, receipt: BaseMcpDecisionReceipt): Promise<void> {
+  const MAX_RECEIPTS = 100;
   await mkdir(dirname(path), { recursive: true });
   let existing: BaseMcpDecisionReceipt[] = [];
   try {
@@ -133,6 +133,6 @@ export async function appendBaseMcpDecisionReceipt(path: string, receipt: BaseMc
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
-  existing.push(receipt);
+  existing = [receipt, ...existing].slice(0, MAX_RECEIPTS);
   await writeFile(path, `${JSON.stringify(existing, null, 2)}\n`, 'utf8');
 }

@@ -51,7 +51,8 @@ async function main() {
   await appendBaseMcpDecisionReceipt(receiptsPath, writeReceipt);
   const persisted = JSON.parse(await readFile(receiptsPath, 'utf8'));
   assert.equal(persisted.length, 2);
-  assert.equal(persisted[1].kind, 'base_mcp_decision_receipt');
+  assert.equal(persisted[0].id, writeReceipt.id);
+  assert.equal(persisted[1].id, readReceipt.id);
   await rm(dir, { recursive: true, force: true });
   console.log('base mcp receipt checks passed');
 }

@@ -36,6 +36,14 @@ function extractRedirectPort(authorizeUrl) {
   }
 }
 
+function redactOAuthLog(text, authorizeUrl) {
+  let redacted = text;
+  if (authorizeUrl) {
+    redacted = redacted.split(authorizeUrl).join('[BASE_MCP_AUTHORIZE_URL_REDACTED]');
+  }
+  return redacted.replace(/\b(code|state|token)=([^\s&,;"']+)/gi, '$1=[REDACTED]');
+}
+
 async function isPortOpen(port) {
   return new Promise((resolve) => {
     const socket = createServer();
@@ -57,6 +65,7 @@ async function main() {
   let combined = '';
   let authUrl = '';
   let port = '';
+  let callbackListenerLikelyRunning = null;
 
   function consume(chunk) {
     const text = chunk.toString('utf8');
@@ -75,10 +84,14 @@ async function main() {
   }
 
   if (!authUrl) {
-    writeFileSync(logPath, combined);
+    writeFileSync(logPath, redactOAuthLog(combined, ''));
     console.error(`No Base OAuth URL captured yet. Log: ${logPath}`);
     child.kill('SIGTERM');
     process.exit(1);
+  }
+
+  if (port) {
+    callbackListenerLikelyRunning = await isPortOpen(port);
   }
 
   const payload = {
@@ -87,6 +100,7 @@ async function main() {
     redirectPort: port,
     callbackLocal: port ? `http://127.0.0.1:${port}/callback` : null,
     callbackPublicHint: args.publicBaseUrl && port ? `${args.publicBaseUrl.replace(/\/$/, '')}/callback -> 127.0.0.1:${port}/callback` : null,
+    callbackListenerLikelyRunning,
     pid: child.pid,
     logPath,
   };
@@ -99,7 +113,7 @@ async function main() {
     await wait(1000);
   }
   if (child.exitCode === null) child.kill('SIGTERM');
-  writeFileSync(logPath, combined.replace(authUrl, '[BASE_MCP_AUTHORIZE_URL_REDACTED]'));
+  writeFileSync(logPath, redactOAuthLog(combined, authUrl));
 
   const tokenPath = join(args.hermesHome, 'mcp-tokens', 'base-mcp.json');
   const tokenExists = existsSync(tokenPath);
