@@ -393,6 +393,29 @@ function buildRepoStructureCheck(): CheckResult {
   };
 }
 
+function buildLiveWriteApprovalCheck(env: NodeJS.ProcessEnv = process.env): CheckResult {
+  const dryRun = isSocialDryRun(env);
+  const approved = env.SOCIAL_LIVE_POSTING_APPROVED === 'APPROVE EXECUTION';
+
+  return {
+    status: dryRun || approved ? 'ok' : 'fail',
+    summary: dryRun
+      ? 'Live social writes are locked by dry-run mode'
+      : approved
+        ? 'Live social write approval gate is explicitly satisfied'
+        : 'Live social writes locked: SOCIAL_LIVE_POSTING_APPROVED approval phrase is absent',
+    details: {
+      dryRun,
+      approved,
+      requiredEnv: 'SOCIAL_LIVE_POSTING_APPROVED',
+      notes: [
+        'Doctor reports approval posture without printing the approval phrase or any secret values.',
+        'Live posting requires SOCIAL_DRY_RUN=false plus the explicit approval phrase; dry-run remains safe when approval is absent.',
+      ],
+    },
+  };
+}
+
 function buildLlmCheck(ollama: CheckResult, env: NodeJS.ProcessEnv = process.env): CheckResult {
   const groq = presentKeys(['GROQ_API_KEY'], env).present;
   const openrouter = presentKeys(['OPENROUTER_API_KEY', 'OPENROUTER_API_KEYS'], env).present;
@@ -461,6 +484,7 @@ function buildBootBlockers(
   twitter: CheckResult,
   dependency: CheckResult,
   llm: CheckResult,
+  liveWriteApproval: CheckResult,
 ): CheckResult {
   const dryRun = isSocialDryRun();
   const blockers: string[] = [];
@@ -485,10 +509,8 @@ function buildBootBlockers(
       nonBlockingWarnings.push('LLM live provider paths are incomplete (acceptable in dry-run with fallback).');
     }
   } else {
-    if (twitter.status === 'fail') {
-      blockers.push('Twitter write/read/identity env is missing.');
-    } else if (twitter.status === 'warn') {
-      blockers.push('Twitter env is only partially configured.');
+    if (liveWriteApproval.status !== 'ok') {
+      blockers.push('Live social write approval gate is missing.');
     }
     if (llm.status === 'fail') {
       blockers.push('No LLM provider path is ready for content generation.');
@@ -515,12 +537,14 @@ async function main(): Promise<void> {
   const dependency = buildDependencyCheck();
   const ollama = await probeOllama();
   const llm = buildLlmCheck(ollama);
-  const boot = buildBootBlockers(twitterEnv, dependency, llm);
+  const liveWriteApproval = buildLiveWriteApprovalCheck();
+  const boot = buildBootBlockers(twitterEnv, dependency, llm, liveWriteApproval);
 
   const overall: 'ok' | 'warn' | 'fail' = [
     deployPath.status,
     repoStructure.status,
     twitterEnv.status,
+    liveWriteApproval.status,
     dependency.status,
     llm.status,
     boot.status,
@@ -530,6 +554,7 @@ async function main(): Promise<void> {
           deployPath.status,
           repoStructure.status,
           twitterEnv.status,
+          liveWriteApproval.status,
           dependency.status,
           llm.status,
           boot.status,
@@ -549,6 +574,7 @@ async function main(): Promise<void> {
       deployPath,
       repoStructure,
       twitterEnv,
+      liveWriteApproval,
       dependency,
       llm,
       boot,

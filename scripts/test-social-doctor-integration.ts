@@ -69,8 +69,10 @@ assert.ok(
 );
 
 assert.ok(
-  deployCompose.includes('== Phase 3: Compose pull ==') && deployCompose.includes('== Phase 4: Compose up -d =='),
-  'deploy-compose must pull the immutable image before bringing the app-plane up',
+  deployCompose.includes('== Phase 3: Compose image availability ==') &&
+    deployCompose.includes('== Phase 4: Compose up -d ==') &&
+    deployCompose.includes('compose up -d --no-build --pull never'),
+  'deploy-compose must verify immutable image availability before bringing the app-plane up without rebuilding',
 );
 
 assert.ok(
