@@ -369,6 +369,45 @@ export interface AutonomousContentFocus {
   reduceTopics: string[];
 }
 
+export type AutonomyDecisionReceiptReviewStatus =
+  | "pending_review"
+  | "approved"
+  | "rejected"
+  | "unsafe";
+
+export interface AutonomyDecisionReceiptOptions {
+  source?: string;
+  operator?: string;
+  note?: string;
+}
+
+export interface AutonomyDecisionReceipt {
+  kind: "autonomy_decision_receipt";
+  generatedAt: string;
+  source: string;
+  summary: {
+    status: AutonomousPlanStatus;
+    autonomyTier: AutonomyTier;
+    sleepWakeState: SleepWakeState;
+    dailyGoalCount: number;
+    weeklyGoalCount: number;
+    recommendedActionCount: number;
+  };
+  review: {
+    status: AutonomyDecisionReceiptReviewStatus;
+    operator?: string;
+    note?: string;
+  };
+  sideEffects: {
+    livePostExecuted: false;
+    tradeExecuted: false;
+    providerCallExecuted: false;
+  };
+  safetyGates: string[];
+  recommendedActions: string[];
+  constraints: string[];
+}
+
 export interface AutonomousGoalPlan {
   generatedAt: string;
   timezone: string;
@@ -501,13 +540,24 @@ function safeNumber(value: unknown, fallback = 0): number {
 function sanitizeMemoryText(value: unknown, fallback = "memory item"): string {
   const raw = typeof value === "string" ? value : fallback;
   const scrubbed = raw
+    .replace(/\b[A-Z0-9_]*(?:API[_\s-]?KEY|ACCESS[_\s-]?TOKEN|REFRESH[_\s-]?TOKEN|SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE[_\s-]?KEY)[A-Z0-9_]*\b\s*(?:[:=]|is|of)?\s*[^,.;\n]*/gi, "credential detail")
     .replace(/private\s+(?:key|wallet|seed phrase)[^,.;\n]*/gi, "sensitive credential detail")
     .replace(/seed\s+phrase[^,.;\n]*/gi, "sensitive credential detail")
-    .replace(/secret(?:[-_\s]?token)?[^,.;\n]*/gi, "sensitive credential detail")
+    .replace(/\b(?:api\s*key|access\s*token|refresh\s*token|bearer\s+token|secret(?:[-_\s]?token)?|token|password|passwd|private\s*key)\b\s*(?:[:=]|is|of)?\s*[^,.;\n]*/gi, "credential detail")
+    .replace(/\bBearer\s+[A-Za-z0-9._-]{8,}/gi, "credential detail")
+    .replace(/\b(?:sk|pk|rk|ghp|github_pat)[-_][A-Za-z0-9_\-]{8,}/gi, "credential detail")
     .replace(/APPROVE EXECUTION/gi, "approval gate")
-    .replace(/token[^,.;\n]*/gi, "credential detail")
+    .replace(/\b[A-Z0-9_]*(?:SECRET|TOKEN|KEY|PASSWORD)[A-Z0-9_]*\b/gi, "credential marker")
+    .replace(/\bmust-not-leak\b/gi, "redacted detail")
     .trim();
   return (scrubbed || fallback).slice(0, 120);
+}
+
+function sanitizeReceiptGate(value: unknown): string {
+  const gate = sanitizeMemoryText(value, "review gate");
+  return /review|approval|dry-run|kill switch|advisory|separate/i.test(gate)
+    ? gate
+    : `Review-first gate: ${gate}`;
 }
 
 function sanitizeTopic(value: unknown, fallback = "memory context"): string {
@@ -2369,6 +2419,77 @@ export function buildAutonomyMemoryPromptContext(
     ...memory.recommendations.map((recommendation) => `- ${recommendation}`),
     "constraints:",
     ...memory.constraints.map((constraint) => `- ${constraint}`),
+  ].join("\n");
+}
+
+export function buildAutonomyDecisionReceipt(
+  plan: AutonomousGoalPlan,
+  options: AutonomyDecisionReceiptOptions = {},
+): AutonomyDecisionReceipt {
+  const safetyGates = Array.from(
+    new Set([
+      "Review required before any platform write.",
+      "Live social approval remains separate from trading approval.",
+      "Dry-run and kill switch posture must be checked before execution.",
+      "Receipt is advisory only and records no side effects.",
+      ...plan.constraints,
+      ...plan.dailyGoals.map((goal) => goal.safetyGate),
+      ...plan.weeklyGoals.map((goal) => goal.safetyGate),
+    ].map((item) => sanitizeReceiptGate(item))),
+  ).slice(0, 12);
+
+  return {
+    kind: "autonomy_decision_receipt",
+    generatedAt: plan.generatedAt,
+    source: sanitizeMemoryText(options.source, "autonomy-decision-engine"),
+    summary: {
+      status: plan.status,
+      autonomyTier: plan.autonomyTier,
+      sleepWakeState: plan.sleepWake.state,
+      dailyGoalCount: plan.dailyGoals.length,
+      weeklyGoalCount: plan.weeklyGoals.length,
+      recommendedActionCount: plan.recommendedNextActions.length,
+    },
+    review: {
+      status: "pending_review",
+      ...(options.operator ? { operator: sanitizeMemoryText(options.operator, "operator") } : {}),
+      ...(options.note ? { note: sanitizeMemoryText(options.note, "review note") } : {}),
+    },
+    sideEffects: {
+      livePostExecuted: false,
+      tradeExecuted: false,
+      providerCallExecuted: false,
+    },
+    safetyGates,
+    recommendedActions: plan.recommendedNextActions
+      .map((action) => sanitizeMemoryText(action, "review action"))
+      .slice(0, 8),
+    constraints: plan.constraints
+      .map((constraint) => sanitizeMemoryText(constraint, "review constraint"))
+      .slice(0, 8),
+  };
+}
+
+export function buildAutonomyDecisionReceiptPromptContext(
+  receipt: AutonomyDecisionReceipt,
+): string {
+  const actions = receipt.recommendedActions.length
+    ? receipt.recommendedActions.map((action) => sanitizeMemoryText(action, "review action")).join("; ")
+    : "No immediate action; keep observing.";
+  const gates = receipt.safetyGates.length
+    ? receipt.safetyGates.map((gate) => sanitizeReceiptGate(gate)).join("; ")
+    : "Review required before execution.";
+
+  return [
+    "Autonomy decision receipt:",
+    `- status: ${sanitizeMemoryText(receipt.review.status, "pending_review")}`,
+    `- source: ${sanitizeMemoryText(receipt.source, "receipt source")}`,
+    `- autonomy tier: ${sanitizeMemoryText(receipt.summary.autonomyTier, "autonomy tier")}`,
+    `- plan status: ${sanitizeMemoryText(receipt.summary.status, "plan status")}`,
+    `- sleep/wake: ${sanitizeMemoryText(receipt.summary.sleepWakeState, "sleep wake state")}`,
+    `- side effects: live_post=${receipt.sideEffects.livePostExecuted}, trade=${receipt.sideEffects.tradeExecuted}, provider=${receipt.sideEffects.providerCallExecuted}`,
+    `- recommended actions: ${actions}`,
+    `- safety gates: ${gates}`,
   ].join("\n");
 }
 
