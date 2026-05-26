@@ -14,6 +14,10 @@ const PERFORMANCE_MEMORY_PATH = resolve(
 const WATCHLIST_PATH = resolve(SOCIAL_DATA_DIR, "watchlist.json");
 const KILL_SWITCH_PATH = resolve(SOCIAL_DATA_DIR, "kill-switch.json");
 const CIRCUIT_BREAKER_PATH = resolve(SOCIAL_DATA_DIR, "circuit-breaker.json");
+const AUTONOMY_DECISION_RECEIPTS_PATH = resolve(
+  SOCIAL_DATA_DIR,
+  "autonomy-decision-receipts.json",
+);
 function normalizeAdminWallet(address: string): string | null {
   try {
     return getAddress(address.trim()).toLowerCase();
@@ -134,6 +138,7 @@ export async function GET(req: NextRequest) {
         watchlist: watchlistRaw,
         killSwitch,
         circuitBreaker,
+        autonomyDecisionReceiptsPath: AUTONOMY_DECISION_RECEIPTS_PATH,
       }),
     });
   } catch {
