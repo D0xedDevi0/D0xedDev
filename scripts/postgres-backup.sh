@@ -35,6 +35,9 @@ BACKUP_FILE="${POSTGRES_BACKUP_DIR}/${ARTIFACT_PREFIX}.dump"
 CHECKSUM_FILE="${BACKUP_FILE}.sha256"
 LIST_FILE="${BACKUP_FILE}.restore-list.txt"
 TMP_DIR="$(mktemp -d)"
+TMP_BACKUP_FILE="${TMP_DIR}/${ARTIFACT_PREFIX}.dump"
+TMP_CHECKSUM_FILE="${TMP_BACKUP_FILE}.sha256"
+TMP_LIST_FILE="${TMP_BACKUP_FILE}.restore-list.txt"
 
 cleanup() {
   rm -rf "$TMP_DIR"
@@ -56,6 +59,15 @@ redact_database_url() {
   value="$(printf '%s' "$value" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//')"
   # Hide credentials while preserving scheme, host, port, and database hint.
   printf '%s' "$value" | sed -E 's#(postgres(ql)?://)[^/@]+@#\1***:***@#; s#([?&](password|pass|token|sslpassword)=)[^&]+#\1***#Ig'
+}
+
+redact_offsite_target() {
+  local value="$1"
+  if [[ -z "$value" ]]; then
+    printf '<missing>'
+    return
+  fi
+  printf '%s' "$value" | sed -E 's#://[^/@]+@#://***@#; s#([?&](token|sig|signature|access_key|accesskey|credential|x-amz-signature|x-amz-credential|x-amz-security-token|x-goog-signature|x-goog-credential|awsaccesskeyid|x-oss-signature|x-oss-access-key-id)=)[^&]+#\1***#Ig'
 }
 
 require_command() {
@@ -115,24 +127,30 @@ if is_true "$DRY_RUN"; then
 fi
 
 info "Creating PostgreSQL custom-format backup with pg_dump"
-pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file="$BACKUP_FILE"
+pg_dump "$DATABASE_URL" --format=custom --no-owner --no-acl --file="$TMP_BACKUP_FILE"
 
-if [[ ! -s "$BACKUP_FILE" ]]; then
-  fail "backup artifact was not created or is empty: $BACKUP_FILE"
+if [[ ! -s "$TMP_BACKUP_FILE" ]]; then
+  fail "backup artifact was not created or is empty: $TMP_BACKUP_FILE"
 fi
-pass "backup artifact created: $BACKUP_FILE"
+pass "backup artifact created: $TMP_BACKUP_FILE"
 
 info "Writing sha256 checksum"
-sha256sum "$BACKUP_FILE" > "$CHECKSUM_FILE"
-sha256sum -c "$CHECKSUM_FILE"
-pass "checksum verified: $CHECKSUM_FILE"
+sha256sum "$TMP_BACKUP_FILE" > "$TMP_CHECKSUM_FILE"
+sha256sum -c "$TMP_CHECKSUM_FILE"
+pass "checksum verified: $TMP_CHECKSUM_FILE"
 
 info "Running non-destructive restore-list verification"
-pg_restore --list "$BACKUP_FILE" > "$LIST_FILE"
-if [[ ! -s "$LIST_FILE" ]]; then
+pg_restore --list "$TMP_BACKUP_FILE" > "$TMP_LIST_FILE"
+if [[ ! -s "$TMP_LIST_FILE" ]]; then
   fail "pg_restore --list produced no output"
 fi
-pass "restore-list verification written: $LIST_FILE"
+pass "restore-list verification written: $TMP_LIST_FILE"
+
+info "Moving verified artifacts into $POSTGRES_BACKUP_DIR"
+mv "$TMP_BACKUP_FILE" "$BACKUP_FILE"
+mv "$TMP_CHECKSUM_FILE" "$CHECKSUM_FILE"
+mv "$TMP_LIST_FILE" "$LIST_FILE"
+pass "verified backup artifacts saved in $POSTGRES_BACKUP_DIR"
 
 info "Applying local retention policy"
 find "$POSTGRES_BACKUP_DIR" -type f \
@@ -141,7 +159,7 @@ find "$POSTGRES_BACKUP_DIR" -type f \
 pass "retention cleanup completed for files older than ${RETENTION_DAYS} day(s)"
 
 if [[ -n "$OFFSITE_TARGET" ]]; then
-  warn "OFFSITE_TARGET is configured (redacted handoff only): $(printf '%s' "$OFFSITE_TARGET" | sed -E 's#://[^/@]+@#://***@#; s#(token=)[^&]+#\1***#Ig')"
+  warn "OFFSITE_TARGET is configured (redacted handoff only): $(redact_offsite_target "$OFFSITE_TARGET")"
   warn "No upload was performed by this guardrail script; use approved offsite tooling after checksum verification."
 else
   warn "OFFSITE_TARGET not configured; copy backup + checksum to approved offsite storage after review."
