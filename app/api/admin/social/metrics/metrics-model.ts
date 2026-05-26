@@ -827,7 +827,8 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
         latest: autonomyDecisionReceipts[0] ?? null,
       },
       safety: {
-        reviewFirst: true,
+        reviewFirst:
+          autonomyDecisionReceipts[0]?.summary.autonomyTier === "review_first",
         livePostExecuted: autonomyDecisionReceipts.some(
           (receipt) => receipt.sideEffects.livePostExecuted,
         ),
