@@ -106,16 +106,21 @@ probe_json_endpoint() {
   local body_file="$TMP_DIR/${label//[^A-Za-z0-9]/_}.json"
   local code_file="$TMP_DIR/${label//[^A-Za-z0-9]/_}.code"
 
-  if curl -fsSL --max-time 20 --connect-timeout 8 -o "$body_file" -w '%{http_code}' "$url" >"$code_file"; then
-    local code
-    code=$(cat "$code_file")
-    if [[ "$code" == 2* ]] && grep -Fq "$expected_key" "$body_file"; then
+  local curl_exit=0
+  curl -fsSL --max-time 20 --connect-timeout 8 -o "$body_file" -w '%{http_code}' "$url" >"$code_file" || curl_exit=$?
+  local code
+  code=$(cat "$code_file")
+  if [[ "$code" == 2* ]]; then
+    if grep -Fq "$expected_key" "$body_file"; then
       pass "$label responds HTTP $code and includes $expected_key"
     else
       warn "$label responded HTTP $code but expected marker $expected_key was not found"
     fi
   else
-    warn "$label probe failed for $url"
+    warn "$label responded HTTP $code for $url"
+  fi
+  if [[ "$curl_exit" -ne 0 && "$code" == "000" ]]; then
+    warn "$label probe failed for $url (curl exit $curl_exit)"
   fi
 }
 
@@ -123,16 +128,17 @@ probe_http_endpoint() {
   local label="$1"
   local url="$2"
   local code_file="$TMP_DIR/${label//[^A-Za-z0-9]/_}.code"
-  if curl -fsS -L --max-time 20 --connect-timeout 8 -o /dev/null -w '%{http_code}' "$url" >"$code_file"; then
-    local code
-    code=$(cat "$code_file")
-    if [[ "$code" == 2* ]]; then
-      pass "$label responds HTTP $code"
-    else
-      warn "$label responded HTTP $code"
-    fi
+  local curl_exit=0
+  curl -fsS -L --max-time 20 --connect-timeout 8 -o /dev/null -w '%{http_code}' "$url" >"$code_file" || curl_exit=$?
+  local code
+  code=$(cat "$code_file")
+  if [[ "$code" == 2* ]]; then
+    pass "$label responds HTTP $code"
   else
-    warn "$label probe failed for $url"
+    warn "$label responded HTTP $code for $url"
+  fi
+  if [[ "$curl_exit" -ne 0 && "$code" == "000" ]]; then
+    warn "$label probe failed for $url (curl exit $curl_exit)"
   fi
 }
 

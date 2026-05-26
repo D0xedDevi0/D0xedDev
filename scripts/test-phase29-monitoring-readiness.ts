@@ -23,7 +23,8 @@ const todo = read('docs/TODO.md');
 assert.equal(packageJson.scripts?.['ops:monitoring-readiness'], 'bash scripts/monitoring-readiness.sh', 'package must expose monitoring readiness runner');
 assert.equal(packageJson.scripts?.['test:phase29-monitoring-readiness'], 'npx tsx scripts/test-phase29-monitoring-readiness.ts', 'package must expose monitoring contract test');
 
-assert.ok(statSync(monitorScriptPath).mode & 0o111, 'monitoring readiness script must be executable');
+const monitorScriptMode = statSync(monitorScriptPath).mode & 0o777;
+assert.equal(monitorScriptMode & 0o111, 0o111, 'monitoring readiness script must be executable');
 assertIncludes(monitorScript, 'Safety contract', 'script must declare safety contract');
 assertIncludes(monitorScript, 'No deploys, restarts, migrations, live posts, provider calls, or on-chain writes', 'script must forbid side effects');
 assertIncludes(monitorScript, 'DD_API_KEY', 'script must check Datadog API key presence');
