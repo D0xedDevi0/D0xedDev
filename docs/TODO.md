@@ -353,7 +353,7 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ⚪ Flip `FARCASTER_DRY_RUN=false` and `MOLTBOOK_DRY_RUN=false`
   - ⚪ Deploy DevioVault.sol to Base Mainnet
   - ✅ Set up PostgreSQL automated backups — `scripts/postgres-backup.sh`, `docs/POSTGRES_BACKUPS.md`
-  - ⚪ Configure DataDog/Prometheus monitoring
+  - ✅ Configure DataDog/Prometheus monitoring — `scripts/monitoring-readiness.sh`, `docs/MONITORING.md`
   - ✅ Create incident response runbook — `docs/INCIDENT_RESPONSE.md`
 
 ## 27. 🌐 Phase 30 — Autonomous Decision Engine

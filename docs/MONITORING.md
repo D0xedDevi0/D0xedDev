@@ -638,3 +638,104 @@ chmod +x scripts/deploy-with-sentry.sh
 - Sentry **does not** capture request bodies by default — wallet keys and JWTs are not sent
 - `tracesSampleRate: 0.1` limits performance overhead to 10% of transactions
 - Set `SENTRY_DSN_BACKEND` to an empty string to disable Sentry on staging/local without code changes
+
+---
+
+## 9. Phase 29 Monitoring Readiness Guardrail
+
+Phase 29 monitoring readiness is a guardrail lane, not a live-activation lane. The goal is to prove the Datadog/Sentry/PM2/uptime monitoring surface is wired, redacted, and rehearsable before any live social, trading, provider, or on-chain gates move.
+
+### Safety contract
+
+- No live activation, deploys, restarts, migrations, social posts, paid provider calls, uploads, trades, or on-chain writes.
+- No `.env` edits and no runtime flag flips.
+- No secret values in logs, docs, issues, or PR bodies; report only presence/redacted key summaries.
+- Public endpoint probes are read-only HTTP GETs.
+- Datadog/Prometheus steps are handoff/checklist items unless explicit admin/provider credentials are approved.
+
+### One-shot command
+
+Run from the repo root:
+
+```bash
+bash scripts/monitoring-readiness.sh
+```
+
+Strict mode turns missing monitoring credentials into hard failures. Use it on VPS/main after secrets are installed:
+
+```bash
+MONITORING_STRICT=true bash scripts/monitoring-readiness.sh
+```
+
+The script checks Datadog synthetic workflow wiring, uptime workflow endpoint coverage, redacted monitoring env presence, and public read-only probes for API health, app social status, public social status, and the frontend.
+
+### Datadog synthetics
+
+Current repo contract:
+
+- Workflow: `.github/workflows/datadog-synthetics.yml`
+- Action: `DataDog/synthetics-ci-github-action`
+- Required GitHub repository secrets: `DD_API_KEY=<Datadog API key>` and `DD_APP_KEY=<Datadog application key>`
+- Test selector: `tag:e2e-tests`
+
+Operator checklist:
+
+1. In Datadog, create synthetic API/browser tests for API health, app social status, public homepage, and public social status.
+2. Tag every test with `e2e-tests` so the GitHub Action picks it up.
+3. Add `DD_API_KEY` and `DD_APP_KEY` to GitHub repository secrets. Do not add them to `.env.example`, PR bodies, docs, or issue comments.
+4. Run the workflow manually once and confirm it reports the tagged synthetic tests.
+5. Keep failures routed to the incident-response path instead of auto-remediation.
+
+### Prometheus / metrics handoff
+
+Prometheus is a runtime integration handoff for the VPS/container layer. Do not add a scrape target until the runtime owner confirms where metrics are exposed.
+
+Recommended future-safe targets:
+
+- `api.d0xeddev.com/health` as blackbox HTTP availability.
+- x402/Express internal health on the VPS network if exposed to Prometheus only.
+- Next.js public availability via blackbox HTTP probe.
+- Node/process/container metrics through a host exporter or managed provider agent.
+
+Suggested alert labels: `surface=api-health`, `surface=api-social-status`, `surface=public-social-status`, `surface=frontend`, and `severity=warning|critical`.
+
+Keep Prometheus credentials, scrape tokens, and remote-write URLs out of repo docs.
+
+### Sentry and PM2 checks
+
+Sentry is already represented by app config and release-tracking workflow. Monitoring readiness requires only presence checks and release mapping:
+
+- Frontend/server DSN: `SENTRY_DSN_FRONTEND`
+- Browser DSN: `NEXT_PUBLIC_SENTRY_DSN_FRONTEND`
+- Build/release metadata: `GIT_COMMIT_SHA`, `NEXT_PUBLIC_GIT_COMMIT_SHA`
+- PM2 monitoring link keys on VPS only: `PM2_PUBLIC_KEY`, `PM2_SECRET_KEY`
+
+Validation command:
+
+```bash
+MONITORING_STRICT=true bash scripts/monitoring-readiness.sh
+```
+
+Expected strict-mode result: no missing monitoring credentials and public probes return healthy/degraded-safe JSON where applicable.
+
+### Alert thresholds
+
+Recommended starting thresholds:
+
+- API `/health`: critical after 2 consecutive failures or p95 latency > 5s for 10 minutes.
+- API social status: warning if `status=degraded` persists unexpectedly after a release; critical if endpoint is non-2xx.
+- Public social status: warning for degraded; critical for non-2xx or malformed JSON.
+- Frontend homepage: critical for non-2xx after 2 consecutive checks.
+- Datadog synthetic workflow: critical on failed tagged production test.
+- Backup guardrail: warning if latest backup is older than 30h; critical if older than 48h.
+
+### Incident response handoff
+
+If monitoring detects a real failure:
+
+1. Use `docs/INCIDENT_RESPONSE.md` first; do not deploy, restart, or flip live gates until the incident class is known.
+2. Capture safe evidence: endpoint statuses, workflow run URLs, release SHA, and redacted monitoring status.
+3. Classify the failure as source/build, deploy/runtime, endpoint contract, social automation, payment/x402, or security.
+4. Patch with a focused regression/contract test, then run lint/build and production smokes after merge.
+
+Monitoring is complete when the guardrail script passes in strict mode on the runtime environment and Datadog tagged synthetics are visible in the workflow. Source readiness can merge before runtime credentials exist; report that distinction clearly.
