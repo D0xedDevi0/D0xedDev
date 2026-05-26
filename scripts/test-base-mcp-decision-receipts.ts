@@ -30,7 +30,7 @@ async function main() {
     amount: '1',
     token: 'USDC',
     mcpTool: 'mcp_base_mcp_prepare_swap',
-    riskNotes: ['Must pass scam screen before approval URL is presented. Bearer should-not-leak'],
+    riskNotes: ['Must pass scam screen before approval URL is presented. token=should-not-leak'],
     operator: 'D0xedDev',
   });
   assert.equal(writeReceipt.sideEffects.onchainWrite, true);
