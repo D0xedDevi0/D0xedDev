@@ -43,7 +43,7 @@ async function main() {
   assert(!JSON.stringify(writeReceipt).includes('supersecret'));
   assert(!JSON.stringify(writeReceipt).includes('should-not-leak'));
 
-  assert.equal(redactBaseMcpReceiptText('Authorization: Bearer abcdefghijklmnop'), 'Authorization: [REDACTED]');
+  assert.equal(redactBaseMcpReceiptText('callback?token=abc123'), 'callback?[REDACTED]');
 
   const dir = await mkdtemp(join(tmpdir(), 'base-mcp-receipts-'));
   const receiptsPath = join(dir, 'receipts.json');
