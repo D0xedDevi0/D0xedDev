@@ -32,8 +32,9 @@ Escalation defaults:
    git status -sb
    git log --oneline -5
    mkdir -p /opt/data/backups/d0xeddev
-   git bundle create /opt/data/backups/d0xeddev/D0XEDDEV-incident-$(date -u +%Y%m%dT%H%M%SZ).bundle --all
-   sha256sum /opt/data/backups/d0xeddev/D0XEDDEV-incident-*.bundle | tail -1
+   BUNDLE=/opt/data/backups/d0xeddev/D0XEDDEV-incident-$(date -u +%Y%m%dT%H%M%SZ).bundle
+   git bundle create "$BUNDLE" --all
+   sha256sum "$BUNDLE"
    ```
 
 3. **Capture public symptoms without secrets:**
