@@ -9,8 +9,12 @@ async function readState() {
   try {
     const raw = await readFile(STATE_PATH, 'utf-8');
     return JSON.parse(raw);
-  } catch {
-    return { consecutiveBlocks: 0, trippedAt: null };
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      return { consecutiveBlocks: 0, trippedAt: null };
+    }
+    console.error('[circuit-breaker] Failed to read state:', err);
+    throw err;
   }
 }
 

@@ -9,8 +9,12 @@ async function readState() {
   try {
     const raw = await readFile(KILL_SWITCH_PATH, 'utf-8');
     return JSON.parse(raw);
-  } catch {
-    return { killed: false, killedAt: null };
+  } catch (err) {
+    if (err.code === 'ENOENT') {
+      return { killed: false, killedAt: null };
+    }
+    console.error('[kill-switch] Failed to read state:', err);
+    throw err;
   }
 }
 
