@@ -35,8 +35,12 @@ assert.ok(
 );
 
 assert.ok(
-  doctor.includes('TWITTER_API_KEY') && doctor.includes('X_API_KEY') && doctor.includes('XAI_API_KEY'),
-  'social deploy doctor must check canonical, alias, and LLM env readiness',
+  doctor.includes('TWITTER_API_KEY') &&
+    doctor.includes('X_API_KEY') &&
+    doctor.includes('XAI_API_KEY') &&
+    doctor.includes('buildLiveWriteApprovalCheck') &&
+    doctor.includes('SOCIAL_LIVE_POSTING_APPROVED'),
+  'social deploy doctor must check canonical, alias, LLM env readiness, and live-write approval posture',
 );
 
 assert.ok(
