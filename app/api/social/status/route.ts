@@ -11,27 +11,76 @@ import {
   readReplyQueue,
   summarizeReplyQueue,
 } from "@/app/api/admin/social/queue-model";
+import { getX402ApiBase } from "@/app/api/lib/x402-upstream";
 
-const POSTED_TWEETS_PATH = resolve(
-  process.cwd(),
-  "skills/social-engine/data/posted-tweets.json",
-);
-const REPLY_QUEUE_PATH = resolve(
-  process.cwd(),
-  "skills/social-engine/data/reply-queue.json",
-);
-const VISUAL_MEDIA_ASSETS_PATH = resolve(
-  process.cwd(),
-  "skills/social-engine/data/visual-media-assets.json",
-);
+function getSocialDataPaths() {
+  const dataRoot = resolve(process.cwd(), "skills/social-engine/data");
+  return {
+    postedTweets: resolve(dataRoot, "posted-tweets.json"),
+    replyQueue: resolve(dataRoot, "reply-queue.json"),
+    visualMediaAssets: resolve(dataRoot, "visual-media-assets.json"),
+  };
+}
+
+type AppPlaneSocialStatus = {
+  mode?: unknown;
+  twitterConnected?: unknown;
+  posting?: {
+    dryRun?: unknown;
+    intervalMinutes?: unknown;
+  };
+};
+
+async function readAppPlaneSocialStatus(): Promise<AppPlaneSocialStatus | null> {
+  try {
+    const response = await fetch(`${getX402ApiBase()}/api/social/status`, {
+      cache: "no-store",
+    });
+    if (!response.ok) return null;
+
+    const payload = await response.json();
+    if (!payload || typeof payload !== "object") return null;
+
+    const data = (payload as { data?: unknown }).data;
+    return data && typeof data === "object"
+      ? (data as AppPlaneSocialStatus)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+function getAppPlaneDryRun(status: AppPlaneSocialStatus | null): boolean | undefined {
+  return typeof status?.posting?.dryRun === "boolean"
+    ? status.posting.dryRun
+    : undefined;
+}
+
+function isAppPlaneRuntimeReady(status: AppPlaneSocialStatus | null): boolean {
+  if (!status) return false;
+  return status.twitterConnected === true || getAppPlaneDryRun(status) === true;
+}
+
+function hasTwitterRuntimeEnv(): boolean {
+  return Boolean(
+    (process.env.TWITTER_API_KEY || process.env.X_API_KEY) &&
+      (process.env.TWITTER_API_SECRET || process.env.X_API_SECRET) &&
+      (process.env.TWITTER_ACCESS_TOKEN || process.env.X_ACCESS_TOKEN) &&
+      (process.env.TWITTER_ACCESS_SECRET ||
+        process.env.TWITTER_ACCESS_TOKEN_SECRET ||
+        process.env.X_ACCESS_SECRET ||
+        process.env.X_ACCESS_TOKEN_SECRET),
+  );
+}
 
 export async function GET() {
+  const paths = getSocialDataPaths();
   const updatedAt = new Date().toISOString();
   let posts: PublicSocialPost[] = [];
   let degradedReason: string | undefined;
 
   try {
-    const raw = await readFile(POSTED_TWEETS_PATH, "utf-8");
+    const raw = await readFile(paths.postedTweets, "utf-8");
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       posts = parsed.map(normalizePublicSocialPost);
@@ -45,20 +94,23 @@ export async function GET() {
   }
 
   const dryRun = process.env.SOCIAL_DRY_RUN !== "false";
-  const twitterConnected = Boolean(
-    (process.env.TWITTER_API_KEY || process.env.X_API_KEY) &&
-    (process.env.TWITTER_API_SECRET || process.env.X_API_SECRET) &&
-    (process.env.TWITTER_ACCESS_TOKEN || process.env.X_ACCESS_TOKEN) &&
-    (process.env.TWITTER_ACCESS_SECRET ||
-      process.env.TWITTER_ACCESS_TOKEN_SECRET ||
-      process.env.X_ACCESS_SECRET ||
-      process.env.X_ACCESS_TOKEN_SECRET),
-  );
+  const localTwitterRuntimeReady = dryRun && hasTwitterRuntimeEnv();
+  const appPlaneStatus = await readAppPlaneSocialStatus();
+  const appPlaneReady = isAppPlaneRuntimeReady(appPlaneStatus);
+  const runtimeReady = appPlaneReady || localTwitterRuntimeReady;
+  if (degradedReason === "Social receipts are not available yet." && runtimeReady) {
+    degradedReason = undefined;
+  }
+
+  const twitterConnected =
+    typeof appPlaneStatus?.twitterConnected === "boolean"
+      ? appPlaneStatus.twitterConnected
+      : localTwitterRuntimeReady;
 
   const lastPost =
     posts.length > 0 ? (posts[posts.length - 1].postedAt ?? null) : null;
 
-  const replyQueue = await readReplyQueue(REPLY_QUEUE_PATH);
+  const replyQueue = await readReplyQueue(paths.replyQueue);
   const replyQueueSummary = summarizeReplyQueue(replyQueue);
 
   const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
@@ -67,9 +119,23 @@ export async function GET() {
     return Number.isFinite(t) && t >= oneDayAgo;
   }).length;
 
-  const mode = !twitterConnected ? "offline" : dryRun ? "dry-run" : "active";
+  const appPlaneMode =
+    typeof appPlaneStatus?.mode === "string" &&
+    ["active", "dry-run", "offline"].includes(appPlaneStatus.mode)
+      ? appPlaneStatus.mode
+      : undefined;
+  const appPlaneDryRun = getAppPlaneDryRun(appPlaneStatus);
+  const mode = !twitterConnected
+    ? appPlaneDryRun === true || localTwitterRuntimeReady
+      ? "dry-run"
+      : "offline"
+    : dryRun || appPlaneDryRun === true
+      ? "dry-run"
+      : appPlaneMode === "active"
+        ? "active"
+        : "dry-run";
   const visualMedia = await buildPublicVisualMediaStatus(
-    VISUAL_MEDIA_ASSETS_PATH,
+    paths.visualMediaAssets,
     {
       visualEngineEnabled: process.env.VISUAL_ENGINE_ENABLED === "true",
     },
