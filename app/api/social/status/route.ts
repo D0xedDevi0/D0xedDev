@@ -94,7 +94,7 @@ export async function GET() {
   }
 
   const dryRun = process.env.SOCIAL_DRY_RUN !== "false";
-  const localTwitterRuntimeReady = dryRun && hasTwitterRuntimeEnv();
+  const localTwitterRuntimeReady = hasTwitterRuntimeEnv();
   const appPlaneStatus = await readAppPlaneSocialStatus();
   const appPlaneReady = isAppPlaneRuntimeReady(appPlaneStatus);
   const runtimeReady = appPlaneReady || localTwitterRuntimeReady;
