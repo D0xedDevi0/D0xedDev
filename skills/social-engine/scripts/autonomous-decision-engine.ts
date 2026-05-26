@@ -545,9 +545,9 @@ function sanitizeMemoryText(value: unknown, fallback = "memory item"): string {
     .replace(/seed\s+phrase[^,.;\n]*/gi, "sensitive credential detail")
     .replace(/\b(?:api\s*key|access\s*token|refresh\s*token|bearer\s+token|secret(?:[-_\s]?token)?|token|password|passwd|private\s*key)\b\s*(?:[:=]|is|of)?\s*[^,.;\n]*/gi, "credential detail")
     .replace(/\bBearer\s+[A-Za-z0-9._-]{8,}/gi, "credential detail")
-    .replace(/\b(?:sk|pk|rk|ghp|github_pat)[-_][A-Za-z0-9_\-]{8,}/gi, "credential detail")
+    .replace(/\b(?:sk|pk|rk|ghp|github_pat)[-_][A-Za-z0-9_.\-]{8,}/gi, "credential detail")
     .replace(/APPROVE EXECUTION/gi, "approval gate")
-    .replace(/\b[A-Z0-9_]*(?:SECRET|TOKEN|KEY|PASSWORD)[A-Z0-9_]*\b/gi, "credential marker")
+    .replace(/\b[A-Z0-9_]*(?:SECRET|TOKEN|PASSWORD)[A-Z0-9_]*\b/gi, "credential marker")
     .replace(/\bmust-not-leak\b/gi, "redacted detail")
     .trim();
   return (scrubbed || fallback).slice(0, 120);

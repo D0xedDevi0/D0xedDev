@@ -1309,7 +1309,7 @@ async function main(): Promise<void> {
     );
   });
 
-  await test("one-shot runtime emits receipt in JSON and prompt modes without secret leakage", async () => {
+  await test("one-shot runtime emits receipt in JSON mode without secret leakage", async () => {
     const fixtureDir = await mkdtemp(join(tmpdir(), "autonomy-runtime-"));
     try {
       const postsPath = join(fixtureDir, "posts.json");
