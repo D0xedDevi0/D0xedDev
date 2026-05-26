@@ -16,8 +16,8 @@ function parseDoctorReport(stdout: string): any {
 
 function runDoctor(env: Record<string, string | undefined>) {
   const result = spawnSync(
-    process.execPath,
-    ['--import', 'tsx', 'scripts/social-deploy-doctor.ts', '--strict'],
+    'npx',
+    ['tsx', 'scripts/social-deploy-doctor.ts', '--strict'],
     {
       cwd: repoRoot,
       env: {
