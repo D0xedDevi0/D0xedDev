@@ -5,7 +5,10 @@ import { fileURLToPath } from "node:url";
 import {
   buildAutonomousGoalPlanFromRuntimeSnapshot,
   buildAutonomousGoalPromptContext,
+  buildAutonomyDecisionReceipt,
+  buildAutonomyDecisionReceiptPromptContext,
   type AutonomousGoalPlan,
+  type AutonomyDecisionReceipt,
 } from "./autonomous-decision-engine.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -30,6 +33,7 @@ export interface AutonomousDecisionPlanRuntimeOptions {
 
 export interface AutonomousDecisionPlanRuntimeResult {
   plan: AutonomousGoalPlan;
+  receipt: AutonomyDecisionReceipt;
   promptContext: string;
 }
 
@@ -100,9 +104,18 @@ export async function buildAutonomousDecisionPlanFromRuntime(
     killSwitch,
   });
 
+  const receipt = buildAutonomyDecisionReceipt(plan, {
+    source: "one-shot-autonomous-decision-plan",
+  });
+
   return {
     plan,
-    promptContext: buildAutonomousGoalPromptContext(plan),
+    receipt,
+    promptContext: [
+      buildAutonomousGoalPromptContext(plan),
+      "",
+      buildAutonomyDecisionReceiptPromptContext(receipt),
+    ].join("\n"),
   };
 }
 

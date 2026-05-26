@@ -366,3 +366,4 @@ This revised list reflects a new, framework-aligned strategy based on Scott McIn
   - ✅ Cross-agent negotiation: social + trading + scam detector share context (advisory consensus, review-only actions, runtime prompt context) — `buildCrossAgentNegotiationPlan`, `docs/social/phase30-cross-agent-negotiation-2026-05-19.md`
   - ✅ Memory system: long-term memory of strategies, interactions, events (sanitized advisory recall + runtime prompt context) — `buildAutonomyMemoryPlan`, `docs/social/phase30-memory-system-2026-05-19.md`
   - ✅ Goal-setting: autonomous daily/weekly content goals based on growth targets
+  - ✅ Decision receipts: review-first autonomy receipts with side-effect proof + secret/approval redaction — `buildAutonomyDecisionReceipt`, `docs/social/phase30-autonomy-decision-receipts-2026-05-26.md`

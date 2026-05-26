@@ -7,6 +7,10 @@
  *   npx tsx skills/social-engine/tests/test-autonomous-decision-engine.ts
  */
 
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   buildAutonomousGoalPlan,
@@ -14,6 +18,8 @@ import {
   buildAutonomousGoalPlanFromRuntimeSnapshot,
   buildAutonomyMemoryPlan,
   buildAutonomyMemoryPromptContext,
+  buildAutonomyDecisionReceipt,
+  buildAutonomyDecisionReceiptPromptContext,
   buildCrossAgentNegotiationPlan,
   buildCrossAgentNegotiationPromptContext,
   buildMarketNarrativePlan,
@@ -22,6 +28,8 @@ import {
   buildSleepWakeSchedule,
   type AutonomousDecisionInput,
 } from "../scripts/autonomous-decision-engine.js";
+
+const REPO_ROOT = process.cwd();
 
 let passed = 0;
 let failed = 0;
@@ -1245,6 +1253,103 @@ async function main(): Promise<void> {
       memoryContext + goalContext + JSON.stringify(plan),
       /APPROVE EXECUTION|must-not-leak|SECRET_TOKEN|PrivateWhale|seed phrase|private wallet|private key|secret/i,
     );
+  });
+
+  await test("autonomy decision receipt summarizes plan for review without live side effects", () => {
+    const plan = buildAutonomousGoalPlanFromRuntimeSnapshot({
+      now: "2026-05-19T16:00:00.000Z",
+      env: {
+        SOCIAL_DRY_RUN: "false",
+        SOCIAL_LIVE_POSTING_APPROVED: "APPROVE EXECUTION",
+        TRADING_LIVE_APPROVED: "APPROVE EXECUTION",
+        SECRET_TOKEN: "must-not-leak",
+      },
+      posts: [{ id: "live-1", postedAt: "2026-05-19T12:00:00.000Z", dryRun: false }],
+      engagementLog: [{ type: "reply", timestamp: "2026-05-19T15:30:00.000Z" }],
+      signalDraftQueue: { items: [{ status: "pending" }, { status: "approved" }] },
+      killSwitch: { killed: false },
+    });
+
+    const receipt = buildAutonomyDecisionReceipt(
+      {
+        ...plan,
+        recommendedNextActions: [
+          ...plan.recommendedNextActions,
+          "inspect standalone provider key sk-testabcdefghi, sk-...displayedsecret, and github_pat_fakeabcdefghi before review",
+        ],
+        constraints: [
+          ...plan.constraints,
+          "never expose standalone pk-liveabcdefghi or rk-testabcdefghi values in review receipts",
+        ],
+      },
+      {
+        source: "one-shot-autonomous-decision-plan sk-testsourceabcdefghi",
+        operator: "Cody",
+        note: "review before live post; API_KEY=realvalue123456; ACCESS_TOKEN=actualtoken123456; PRIVATE_KEY=privkey123456; token=must-not-leak; api key: sk-test-must-not-leak; password hunter2; bearer ghp_fakebadtoken1234567890",
+      },
+    );
+    const context = buildAutonomyDecisionReceiptPromptContext(receipt);
+
+    assert.equal(receipt.kind, "autonomy_decision_receipt");
+    assert.equal(receipt.review.status, "pending_review");
+    assert.equal(receipt.sideEffects.livePostExecuted, false);
+    assert.equal(receipt.sideEffects.tradeExecuted, false);
+    assert.equal(receipt.sideEffects.providerCallExecuted, false);
+    assert.equal(receipt.summary.autonomyTier, plan.autonomyTier);
+    assert.ok(receipt.recommendedActions.length > 0, "expected reviewable actions");
+    assert.ok(
+      receipt.safetyGates.every((gate) => /review|approval|dry-run|kill switch|advisory|separate/i.test(gate)),
+      "receipt safety gates should stay review-first",
+    );
+    assert.match(context, /Autonomy decision receipt/i);
+    assert.match(context, /pending_review/i);
+    assert.doesNotMatch(
+      JSON.stringify(receipt) + context,
+      /APPROVE EXECUTION|must-not-leak|SECRET_TOKEN|private key|seed phrase|\btoken\b|sk-test|sk-\.\.\.|pk-live|rk-test|github_pat|hunter2|ghp_fakebadtoken|realvalue123456|actualtoken123456|privkey123456/i,
+    );
+  });
+
+  await test("one-shot runtime emits receipt in JSON mode without secret leakage", async () => {
+    const fixtureDir = await mkdtemp(join(tmpdir(), "autonomy-runtime-"));
+    try {
+      const postsPath = join(fixtureDir, "posts.json");
+      const engagementLogPath = join(fixtureDir, "engagement-log.json");
+      const signalDraftQueuePath = join(fixtureDir, "signal-draft-queue.json");
+      const killSwitchPath = join(fixtureDir, "kill-switch.json");
+      await Promise.all([
+        writeFile(postsPath, JSON.stringify([{ id: "p1", postedAt: "2026-05-19T12:00:00.000Z", dryRun: false }])),
+        writeFile(engagementLogPath, JSON.stringify([{ type: "reply", timestamp: "2026-05-19T15:30:00.000Z" }])),
+        writeFile(signalDraftQueuePath, JSON.stringify({ items: [{ status: "pending" }, { status: "approved" }] })),
+        writeFile(killSwitchPath, JSON.stringify({ killed: false })),
+      ]);
+      const env = {
+        ...process.env,
+        SOCIAL_DRY_RUN: "false",
+        SOCIAL_LIVE_POSTING_APPROVED: "APPROVE EXECUTION",
+        SECRET_TOKEN: "must-not-leak",
+      };
+      const args = [
+        "tsx",
+        "-e",
+        `import { buildAutonomousDecisionPlanFromRuntime } from './skills/social-engine/scripts/one-shot-autonomous-decision-plan.ts';\n(async () => {\n  const result = await buildAutonomousDecisionPlanFromRuntime({ now: '2026-05-19T16:00:00.000Z', paths: { postsPath: ${JSON.stringify(postsPath)}, engagementLogPath: ${JSON.stringify(engagementLogPath)}, signalDraftQueuePath: ${JSON.stringify(signalDraftQueuePath)}, killSwitchPath: ${JSON.stringify(killSwitchPath)} }, env: process.env });\n  console.log(JSON.stringify(result));\n})().catch((err) => { console.error(err); process.exit(1); });`,
+      ];
+      const jsonRun = spawnSync("npx", args, {
+        cwd: REPO_ROOT,
+        env,
+        encoding: "utf8",
+      });
+      assert.equal(jsonRun.status, 0, jsonRun.stderr || jsonRun.stdout);
+      const parsed = JSON.parse(jsonRun.stdout);
+      assert.equal(parsed.receipt.kind, "autonomy_decision_receipt");
+      assert.equal(parsed.receipt.review.status, "pending_review");
+      assert.equal(parsed.receipt.sideEffects.livePostExecuted, false);
+      assert.match(parsed.promptContext, /Autonomy decision receipt/i);
+
+      const combined = jsonRun.stdout + jsonRun.stderr;
+      assert.doesNotMatch(combined, /APPROVE EXECUTION|must-not-leak|SECRET_TOKEN|private key|seed phrase|\btoken\b/i);
+    } finally {
+      await rm(fixtureDir, { recursive: true, force: true });
+    }
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);
