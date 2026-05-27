@@ -27,6 +27,17 @@ export interface BaseMcpDecisionReceiptInput {
   operator?: string;
 }
 
+export interface BaseOnchainProposalInput extends BaseMcpDecisionReceiptInput {
+  actionKind: Exclude<BaseMcpActionKind, 'read_wallet' | 'read_portfolio'>;
+  approvalPhrase?: string;
+  transaction?: {
+    to?: string;
+    value?: string;
+    data?: string;
+    chainId?: number;
+  };
+}
+
 export interface BaseMcpDecisionReceipt {
   kind: 'base_mcp_decision_receipt';
   id: string;
@@ -54,6 +65,17 @@ export interface BaseMcpDecisionReceipt {
     riskLevel: BaseMcpRiskLevel;
     scamScreenStatus: 'not_run' | 'passed' | 'needs_review' | 'blocked';
     riskNotes: string[];
+  };
+  transaction?: {
+    to?: string;
+    value?: string;
+    chainId?: number;
+    dataBytes: number;
+    dataPreview: string;
+  };
+  approvalPresentation?: {
+    status: 'blocked' | 'ready_for_user_review';
+    reason: string;
   };
 }
 
@@ -119,6 +141,47 @@ export function buildBaseMcpDecisionReceipt(input: BaseMcpDecisionReceiptInput):
       riskLevel,
       scamScreenStatus,
       riskNotes: notes,
+    },
+  };
+}
+
+function summarizeTransactionData(data = '0x'): { dataBytes: number; dataPreview: string } {
+  const normalized = redactBaseMcpReceiptText(data || '0x');
+  if (normalized === '0x') return { dataBytes: 0, dataPreview: '0x' };
+  const hex = normalized.startsWith('0x') ? normalized.slice(2) : normalized;
+  const dataBytes = Math.ceil(hex.length / 2);
+  const dataPreview = normalized.length <= 22 ? normalized : `${normalized.slice(0, 18)}…${normalized.slice(-8)}`;
+  return { dataBytes, dataPreview };
+}
+
+export function buildBaseOnchainProposalReceipt(input: BaseOnchainProposalInput): BaseMcpDecisionReceipt {
+  const receipt = buildBaseMcpDecisionReceipt({
+    ...input,
+    requiresUserApproval: true,
+    scamScreenStatus: input.scamScreenStatus ?? 'needs_review',
+    riskLevel: input.riskLevel ?? 'medium',
+    riskNotes: [
+      ...(input.riskNotes ?? []),
+      'Proposal receipt only: no raw transaction is submitted and no wallet signature is requested by this helper.',
+    ],
+  });
+  const scamPassed = receipt.safety.scamScreenStatus === 'passed' && receipt.safety.riskLevel !== 'blocked';
+  const phraseApproved = input.approvalPhrase === 'APPROVE EXECUTION';
+  const data = summarizeTransactionData(input.transaction?.data);
+  return {
+    ...receipt,
+    transaction: input.transaction ? {
+      ...(input.transaction.to ? { to: redactBaseMcpReceiptText(input.transaction.to) } : {}),
+      ...(input.transaction.value ? { value: redactBaseMcpReceiptText(input.transaction.value) } : {}),
+      ...(typeof input.transaction.chainId === 'number' ? { chainId: input.transaction.chainId } : {}),
+      ...data,
+    } : undefined,
+    approvalPresentation: scamPassed && phraseApproved ? {
+      status: 'ready_for_user_review',
+      reason: 'Scam screen passed and operator supplied APPROVE EXECUTION; present transaction for manual wallet review only.',
+    } : {
+      status: 'blocked',
+      reason: 'Blocked until scam screen passes and operator supplies APPROVE EXECUTION. No signing URL should be presented.',
     },
   };
 }
