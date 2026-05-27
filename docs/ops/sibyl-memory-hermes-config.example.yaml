@@ -1,0 +1,10 @@
+# Example only — do not paste credentials here.
+# Back up /opt/data/config.yaml before applying any memory provider switch.
+
+memory:
+  provider: sibyl
+
+plugins:
+  sibyl:
+    # Keep the database outside the repo and outside committed runtime paths.
+    db_path: /opt/data/sibyl-memory/memory.db

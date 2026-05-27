@@ -43,7 +43,10 @@
     "test:social-autonomy": "npx tsx skills/social-engine/tests/test-autonomous-decision-engine.ts",
     "test:social-doctor-live-approval-gate": "npx tsx scripts/test-social-doctor-live-approval-gate.ts",
     "test:social-bounded-runtime": "npx tsx scripts/test-social-bounded-runtime.ts",
-    "test:admin-social-live-window-recap": "npx tsx scripts/test-admin-social-live-window-recap.ts"
+    "test:admin-social-live-window-recap": "npx tsx scripts/test-admin-social-live-window-recap.ts",
+    "social:live:controller": "npx tsx scripts/social-live-run-controller.ts",
+    "test:social-live-run-controller": "npx tsx scripts/test-social-live-run-controller.ts",
+    "test:sibyl-memory-free-tier-plan": "npx tsx scripts/test-sibyl-memory-free-tier-plan.ts"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",
