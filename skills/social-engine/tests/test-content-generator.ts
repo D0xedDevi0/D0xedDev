@@ -14,6 +14,8 @@ import {
   cleanGeneratedSocialText,
   isCompleteSocialSentence,
   normalizeReplyText,
+  normalizeTweetText,
+  normalizeTweetTextWithTerminalSignalFallback,
   type ContentStyle,
   type GeneratedContent,
 } from "../scripts/content-generator.js";
@@ -274,6 +276,40 @@ async function main(): Promise<void> {
     );
   });
 
+  await test("missing terminal signal fails strict tweet normalization", () => {
+    const draft =
+      "Based builders are turning agent loops into real product velocity";
+
+    assert.equal(normalizeTweetText(draft), null);
+  });
+
+  await test("missing terminal signal gets a safe deterministic tweet fallback", () => {
+    const draft =
+      "Based builders are turning agent loops into real product velocity";
+    const normalized = normalizeTweetTextWithTerminalSignalFallback(draft);
+
+    assert.equal(
+      normalized,
+      "Based builders are turning agent loops into real product velocity. 🟦",
+    );
+  });
+
+  await test("terminal signal fallback preserves existing valid tweet text", () => {
+    const draft =
+      "Based builders are turning agent loops into real product velocity. 🟦";
+
+    assert.equal(normalizeTweetTextWithTerminalSignalFallback(draft), draft);
+  });
+
+  await test("terminal signal fallback refuses unsafe non-terminal quality failures", () => {
+    assert.equal(
+      normalizeTweetTextWithTerminalSignalFallback(
+        "Based builders are shipping,",
+      ),
+      null,
+    );
+  });
+
   await test("generated social text strips labels, quotes, and extra lines", () => {
     const cleaned = cleanGeneratedSocialText(
       'Reply: "based signal locked in. shipping the agent graph today. 🟦"\nextra junk',
@@ -285,9 +321,8 @@ async function main(): Promise<void> {
   });
 
   await test("repeated GM/Base slogans are summarized as phrases to avoid", async () => {
-    const { summarizeRecentReplyPhrases } = await import(
-      "../scripts/social-quality.js"
-    );
+    const { summarizeRecentReplyPhrases } =
+      await import("../scripts/social-quality.js");
     const repeated = summarizeRecentReplyPhrases([
       "GM Base builders — keep the Base-blue signal loud. 🟦",
       "GM Base builders — another Base-blue boot sequence is live. 🟦",
@@ -299,7 +334,8 @@ async function main(): Promise<void> {
   });
 
   await test("repeated GM/Base candidate replies are rejected", async () => {
-    const { isReplyTooRepetitive } = await import("../scripts/social-quality.js");
+    const { isReplyTooRepetitive } =
+      await import("../scripts/social-quality.js");
     const repetition = isReplyTooRepetitive(
       "GM Base builders — Base-blue signal stays loud today. 🟦",
       [
@@ -319,7 +355,8 @@ async function main(): Promise<void> {
   });
 
   await test("fresh candidate replies are not rejected by GM/Base history", async () => {
-    const { isReplyTooRepetitive } = await import("../scripts/social-quality.js");
+    const { isReplyTooRepetitive } =
+      await import("../scripts/social-quality.js");
     const repetition = isReplyTooRepetitive(
       "Clean question — x402 turns API calls into native payment rails for agents. 🟦",
       [

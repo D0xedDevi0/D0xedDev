@@ -64,6 +64,32 @@ export function normalizeTweetText(text: string): string | null {
   return result.ok ? result.text : null;
 }
 
+export function normalizeTweetTextWithTerminalSignalFallback(
+  text: string,
+): string | null {
+  const result = validateSocialTextQuality(text, { maxLength: 280 });
+  if (result.ok) return result.text;
+  if (result.reason !== "missing_terminal_signal") return null;
+
+  const candidate = `${result.text}. 🟦`;
+  const candidateResult = validateSocialTextQuality(candidate, {
+    maxLength: 280,
+  });
+  return candidateResult.ok ? candidateResult.text : null;
+}
+
+export function tweetNeededTerminalSignalFallback(
+  originalText: string,
+  normalizedText: string,
+): boolean {
+  const cleaned = cleanGeneratedSocialText(originalText);
+  return (
+    cleaned !== normalizedText &&
+    validateSocialTextQuality(cleaned, { maxLength: 280 }).reason ===
+      "missing_terminal_signal"
+  );
+}
+
 export function normalizeReplyText(text: string): string | null {
   const result = validateSocialTextQuality(text, {
     maxLength: 280,
@@ -152,8 +178,9 @@ export function buildTweetPromptContext(
 ): string {
   const basePrompt = generateTweetPrompt(topic, style);
   const fatigueGuidance = buildTweetFatigueGuidance(options);
-  const extraSections = [options.promptContext?.trim(), fatigueGuidance]
-    .filter((section): section is string => Boolean(section));
+  const extraSections = [options.promptContext?.trim(), fatigueGuidance].filter(
+    (section): section is string => Boolean(section),
+  );
   if (extraSections.length === 0) {
     return basePrompt;
   }
@@ -224,11 +251,24 @@ export async function generateTweet(
     return null;
   }
 
-  const normalizedTweet = normalizeTweetText(text);
+  const normalizedTweet = normalizeTweetTextWithTerminalSignalFallback(text);
   if (!normalizedTweet) {
     const quality = validateSocialTextQuality(text, { maxLength: 280 });
     console.warn(
       `[content-generator] Tweet quality rejected (${quality.reason ?? "unknown"}): "${quality.text.slice(0, 160)}"`,
+    );
+    return null;
+  }
+
+  if (tweetNeededTerminalSignalFallback(text, normalizedTweet)) {
+    console.warn(
+      `[content-generator] Tweet quality repaired (missing_terminal_signal): "${normalizedTweet.slice(0, 160)}"`,
+    );
+  }
+
+  if (!(await passesContentSafety(normalizedTweet))) {
+    console.warn(
+      `[content-generator] Content safety filter blocked repaired tweet: "${normalizedTweet}"`,
     );
     return null;
   }
