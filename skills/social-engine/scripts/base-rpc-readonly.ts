@@ -60,7 +60,7 @@ const READ_ONLY_METHODS = new Set<BaseReadOnlyRpcMethod>([
 
 function assertBaseReadOnlyRpcMethod(method: string): asserts method is BaseReadOnlyRpcMethod {
   if (!READ_ONLY_METHODS.has(method as BaseReadOnlyRpcMethod)) {
-    throw new Error(`Read-only Base RPC layer rejects method ${method}. Use a receipt-gated proposal path for writes.`);
+    throw new Error('Read-only Base RPC layer rejects the requested method. Use a receipt-gated proposal path for writes.');
   }
 }
 
@@ -112,11 +112,17 @@ export function createBaseReadOnlyRpcClient(options: BaseReadOnlyRpcClientOption
         }),
       });
       if (!response.ok) {
-        throw new Error(`Base read-only RPC request failed with HTTP ${response.status}`);
+        throw new Error(`Base read-only RPC request failed with HTTP ${response.status ?? 'unknown'}`);
       }
       const payload = await response.json() as { result?: T; error?: { message?: string } };
+      if (typeof payload !== 'object' || payload === null) {
+        throw new Error('Base read-only RPC returned a malformed response (expected JSON object)');
+      }
       if (payload.error) {
         throw new Error(`Base read-only RPC error: ${payload.error.message ?? 'unknown error'}`);
+      }
+      if (!('result' in payload)) {
+        throw new Error('Base read-only RPC response missing both error and result fields');
       }
       return { result: payload.result as T, receipt: request.receipt };
     },

@@ -70,7 +70,7 @@ export interface BaseMcpDecisionReceipt {
     to?: string;
     value?: string;
     chainId?: number;
-    dataBytes: number;
+    dataBytes: number | null;
     dataPreview: string;
   };
   approvalPresentation?: {
@@ -145,11 +145,12 @@ export function buildBaseMcpDecisionReceipt(input: BaseMcpDecisionReceiptInput):
   };
 }
 
-function summarizeTransactionData(data = '0x'): { dataBytes: number; dataPreview: string } {
+function summarizeTransactionData(data = '0x'): { dataBytes: number | null; dataPreview: string } {
   const normalized = redactBaseMcpReceiptText(data || '0x');
   if (normalized === '0x') return { dataBytes: 0, dataPreview: '0x' };
   const hex = normalized.startsWith('0x') ? normalized.slice(2) : normalized;
-  const dataBytes = Math.ceil(hex.length / 2);
+  const isValidHex = /^[0-9a-fA-F]+$/.test(hex);
+  const dataBytes = isValidHex ? Math.ceil(hex.length / 2) : null;
   const dataPreview = normalized.length <= 22 ? normalized : `${normalized.slice(0, 18)}…${normalized.slice(-8)}`;
   return { dataBytes, dataPreview };
 }
