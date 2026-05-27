@@ -2,6 +2,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { constants as osConstants } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -365,10 +366,9 @@ function writeRecap(path: string, recap: JsonRecord): void {
 }
 
 function signalToExitCode(signal: NodeJS.Signals | null): number {
-  if (signal === "SIGINT") return 128 + 2;
-  if (signal === "SIGTERM") return 128 + 15;
-  if (signal === "SIGHUP") return 128 + 1;
-  return 1;
+  if (!signal) return 1;
+  const sigNum = (osConstants.signals as Record<string, number>)[signal];
+  return typeof sigNum === "number" ? 128 + sigNum : 1;
 }
 
 async function main(): Promise<void> {

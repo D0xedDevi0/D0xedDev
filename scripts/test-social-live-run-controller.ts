@@ -75,7 +75,7 @@ assert.ok(
 );
 assert.ok(
   controller.includes('child.on("exit", (code, signal)') &&
-    controller.includes("signal: exitSignal") &&
+    /signal:\s*exitSignal,/.test(controller) &&
     controller.includes('status = recapSignal ? "terminated"'),
   "controller should preserve child exit signals in the recap instead of collapsing them to a generic failed/null exit",
 );
