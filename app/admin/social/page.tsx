@@ -212,6 +212,25 @@ interface AutonomyReceiptPreview {
   constraints: string[];
 }
 
+interface LiveWindowReceiptPreview {
+  kind: "social_live_window_receipt";
+  event: "started" | "bounded_runtime_reached" | "stopped" | "unknown";
+  generatedAt: string;
+  source: string;
+  mode: "dry-run" | "live" | "listener-only" | "unknown";
+  window: {
+    startedAt: string | null;
+    maxRuntimeMinutes: number | null;
+    selfStopConfigured: boolean;
+  };
+  sideEffects: {
+    livePostingEnabled: boolean;
+    safeOnlyReplies: boolean;
+    backlogRepliesEnabled: boolean;
+    visualEngineEnabled: boolean;
+  };
+}
+
 interface SocialMetrics {
   timestamp: string;
   social: {
@@ -299,6 +318,33 @@ interface SocialMetrics {
       livePostExecuted: boolean;
       tradeExecuted: boolean;
       providerCallExecuted: boolean;
+    };
+  };
+  liveWindow?: {
+    receipts: {
+      total: number;
+      started: number;
+      selfStopped: number;
+      latest: LiveWindowReceiptPreview | null;
+    };
+    recap: {
+      mode: "dry-run" | "live" | "listener-only" | "unknown";
+      livePosts24h: number;
+      blocked24h: number;
+      latestLivePost: {
+        tweetId?: string;
+        text?: string;
+        style?: string;
+        platform?: string;
+        dryRun?: boolean;
+        postedAt?: string;
+        visualPlan?: VisualPlan | null;
+      } | null;
+      safeOnlyReplies: boolean;
+      backlogRepliesEnabled: boolean;
+      visualEngineEnabled: boolean;
+      selfStopConfigured: boolean;
+      maxRuntimeMinutes: number | null;
     };
   };
 }
@@ -854,9 +900,13 @@ export default function OpsDashboardPage() {
               hot
             />
             <DevioMetricCard
-              label="Visual Plans"
-              value={metrics?.visual?.totalPlanned ?? "—"}
-              detail={`${metrics?.visual?.generateReady ?? "—"} generate-ready`}
+              label="Live Window"
+              value={metrics?.liveWindow?.recap.mode ?? "—"}
+              detail={
+                metrics?.liveWindow?.recap.selfStopConfigured
+                  ? `self-stop ${metrics.liveWindow.recap.maxRuntimeMinutes ?? "?"}m`
+                  : "self-stop off"
+              }
               hot
             />
             <DevioMetricCard
@@ -1267,6 +1317,107 @@ export default function OpsDashboardPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </DevioPanel>
+
+          <DevioPanel tone="default" className="mt-6 p-5">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-white">
+                  Live Window Recap
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Receipt-backed summary of the latest bounded social-engine run:
+                  live posts, blocked safety events, reply posture, and self-stop
+                  status.
+                </p>
+              </div>
+              <span
+                className={cx(
+                  "rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em]",
+                  metrics?.liveWindow?.recap.selfStopConfigured
+                    ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-200"
+                    : "border-orange-400/40 bg-orange-400/10 text-orange-200",
+                )}
+              >
+                Self-stop {metrics?.liveWindow?.recap.selfStopConfigured ? "armed" : "missing"}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <DevioMetricCard
+                label="Live posts 24h"
+                value={metrics?.liveWindow?.recap.livePosts24h ?? "—"}
+                detail="non-dry-run posts"
+              />
+              <DevioMetricCard
+                label="Blocked 24h"
+                value={metrics?.liveWindow?.recap.blocked24h ?? "—"}
+                detail="safety skipped"
+              />
+              <DevioMetricCard
+                label="Receipts"
+                value={metrics?.liveWindow?.receipts.total ?? "—"}
+                detail={`${metrics?.liveWindow?.receipts.selfStopped ?? "—"} self-stops`}
+              />
+              <DevioMetricCard
+                label="Max runtime"
+                value={
+                  metrics?.liveWindow?.recap.maxRuntimeMinutes
+                    ? `${metrics.liveWindow.recap.maxRuntimeMinutes}m`
+                    : "—"
+                }
+                detail={metrics?.liveWindow?.recap.mode ?? "awaiting sync"}
+              />
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+              <div className="rounded-2xl border border-base-blue/15 bg-base-blue/[0.05] p-4">
+                <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                  Latest receipt
+                </p>
+                {metrics?.liveWindow?.receipts.latest ? (
+                  <div className="space-y-2 text-sm text-white/65">
+                    <p>
+                      Event: <span className="font-bold text-white">{metrics.liveWindow.receipts.latest.event}</span>
+                    </p>
+                    <p>Generated: {formatDate(metrics.liveWindow.receipts.latest.generatedAt)}</p>
+                    <p>Started: {formatDate(metrics.liveWindow.receipts.latest.window.startedAt)}</p>
+                    <p>Source: {metrics.liveWindow.receipts.latest.source}</p>
+                  </div>
+                ) : (
+                  <p className="text-sm text-white/40">
+                    No live-window receipts yet. Next bounded engine start will
+                    persist a receipt.
+                  </p>
+                )}
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
+                <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                  Safety posture
+                </p>
+                <div className="flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.14em]">
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-emerald-200">
+                    safe-only replies: {String(metrics?.liveWindow?.recap.safeOnlyReplies ?? false)}
+                  </span>
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-emerald-200">
+                    backlog replies: {String(metrics?.liveWindow?.recap.backlogRepliesEnabled ?? false)}
+                  </span>
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-emerald-200">
+                    visual engine: {String(metrics?.liveWindow?.recap.visualEngineEnabled ?? false)}
+                  </span>
+                </div>
+                <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/65">
+                  <p className="text-xs font-black uppercase tracking-[0.18em] text-white/35">
+                    Latest live post
+                  </p>
+                  {metrics?.liveWindow?.recap.latestLivePost ? (
+                    <p className="mt-2">
+                      {metrics.liveWindow.recap.latestLivePost.text ?? "—"}
+                    </p>
+                  ) : (
+                    <p className="mt-2 text-white/40">No live posts recorded in this recap.</p>
+                  )}
+                </div>
+              </div>
             </div>
           </DevioPanel>
 

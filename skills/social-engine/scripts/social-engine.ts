@@ -4,6 +4,9 @@
  * Mirrors the trading-engine.ts pattern.
  */
 
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { startScheduler, runScheduledPost } from './scheduler.js';
 import { startMentionMonitor } from './mention-monitor.js';
 import { killSwitch } from './kill-switch.js';
@@ -15,6 +18,95 @@ function resolveMentionPollIntervalMs(): number {
 }
 
 type BoundedRuntimeEnv = Partial<Record<string, string | undefined>>;
+
+const DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../data');
+const LIVE_WINDOW_RECEIPTS_PATH = resolve(DATA_DIR, 'live-window-receipts.json');
+
+type SocialLiveWindowEvent = 'started' | 'bounded_runtime_reached';
+
+interface SocialLiveWindowReceipt {
+  kind: 'social_live_window_receipt';
+  event: SocialLiveWindowEvent;
+  generatedAt: string;
+  source: 'social-engine';
+  mode: 'dry-run' | 'live' | 'listener-only';
+  window: {
+    startedAt: string;
+    maxRuntimeMs: number | null;
+    maxRuntimeMinutes: number | null;
+    selfStopConfigured: boolean;
+  };
+  sideEffects: {
+    livePostingEnabled: boolean;
+    safeOnlyReplies: boolean;
+    backlogRepliesEnabled: boolean;
+    visualEngineEnabled: boolean;
+  };
+}
+
+function loadLiveWindowReceipts(): SocialLiveWindowReceipt[] {
+  if (!existsSync(LIVE_WINDOW_RECEIPTS_PATH)) return [];
+  try {
+    const raw = JSON.parse(readFileSync(LIVE_WINDOW_RECEIPTS_PATH, 'utf-8')) as unknown;
+    const values = Array.isArray(raw)
+      ? raw
+      : raw && typeof raw === 'object' && Array.isArray((raw as { receipts?: unknown }).receipts)
+        ? (raw as { receipts: unknown[] }).receipts
+        : [];
+    return values.filter(
+      (value): value is SocialLiveWindowReceipt =>
+        Boolean(value) &&
+        typeof value === 'object' &&
+        !Array.isArray(value) &&
+        (value as { kind?: unknown }).kind === 'social_live_window_receipt',
+    );
+  } catch {
+    return [];
+  }
+}
+
+function persistLiveWindowReceipt(receipt: SocialLiveWindowReceipt): void {
+  const receipts = [receipt, ...loadLiveWindowReceipts()].slice(0, 100);
+  writeFileSync(
+    LIVE_WINDOW_RECEIPTS_PATH,
+    JSON.stringify({ updatedAt: receipt.generatedAt, receipts }, null, 2),
+  );
+}
+
+function currentLiveWindowMode(): SocialLiveWindowReceipt['mode'] {
+  if (process.env.SOCIAL_DRY_RUN !== 'false') return 'dry-run';
+  if (process.env.SOCIAL_LISTENER_ONLY === 'true') return 'listener-only';
+  return 'live';
+}
+
+function buildLiveWindowReceipt(event: SocialLiveWindowEvent, startedAt: string): SocialLiveWindowReceipt {
+  const maxRuntimeMs = resolveBoundedRuntimeMs();
+  return {
+    kind: 'social_live_window_receipt',
+    event,
+    generatedAt: new Date().toISOString(),
+    source: 'social-engine',
+    mode: currentLiveWindowMode(),
+    window: {
+      startedAt,
+      maxRuntimeMs,
+      maxRuntimeMinutes: maxRuntimeMs === null ? null : Math.round(maxRuntimeMs / (60 * 1000)),
+      selfStopConfigured: maxRuntimeMs !== null,
+    },
+    sideEffects: {
+      livePostingEnabled: process.env.SOCIAL_DRY_RUN === 'false' && process.env.SOCIAL_LISTENER_ONLY !== 'true',
+      safeOnlyReplies: process.env.SOCIAL_AUTO_REPLY_TIER === 'safe_only',
+      backlogRepliesEnabled: process.env.SOCIAL_REPLY_TO_EXISTING_BACKLOG === 'true',
+      visualEngineEnabled: process.env.VISUAL_ENGINE_ENABLED === 'true',
+    },
+  };
+}
+
+export function recordLiveWindowReceipt(event: SocialLiveWindowEvent, startedAt = new Date().toISOString()): SocialLiveWindowReceipt {
+  const receipt = buildLiveWindowReceipt(event, startedAt);
+  persistLiveWindowReceipt(receipt);
+  return receipt;
+}
 
 function positiveNumber(value: string | undefined): number | null {
   if (value === undefined || value.trim() === '') return null;
@@ -42,11 +134,12 @@ export function formatBoundedRuntimeDuration(ms: number): string {
   return `${Math.round(ms / 1000)} second(s)`;
 }
 
-function installBoundedRuntimeStop(): void {
+function installBoundedRuntimeStop(startedAt: string): void {
   const maxRuntimeMs = resolveBoundedRuntimeMs();
   if (maxRuntimeMs === null) return;
 
   const timer = setTimeout(() => {
+    recordLiveWindowReceipt('bounded_runtime_reached', startedAt);
     console.log(
       `[social-engine] Bounded runtime reached (${formatBoundedRuntimeDuration(maxRuntimeMs)}); stopping process.`,
     );
@@ -136,8 +229,10 @@ function mergeTrustedHandlesForNukem(): void {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export async function startSocialEngine(): Promise<void> {
+  const startedAt = new Date().toISOString();
   mergeTrustedHandlesForNukem();
-  installBoundedRuntimeStop();
+  recordLiveWindowReceipt('started', startedAt);
+  installBoundedRuntimeStop(startedAt);
   await printBanner();
   const diagnostics = printRuntimeDiagnostics();
   enforceLiveReadiness(diagnostics);

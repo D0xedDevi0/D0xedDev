@@ -135,6 +135,25 @@ export interface AutonomyDecisionReceiptPreview {
   constraints: string[];
 }
 
+export interface SocialLiveWindowReceiptPreview {
+  kind: "social_live_window_receipt";
+  event: "started" | "bounded_runtime_reached" | "stopped" | "unknown";
+  generatedAt: string;
+  source: string;
+  mode: "dry-run" | "live" | "listener-only" | "unknown";
+  window: {
+    startedAt: string | null;
+    maxRuntimeMinutes: number | null;
+    selfStopConfigured: boolean;
+  };
+  sideEffects: {
+    livePostingEnabled: boolean;
+    safeOnlyReplies: boolean;
+    backlogRepliesEnabled: boolean;
+    visualEngineEnabled: boolean;
+  };
+}
+
 export interface AdminSocialMetricsSource {
   posts: JsonRecord[];
   engagementLog: JsonRecord[];
@@ -143,6 +162,7 @@ export interface AdminSocialMetricsSource {
   killSwitch: JsonRecord;
   circuitBreaker: JsonRecord;
   autonomyDecisionReceiptsPath?: string;
+  liveWindowReceiptsPath?: string;
   env?: Record<string, string | undefined>;
   now?: Date;
 }
@@ -158,6 +178,10 @@ const ML_METRICS_PATH = resolve(process.cwd(), "ml/models/metrics.json");
 const DEFAULT_AUTONOMY_DECISION_RECEIPTS_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/autonomy-decision-receipts.json",
+);
+const DEFAULT_LIVE_WINDOW_RECEIPTS_PATH = resolve(
+  process.cwd(),
+  "skills/social-engine/data/live-window-receipts.json",
 );
 
 function roundScore(value: number): number {
@@ -709,6 +733,73 @@ function loadAutonomyDecisionReceipts(path: string) {
   }
 }
 
+function normalizeLiveWindowMode(value: unknown): SocialLiveWindowReceiptPreview["mode"] {
+  return value === "dry-run" || value === "live" || value === "listener-only"
+    ? value
+    : "unknown";
+}
+
+function normalizeLiveWindowEvent(value: unknown): SocialLiveWindowReceiptPreview["event"] {
+  return value === "started" || value === "bounded_runtime_reached" || value === "stopped"
+    ? value
+    : "unknown";
+}
+
+function normalizeSocialLiveWindowReceipt(value: unknown): SocialLiveWindowReceiptPreview | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const receipt = value as JsonRecord;
+  if (receipt.kind !== "social_live_window_receipt") return null;
+
+  const windowData =
+    receipt.window && typeof receipt.window === "object" && !Array.isArray(receipt.window)
+      ? (receipt.window as JsonRecord)
+      : {};
+  const sideEffects =
+    receipt.sideEffects && typeof receipt.sideEffects === "object" && !Array.isArray(receipt.sideEffects)
+      ? (receipt.sideEffects as JsonRecord)
+      : {};
+
+  return {
+    kind: "social_live_window_receipt",
+    event: normalizeLiveWindowEvent(receipt.event),
+    generatedAt:
+      typeof receipt.generatedAt === "string" ? receipt.generatedAt : new Date(0).toISOString(),
+    source: sanitizeAutonomyReceiptText(receipt.source, "social engine"),
+    mode: normalizeLiveWindowMode(receipt.mode),
+    window: {
+      startedAt: typeof windowData.startedAt === "string" ? windowData.startedAt : null,
+      maxRuntimeMinutes:
+        windowData.maxRuntimeMinutes === null || typeof windowData.maxRuntimeMinutes === "undefined"
+          ? null
+          : safeMetricNumber(windowData.maxRuntimeMinutes),
+      selfStopConfigured: windowData.selfStopConfigured === true,
+    },
+    sideEffects: {
+      livePostingEnabled: sideEffects.livePostingEnabled === true,
+      safeOnlyReplies: sideEffects.safeOnlyReplies === true,
+      backlogRepliesEnabled: sideEffects.backlogRepliesEnabled === true,
+      visualEngineEnabled: sideEffects.visualEngineEnabled === true,
+    },
+  };
+}
+
+function loadLiveWindowReceipts(path: string) {
+  try {
+    const raw = JSON.parse(readFileSync(path, "utf-8")) as unknown;
+    const values = Array.isArray(raw)
+      ? raw
+      : raw && typeof raw === "object" && Array.isArray((raw as JsonRecord).receipts)
+        ? ((raw as JsonRecord).receipts as unknown[])
+        : [];
+    return values
+      .map(normalizeSocialLiveWindowReceipt)
+      .filter((receipt): receipt is SocialLiveWindowReceiptPreview => receipt !== null)
+      .sort((a, b) => toTime(b.generatedAt) - toTime(a.generatedAt));
+  } catch {
+    return [];
+  }
+}
+
 export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
   const now = source.now ?? new Date();
   const env = source.env ?? process.env;
@@ -772,6 +863,12 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
   const autonomyDecisionReceipts = loadAutonomyDecisionReceipts(
     source.autonomyDecisionReceiptsPath ?? DEFAULT_AUTONOMY_DECISION_RECEIPTS_PATH,
   );
+  const liveWindowReceipts = loadLiveWindowReceipts(
+    source.liveWindowReceiptsPath ?? DEFAULT_LIVE_WINDOW_RECEIPTS_PATH,
+  );
+  const latestLiveWindowReceipt = liveWindowReceipts[0] ?? null;
+  const latestLivePost = latestPosts.find((post) => post.dryRun === false) ?? null;
+  const blocked24h = engagement24h.filter((entry) => entry.type === "skipped").length;
 
   return {
     timestamp: now.toISOString(),
@@ -838,6 +935,43 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
         providerCallExecuted: autonomyDecisionReceipts.some(
           (receipt) => receipt.sideEffects.providerCallExecuted,
         ),
+      },
+    },
+    liveWindow: {
+      receipts: {
+        total: liveWindowReceipts.length,
+        started: liveWindowReceipts.filter((receipt) => receipt.event === "started").length,
+        selfStopped: liveWindowReceipts.filter(
+          (receipt) => receipt.event === "bounded_runtime_reached",
+        ).length,
+        latest: latestLiveWindowReceipt,
+      },
+      recap: {
+        mode: latestLiveWindowReceipt?.mode ?? (env.SOCIAL_DRY_RUN === "false" ? "live" : "dry-run"),
+        livePosts24h: posts24h.filter((post) => !post.dryRun).length,
+        blocked24h,
+        latestLivePost,
+        safeOnlyReplies:
+          latestLiveWindowReceipt?.sideEffects.safeOnlyReplies ??
+          env.SOCIAL_AUTO_REPLY_TIER === "safe_only",
+        backlogRepliesEnabled:
+          latestLiveWindowReceipt?.sideEffects.backlogRepliesEnabled ??
+          env.SOCIAL_REPLY_TO_EXISTING_BACKLOG === "true",
+        visualEngineEnabled:
+          latestLiveWindowReceipt?.sideEffects.visualEngineEnabled ??
+          env.VISUAL_ENGINE_ENABLED === "true",
+        selfStopConfigured:
+          latestLiveWindowReceipt?.window.selfStopConfigured ??
+          Boolean(
+            env.SOCIAL_MAX_RUNTIME_MS ||
+              env.SOCIAL_MAX_RUNTIME_SECONDS ||
+              env.SOCIAL_MAX_RUNTIME_MINUTES,
+          ),
+        maxRuntimeMinutes:
+          latestLiveWindowReceipt?.window.maxRuntimeMinutes ??
+          (env.SOCIAL_MAX_RUNTIME_MINUTES
+            ? safeMetricNumber(env.SOCIAL_MAX_RUNTIME_MINUTES)
+            : null),
       },
     },
   };

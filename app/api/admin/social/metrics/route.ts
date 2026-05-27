@@ -18,6 +18,10 @@ const AUTONOMY_DECISION_RECEIPTS_PATH = resolve(
   SOCIAL_DATA_DIR,
   "autonomy-decision-receipts.json",
 );
+const LIVE_WINDOW_RECEIPTS_PATH = resolve(
+  SOCIAL_DATA_DIR,
+  "live-window-receipts.json",
+);
 function normalizeAdminWallet(address: string): string | null {
   try {
     return getAddress(address.trim()).toLowerCase();
@@ -139,6 +143,7 @@ export async function GET(req: NextRequest) {
         killSwitch,
         circuitBreaker,
         autonomyDecisionReceiptsPath: AUTONOMY_DECISION_RECEIPTS_PATH,
+        liveWindowReceiptsPath: LIVE_WINDOW_RECEIPTS_PATH,
       }),
     });
   } catch {

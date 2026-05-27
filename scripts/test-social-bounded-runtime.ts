@@ -62,6 +62,15 @@ assert.ok(
   'bounded-runtime stop must terminate the process instead of only logging',
 );
 assert.ok(
+  socialEngine.includes('recordLiveWindowReceipt(\'bounded_runtime_reached\'') &&
+    socialEngine.includes('recordLiveWindowReceipt(\'started\''),
+  'bounded runtime guard should persist start and self-stop receipts',
+);
+assert.ok(
+  socialEngine.includes('live-window-receipts.json'),
+  'bounded runtime guard should persist live-window receipts to the social data directory',
+);
+assert.ok(
   socialEngine.includes('Bounded runtime reached'),
   'bounded-runtime stop should emit a clear private log marker',
 );
