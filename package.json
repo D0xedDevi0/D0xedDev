@@ -41,7 +41,8 @@
     "ops:monitoring-readiness": "bash scripts/monitoring-readiness.sh",
     "test:phase29-monitoring-readiness": "npx tsx scripts/test-phase29-monitoring-readiness.ts",
     "test:social-autonomy": "npx tsx skills/social-engine/tests/test-autonomous-decision-engine.ts",
-    "test:social-doctor-live-approval-gate": "npx tsx scripts/test-social-doctor-live-approval-gate.ts"
+    "test:social-doctor-live-approval-gate": "npx tsx scripts/test-social-doctor-live-approval-gate.ts",
+    "test:social-bounded-runtime": "npx tsx scripts/test-social-bounded-runtime.ts"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",

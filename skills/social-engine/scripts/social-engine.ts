@@ -13,6 +13,51 @@ function resolveMentionPollIntervalMs(): number {
   const safeSeconds = Number.isFinite(seconds) && seconds > 0 ? seconds : 300;
   return safeSeconds * 1000;
 }
+
+type BoundedRuntimeEnv = Partial<Record<string, string | undefined>>;
+
+function positiveNumber(value: string | undefined): number | null {
+  if (value === undefined || value.trim() === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+export function resolveBoundedRuntimeMs(env: BoundedRuntimeEnv = process.env): number | null {
+  const explicitMs = positiveNumber(env.SOCIAL_MAX_RUNTIME_MS);
+  if (explicitMs !== null) return Math.round(explicitMs);
+
+  const seconds = positiveNumber(env.SOCIAL_MAX_RUNTIME_SECONDS);
+  if (seconds !== null) return Math.round(seconds * 1000);
+
+  const minutes = positiveNumber(env.SOCIAL_MAX_RUNTIME_MINUTES);
+  if (minutes !== null) return Math.round(minutes * 60 * 1000);
+
+  return null;
+}
+
+export function formatBoundedRuntimeDuration(ms: number): string {
+  if (ms >= 60 * 1000 && ms % (60 * 1000) === 0) {
+    return `${Math.round(ms / (60 * 1000))} minute(s)`;
+  }
+  return `${Math.round(ms / 1000)} second(s)`;
+}
+
+function installBoundedRuntimeStop(): void {
+  const maxRuntimeMs = resolveBoundedRuntimeMs();
+  if (maxRuntimeMs === null) return;
+
+  const timer = setTimeout(() => {
+    console.log(
+      `[social-engine] Bounded runtime reached (${formatBoundedRuntimeDuration(maxRuntimeMs)}); stopping process.`,
+    );
+    process.exit(0);
+  }, maxRuntimeMs);
+
+  if (process.env.SOCIAL_TIMER_UNREF === 'true' && timer.unref) timer.unref();
+  console.log(
+    `[social-engine] Bounded runtime guard armed for ${formatBoundedRuntimeDuration(maxRuntimeMs)} via SOCIAL_MAX_RUNTIME_MS/SOCIAL_MAX_RUNTIME_SECONDS/SOCIAL_MAX_RUNTIME_MINUTES.`,
+  );
+}
 import { circuitBreaker } from './circuit-breaker.js';
 import {
   canPollTwitterMentions,
@@ -92,6 +137,7 @@ function mergeTrustedHandlesForNukem(): void {
 
 export async function startSocialEngine(): Promise<void> {
   mergeTrustedHandlesForNukem();
+  installBoundedRuntimeStop();
   await printBanner();
   const diagnostics = printRuntimeDiagnostics();
   enforceLiveReadiness(diagnostics);
