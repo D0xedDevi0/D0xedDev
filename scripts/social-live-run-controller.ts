@@ -2,6 +2,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { constants as osConstants } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -322,6 +323,7 @@ function buildRecap(
   startedAt: string,
   status: string,
   exitCode: number | null,
+  exitSignal: NodeJS.Signals | null = null,
 ): JsonRecord {
   const startedAtMs = Date.parse(startedAt);
   const latestReceipt = latestLiveWindowReceipt();
@@ -330,6 +332,7 @@ function buildRecap(
     generatedAt: new Date().toISOString(),
     status,
     exitCode,
+    signal: exitSignal,
     mode: options.mode,
     logPath: options.logPath,
     durationMinutes: options.durationMinutes,
@@ -362,6 +365,12 @@ function writeRecap(path: string, recap: JsonRecord): void {
   writeFileSync(path, `${redact(JSON.stringify(recap, null, 2))}\n`);
 }
 
+function signalToExitCode(signal: NodeJS.Signals | null): number {
+  if (!signal) return 1;
+  const sigNum = (osConstants.signals as Record<string, number>)[signal];
+  return typeof sigNum === "number" ? 128 + sigNum : 1;
+}
+
 async function main(): Promise<void> {
   const options = parseArgs();
   const startedAt = new Date().toISOString();
@@ -383,6 +392,7 @@ async function main(): Promise<void> {
     },
   );
 
+  let requestedSignal: NodeJS.Signals | null = null;
   const logChunks: string[] = [];
   const appendLog = (chunk: Buffer | string) => {
     const text = redact(String(chunk));
@@ -395,22 +405,31 @@ async function main(): Promise<void> {
   child.stderr?.on("data", appendLog);
 
   const terminate = (signal: NodeJS.Signals) => {
+    requestedSignal = signal;
+    console.warn(`[social-live-run-controller] Received ${signal}; forwarding to child process.`);
     child.kill(signal);
   };
   process.on("SIGINT", () => terminate("SIGINT"));
   process.on("SIGTERM", () => terminate("SIGTERM"));
 
-  const exitCode = await new Promise<number | null>((resolveExit) => {
-    child.on("exit", (code) => resolveExit(code));
+  const exitResult = await new Promise<{
+    code: number | null;
+    signal: NodeJS.Signals | null;
+  }>((resolveExit) => {
+    child.on("exit", (code, signal) =>
+      resolveExit({ code, signal: signal as NodeJS.Signals | null }),
+    );
   });
 
-  const status = exitCode === 0 ? "completed" : "failed";
-  const recap = buildRecap(options, startedAt, status, exitCode);
+  const { code: exitCode, signal: exitSignal } = exitResult;
+  const recapSignal = requestedSignal ?? exitSignal;
+  const status = recapSignal ? "terminated" : exitCode === 0 ? "completed" : "failed";
+  const recap = buildRecap(options, startedAt, status, exitCode, recapSignal);
   writeRecap(options.recapPath, recap);
   console.log(
     `[social-live-run-controller] Recap written: ${options.recapPath}`,
   );
-  process.exit(exitCode ?? 1);
+  process.exit(recapSignal ? signalToExitCode(recapSignal) : (exitCode ?? 1));
 }
 
 main().catch((err) => {

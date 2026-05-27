@@ -58,6 +58,8 @@ At exit the controller writes a private recap JSON, for example:
 {
   "kind": "social_live_run_controller_recap",
   "status": "completed",
+  "exitCode": 0,
+  "signal": null,
   "mode": "live",
   "durationMinutes": 180,
   "posture": {
@@ -72,6 +74,18 @@ At exit the controller writes a private recap JSON, for example:
   }
 }
 ```
+
+When the controller or child process is terminated by a signal (e.g. `SIGINT`, `SIGTERM`, `SIGQUIT`, `SIGKILL`), the recap `status` is `"terminated"` and the `signal` field records the signal name:
+
+```json
+{
+  "status": "terminated",
+  "exitCode": null,
+  "signal": "SIGTERM"
+}
+```
+
+The process also exits with a shell-style exit code (`128 + signal number`), so process monitors (systemd, Docker, etc.) can distinguish signal terminations from normal exits. For example: `SIGTERM` → exit code `143`, `SIGINT` → exit code `130`, `SIGKILL` → exit code `137`.
 
 The recap references `skills/social-engine/data/live-window-receipts.json`, `posted-tweets.json`, and `engagement-log.json` without committing those runtime files.
 

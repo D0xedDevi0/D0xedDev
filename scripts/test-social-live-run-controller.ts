@@ -74,6 +74,24 @@ assert.ok(
   "controller should trap termination and write a recap",
 );
 assert.ok(
+  controller.includes('child.on("exit", (code, signal)') &&
+    /signal:\s*exitSignal,/.test(controller) &&
+    controller.includes('status = recapSignal ? "terminated"'),
+  "controller should preserve child exit signals in the recap instead of collapsing them to a generic failed/null exit",
+);
+assert.ok(
+  controller.includes("requestedSignal") &&
+    controller.includes("requestedSignal ?? exitSignal") &&
+    controller.includes("[social-live-run-controller] Received"),
+  "controller should record controller-level SIGINT/SIGTERM requests in the recap even when the child exit signal is lost through npm/npx wrappers",
+);
+assert.ok(
+  controller.includes("process.exit(128 + 15)") ||
+    controller.includes("signalExitCode") ||
+    controller.includes("signalToExitCode"),
+  "controller should map termination signals to shell-style exit codes for tracked process visibility",
+);
+assert.ok(
   /SOCIAL_REPLY_TO_EXISTING_BACKLOG['"]?:\s*['"]false['"]/.test(controller),
   "controller must default backlog replies off",
 );
