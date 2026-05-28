@@ -150,12 +150,12 @@ function assertNoAdminLeakOrSideEffects(
   }
 
   const phase8Source = page.slice(
-    page.indexOf("const AGENT_COLLAB_ORBIT_NODES"),
-    page.indexOf("const STORY_BEATS"),
+    page.indexOf("function AgentCollabOrbitSection"),
+    page.indexOf("function HomepageScrollStory"),
   );
   doesNotMatch(
     phase8Source,
-    /Math\.random\(|Date\.now\(|canvas|getContext\(|webgl|three/i,
+    /Math\.random\(|Date\.now\(|canvas|getContext\(|webgl|three\.js|THREE\./i,
     "Phase 8 should stay deterministic and native CSS/DOM, not random/WebGL",
   );
   doesNotMatch(

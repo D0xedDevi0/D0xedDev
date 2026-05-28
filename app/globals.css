@@ -4264,7 +4264,7 @@ body {
   display: grid;
   gap: 0.32rem;
   width: min(18rem, 31vw);
-  transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%) translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0);
   border: 1px solid rgba(255, 255, 255, 0.11);
   border-radius: 1.35rem;
   background: rgba(4, 8, 22, 0.78);
@@ -4332,7 +4332,7 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .agent-collab-orbit__node:hover,
   .agent-collab-orbit__protocol-grid article:hover {
-    transform: translate(-50%, -50%) translateY(-5px) scale(1.015);
+    transform: translate(-50%, -50%) translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0) translateY(-5px) scale(1.015);
     border-color: rgba(103, 232, 249, 0.45);
     background: rgba(0, 82, 255, 0.12);
     box-shadow:
