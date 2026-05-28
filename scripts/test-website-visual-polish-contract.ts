@@ -80,7 +80,7 @@ async function assertElectricBlueShiftedToCyan() {
   const tailwind = await readFile("tailwind.config.ts", "utf-8");
   const globals = await readFile("app/globals.css", "utf-8");
   const globalsOutsideBrandLoader = globals.replace(
-    /\/\* ── DEVIO Pixel Spiral Preloader[\s\S]*?\/\* ── Glow utilities/,
+    /\/\* ── DEVIO (?:Pixel Spiral|Black Void Pixel Terminal) Preloader[\s\S]*?\/\* ── Glow utilities/,
     "/* ── Glow utilities",
   );
 
@@ -177,13 +177,33 @@ async function assertD0xPixelSpiralLoader() {
   );
   assert.match(
     preloader,
-    /SPIRAL_PIXELS\s*=\s*Array\.from\(\{ length: 56 \}/,
+    /SPIRAL_PIXELS\s*=\s*Array\.from\(\{ length: 72 \}/,
     "preloader should generate a dense radiating spiral of pixel squares",
   );
   assert.match(
     preloader,
-    /BASE_SIGNAL_STEPS/,
-    "preloader should include Base-native boot steps instead of generic loading copy",
+    /PRELOADER_DURATION_MS\s*=\s*4_200/,
+    "preloader should run long enough to feel like a cinematic boot sequence",
+  );
+  assert.match(
+    preloader,
+    /void link|coder core|base handshake/i,
+    "preloader should use mysterious vintage-computer boot language, not moodboard copy",
+  );
+  assert.doesNotMatch(
+    preloader,
+    /BASED PIXEL|EXPANSION/,
+    "preloader should not display the media-vibe prompt as on-screen copy",
+  );
+  assert.match(
+    preloader,
+    /D0xed Dev/,
+    "preloader should load into the actual D0xed Dev wordmark",
+  );
+  assert.match(
+    preloader,
+    /devio-preloader__pixel-word/,
+    "preloader should render a dedicated 8-bit pixelated D0xed Dev text treatment",
   );
   assert.match(
     preloader,
@@ -192,8 +212,8 @@ async function assertD0xPixelSpiralLoader() {
   );
   assert.match(
     preloader,
-    /devio-preloader__logo-core/,
-    "preloader should keep the real DEVIO logo as the brand core",
+    /devio-preloader__circuit/,
+    "preloader should add mysterious spiral circuitry rather than simple orbit rings only",
   );
   assert.match(
     preloader,
@@ -239,6 +259,26 @@ async function assertD0xPixelSpiralLoader() {
     globals,
     /image-rendering:\s*pixelated/,
     "loader visuals should preserve a true pixelated coder aesthetic",
+  );
+  assert.match(
+    globals,
+    /\.devio-preloader__pixel-word[\s\S]*font-family:\s*var\(--font-mono\)/,
+    "pixel wordmark should use a sharp monospace/vintage terminal treatment",
+  );
+  assert.match(
+    globals,
+    /\.devio-preloader__pixel-word[\s\S]*text-transform:\s*none/,
+    "D0xed Dev wordmark should preserve mixed-case brand text",
+  );
+  assert.match(
+    globals,
+    /@keyframes d0xVoidBoot/,
+    "loader should boot smoothly from a black-screen void before revealing circuitry",
+  );
+  assert.match(
+    globals,
+    /@keyframes d0xCircuitTrace/,
+    "loader should animate pixel circuitry with a smooth vintage-computer trace",
   );
   assert.match(
     globals,
