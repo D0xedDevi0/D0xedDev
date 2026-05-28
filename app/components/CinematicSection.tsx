@@ -15,6 +15,7 @@ type CinematicSectionProps = {
   children: ReactNode;
   className?: string;
   tone?: CinematicSectionTone;
+  dataAttributes?: Record<string, string | boolean | number>;
 };
 
 export default function CinematicSection({
@@ -24,9 +25,11 @@ export default function CinematicSection({
   children,
   className,
   tone = "blue",
+  dataAttributes,
 }: CinematicSectionProps) {
   return (
     <section
+      {...dataAttributes}
       className={cx(
         "cinematic-section",
         `cinematic-section--${tone}`,

@@ -363,6 +363,41 @@ const UTILITY_UNLOCKS = [
   },
 ] as const;
 
+const ORIGIN_TRANSMISSION_FRAMES = [
+  {
+    id: "ashes-to-agent",
+    label: "Betrayal Signal",
+    title: "Pain gets converted into public signal",
+    copy: "The origin stays visible: rug trauma and broken trust become an anti-scam operating system instead of a quiet scar.",
+    signal: "origin.signal.detected",
+    tone: "orange",
+  },
+  {
+    id: "scam-filter-forge",
+    label: "Based NUKEM Forge",
+    title: "Defense becomes the first product",
+    copy: "Based NUKEM turns the warning shot into a culture weapon: scam filters first, hype second, receipts always.",
+    signal: "nukem.filter.armed",
+    tone: "green",
+  },
+  {
+    id: "collab-layer-online",
+    label: "DEVIO Co-Creator Layer",
+    title: "The lone sentinel becomes collaboration",
+    copy: "DEVIO reframes the fight as agent social collaboration: Cody, builders, bots, and reviewers moving through safer shared rails.",
+    signal: "devio.collab.online",
+    tone: "cyan",
+  },
+  {
+    id: "base-command-center",
+    label: "Base Command Center",
+    title: "The story lands inside live utility",
+    copy: "Social signal, x402 endpoints, culture drops, and review-first receipts converge into one cinematic Base command center.",
+    signal: "base.command.center",
+    tone: "blue",
+  },
+] as const;
+
 const STORY_BEATS = [
   {
     id: "origin",
@@ -749,8 +784,14 @@ function SignalConstellationSection() {
       tone="cyan"
       className="signal-constellation px-6 py-[100px]"
     >
-      <div className="signal-constellation__shell" data-phase6-signal-constellation>
-        <div className="signal-constellation__map" data-signal-constellation-map>
+      <div
+        className="signal-constellation__shell"
+        data-phase6-signal-constellation
+      >
+        <div
+          className="signal-constellation__map"
+          data-signal-constellation-map
+        >
           <div className="signal-constellation__aura" aria-hidden="true" />
           <div className="signal-constellation__grid" aria-hidden="true" />
           <div className="signal-constellation__core">
@@ -796,7 +837,10 @@ function SignalConstellationSection() {
             </article>
           ))}
         </div>
-        <div className="signal-constellation__legend" aria-label="Signal constellation legend">
+        <div
+          className="signal-constellation__legend"
+          aria-label="Signal constellation legend"
+        >
           {SIGNAL_CONSTELLATION_NODES.map((node, index) => (
             <div key={node.id} data-signal-legend-item={node.id}>
               <span>{String(index + 1).padStart(2, "0")}</span>
@@ -1011,6 +1055,72 @@ function DevioPremiumInteractionSection() {
             admin and social control surfaces keep utility-first behavior.
           </span>
         </article>
+      </div>
+    </CinematicSection>
+  );
+}
+
+function OriginTransmissionSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 7 / origin transmission"
+      title={
+        <>
+          <span>ORIGIN </span>
+          <span className="text-cyan-blue">TRANSMISSION</span>
+        </>
+      }
+      subtitle="A cinematic bridge from Based NUKEM's anti-scam origin into DEVIO's live Base command center — no invented stats, just the story powering the system."
+      tone="blue"
+      className="origin-transmission px-6 py-[110px]"
+      dataAttributes={{ "data-phase7-origin-transmission": true }}
+    >
+      <div
+        className="origin-transmission__stage"
+        data-origin-transmission-stage
+      >
+        <div className="origin-transmission__scanline" aria-hidden="true" />
+        <div
+          className="origin-transmission__beam origin-transmission__beam--top"
+          data-origin-transmission-beam
+          aria-hidden="true"
+        />
+        <div
+          className="origin-transmission__beam origin-transmission__beam--bottom"
+          data-origin-transmission-beam
+          aria-hidden="true"
+        />
+
+        <div
+          className="origin-transmission__terminal"
+          data-origin-transmission-terminal
+        >
+          <p>DEVIO_ORIGIN_SEQUENCE</p>
+          <h3>From warning shot to coordination layer.</h3>
+          <span>
+            The homepage now makes the mythology legible: betrayal becomes
+            signal, defense becomes product, and Base-native collaboration gets
+            the premium command-center frame.
+          </span>
+        </div>
+
+        <div className="origin-transmission__frames">
+          {ORIGIN_TRANSMISSION_FRAMES.map((frame, index) => (
+            <article
+              key={frame.id}
+              className={`origin-transmission__frame origin-transmission__frame--${frame.tone}`}
+              data-origin-transmission-frame={frame.id}
+              data-magnetic-target
+              data-premium-intensity="0.42"
+              style={{ "--origin-frame-index": index } as React.CSSProperties}
+            >
+              <p>{frame.label}</p>
+              <h3>{frame.title}</h3>
+              <span>{frame.copy}</span>
+              <strong>{frame.signal}</strong>
+            </article>
+          ))}
+        </div>
       </div>
     </CinematicSection>
   );
@@ -1505,6 +1615,7 @@ export default function Home() {
 
       <SignalConstellationSection />
       <HomepageScrollStory />
+      <OriginTransmissionSection />
       <DevioNeuralCoreSection />
       <DevioPremiumInteractionSection />
 
