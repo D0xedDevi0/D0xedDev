@@ -171,6 +171,82 @@ const RECEIPTS = [
   },
 ];
 
+const PROOF_TIMELINE = [
+  {
+    phase: "01",
+    label: "bounded live windows",
+    title: "Autonomy earns time in public, not trust on vibes.",
+    copy: "DEVIO runs in bounded social windows first: dry-run rehearsal, explicit approval, live controller receipts, and recap review before the next longer lane.",
+    proof: "live-window recap",
+  },
+  {
+    phase: "02",
+    label: "review gates",
+    title: "Every action path keeps a human-readable receipt trail.",
+    copy: "Posts, replies, Base MCP posture, and admin work route through review-first gates with redaction and sideEffects flags before anything sensitive moves.",
+    proof: "approval + audit rails",
+  },
+  {
+    phase: "03",
+    label: "x402 receipts",
+    title: "Utility gets tied to payable, inspectable endpoints.",
+    copy: "Free endpoints teach the public surface; premium intel, risk scoring, and coordination rails can graduate into x402 micro-payment access on Base.",
+    proof: "USDC access rail",
+  },
+  {
+    phase: "04",
+    label: "Base builder culture",
+    title: "The story stays human: Cody, Based NUKEM, DEVIO, and the chads.",
+    copy: "The visual system exists to make the anti-scam origin, builder collaboration, and Based culture legible — proof and taste moving together.",
+    proof: "culture compounds",
+  },
+] as const;
+
+const CULTURE_ARTIFACTS = [
+  {
+    label: "anthem",
+    title: "Sound for the comeback arc",
+    copy: "Music and voice experiments turn DEVIO from a dashboard into a living character people can recognize across X, Suno, TikTok, and YouTube.",
+    href: "https://suno.com/@d0xeddev",
+  },
+  {
+    label: "media channels",
+    title: "Short-form proof loops",
+    copy: "The media layer keeps receipts moving beyond the site: launch clips, build updates, scam-filter culture, and Based AI lore in public.",
+    href: "https://youtube.com/@d0xeddev?si=1X22UVTDIwgPaq7w",
+  },
+  {
+    label: "Based NUKEM",
+    title: "Anti-scam origin as cultural spine",
+    copy: "The brand remembers why it exists: defend honest Base builders, call out noise, and turn pain into a co-creator network with receipts.",
+    href: "/sponsors",
+  },
+  {
+    label: "$DEVIO",
+    title: "Culture tied back to access",
+    copy: "$DEVIO is framed as utility and participation: premium intel, screened builder lanes, social proof, and future coordination perks.",
+    href: "/token",
+  },
+] as const;
+
+const UTILITY_UNLOCKS = [
+  {
+    label: "Free endpoints",
+    copy: "Public APIs and status routes prove the stack before anyone pays.",
+    href: "/api",
+  },
+  {
+    label: "Premium intel",
+    copy: "x402-ready agent, market, and risk signals for builders who need sharper context.",
+    href: "/intel",
+  },
+  {
+    label: "Sponsor screening",
+    copy: "Partner intake routes through safety filters instead of blind hype.",
+    href: "/sponsors",
+  },
+] as const;
+
 const STORY_BEATS = [
   {
     id: "origin",
@@ -879,6 +955,73 @@ function ReceiptsSection() {
   );
 }
 
+function ProofCultureDepthSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 5 / proof + utility depth"
+      title={
+        <>
+          <span>PROOF, UTILITY, </span>
+          <span className="text-cyan-blue">CULTURE DEPTH</span>
+        </>
+      }
+      subtitle="The pretty layer lands because the substance is real: bounded autonomy, reviewable receipts, x402 unlocks, music/media culture, and a Base-native anti-scam origin story."
+      tone="green"
+      className="phase5-proof-culture px-6 py-[110px]"
+    >
+      <div className="phase5-proof-culture__backdrop" aria-hidden="true" />
+      <div data-phase5-proof-culture className="phase5-proof-culture__grid">
+        <div className="proof-timeline" data-proof-timeline>
+          {PROOF_TIMELINE.map((item) => (
+            <article key={item.label} className="proof-timeline__item">
+              <div className="proof-timeline__index" aria-hidden="true">
+                {item.phase}
+              </div>
+              <div>
+                <p>{item.label}</p>
+                <h3>{item.title}</h3>
+                <span>{item.copy}</span>
+                <strong>{item.proof}</strong>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div className="phase5-proof-culture__sidecar">
+          <div className="culture-artifacts" data-culture-artifacts>
+            {CULTURE_ARTIFACTS.map((artifact) => (
+              <Link
+                key={artifact.label}
+                href={artifact.href}
+                target={artifact.href.startsWith("http") ? "_blank" : undefined}
+                rel={
+                  artifact.href.startsWith("http")
+                    ? "noopener noreferrer"
+                    : undefined
+                }
+                className="culture-artifacts__card"
+              >
+                <p>{artifact.label}</p>
+                <h3>{artifact.title}</h3>
+                <span>{artifact.copy}</span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="utility-unlock-grid" data-utility-unlocks>
+            {UTILITY_UNLOCKS.map((unlock) => (
+              <Link key={unlock.label} href={unlock.href}>
+                <strong>{unlock.label}</strong>
+                <span>{unlock.copy}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </CinematicSection>
+  );
+}
+
 export default function Home() {
   const [token, setToken] = useState<TokenStats | null>(null);
   const [social, setSocial] = useState<SocialStatus | null>(null);
@@ -1249,6 +1392,7 @@ export default function Home() {
       </CinematicSection>
 
       <ReceiptsSection />
+      <ProofCultureDepthSection />
       <LatestTweets />
 
       {/* ── SPONSORSHIP CTA ── */}

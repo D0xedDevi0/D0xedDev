@@ -6,7 +6,7 @@ function cx(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(" ");
 }
 
-type CinematicSectionTone = "blue" | "cyan" | "violet" | "quiet";
+type CinematicSectionTone = "blue" | "cyan" | "violet" | "green" | "quiet";
 
 type CinematicSectionProps = {
   eyebrow?: string;
