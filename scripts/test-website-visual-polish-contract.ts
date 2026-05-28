@@ -333,8 +333,8 @@ async function assertTopTierDigitalVisualHooks() {
 
   assert.match(
     page,
-    /The Based AI Agent Command Center on Base/,
-    "homepage hero should use Cody's stronger command-center headline",
+    /<span className="hero-title-line">\s*Agent Social Collaboration\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL/,
+    "homepage hero should stack Cody's Agent Social Collaboration headline over On + Base logo asset",
   );
   assert.match(
     page,

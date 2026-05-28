@@ -25,12 +25,27 @@ import type {
 } from "@/app/lib/public-status";
 
 // ── ASSETS ───────────────────────────────────────────────────────────────────
+const BASE_LOGO_URL =
+  "https://ik.imagekit.io/cgu27mrqq/Base_logo.png?updatedAt=1770836832348";
+
 const ASSETS = {
   header:
     "https://ik.imagekit.io/cgu27mrqq/DEVIO_HEADER.png?updatedAt=1772341972587",
   character:
     "https://ik.imagekit.io/cgu27mrqq/Deviomain.jpg?updatedAt=1770821710217",
 };
+
+const FOOTER_MEDIA_LINKS = [
+  {
+    href: "https://www.tiktok.com/@d0xeddev?_r=1&_t=ZT-96juhZcpiPe",
+    label: "TikTok",
+  },
+  { href: "https://suno.com/@d0xeddev", label: "Suno" },
+  {
+    href: "https://youtube.com/@d0xeddev?si=1X22UVTDIwgPaq7w",
+    label: "YouTube",
+  },
+] as const;
 
 const COMMANDS: Record<
   string,
@@ -153,6 +168,81 @@ const RECEIPTS = [
     href: "/sponsors",
   },
 ];
+
+const STORY_BEATS = [
+  {
+    id: "origin",
+    kicker: "01 / ashes",
+    title: "Betrayal becomes the signal",
+    copy: "Based NUKEM began in the dev trenches after trusted hands, rug-pulls, and a malicious screener-style bot drained real work, real savings, and real community trust.",
+    signal: "origin.log = ashes",
+    metric: "blood, code, tears",
+    tone: "orange",
+  },
+  {
+    id: "nukem",
+    kicker: "02 / scam protocol",
+    title: "Based NUKEM is forged",
+    copy: "The pain did not become blind revenge. It became a protective weapon for Base: a neon vigilante built to call out rugs, bot games, Sybil clusters, and scam noise before builders get kicked in the teeth.",
+    signal: "nukem.protocol.armed",
+    metric: "shield + sword",
+    tone: "green",
+  },
+  {
+    id: "sentinel",
+    kicker: "03 / neon watch",
+    title: "AI vigilante scans the neon Base network",
+    copy: "The early NUKEM myth was loud for a reason: make scammers feel watched, give honest degens a rally flag, and turn community defense into something people could actually feel.",
+    signal: "scam.scan.neon",
+    metric: "stay sharp",
+    tone: "blue",
+  },
+  {
+    id: "collab",
+    kicker: "04 / evolution",
+    title: "D0xed Dev becomes the collaboration layer",
+    copy: "That same anti-scam mission bleeds into DEVIO now: less lone-warrior blast radius, more agent social collaboration where humans, bots, and builders coordinate in public with receipts.",
+    signal: "devio.collab.layer",
+    metric: "agent social graph",
+    tone: "cyan",
+  },
+  {
+    id: "agents",
+    kicker: "05 / receipts first",
+    title: "Agents coordinate with receipts first",
+    copy: "Decision trails, approval gates, bounded live windows, and Base MCP read-only posture keep the new system accountable before autonomy becomes action.",
+    signal: "agents.coordinate()",
+    metric: "reviewable autonomy",
+    tone: "violet",
+  },
+  {
+    id: "defense",
+    kicker: "06 / defense layer",
+    title: "Scam filters defend before hype",
+    copy: "Every sponsor lane, reply lane, trading signal, and social post routes through safety gates first. The culture can be loud, but the rails stay disciplined.",
+    signal: "risk.filter.armed",
+    metric: "safe-only posture",
+    tone: "orange",
+  },
+  {
+    id: "x402",
+    kicker: "07 / paid rails",
+    title: "x402 unlocks builder-safe intel",
+    copy: "The next evolution turns public proof into usable rails: premium agent endpoints, risk-scored intel, and USDC micro-payment access for builders who want signal without the scam fog.",
+    signal: "x402.unlock.usdc",
+    metric: "Base payments",
+    tone: "blue",
+  },
+  {
+    id: "culture",
+    kicker: "08 / comeback loop",
+    title: "The culture compounds on Base",
+    copy: "Cody, Based NUKEM, D0xed Dev, Scott, and the Based chads all fold into one story: from ashes to agent collaboration, from rug trauma to receipts, from warning shots to a living Base command center.",
+    signal: "stay.based.forever",
+    metric: "come get some",
+    tone: "green",
+  },
+] as const;
 
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
@@ -536,6 +626,94 @@ function LatestTweets() {
   );
 }
 
+function HomepageScrollStory() {
+  return (
+    <CinematicSection
+      eyebrow="phase 2 / cinematic scroll story"
+      title={
+        <>
+          <span>FROM </span>
+          <span className="text-cyan-blue">BASED NUKEM</span>
+          <span> TO AGENT SOCIAL COLLABORATION</span>
+        </>
+      }
+      subtitle="The original mission was forged from rug trauma, bot theft, and a refusal to let honest Base builders get kicked in the teeth. DEVIO turns that fire into receipt-first collaboration rails."
+      tone="blue"
+      className="homepage-scroll-story px-6 py-24"
+    >
+      <div data-homepage-scroll-story className="story-beat-list">
+        {STORY_BEATS.map((beat, index) => (
+          <motion.article
+            key={beat.id}
+            data-story-beat={beat.id}
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, amount: 0.2 }}
+            {...stagger(Math.min(index, 2) * 0.08)}
+            className={`story-beat story-beat--${beat.tone}`}
+          >
+            <div className="story-beat__connector" aria-hidden="true" />
+            <div className="story-beat__index" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </div>
+            <div className="story-beat__content">
+              <p className="story-beat__kicker">{beat.kicker}</p>
+              <h3>{beat.title}</h3>
+              <p>{beat.copy}</p>
+              <div className="story-beat__meta">
+                <span>{beat.signal}</span>
+                <span>{beat.metric}</span>
+              </div>
+            </div>
+            <div className="story-beat__visual" aria-hidden="true">
+              <span className="story-signal-orbit" />
+              <span className="story-signal-orbit story-signal-orbit--two" />
+              <span className="story-signal-core" />
+              <span className="story-signal-label">{beat.id}</span>
+            </div>
+          </motion.article>
+        ))}
+      </div>
+
+      <div className="receipt-rail" data-receipt-rail>
+        <div>
+          <p>receipt rail</p>
+          <h3>Every cinematic claim routes back to proof.</h3>
+        </div>
+        <div className="receipt-rail__items">
+          {RECEIPTS.slice(0, 4).map((receipt) => (
+            <Link key={receipt.label} href={receipt.href}>
+              <span>{receipt.label}</span>
+              <strong>{receipt.value}</strong>
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[1fr_0.85fr]">
+        <div className="builder-culture" data-builder-culture>
+          <p>builder culture</p>
+          <h3>Cody + DEVIO + Base-native receipts.</h3>
+          <span>
+            The brand story becomes a usable command layer: code, culture, and
+            public proof moving together instead of another static Web3 landing
+            page.
+          </span>
+        </div>
+        <div className="devio-utility" data-devio-utility>
+          <p>$DEVIO utility</p>
+          <h3>Culture closes with access, intel, and proof.</h3>
+          <span>
+            The token story stays tied to visible product lanes: x402 intel,
+            premium APIs, social receipts, and screened builder paths.
+          </span>
+        </div>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function ReceiptsSection() {
   return (
     <section className="relative px-6 py-20">
@@ -681,9 +859,25 @@ export default function Home() {
                 initial="hidden"
                 animate="show"
                 {...stagger(1)}
-                className="max-w-5xl text-[clamp(42px,7.5vw,104px)] font-black leading-[0.9] tracking-[-0.06em] [font-family:var(--font-display)]"
+                className="hero-title-with-base max-w-6xl text-[clamp(30px,5vw,96px)] font-black leading-[0.9] tracking-[-0.06em] [font-family:var(--font-display)]"
               >
-                {"The Based AI Agent Command Center on Base"}
+                <span className="hero-title-line">
+                  Agent Social Collaboration
+                </span>
+                <span className="hero-title-base-row">
+                  <span>On</span>
+                  <span className="hero-title-base-logo" aria-label="Base">
+                    <Image
+                      src={BASE_LOGO_URL}
+                      alt="Base"
+                      width={4096}
+                      height={1547}
+                      className="hero-title-base-logo__image"
+                      unoptimized
+                      priority
+                    />
+                  </span>
+                </span>
               </motion.h1>
 
               <motion.p
@@ -845,6 +1039,8 @@ export default function Home() {
         trading={trading}
       />
 
+      <HomepageScrollStory />
+
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
         <div className="mx-auto grid max-w-[1280px] gap-5 lg:grid-cols-[1fr_0.85fr]">
@@ -975,7 +1171,10 @@ export default function Home() {
             variant="compact"
             label={`© ${new Date().getFullYear()} D0xedDev · Code. Culture. Base.`}
           />
-          <div className="flex flex-wrap justify-center gap-6">
+          <div
+            className="flex flex-wrap justify-center gap-6"
+            aria-label="D0xedDev media channels"
+          >
             <a
               href="https://x.com/D0xedDevi0"
               target="_blank"
@@ -1000,6 +1199,17 @@ export default function Home() {
             >
               MOLTBOOK
             </a>
+            {FOOTER_MEDIA_LINKS.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-white/60 no-underline transition hover:text-white"
+              >
+                {label.toUpperCase()}
+              </a>
+            ))}
           </div>
         </div>
       </footer>

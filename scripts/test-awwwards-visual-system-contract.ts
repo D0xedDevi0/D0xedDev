@@ -92,8 +92,8 @@ async function assertHomepageWiring() {
   );
   match(
     page,
-    /The Based AI Agent Command Center on Base/,
-    "homepage should preserve the locked command-center headline",
+    /<span className="hero-title-line">\s*Agent Social Collaboration\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL/,
+    "homepage should preserve the stacked agent social collaboration headline with Base logo asset",
   );
   match(
     page,

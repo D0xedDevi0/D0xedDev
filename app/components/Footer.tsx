@@ -19,6 +19,18 @@ const FOOTER_LINKS = [
   { href: "https://clawn.ch", label: "clawn.ch", external: true },
 ];
 
+const FOOTER_MEDIA_LINKS = [
+  {
+    href: "https://www.tiktok.com/@d0xeddev?_r=1&_t=ZT-96juhZcpiPe",
+    label: "TikTok",
+  },
+  { href: "https://suno.com/@d0xeddev", label: "Suno" },
+  {
+    href: "https://youtube.com/@d0xeddev?si=1X22UVTDIwgPaq7w",
+    label: "YouTube",
+  },
+];
+
 export default function Footer() {
   const [copied, setCopied] = useState(false);
 
@@ -55,6 +67,23 @@ export default function Footer() {
               </Link>
             ),
           )}
+        </div>
+
+        <div
+          aria-label="D0xedDev media channels"
+          className="flex flex-wrap justify-center gap-3 md:justify-start"
+        >
+          {FOOTER_MEDIA_LINKS.map(({ href, label }) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/55 transition hover:border-base-blue/60 hover:bg-base-blue/10 hover:text-white"
+            >
+              {label}
+            </a>
+          ))}
         </div>
 
         {/* Contract address */}
