@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import AgentAura, { type AgentAuraTone } from "@/app/components/AgentAura";
 import BaseSignalField from "@/app/components/BaseSignalField";
+import DevioLogoMark from "@/app/components/DevioLogoMark";
 import NavBar from "@/app/components/NavBar";
 import FeatureCard from "@/app/components/FeatureCard";
 import {
@@ -15,7 +16,6 @@ import {
   DevioSectionHeader,
   DevioStatusPill,
 } from "@/app/components/DevioPrimitives";
-import { LOGO_URL } from "@/app/lib/constants";
 import type {
   SocialFeedResponse,
   SocialStatusResponse,
@@ -813,22 +813,10 @@ export default function Home() {
                   <div className="flex min-w-0 flex-col justify-between">
                     <div>
                       <div className="mb-3 flex items-center gap-3">
-                        <Image
-                          src={LOGO_URL}
-                          alt="D0xedDev logo"
-                          width={34}
-                          height={34}
-                          unoptimized
-                          className="rounded-lg"
+                        <DevioLogoMark
+                          variant="compact"
+                          subtitle="class: architect"
                         />
-                        <div>
-                          <p className="text-2xl font-black [font-family:var(--font-display)]">
-                            D0xed Dev
-                          </p>
-                          <p className="font-terminal text-[10px] uppercase tracking-[0.18em] text-cyan-blue">
-                            class: architect
-                          </p>
-                        </div>
                       </div>
                       <p className="text-sm leading-6 text-white/58">
                         Based AI influencer and builder engine for social
@@ -991,20 +979,10 @@ export default function Home() {
         }}
       >
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-6 sm:flex-row">
-          <div className="flex items-center gap-3">
-            <Image
-              src={LOGO_URL}
-              alt="Logo"
-              width={32}
-              height={32}
-              unoptimized
-              loading="lazy"
-              className="rounded-lg"
-            />
-            <span className="text-sm font-bold text-white/60">
-              © {new Date().getFullYear()} D0xedDev · Code. Culture. Base.
-            </span>
-          </div>
+          <DevioLogoMark
+            variant="compact"
+            label={`© ${new Date().getFullYear()} D0xedDev · Code. Culture. Base.`}
+          />
           <div className="flex flex-wrap justify-center gap-6">
             <a
               href="https://x.com/D0xedDevi0"
