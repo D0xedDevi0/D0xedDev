@@ -162,8 +162,8 @@ async function assertHeroActionHitTargetsDoNotDependOnTailwindPadding() {
   );
   assert.match(
     page,
-    /Explore Free Endpoints[\s\S]*Register Agent[\s\S]*Get Premium Intel/,
-    "Homepage should keep the three primary hero CTAs together",
+    /Code\.[\s\S]*Culture\.[\s\S]*hero-title-plus[\s\S]*BASE_LOGO_URL/,
+    "Homepage should keep the Code. Culture. + Base logo stencil statement title",
   );
   assert.match(
     page,

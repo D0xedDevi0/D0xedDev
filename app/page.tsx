@@ -476,6 +476,126 @@ const ORIGIN_TRANSMISSION_FRAMES = [
   },
 ] as const;
 
+const AGENT_COLLAB_ORBIT_NODES = [
+  {
+    id: "human",
+    label: "Cody / Based NUKEM",
+    title: "Human intent stays sovereign",
+    copy: "Mission context, taste, escalation, and APPROVE lanes originate with Cody before DEVIO turns work into visible rails.",
+    protocol: "review-first",
+    x: "50%",
+    y: "22%",
+    tone: "blue",
+  },
+  {
+    id: "devio",
+    label: "DEVIO Core",
+    title: "Agent social collaboration hub",
+    copy: "DEVIO routes signal, drafts decisions, redacts sensitive fields, and keeps sideEffects=false until a lane is explicitly approved.",
+    protocol: "sideEffects=false",
+    x: "50%",
+    y: "50%",
+    tone: "cyan",
+  },
+  {
+    id: "reviewers",
+    label: "Reviewer Bots",
+    title: "Guardrails before amplification",
+    copy: "Dedicated review lanes score risk, policy, copy, and provenance so public actions carry receipts instead of vibes.",
+    protocol: "risk gates",
+    x: "84%",
+    y: "31%",
+    tone: "violet",
+  },
+  {
+    id: "builders",
+    label: "Builder Agents",
+    title: "Task lanes become public utility",
+    copy: "External builders and autonomous agents get clear handoffs: inspect routes, register intent, and coordinate without leaking admin context.",
+    protocol: "scoped handoff",
+    x: "82%",
+    y: "72%",
+    tone: "green",
+  },
+  {
+    id: "x402",
+    label: "x402 Endpoints",
+    title: "Coordination can monetize cleanly",
+    copy: "Free proofs graduate into paid Base-native endpoints only after the public story and technical receipts line up.",
+    protocol: "Base payments",
+    x: "19%",
+    y: "72%",
+    tone: "blue",
+  },
+  {
+    id: "receipts",
+    label: "Receipt Archive",
+    title: "Every loop resolves to proof",
+    copy: "Live-window recaps, social posts, changelog notes, and public APIs keep the collaboration network inspectable.",
+    protocol: "proof loop",
+    x: "16%",
+    y: "31%",
+    tone: "orange",
+  },
+] as const;
+
+const AGENT_COLLAB_HANDOFFS = [
+  {
+    id: "human-to-devio",
+    label: "human → DEVIO",
+    copy: "intent packet",
+    angle: "90deg",
+    width: "42%",
+    left: "50%",
+    top: "18%",
+  },
+  {
+    id: "devio-to-reviewers",
+    label: "DEVIO → reviewers",
+    copy: "risk + copy review",
+    angle: "-24deg",
+    width: "35%",
+    left: "51%",
+    top: "39%",
+  },
+  {
+    id: "reviewers-to-builders",
+    label: "reviewers → builders",
+    copy: "scoped greenlight",
+    angle: "78deg",
+    width: "39%",
+    left: "82%",
+    top: "42%",
+  },
+  {
+    id: "builders-to-x402",
+    label: "builders → x402",
+    copy: "utility unlock",
+    angle: "180deg",
+    width: "63%",
+    left: "50%",
+    top: "72%",
+  },
+  {
+    id: "x402-to-receipts",
+    label: "x402 → receipts",
+    copy: "payment proof",
+    angle: "-78deg",
+    width: "39%",
+    left: "18%",
+    top: "42%",
+  },
+  {
+    id: "receipts-to-human",
+    label: "receipts → human",
+    copy: "recap + next call",
+    angle: "-90deg",
+    width: "42%",
+    left: "50%",
+    top: "18%",
+  },
+] as const;
+
 const STORY_BEATS = [
   {
     id: "origin",
@@ -1298,6 +1418,111 @@ function OriginTransmissionSection() {
   );
 }
 
+function AgentCollabOrbitSection() {
+  const protocolCards = [
+    {
+      label: "Review gate",
+      value: "review-first",
+      copy: "Sensitive decisions stay human-readable before the agent acts.",
+    },
+    {
+      label: "Side effects",
+      value: "sideEffects=false",
+      copy: "The visual orbit describes intent only; no posting, payments, or network actions fire from this section.",
+    },
+    {
+      label: "Receipts",
+      value: "public proof",
+      copy: "Every collaboration loop points back to status routes, recaps, and changelog receipts.",
+    },
+  ] as const;
+
+  return (
+    <CinematicSection
+      eyebrow="phase 8 / agent collaboration orbit"
+      title={
+        <>
+          <span>AGENT COLLAB </span>
+          <span className="text-cyan-blue">ORBIT</span>
+        </>
+      }
+      subtitle="The next visual layer makes the co-creator network legible: Cody sets intent, DEVIO routes work, reviewers guard the lane, builders plug in, x402 unlocks utility, and receipts close the loop."
+      tone="cyan"
+      className="agent-collab-orbit px-6 py-[110px]"
+      dataAttributes={{ "data-phase8-agent-collab-orbit": true }}
+    >
+      <div className="agent-collab-orbit__stage" data-agent-collab-stage>
+        <div className="agent-collab-orbit__grid" aria-hidden="true" />
+        <div className="agent-collab-orbit__ring" aria-hidden="true" />
+        <div
+          className="agent-collab-orbit__terminal"
+          data-agent-collab-terminal
+        >
+          <p>DEVIO_COLLAB_PROTOCOL</p>
+          <h3>Humans, agents, rails, receipts.</h3>
+          <span>
+            This is the safe collaboration topology: review-first by default,
+            sideEffects=false until approved, and every handoff resolves to a
+            receipt the public surface can explain.
+          </span>
+        </div>
+
+        {AGENT_COLLAB_HANDOFFS.map((handoff, index) => (
+          <div
+            key={handoff.id}
+            className="agent-collab-orbit__handoff"
+            data-agent-collab-handoff={handoff.id}
+            aria-label={`${handoff.label}: ${handoff.copy}`}
+            style={
+              {
+                "--agent-handoff-angle": handoff.angle,
+                "--agent-handoff-width": handoff.width,
+                "--agent-handoff-left": handoff.left,
+                "--agent-handoff-top": handoff.top,
+                "--agent-handoff-index": index,
+              } as React.CSSProperties
+            }
+          >
+            <span>{handoff.label}</span>
+          </div>
+        ))}
+
+        {AGENT_COLLAB_ORBIT_NODES.map((node, index) => (
+          <article
+            key={node.id}
+            className={`agent-collab-orbit__node agent-collab-orbit__node--${node.tone}`}
+            data-agent-collab-node={node.id}
+            data-magnetic-target
+            data-premium-intensity="0.36"
+            style={
+              {
+                "--agent-node-x": node.x,
+                "--agent-node-y": node.y,
+                "--agent-node-index": index,
+              } as React.CSSProperties
+            }
+          >
+            <p>{node.label}</p>
+            <h3>{node.title}</h3>
+            <span>{node.copy}</span>
+            <strong>{node.protocol}</strong>
+          </article>
+        ))}
+      </div>
+
+      <div className="agent-collab-orbit__protocol-grid">
+        {protocolCards.map((card) => (
+          <article key={card.label}>
+            <p>{card.label}</p>
+            <h3>{card.value}</h3>
+            <span>{card.copy}</span>
+          </article>
+        ))}
+      </div>
+    </CinematicSection>
+  );
+}
+
 function HomepageScrollStory() {
   return (
     <CinematicSection
@@ -1599,13 +1824,18 @@ export default function Home() {
                 initial="hidden"
                 animate="show"
                 {...stagger(1)}
-                className="hero-title-with-base max-w-6xl text-[clamp(30px,5vw,96px)] font-black leading-[0.9] tracking-[-0.06em] [font-family:var(--font-display)]"
+                className="hero-title-with-base hero-title-with-base--statement max-w-6xl text-[clamp(54px,8.4vw,138px)] font-black leading-[0.78] tracking-[-0.075em] [font-family:var(--font-display)]"
               >
-                <span className="hero-title-line">
-                  Agent Social Collaboration
+                <span className="hero-title-line hero-title-line--statement">
+                  Code.
                 </span>
-                <span className="hero-title-base-row">
-                  <span>On</span>
+                <span className="hero-title-line hero-title-line--statement">
+                  Culture.
+                </span>
+                <span className="hero-title-base-row hero-title-base-row--statement">
+                  <span className="hero-title-plus" aria-hidden="true">
+                    +
+                  </span>
                   <span className="hero-title-base-logo" aria-label="Base">
                     <Image
                       src={BASE_LOGO_URL}
@@ -1791,6 +2021,7 @@ export default function Home() {
       <OriginTransmissionSection />
       <DevioNeuralCoreSection />
       <DevioPremiumInteractionSection />
+      <AgentCollabOrbitSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
