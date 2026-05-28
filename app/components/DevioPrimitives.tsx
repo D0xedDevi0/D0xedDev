@@ -236,14 +236,25 @@ export function DevioAction({
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link
+        href={href}
+        className={classes}
+        data-magnetic-target
+        data-premium-intensity={variant === "primary" ? "strong" : "soft"}
+      >
         {children}
       </Link>
     );
   }
 
   return (
-    <button onClick={onClick} disabled={disabled} className={classes}>
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={classes}
+      data-magnetic-target
+      data-premium-intensity={variant === "primary" ? "strong" : "soft"}
+    >
       {children}
     </button>
   );

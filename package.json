@@ -40,6 +40,7 @@
     "test:homepage-scroll-story": "npx tsx scripts/test-homepage-scroll-story-contract.ts",
     "test:footer-media-links": "npx tsx scripts/test-footer-media-links-contract.ts",
     "test:phase3-neural-core": "npx tsx scripts/test-phase3-neural-core-contract.ts",
+    "test:phase4-premium-interactions": "npx tsx scripts/test-phase4-premium-interactions-contract.ts",
     "ops:postgres-backup": "bash scripts/postgres-backup.sh",
     "test:phase29-incident-response": "npx tsx scripts/test-phase29-incident-response-runbook.ts",
     "test:phase29-postgres-backup": "npx tsx scripts/test-phase29-postgres-backup-guardrails.ts",
