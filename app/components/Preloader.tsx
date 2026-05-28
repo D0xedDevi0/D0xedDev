@@ -7,6 +7,8 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import Image from "next/image";
+import { LOGO_URL } from "@/app/lib/constants";
 
 const SESSION_KEY = "devio_preloaded";
 const PRELOADER_FORCE_QUERY = "devio-loader-preview";
@@ -166,8 +168,16 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           ))}
         </div>
 
-        <div className="devio-preloader__terminal-core">
-          <span>D0</span>
+        <div className="devio-preloader__logo-halo" />
+        <div className="devio-preloader__logo-core">
+          <Image
+            src={LOGO_URL}
+            alt="D0xedDev logo"
+            width={176}
+            height={176}
+            priority
+            unoptimized
+          />
         </div>
       </div>
 

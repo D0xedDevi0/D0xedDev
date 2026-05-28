@@ -202,6 +202,21 @@ async function assertD0xPixelSpiralLoader() {
   );
   assert.match(
     preloader,
+    /import Image from "next\/image";[\s\S]*import \{ LOGO_URL \} from "@\/app\/lib\/constants";/,
+    "preloader should keep the main DEVIO logo asset centered as the brand anchor",
+  );
+  assert.match(
+    preloader,
+    /devio-preloader__logo-core[\s\S]*<Image[\s\S]*src=\{LOGO_URL\}/,
+    "preloader should render the main logo in the centered loader core",
+  );
+  assert.match(
+    preloader,
+    /devio-preloader__logo-halo/,
+    "preloader should build the brainstormed Base/coder effects around the centered logo instead of replacing it",
+  );
+  assert.match(
+    preloader,
     /devio-preloader__pixel-word/,
     "preloader should render a dedicated 8-bit pixelated D0xed Dev text treatment",
   );
@@ -259,6 +274,21 @@ async function assertD0xPixelSpiralLoader() {
     globals,
     /image-rendering:\s*pixelated/,
     "loader visuals should preserve a true pixelated coder aesthetic",
+  );
+  assert.match(
+    globals,
+    /\.devio-preloader__logo-core\s*{[^}]*place-items:\s*center[^}]*animation:\s*d0xLogoCoreBoot/,
+    "main logo core should stay centered while booting with the loader",
+  );
+  assert.match(
+    globals,
+    /\.devio-preloader__logo-halo\s*{[^}]*border-radius:\s*9999px[^}]*animation:\s*d0xLogoHaloSpin/,
+    "logo halo should carry the Base-inspired spiral energy around the centered logo",
+  );
+  assert.match(
+    globals,
+    /\.devio-preloader__logo-core img\s*{[^}]*object-fit:\s*contain/,
+    "main logo should be contained and not obscured by effects",
   );
   assert.match(
     globals,

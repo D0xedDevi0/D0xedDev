@@ -1101,29 +1101,103 @@ body {
   animation: d0xCircuitTrace 4.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
   animation-delay: var(--trace-delay);
 }
-.devio-preloader__terminal-core {
+.devio-preloader__logo-halo {
+  position: absolute;
+  z-index: 3;
+  width: clamp(148px, 23vw, 222px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(60, 138, 255, 0.38);
+  border-radius: 9999px;
+  background:
+    conic-gradient(
+      from 180deg,
+      transparent 0deg,
+      rgba(0, 0, 255, 0.62) 58deg,
+      rgba(255, 255, 255, 0.64) 72deg,
+      transparent 92deg,
+      rgba(60, 138, 255, 0.4) 182deg,
+      transparent 232deg,
+      rgba(0, 0, 255, 0.5) 302deg,
+      transparent 360deg
+    ),
+    radial-gradient(circle, rgba(0, 0, 255, 0.18), transparent 68%);
+  box-shadow:
+    0 0 0 10px rgba(0, 0, 255, 0.035),
+    0 0 86px rgba(0, 0, 255, 0.42),
+    inset 0 0 42px rgba(60, 138, 255, 0.12);
+  opacity: 0.92;
+  image-rendering: pixelated;
+  animation: d0xLogoHaloSpin 8.5s linear infinite;
+}
+.devio-preloader__logo-halo::before,
+.devio-preloader__logo-halo::after {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+.devio-preloader__logo-halo::after {
+  inset: -11%;
+  border-color: rgba(0, 0, 255, 0.22);
+  border-style: solid;
+  clip-path: polygon(50% 0, 58% 0, 58% 100%, 50% 100%);
+  transform: rotate(42deg);
+}
+.devio-preloader__logo-core {
   position: relative;
-  z-index: 4;
+  z-index: 5;
   display: grid;
-  width: clamp(64px, 11vw, 92px);
+  width: clamp(104px, 16vw, 158px);
   aspect-ratio: 1;
   place-items: center;
   border: 2px solid rgba(60, 138, 255, 0.5);
   border-radius: 0;
   background:
-    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01)),
-    rgba(0, 0, 255, 0.11);
+    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)),
+    rgba(0, 0, 0, 0.5);
   box-shadow:
     0 0 0 8px rgba(0, 0, 255, 0.05),
-    0 0 72px rgba(0, 0, 255, 0.42),
-    inset 0 0 24px rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.84);
-  font-family: var(--font-mono);
-  font-size: clamp(1.2rem, 3vw, 1.9rem);
-  font-weight: 900;
-  letter-spacing: -0.16em;
+    0 0 84px rgba(0, 0, 255, 0.48),
+    inset 0 0 28px rgba(255, 255, 255, 0.1);
   image-rendering: pixelated;
-  animation: d0xCorePulse 2.4s steps(6) infinite;
+  overflow: hidden;
+  animation: d0xLogoCoreBoot 4.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.devio-preloader__logo-core::before,
+.devio-preloader__logo-core::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.devio-preloader__logo-core::before {
+  background-image:
+    linear-gradient(rgba(0, 0, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 12px 12px;
+  mix-blend-mode: screen;
+  opacity: 0.26;
+}
+.devio-preloader__logo-core::after {
+  inset: -35%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.22),
+    transparent 62%
+  );
+  transform: translateX(-76%);
+  animation: d0xLogoGlint 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.devio-preloader__logo-core img {
+  position: relative;
+  z-index: 2;
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 255, 0.62));
+  image-rendering: pixelated;
 }
 .devio-preloader__copy {
   position: absolute;
@@ -1359,6 +1433,36 @@ body {
 @keyframes d0xScanline {
   to {
     transform: translateY(140vh);
+  }
+}
+@keyframes d0xLogoHaloSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes d0xLogoCoreBoot {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  54% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes d0xLogoGlint {
+  0%,
+  42% {
+    transform: translateX(-78%);
+  }
+  74%,
+  100% {
+    transform: translateX(78%);
   }
 }
 @keyframes d0xCorePulse {
