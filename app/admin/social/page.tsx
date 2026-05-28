@@ -346,6 +346,23 @@ interface SocialMetrics {
       selfStopConfigured: boolean;
       maxRuntimeMinutes: number | null;
     };
+    card: {
+      state: "idle" | "active" | "self-stopped" | "missing-self-stop";
+      statusLabel: string;
+      tone: "muted" | "live" | "safe" | "warning";
+      mode: "dry-run" | "live" | "listener-only" | "unknown";
+      startedAt: string | null;
+      endsAt: string | null;
+      elapsedMinutes: number | null;
+      remainingMinutes: number | null;
+      progressPercent: number;
+      livePosts24h: number;
+      blocked24h: number;
+      selfStopConfigured: boolean;
+      safeOnlyReplies: boolean;
+      backlogRepliesEnabled: boolean;
+      visualEngineEnabled: boolean;
+    };
   };
 }
 
@@ -391,6 +408,19 @@ function visualModeTone(mode?: string) {
       return "border-white/15 bg-white/[0.04] text-white/55";
     default:
       return "border-white/10 bg-white/[0.03] text-white/45";
+  }
+}
+
+function liveWindowTone(tone?: "muted" | "live" | "safe" | "warning") {
+  switch (tone) {
+    case "live":
+      return "border-base-blue/45 bg-base-blue/10 text-base-blue-light";
+    case "safe":
+      return "border-emerald-400/40 bg-emerald-400/10 text-emerald-200";
+    case "warning":
+      return "border-orange-400/45 bg-orange-400/10 text-orange-200";
+    default:
+      return "border-white/15 bg-white/[0.04] text-white/55";
   }
 }
 
@@ -1317,6 +1347,100 @@ export default function OpsDashboardPage() {
                   </div>
                 </div>
               ))}
+            </div>
+          </DevioPanel>
+
+          <DevioPanel tone="default" className="mt-6 p-5">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-white">
+                  Live Window Dashboard Card v1
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Receipt-backed command card for the latest bounded social-engine
+                  run: status, progress, safety posture, and recap counters with
+                  no write controls.
+                </p>
+              </div>
+              <span
+                className={cx(
+                  "rounded-full border px-3 py-1 text-xs font-black uppercase tracking-[0.16em]",
+                  liveWindowTone(metrics?.liveWindow?.card.tone),
+                )}
+              >
+                {metrics?.liveWindow?.card.statusLabel ?? "Awaiting live window"}
+              </span>
+            </div>
+            <div className="rounded-3xl border border-base-blue/20 bg-gradient-to-br from-base-blue/[0.16] via-black/35 to-emerald-400/[0.06] p-5 shadow-[0_0_40px_rgba(0,82,255,0.14)]">
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.22em] text-base-blue-light/75">
+                    Bounded live command
+                  </p>
+                  <h3 className="mt-2 text-4xl font-black text-white">
+                    {metrics?.liveWindow?.card.mode ?? "—"}
+                  </h3>
+                  <p className="mt-2 max-w-2xl text-sm leading-6 text-white/55">
+                    Started {formatDate(metrics?.liveWindow?.card.startedAt)} · ends{" "}
+                    {formatDate(metrics?.liveWindow?.card.endsAt)} · state{" "}
+                    {metrics?.liveWindow?.card.state ?? "idle"}
+                  </p>
+                </div>
+                <div className="grid min-w-full grid-cols-2 gap-2 text-xs sm:min-w-[26rem] sm:grid-cols-4">
+                  <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
+                    <p className="text-white/35">Elapsed</p>
+                    <p className="mt-1 text-lg font-black text-white">
+                      {metrics?.liveWindow?.card.elapsedMinutes ?? "—"}m
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
+                    <p className="text-white/35">Remaining</p>
+                    <p className="mt-1 text-lg font-black text-white">
+                      {metrics?.liveWindow?.card.remainingMinutes ?? "—"}m
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
+                    <p className="text-white/35">Live 24h</p>
+                    <p className="mt-1 text-lg font-black text-white">
+                      {metrics?.liveWindow?.card.livePosts24h ?? "—"}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
+                    <p className="text-white/35">Blocked</p>
+                    <p className="mt-1 text-lg font-black text-white">
+                      {metrics?.liveWindow?.card.blocked24h ?? "—"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-5">
+                <div className="mb-2 flex items-center justify-between text-[11px] font-black uppercase tracking-[0.16em] text-white/35">
+                  <span>Window progress</span>
+                  <span>{metrics?.liveWindow?.card.progressPercent ?? 0}%</span>
+                </div>
+                <div className="h-3 overflow-hidden rounded-full border border-white/10 bg-black/40">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-base-blue via-base-blue-light to-emerald-300 transition-all"
+                    style={{
+                      width: `${metrics?.liveWindow?.card.progressPercent ?? 0}%`,
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2 text-[11px] uppercase tracking-[0.14em]">
+                <span className={cx("rounded-full border px-2 py-1", metrics?.liveWindow?.card.selfStopConfigured ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200" : "border-orange-400/25 bg-orange-400/10 text-orange-200")}>
+                  Self-stop: {metrics?.liveWindow?.card.selfStopConfigured ? "armed" : "missing"}
+                </span>
+                <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-emerald-200">
+                  safe-only replies: {String(metrics?.liveWindow?.card.safeOnlyReplies ?? false)}
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/[0.04] px-2 py-1 text-white/55">
+                  backlog replies: {String(metrics?.liveWindow?.card.backlogRepliesEnabled ?? false)}
+                </span>
+                <span className="rounded-full border border-white/15 bg-white/[0.04] px-2 py-1 text-white/55">
+                  visual engine: {String(metrics?.liveWindow?.card.visualEngineEnabled ?? false)}
+                </span>
+              </div>
             </div>
           </DevioPanel>
 

@@ -121,8 +121,63 @@ try {
   assert.equal(metrics.liveWindow.recap.selfStopConfigured, true);
   assert.equal(metrics.liveWindow.recap.maxRuntimeMinutes, 720);
   assert.equal(metrics.liveWindow.recap.latestLivePost?.tweetId, "2059625148555374725");
+  assert.equal(metrics.liveWindow.card.state, "self-stopped");
+  assert.equal(metrics.liveWindow.card.statusLabel, "Self-stopped cleanly");
+  assert.equal(metrics.liveWindow.card.tone, "safe");
+  assert.equal(metrics.liveWindow.card.startedAt, "2026-05-27T03:30:00.000Z");
+  assert.equal(metrics.liveWindow.card.endsAt, "2026-05-27T15:30:00.000Z");
+  assert.equal(metrics.liveWindow.card.elapsedMinutes, 720);
+  assert.equal(metrics.liveWindow.card.remainingMinutes, 0);
+  assert.equal(metrics.liveWindow.card.progressPercent, 100);
+  assert.equal(metrics.liveWindow.card.livePosts24h, 1);
+  assert.equal(metrics.liveWindow.card.blocked24h, 1);
+
+  writeFileSync(
+    receiptsPath,
+    JSON.stringify(
+      {
+        receipts: [
+          {
+            kind: "social_live_window_receipt",
+            event: "started",
+            generatedAt: "2026-05-27T03:30:00.000Z",
+            source: "social-engine",
+            mode: "live",
+            window: {
+              startedAt: "2026-05-27T03:30:00.000Z",
+              maxRuntimeMinutes: 720,
+              selfStopConfigured: true,
+            },
+            sideEffects: {
+              livePostingEnabled: true,
+              safeOnlyReplies: true,
+              backlogRepliesEnabled: false,
+              visualEngineEnabled: false,
+            },
+          },
+        ],
+      },
+      null,
+      2,
+    ),
+  );
+
+  const activeMetrics = buildAdminSocialMetricsData({
+    ...source,
+    now: new Date("2026-05-27T04:00:00.000Z"),
+  });
+  assert.equal(activeMetrics.liveWindow.card.state, "active");
+  assert.equal(activeMetrics.liveWindow.card.statusLabel, "Live window active");
+  assert.equal(activeMetrics.liveWindow.card.tone, "live");
+  assert.equal(activeMetrics.liveWindow.card.elapsedMinutes, 30);
+  assert.equal(activeMetrics.liveWindow.card.remainingMinutes, 690);
+  assert.equal(activeMetrics.liveWindow.card.progressPercent, 4);
 
   const serialized = JSON.stringify(metrics.liveWindow);
+  assert.match(dashboardSource, /Live Window Dashboard Card v1/);
+  assert.match(dashboardSource, /Window progress/);
+  assert.match(dashboardSource, /Bounded live command/);
+  assert.match(dashboardSource, /Live Window Recap/);
   for (const forbidden of [
     "must-not-leak",
     "APPROVE EXECUTION",
