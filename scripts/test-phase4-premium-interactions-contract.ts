@@ -80,11 +80,13 @@ async function assertPremiumLayerComponent() {
 async function assertMagneticHooks() {
   const primitives = await read(files.primitives);
   const bento = await read(files.bento);
+  const page = await read(files.page);
+  const adminSocial = await read(files.adminSocialPage);
 
   match(
     primitives,
-    /data-magnetic-target/,
-    "DevioAction should expose data-magnetic-target for premium CTA magnetism",
+    /magnetic\s*=\s*false/,
+    "DevioAction should keep premium magnetism opt-in instead of enabling it for every shared button",
   );
   match(
     bento,
@@ -93,8 +95,23 @@ async function assertMagneticHooks() {
   );
   match(
     primitives,
-    /data-premium-intensity=\{variant === "primary" \? "strong" : "soft"\}|data-premium-intensity/,
-    "DevioAction should label magnetic intensity so hero CTAs feel stronger than secondary actions",
+    /data-magnetic-target=\{magnetic \? true : undefined\}/,
+    "DevioAction should only expose magnetic hooks when homepage consumers opt in",
+  );
+  match(
+    primitives,
+    /data-premium-intensity=\{\s*magnetic \? \(variant === "primary" \? "strong" : "soft"\) : undefined\s*\}/,
+    "DevioAction should label magnetic intensity only for opted-in premium interactions",
+  );
+  match(
+    page,
+    /<DevioAction[\s\S]*magnetic/,
+    "homepage CTA wiring should opt into DevioAction magnetic hooks explicitly",
+  );
+  doesNotMatch(
+    adminSocial,
+    /<DevioAction[\s\S]*magnetic/,
+    "admin shared-button usage must not opt into premium magnetic hooks",
   );
 }
 
@@ -120,8 +137,8 @@ async function assertHomepageOnlyWiring() {
   );
   doesNotMatch(
     admin + adminSocial,
-    /PremiumInteractionLayer|data-premium-interaction-layer|data-cursor-ring|data-magnetic-target/,
-    "admin routes must not import/render premium cursor or magnetic hooks",
+    /PremiumInteractionLayer|data-premium-interaction-layer|data-cursor-ring/,
+    "admin routes must not import/render the premium cursor layer",
   );
 }
 

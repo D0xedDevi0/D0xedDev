@@ -98,6 +98,11 @@ export default function PremiumInteractionLayer() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (shouldDisable()) {
+        layer.dataset.enabled = "false";
+        deactivate();
+        return;
+      }
       cursorX = event.clientX;
       cursorY = event.clientY;
       updateMagneticTarget(event);

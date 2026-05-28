@@ -1022,13 +1022,18 @@ export default function Home() {
                 {...stagger(3)}
                 className="mt-10 flex flex-wrap gap-4"
               >
-                <DevioAction href="/api" className="devio-action--hero">
+                <DevioAction
+                  href="/api"
+                  className="devio-action--hero"
+                  magnetic
+                >
                   Explore Free Endpoints
                 </DevioAction>
                 <DevioAction
                   href="/agents/register"
                   variant="ghost"
                   className="devio-action--hero"
+                  magnetic
                 >
                   Register Agent
                 </DevioAction>
@@ -1036,6 +1041,7 @@ export default function Home() {
                   href="/intel"
                   variant="secondary"
                   className="devio-action--hero"
+                  magnetic
                 >
                   Get Premium Intel
                 </DevioAction>
@@ -1268,13 +1274,14 @@ export default function Home() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <DevioAction href="/sponsors" className="px-8 py-4">
+              <DevioAction href="/sponsors" className="px-8 py-4" magnetic>
                 APPLY NOW
               </DevioAction>
               <DevioAction
                 href="/developers"
                 variant="secondary"
                 className="px-8 py-4"
+                magnetic
               >
                 ECOSYSTEM FIT
               </DevioAction>
