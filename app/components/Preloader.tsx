@@ -13,43 +13,56 @@ import { LOGO_URL } from "@/app/lib/constants";
 const SESSION_KEY = "devio_preloaded";
 const PRELOADER_FORCE_QUERY = "devio-loader-preview";
 const BASE_BLUE = "#0000ff";
-const PRELOADER_DURATION_MS = 2_350;
+const PRELOADER_DURATION_MS = 4_200;
 const PRELOADER_PREVIEW_DURATION_MS = Number.POSITIVE_INFINITY;
 
 const BASE_SIGNAL_STEPS = [
-  "syncing 8453",
-  "expanding pixel grid",
-  "arming d0x signal",
-  "devio online",
+  "void link established",
+  "coder core warming",
+  "base handshake clean",
+  "d0xed dev online",
 ] as const;
 
 const PIXEL_COLORS = [
   BASE_BLUE,
+  "#0a3cff",
   "#3c8aff",
+  "#9fc6ff",
   "#ffffff",
-  "#66c800",
-  "#ffd12f",
-  "#0a0b0d",
+  "#06112f",
 ] as const;
 
-const SPIRAL_PIXELS = Array.from({ length: 56 }, (_, index) => {
-  const turn = index * 0.58;
-  const radius = 22 + index * 3.55;
+const SPIRAL_PIXELS = Array.from({ length: 72 }, (_, index) => {
+  const turn = index * 0.47;
+  const radius = 16 + index * 2.85;
   const size =
-    index % 9 === 0 ? 18 : index % 5 === 0 ? 14 : index % 3 === 0 ? 10 : 7;
+    index % 11 === 0 ? 14 : index % 7 === 0 ? 11 : index % 4 === 0 ? 8 : 6;
   const color = PIXEL_COLORS[index % PIXEL_COLORS.length];
 
   return {
     id: `pixel-${index}`,
     x: Math.cos(turn) * radius,
     y: Math.sin(turn) * radius,
-    xEnd: Math.cos(turn) * radius * 1.18,
-    yEnd: Math.sin(turn) * radius * 1.18,
+    xEnd: Math.cos(turn) * radius * 1.12,
+    yEnd: Math.sin(turn) * radius * 1.12,
     size,
     color,
-    delay: `${index * 0.024}s`,
-    duration: `${1.28 + (index % 8) * 0.055}s`,
-    opacity: 0.42 + (index % 6) * 0.08,
+    delay: `${0.48 + index * 0.018}s`,
+    duration: `${2.45 + (index % 9) * 0.08}s`,
+    opacity: 0.28 + (index % 7) * 0.07,
+  };
+});
+
+const CIRCUIT_TRACES = Array.from({ length: 18 }, (_, index) => {
+  const turn = index * 0.68;
+  const radius = 44 + index * 10;
+  return {
+    id: `trace-${index}`,
+    width: 34 + (index % 5) * 18,
+    x: Math.cos(turn) * radius,
+    y: Math.sin(turn) * radius,
+    rotate: turn * 57.2958 + (index % 2 === 0 ? 0 : 90),
+    delay: `${0.72 + index * 0.075}s`,
   };
 });
 
@@ -69,13 +82,14 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       } catch {
         // Storage can be unavailable in privacy/webview contexts. Still reveal app.
       }
-      window.setTimeout(() => onComplete(), 560);
+      window.setTimeout(() => onComplete(), 720);
       return true;
     });
   }, [onComplete]);
 
   const activeStep = BASE_SIGNAL_STEPS[stepIndex] ?? BASE_SIGNAL_STEPS[0];
   const pixels = useMemo(() => SPIRAL_PIXELS, []);
+  const traces = useMemo(() => CIRCUIT_TRACES, []);
   const isPreview = useMemo(() => {
     if (typeof window === "undefined") return false;
     return new URLSearchParams(window.location.search).has(
@@ -88,7 +102,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       setStepIndex((current) =>
         Math.min(current + 1, BASE_SIGNAL_STEPS.length - 1),
       );
-    }, 430);
+    }, 840);
     const completeTimer = isPreview
       ? undefined
       : window.setTimeout(handleComplete, PRELOADER_DURATION_MS);
@@ -109,11 +123,10 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       aria-live="polite"
       aria-label="Loading D0xedDev"
     >
+      <div className="devio-preloader__void" aria-hidden="true" />
       <div className="devio-preloader__field" aria-hidden="true">
         <div className="devio-preloader__grid" />
         <div className="devio-preloader__scan" />
-        <div className="devio-preloader__square-burst devio-preloader__square-burst--one" />
-        <div className="devio-preloader__square-burst devio-preloader__square-burst--two" />
       </div>
 
       <div className="devio-preloader__stage" aria-hidden="true">
@@ -139,15 +152,30 @@ export default function Preloader({ onComplete }: PreloaderProps) {
           ))}
         </div>
 
-        <div className="devio-preloader__orbit devio-preloader__orbit--outer" />
-        <div className="devio-preloader__orbit devio-preloader__orbit--inner" />
+        <div className="devio-preloader__circuit">
+          {traces.map((trace) => (
+            <span
+              key={trace.id}
+              style={
+                {
+                  "--trace-width": `${trace.width}px`,
+                  "--trace-x": `${trace.x}px`,
+                  "--trace-y": `${trace.y}px`,
+                  "--trace-rotate": `${trace.rotate}deg`,
+                  "--trace-delay": trace.delay,
+                } as CSSProperties
+              }
+            />
+          ))}
+        </div>
 
+        <div className="devio-preloader__logo-halo" />
         <div className="devio-preloader__logo-core">
           <Image
             src={LOGO_URL}
             alt="D0xedDev logo"
-            width={112}
-            height={112}
+            width={176}
+            height={176}
             priority
             unoptimized
           />
@@ -155,10 +183,9 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       </div>
 
       <div className="devio-preloader__copy">
-        <p className="devio-preloader__eyebrow">D0X BOOT SEQUENCE</p>
-        <h1>
-          BASED PIXEL
-          <span> EXPANSION</span>
+        <p className="devio-preloader__eyebrow">BLACK VOID TERMINAL</p>
+        <h1 className="devio-preloader__pixel-word" aria-label="D0xed Dev">
+          D0xed Dev
         </h1>
         <p className="devio-preloader__status">{activeStep}</p>
         <div className="devio-preloader__progress" aria-hidden="true">

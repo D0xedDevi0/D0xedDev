@@ -911,11 +911,13 @@ body {
   }
 }
 
-/* ── DEVIO Pixel Spiral Preloader ───────────────────────────────────── */
+/* ── DEVIO Black Void Pixel Terminal Preloader ─────────────────────── */
 .devio-preloader {
   --base-blue-brand: #0000ff;
   --base-cerulean: #3c8aff;
-  --base-ink: #0a0b0d;
+  --terminal-green: #66c800;
+  --terminal-amber: #ffd12f;
+  --void-black: #000;
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -927,21 +929,15 @@ body {
   max-height: 100vh;
   max-height: 100dvh;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 48%, rgba(0, 0, 255, 0.34), transparent 28%),
-    radial-gradient(
-      circle at 50% 50%,
-      rgba(60, 138, 255, 0.18),
-      transparent 46%
-    ),
-    linear-gradient(135deg, #000 0%, #03040a 46%, #0a0b0d 100%);
+  background: #000;
   color: white;
   opacity: 1;
   image-rendering: pixelated;
+  animation: d0xVoidBoot 4.2s cubic-bezier(0.16, 1, 0.3, 1) both;
   transition:
-    opacity 560ms cubic-bezier(0.4, 0, 0.2, 1),
-    filter 560ms cubic-bezier(0.4, 0, 0.2, 1),
-    transform 560ms cubic-bezier(0.4, 0, 0.2, 1);
+    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 720ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .devio-preloader[data-preview="true"] {
   min-height: 100vh;
@@ -949,10 +945,11 @@ body {
 }
 .devio-preloader[data-exiting="true"] {
   opacity: 0;
-  filter: blur(12px);
-  transform: scale(1.018);
+  filter: blur(10px);
+  transform: scale(1.012);
   pointer-events: none;
 }
+.devio-preloader__void,
 .devio-preloader__field,
 .devio-preloader__field::before,
 .devio-preloader__field::after,
@@ -962,102 +959,98 @@ body {
   inset: 0;
   pointer-events: none;
 }
+.devio-preloader__void {
+  z-index: 0;
+  background:
+    radial-gradient(circle at 50% 47%, rgba(0, 0, 255, 0.2), transparent 18%),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(60, 138, 255, 0.11),
+      transparent 34%
+    ),
+    #000;
+  opacity: 0;
+  animation: d0xVoidGlow 4.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.devio-preloader__field {
+  z-index: 1;
+  opacity: 0;
+  animation: d0xFieldReveal 4.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 .devio-preloader__field::before {
   content: "";
   background-image:
-    linear-gradient(rgba(0, 0, 255, 0.18) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(circle at center, black 0 58%, transparent 74%);
-  animation: d0xPixelGridDrift 1.45s steps(12) infinite;
+    linear-gradient(rgba(0, 0, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 18px 18px;
+  mask-image: radial-gradient(circle at center, black 0 50%, transparent 78%);
+  animation: d0xPixelGridDrift 3.6s linear infinite;
 }
 .devio-preloader__field::after {
   content: "";
-  opacity: 0.24;
+  opacity: 0.2;
   mix-blend-mode: screen;
   background-image:
     repeating-linear-gradient(
       0deg,
-      transparent 0 5px,
-      rgba(60, 138, 255, 0.16) 5px 6px
+      transparent 0 6px,
+      rgba(60, 138, 255, 0.13) 6px 7px
     ),
-    radial-gradient(
-      circle at 20% 18%,
-      rgba(255, 209, 47, 0.12),
-      transparent 17%
-    ),
-    radial-gradient(circle at 78% 72%, rgba(102, 200, 0, 0.11), transparent 18%);
+    radial-gradient(circle at 16% 20%, rgba(0, 0, 255, 0.1), transparent 16%),
+    radial-gradient(circle at 82% 76%, rgba(102, 200, 0, 0.08), transparent 18%);
 }
 .devio-preloader__grid {
-  inset: -18%;
+  inset: -22%;
   background-image:
     linear-gradient(
       45deg,
       transparent 0 48%,
-      rgba(0, 0, 255, 0.18) 49% 51%,
+      rgba(0, 0, 255, 0.14) 49% 51%,
       transparent 52% 100%
     ),
     linear-gradient(
       -45deg,
       transparent 0 48%,
-      rgba(60, 138, 255, 0.1) 49% 51%,
+      rgba(60, 138, 255, 0.075) 49% 51%,
       transparent 52% 100%
     );
-  background-size: 72px 72px;
-  transform: perspective(900px) rotateX(62deg) translateY(-12%);
-  animation: d0xPixelPerspective 2.2s steps(14) infinite;
+  background-size: 64px 64px;
+  transform: perspective(980px) rotateX(64deg) translateY(4%);
+  transform-origin: 50% 62%;
+  animation: d0xPixelPerspective 5.2s linear infinite;
 }
 .devio-preloader__scan {
   background: linear-gradient(
     180deg,
     transparent,
-    rgba(255, 255, 255, 0.13),
+    rgba(255, 255, 255, 0.11),
+    rgba(0, 0, 255, 0.1),
     transparent
   );
-  height: 18vh;
-  top: -20vh;
-  animation: d0xScanline 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-.devio-preloader__square-burst {
-  position: absolute;
-  width: 18px;
-  aspect-ratio: 1;
-  border-radius: 5%;
-  background: var(--base-blue-brand);
-  box-shadow:
-    42px 0 0 #fff,
-    84px 0 0 var(--base-cerulean),
-    126px 0 0 #66c800,
-    168px 0 0 #ffd12f;
-  opacity: 0.38;
-  image-rendering: pixelated;
-  animation: d0xSquareBurst 1.2s steps(5) infinite;
-}
-.devio-preloader__square-burst--one {
-  left: 7vw;
-  top: 18vh;
-}
-.devio-preloader__square-burst--two {
-  right: 18vw;
-  bottom: 16vh;
-  transform: rotate(180deg);
-  animation-delay: 0.28s;
+  height: 16vh;
+  top: -22vh;
+  opacity: 0.8;
+  animation: d0xScanline 3.2s cubic-bezier(0.45, 0, 0.2, 1) infinite;
 }
 .devio-preloader__stage {
   position: relative;
   z-index: 3;
   display: grid;
-  width: min(68vw, 520px, 80vh);
+  width: min(72vw, 540px, 78vh);
   aspect-ratio: 1;
   place-items: center;
   isolation: isolate;
+  transform: translateY(-8vh);
 }
-.devio-preloader__spiral {
+.devio-preloader__spiral,
+.devio-preloader__circuit {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
-  animation: d0xSpiralRotate 3.8s linear infinite;
+}
+.devio-preloader__spiral {
+  animation: d0xSpiralRotate 11s linear infinite;
 }
 .devio-preloader__pixel {
   position: absolute;
@@ -1065,72 +1058,153 @@ body {
   top: 50%;
   width: var(--pixel-size);
   height: var(--pixel-size);
-  border-radius: 5%;
+  border-radius: 0;
   background: var(--pixel-color);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.22),
-    0 0 20px color-mix(in srgb, var(--pixel-color) 70%, transparent);
+    0 0 0 1px rgba(255, 255, 255, 0.16),
+    0 0 18px color-mix(in srgb, var(--pixel-color) 62%, transparent);
   opacity: 0;
   image-rendering: pixelated;
   transform: translate3d(-50%, -50%, 0) scale(0.2);
-  animation: d0xPixelSpiral var(--pixel-duration) steps(9) infinite;
+  animation: d0xPixelSpiral var(--pixel-duration) cubic-bezier(0.16, 1, 0.3, 1)
+    infinite;
   animation-delay: var(--pixel-delay);
 }
-.devio-preloader__orbit {
+.devio-preloader__circuit {
+  opacity: 0.9;
+  animation: d0xCircuitBreath 7s ease-in-out infinite;
+}
+.devio-preloader__circuit span {
   position: absolute;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  left: 50%;
+  top: 50%;
+  width: var(--trace-width);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(60, 138, 255, 0.88),
+    #fff
+  );
   box-shadow:
-    inset 0 0 40px rgba(0, 0, 255, 0.22),
-    0 0 56px rgba(0, 0, 255, 0.2);
+    calc(var(--trace-width) * 0.36) 10px 0 rgba(0, 0, 255, 0.55),
+    calc(var(--trace-width) * 0.72) -10px 0 rgba(60, 138, 255, 0.38);
+  image-rendering: pixelated;
+  opacity: 0;
+  transform: translate3d(
+      calc(-50% + var(--trace-x)),
+      calc(-50% + var(--trace-y)),
+      0
+    )
+    rotate(var(--trace-rotate)) scaleX(0);
+  transform-origin: left center;
+  animation: d0xCircuitTrace 4.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: var(--trace-delay);
 }
-.devio-preloader__orbit--outer {
-  width: 68%;
+.devio-preloader__logo-halo {
+  position: absolute;
+  z-index: 3;
+  width: clamp(148px, 23vw, 222px);
   aspect-ratio: 1;
-  border-style: dashed;
-  animation: d0xSpiralRotate 4.4s linear infinite reverse;
+  border: 1px solid rgba(60, 138, 255, 0.38);
+  border-radius: 9999px;
+  background:
+    conic-gradient(
+      from 180deg,
+      transparent 0deg,
+      rgba(0, 0, 255, 0.62) 58deg,
+      rgba(255, 255, 255, 0.64) 72deg,
+      transparent 92deg,
+      rgba(60, 138, 255, 0.4) 182deg,
+      transparent 232deg,
+      rgba(0, 0, 255, 0.5) 302deg,
+      transparent 360deg
+    ),
+    radial-gradient(circle, rgba(0, 0, 255, 0.18), transparent 68%);
+  box-shadow:
+    0 0 0 10px rgba(0, 0, 255, 0.035),
+    0 0 86px rgba(0, 0, 255, 0.42),
+    inset 0 0 42px rgba(60, 138, 255, 0.12);
+  opacity: 0.92;
+  image-rendering: pixelated;
+  animation: d0xLogoHaloSpin 8.5s linear infinite;
 }
-.devio-preloader__orbit--inner {
-  width: 38%;
-  aspect-ratio: 1;
-  border-color: rgba(60, 138, 255, 0.44);
-  animation: d0xSpiralRotate 2.4s linear infinite;
+.devio-preloader__logo-halo::before,
+.devio-preloader__logo-halo::after {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+.devio-preloader__logo-halo::after {
+  inset: -11%;
+  border-color: rgba(0, 0, 255, 0.22);
+  border-style: solid;
+  clip-path: polygon(50% 0, 58% 0, 58% 100%, 50% 100%);
+  transform: rotate(42deg);
 }
 .devio-preloader__logo-core {
   position: relative;
-  z-index: 4;
+  z-index: 5;
   display: grid;
-  width: clamp(88px, 16vw, 128px);
+  width: clamp(104px, 16vw, 158px);
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 24px;
+  border: 2px solid rgba(60, 138, 255, 0.5);
+  border-radius: 0;
   background:
-    linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0.1),
-      rgba(255, 255, 255, 0.02)
-    ),
-    rgba(0, 0, 255, 0.18);
+    linear-gradient(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.012)),
+    rgba(0, 0, 0, 0.5);
   box-shadow:
-    0 0 0 8px rgba(0, 0, 255, 0.08),
-    0 0 80px rgba(0, 0, 255, 0.46),
-    inset 0 0 28px rgba(255, 255, 255, 0.12);
+    0 0 0 8px rgba(0, 0, 255, 0.05),
+    0 0 84px rgba(0, 0, 255, 0.48),
+    inset 0 0 28px rgba(255, 255, 255, 0.1);
   image-rendering: pixelated;
-  animation: d0xCorePulse 1.05s steps(4) infinite;
+  overflow: hidden;
+  animation: d0xLogoCoreBoot 4.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.devio-preloader__logo-core::before,
+.devio-preloader__logo-core::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.devio-preloader__logo-core::before {
+  background-image:
+    linear-gradient(rgba(0, 0, 255, 0.18) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 12px 12px;
+  mix-blend-mode: screen;
+  opacity: 0.26;
+}
+.devio-preloader__logo-core::after {
+  inset: -35%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.22),
+    transparent 62%
+  );
+  transform: translateX(-76%);
+  animation: d0xLogoGlint 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 .devio-preloader__logo-core img {
-  width: 72%;
-  height: 72%;
-  border-radius: 18px;
+  position: relative;
+  z-index: 2;
+  width: 80%;
+  height: 80%;
+  object-fit: contain;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 255, 0.62));
   image-rendering: pixelated;
 }
 .devio-preloader__copy {
   position: absolute;
   left: 50%;
-  bottom: clamp(3.5rem, 6vh, 4.8rem);
+  bottom: clamp(3.25rem, 8vh, 5.8rem);
   z-index: 5;
-  width: min(90vw, 720px);
+  width: min(92vw, 760px);
   transform: translateX(-50%);
   text-align: center;
 }
@@ -1139,41 +1213,46 @@ body {
 .devio-preloader__skip {
   font-family: var(--font-mono);
   text-transform: uppercase;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.2em;
 }
 .devio-preloader__eyebrow {
-  margin: 0 0 0.7rem;
-  color: rgba(255, 255, 255, 0.54);
-  font-size: 0.68rem;
+  margin: 0 0 0.75rem;
+  color: rgba(156, 198, 255, 0.62);
+  font-size: 0.66rem;
 }
-.devio-preloader__copy h1 {
+.devio-preloader__pixel-word {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 8vw, 6.8rem);
+  font-family: var(--font-mono);
+  font-size: clamp(2.45rem, 8.4vw, 6.4rem);
   font-weight: 950;
-  letter-spacing: -0.075em;
-  line-height: 0.82;
-  text-shadow: 0 0 34px rgba(0, 0, 255, 0.42);
-}
-.devio-preloader__copy h1 span {
-  color: var(--base-blue-brand);
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-transform: none;
+  color: #f8fbff;
+  image-rendering: pixelated;
+  text-rendering: geometricPrecision;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.18);
+  filter: contrast(1.18);
   text-shadow:
-    0 0 16px rgba(0, 0, 255, 0.9),
-    0 0 44px rgba(60, 138, 255, 0.48);
+    3px 0 0 rgba(0, 0, 255, 0.82),
+    -3px 0 0 rgba(60, 138, 255, 0.5),
+    0 0 20px rgba(0, 0, 255, 0.65),
+    0 0 52px rgba(60, 138, 255, 0.42);
+  animation: d0xPixelWordBoot 4.2s steps(10) both;
 }
 .devio-preloader__status {
   min-height: 1.2rem;
-  margin: 1rem 0 0;
-  color: rgba(255, 255, 255, 0.7);
+  margin: 1.05rem 0 0;
+  color: rgba(210, 230, 255, 0.72);
   font-size: 0.72rem;
 }
 .devio-preloader__progress {
-  width: min(320px, 58vw);
-  height: 6px;
+  width: min(360px, 62vw);
+  height: 8px;
   margin: 1rem auto 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(60, 138, 255, 0.26);
+  background: rgba(255, 255, 255, 0.035);
   image-rendering: pixelated;
 }
 .devio-preloader__progress span {
@@ -1182,12 +1261,13 @@ body {
   height: 100%;
   background: linear-gradient(
     90deg,
+    transparent,
     var(--base-blue-brand),
     #fff,
     var(--base-cerulean)
   );
   transform-origin: left center;
-  animation: d0xProgress 2.15s steps(16) forwards;
+  animation: d0xProgress 4.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 .devio-preloader__skip {
   position: absolute;
@@ -1195,34 +1275,70 @@ body {
   bottom: clamp(1rem, 4vw, 2rem);
   z-index: 6;
   min-height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
-  background: rgba(10, 11, 13, 0.72);
-  color: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(60, 138, 255, 0.22);
+  border-radius: 0;
+  background: rgba(0, 0, 0, 0.58);
+  color: rgba(210, 230, 255, 0.58);
   cursor: pointer;
   padding: 0 1rem;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   transition:
-    color 160ms ease,
-    border-color 160ms ease,
-    background 160ms ease;
+    color 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease;
 }
 .devio-preloader__skip:hover,
 .devio-preloader__skip:focus-visible {
-  border-color: rgba(0, 0, 255, 0.86);
-  background: rgba(0, 0, 255, 0.18);
+  border-color: rgba(0, 0, 255, 0.9);
+  background: rgba(0, 0, 255, 0.16);
   color: white;
   outline: none;
+}
+@keyframes d0xVoidBoot {
+  0%,
+  10% {
+    background: #000;
+    filter: saturate(0.55) brightness(0.38);
+  }
+  34% {
+    filter: saturate(0.78) brightness(0.74);
+  }
+  100% {
+    background: #000;
+    filter: saturate(1) brightness(1);
+  }
+}
+@keyframes d0xVoidGlow {
+  0%,
+  14% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  46%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes d0xFieldReveal {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
 }
 @keyframes d0xPixelSpiral {
   0% {
     opacity: 0;
-    transform: translate3d(-50%, -50%, 0) scale(0.18);
+    transform: translate3d(-50%, -50%, 0) scale(0.08);
   }
-  18% {
+  24% {
     opacity: var(--pixel-opacity);
   }
-  72% {
+  78% {
     opacity: var(--pixel-opacity);
     transform: translate3d(
         calc(-50% + var(--pixel-x)),
@@ -1232,13 +1348,67 @@ body {
       scale(1);
   }
   100% {
-    opacity: 0;
+    opacity: 0.08;
     transform: translate3d(
         calc(-50% + var(--pixel-x-end)),
         calc(-50% + var(--pixel-y-end)),
         0
       )
-      scale(0.72);
+      scale(0.86);
+  }
+}
+@keyframes d0xCircuitTrace {
+  0%,
+  16% {
+    opacity: 0;
+    transform: translate3d(
+        calc(-50% + var(--trace-x)),
+        calc(-50% + var(--trace-y)),
+        0
+      )
+      rotate(var(--trace-rotate)) scaleX(0);
+  }
+  42%,
+  76% {
+    opacity: 0.78;
+    transform: translate3d(
+        calc(-50% + var(--trace-x)),
+        calc(-50% + var(--trace-y)),
+        0
+      )
+      rotate(var(--trace-rotate)) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(-50% + var(--trace-x)),
+        calc(-50% + var(--trace-y)),
+        0
+      )
+      rotate(var(--trace-rotate)) scaleX(0.35);
+  }
+}
+@keyframes d0xCircuitBreath {
+  50% {
+    opacity: 0.58;
+    transform: scale(0.985);
+  }
+}
+@keyframes d0xPixelWordBoot {
+  0%,
+  28% {
+    opacity: 0;
+    letter-spacing: 0.16em;
+    transform: translateY(10px) scale(0.96);
+  }
+  52% {
+    opacity: 0.72;
+    letter-spacing: -0.02em;
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: -0.035em;
+    transform: translateY(0) scale(1);
   }
 }
 @keyframes d0xSpiralRotate {
@@ -1249,15 +1419,15 @@ body {
 @keyframes d0xPixelGridDrift {
   to {
     background-position:
-      48px 24px,
-      24px 48px;
+      36px 18px,
+      18px 36px;
   }
 }
 @keyframes d0xPixelPerspective {
   to {
     background-position:
-      72px 72px,
-      -72px 72px;
+      64px 64px,
+      -64px 64px;
   }
 }
 @keyframes d0xScanline {
@@ -1265,23 +1435,42 @@ body {
     transform: translateY(140vh);
   }
 }
-@keyframes d0xSquareBurst {
-  0%,
-  100% {
-    opacity: 0.16;
-    transform: translate3d(0, 0, 0) scaleX(0.6);
+@keyframes d0xLogoHaloSpin {
+  to {
+    transform: rotate(360deg);
   }
-  50% {
-    opacity: 0.52;
-    transform: translate3d(18px, 0, 0) scaleX(1);
+}
+@keyframes d0xLogoCoreBoot {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  54% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes d0xLogoGlint {
+  0%,
+  42% {
+    transform: translateX(-78%);
+  }
+  74%,
+  100% {
+    transform: translateX(78%);
   }
 }
 @keyframes d0xCorePulse {
   50% {
     box-shadow:
-      0 0 0 12px rgba(0, 0, 255, 0.12),
-      0 0 110px rgba(0, 0, 255, 0.62),
-      inset 0 0 36px rgba(255, 255, 255, 0.16);
+      0 0 0 12px rgba(0, 0, 255, 0.1),
+      0 0 96px rgba(0, 0, 255, 0.55),
+      inset 0 0 32px rgba(255, 255, 255, 0.12);
   }
 }
 @keyframes d0xProgress {
@@ -1294,11 +1483,14 @@ body {
 }
 @media (max-width: 640px) {
   .devio-preloader__stage {
-    width: min(96vw, 420px, 74vh);
-    transform: translateY(-4vh);
+    width: min(96vw, 420px, 70vh);
+    transform: translateY(-7vh);
   }
   .devio-preloader__copy {
-    bottom: 5rem;
+    bottom: 5.25rem;
+  }
+  .devio-preloader__pixel-word {
+    font-size: clamp(2.3rem, 14vw, 4.2rem);
   }
 }
 
