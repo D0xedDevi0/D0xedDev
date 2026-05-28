@@ -79,6 +79,10 @@ async function assertCommandMenuIsViewportUsableAndSmooth() {
 async function assertElectricBlueShiftedToCyan() {
   const tailwind = await readFile("tailwind.config.ts", "utf-8");
   const globals = await readFile("app/globals.css", "utf-8");
+  const globalsOutsideBrandLoader = globals.replace(
+    /\/\* ── DEVIO Pixel Spiral Preloader[\s\S]*?\/\* ── Glow utilities/,
+    "/* ── Glow utilities",
+  );
 
   assert.doesNotMatch(
     tailwind,
@@ -96,9 +100,9 @@ async function assertElectricBlueShiftedToCyan() {
     "devio electric token should now resolve to readable cyan",
   );
   assert.doesNotMatch(
-    globals,
+    globalsOutsideBrandLoader,
     /#0000ff|rgba\(0,\s*0,\s*255/i,
-    "global CSS should not render pure #0000ff text/grid glow; use cyan/Base-blue blends instead",
+    "global CSS outside the intentional Base-brand loader should not render pure #0000ff text/grid glow; use cyan/Base-blue blends instead",
   );
   assert.match(
     globals,
@@ -114,7 +118,10 @@ async function assertElectricBlueShiftedToCyan() {
 
 async function assertHomepageLowerHalfUsesReadableCyanAndCautionYellow() {
   const page = await readFile("app/page.tsx", "utf-8");
-  const primitives = await readFile("app/components/DevioPrimitives.tsx", "utf-8");
+  const primitives = await readFile(
+    "app/components/DevioPrimitives.tsx",
+    "utf-8",
+  );
 
   const lowerHalfStart = page.indexOf("{/* ── BENTO GRID FEATURES");
   assert.ok(
@@ -151,6 +158,97 @@ async function assertHomepageLowerHalfUsesReadableCyanAndCautionYellow() {
     primitives,
     /hot:\s*"[^"]*rgba\(0,82,255/i,
     "hot panel tone should not keep dark Base-blue glows after the caution-yellow change",
+  );
+}
+
+async function assertD0xPixelSpiralLoader() {
+  const preloader = await readFile("app/components/Preloader.tsx", "utf-8");
+  const globals = await readFile("app/globals.css", "utf-8");
+
+  assert.doesNotMatch(
+    preloader,
+    /D0xed_Dev_loading_screen\.mp4|<video|videoRef|LOADING_VIDEO/,
+    "preloader should not depend on the old MP4 bumper; it should be a native D0x motion system",
+  );
+  assert.match(
+    preloader,
+    /BASE_BLUE\s*=\s*"#0000ff"/,
+    "preloader should intentionally use RGB-native Base blue from base.org/brand",
+  );
+  assert.match(
+    preloader,
+    /SPIRAL_PIXELS\s*=\s*Array\.from\(\{ length: 56 \}/,
+    "preloader should generate a dense radiating spiral of pixel squares",
+  );
+  assert.match(
+    preloader,
+    /BASE_SIGNAL_STEPS/,
+    "preloader should include Base-native boot steps instead of generic loading copy",
+  );
+  assert.match(
+    preloader,
+    /devio-preloader__pixel/,
+    "preloader should render individual pixel-square nodes for the coded spiral",
+  );
+  assert.match(
+    preloader,
+    /devio-preloader__logo-core/,
+    "preloader should keep the real DEVIO logo as the brand core",
+  );
+  assert.match(
+    preloader,
+    /devio-preloader__skip/,
+    "preloader should keep an explicit skip control",
+  );
+  assert.match(
+    preloader,
+    /PRELOADER_FORCE_QUERY\s*=\s*"devio-loader-preview"/,
+    "preloader should expose a safe query-flag preview hook for visual QA without clearing storage",
+  );
+  assert.match(
+    preloader,
+    /params\.has\(PRELOADER_FORCE_QUERY\)/,
+    "preloader preview query flag should force the loader for visual QA",
+  );
+  assert.match(
+    preloader,
+    /PRELOADER_PREVIEW_DURATION_MS\s*=\s*Number\.POSITIVE_INFINITY/,
+    "preloader preview mode should stay visible until skipped so visual QA screenshots are reliable",
+  );
+  assert.match(
+    preloader,
+    /const completeTimer = isPreview\s*\?\s*undefined\s*:\s*window\.setTimeout\(handleComplete, PRELOADER_DURATION_MS\)/,
+    "preloader should only auto-complete outside visual-preview mode",
+  );
+  assert.match(
+    preloader,
+    /data-preview=\{isPreview \? "true" : "false"\}/,
+    "preloader should mark preview mode for browser visual QA diagnostics",
+  );
+  assert.match(
+    globals,
+    /min-height:\s*100dvh/,
+    "loader should explicitly fill dynamic viewport height during visual QA",
+  );
+  assert.match(
+    globals,
+    /\.devio-preloader\s*{[\s\S]*#0000ff/,
+    "global CSS should define the loader with explicit Base blue token usage",
+  );
+  assert.match(
+    globals,
+    /image-rendering:\s*pixelated/,
+    "loader visuals should preserve a true pixelated coder aesthetic",
+  );
+  assert.match(
+    globals,
+    /@keyframes d0xPixelSpiral/,
+    "loader should define a dedicated spiral expansion keyframe",
+  );
+  assert.match(
+    globals,
+    /@media \(prefers-reduced-motion: reduce\)[\s\S]*devio-preloader/,
+    "loader motion should quiet itself for reduced-motion users",
   );
 }
 
@@ -219,6 +317,7 @@ async function main() {
   await assertCommandMenuIsViewportUsableAndSmooth();
   await assertElectricBlueShiftedToCyan();
   await assertHomepageLowerHalfUsesReadableCyanAndCautionYellow();
+  await assertD0xPixelSpiralLoader();
   await assertTopTierDigitalVisualHooks();
   console.log("website visual polish contract passed");
 }
