@@ -138,6 +138,84 @@ const FEATURES = [
   },
 ];
 
+const BASE_AZUL_UPGRADE_FACTS = [
+  {
+    id: "mainnet-live",
+    label: "Mainnet live",
+    value: "May 13, 2026",
+    title: "Base Azul is officially live on mainnet",
+    copy: "Base's first independent network upgrade is live: faster, safer, and tuned for the home of global finance.",
+    source: "Base announcement",
+    href: "https://x.com/base/status/2060066368200876512",
+    tone: "blue",
+  },
+  {
+    id: "security",
+    label: "Multiproofs",
+    value: "1 day",
+    title: "Security and decentralization step up",
+    copy: "Azul activates multiproofs with TEE + ZK provers, letting either proof finalize independently and shrinking withdrawal paths when both agree.",
+    source: "Proof spec",
+    href: "https://specs.base.org/upgrades/azul/proofs",
+    tone: "cyan",
+  },
+  {
+    id: "throughput",
+    label: "1 Gigagas/s path",
+    value: "5,000 TPS",
+    title: "Performance lane gets cleaner",
+    copy: "Base consolidates around base-reth-node and base-consensus while continuing the path to 1 Gigagas/s after sustained 5,000 TPS bursts.",
+    source: "Upgrade blog",
+    href: "https://blog.base.dev/introducing-base-azul",
+    tone: "green",
+  },
+  {
+    id: "developer-experience",
+    label: "Osaka alignment",
+    value: "Flashblocks",
+    title: "Developer rails align with Ethereum Osaka",
+    copy: "Azul brings EIP-7825, EIP-7939 CLZ, MODEXP updates, and Flashblocks payload cleanup so builders get cleaner future-ready rails.",
+    source: "Node guide",
+    href: "https://docs.base.org/base-chain/node-operators/base-v1-upgrade",
+    tone: "violet",
+  },
+  {
+    id: "reliability",
+    label: "Builder reliability",
+    value: "99%",
+    title: "Empty blocks got crushed before Azul landed",
+    copy: "Base reports empty blocks reduced about 99%, from roughly 200 per day to around 2 per day, sharpening the builder reliability story.",
+    source: "Upgrade blog",
+    href: "https://blog.base.dev/introducing-base-azul",
+    tone: "orange",
+  },
+  {
+    id: "security-research",
+    label: "Audit lane",
+    value: "$250,000",
+    title: "Security researchers got a real bounty lane",
+    copy: "Azul's onchain components and proof systems went through internal and external audits plus an Immunefi competition with a $250,000 max reward pool.",
+    source: "Upgrade blog",
+    href: "https://blog.base.dev/introducing-base-azul",
+    tone: "blue",
+  },
+] as const;
+
+const BASE_AZUL_SOCIAL_DRAFTS = [
+  {
+    label: "safe-only draft / X",
+    copy: "Base Azul is live on mainnet. Faster rails, stronger proof posture, cleaner builder path. DEVIO reads it the way we build: receipts over promises. 🟦",
+  },
+  {
+    label: "safe-only draft / Discord",
+    copy: "Base Azul is officially live. Multiproofs, base-reth-node + base-consensus, Osaka alignment, and the path toward 1 Gigagas/s. No live post from this page — this is the reviewed social lane.",
+  },
+  {
+    label: "safe-only draft / site caption",
+    copy: "Azul turns Base's upgrade cadence into visible infrastructure proof: secure, performant, developer-friendly, and ready for builder culture to compound.",
+  },
+] as const;
+
 const SIGNAL_CONSTELLATION_NODES = [
   {
     id: "social",
@@ -766,6 +844,99 @@ function LiveCommandStrip({
         ))}
       </div>
     </div>
+  );
+}
+
+function BaseAzulUpgradeSection() {
+  return (
+    <CinematicSection
+      eyebrow="base azul / mainnet upgrade"
+      title={
+        <>
+          <span>BASE </span>
+          <span className="text-cyan-blue">AZUL</span>
+          <span> IS THE NEW BUILDER RAIL</span>
+        </>
+      }
+      subtitle="Base Azul is officially live on mainnet. DEVIO turns the upgrade into a public receipt layer: faster rails, multiproof security, Osaka-ready developer ergonomics, and safe social drafts with no live posting from the page."
+      tone="blue"
+      className="base-azul-upgrade px-6 py-[110px]"
+      dataAttributes={{ "data-base-azul-upgrade": true }}
+    >
+      <div className="base-azul-upgrade__stage" data-base-azul-stage>
+        <div className="base-azul-upgrade__orb" aria-hidden="true" />
+        <div className="base-azul-upgrade__grid" aria-hidden="true" />
+        <div className="base-azul-upgrade__header">
+          <p>AZUL_MAINNET_SIGNAL</p>
+          <h3>Base just shipped independent upgrade energy.</h3>
+          <span>
+            The section is website-social only: source-linked facts, safe draft
+            copy, and no posting side effects while the 24h live controller
+            keeps running separately.
+          </span>
+          <div className="base-azul-upgrade__cta">
+            <Link
+              href="https://blog.base.dev/introducing-base-azul"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Read Base blog →
+            </Link>
+            <Link
+              href="https://x.com/base/status/2060066368200876512"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View Base post →
+            </Link>
+          </div>
+        </div>
+
+        <div className="base-azul-upgrade__facts">
+          {BASE_AZUL_UPGRADE_FACTS.map((fact, index) => (
+            <Link
+              key={fact.id}
+              href={fact.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`base-azul-upgrade__fact base-azul-upgrade__fact--${fact.tone}`}
+              data-base-azul-fact={fact.id}
+              data-magnetic-target
+              data-premium-intensity="0.3"
+              style={{ "--base-azul-index": index } as React.CSSProperties}
+            >
+              <p>{fact.label}</p>
+              <strong>{fact.value}</strong>
+              <h3>{fact.title}</h3>
+              <span>{fact.copy}</span>
+              <em>{fact.source}</em>
+            </Link>
+          ))}
+        </div>
+
+        <div
+          className="base-azul-upgrade__social"
+          aria-label="Base Azul safe social draft rail"
+        >
+          <div>
+            <p>reviewed social lane</p>
+            <h3>No live post from this page.</h3>
+            <span>
+              These are safe-only draft hooks for Cody/DEVIO review. Public
+              posting still stays behind explicit approval and runtime gates.
+            </span>
+          </div>
+          <div className="base-azul-upgrade__drafts">
+            {BASE_AZUL_SOCIAL_DRAFTS.map((draft) => (
+              <article key={draft.label} data-base-azul-social-draft>
+                <p>{draft.label}</p>
+                <span>{draft.copy}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+      </div>
+    </CinematicSection>
   );
 }
 
@@ -1613,6 +1784,7 @@ export default function Home() {
         trading={trading}
       />
 
+      <BaseAzulUpgradeSection />
       <SignalConstellationSection />
       <HomepageScrollStory />
       <OriginTransmissionSection />

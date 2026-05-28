@@ -99,10 +99,14 @@ async function assertElectricBlueShiftedToCyan() {
     /electric:\s*"#00D4FF"/,
     "devio electric token should now resolve to readable cyan",
   );
+  const globalsOutsideIntentionalBaseBrand = globalsOutsideBrandLoader.replace(
+    /\.base-azul-upgrade\s*\{[\s\S]*?@keyframes\s+baseAzulOrbSpin\s*\{[\s\S]*?\n\}/,
+    "",
+  );
   assert.doesNotMatch(
-    globalsOutsideBrandLoader,
+    globalsOutsideIntentionalBaseBrand,
     /#0000ff|rgba\(0,\s*0,\s*255/i,
-    "global CSS outside the intentional Base-brand loader should not render pure #0000ff text/grid glow; use cyan/Base-blue blends instead",
+    "global CSS outside intentional Base-brand launch visuals should not render pure #0000ff text/grid glow; use cyan/Base-blue blends instead",
   );
   assert.match(
     globals,
