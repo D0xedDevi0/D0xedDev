@@ -173,6 +173,36 @@ try {
   assert.equal(activeMetrics.liveWindow.card.remainingMinutes, 690);
   assert.equal(activeMetrics.liveWindow.card.progressPercent, 4);
 
+  const envConfiguredMetrics = buildAdminSocialMetricsData({
+    ...source,
+    liveWindowReceiptsPath: join(tmp, "missing-live-window-receipts.json"),
+    env: {
+      ...source.env,
+      SOCIAL_MAX_RUNTIME_MS: undefined,
+      SOCIAL_MAX_RUNTIME_SECONDS: "45",
+      SOCIAL_MAX_RUNTIME_MINUTES: "0",
+    },
+  });
+  assert.equal(envConfiguredMetrics.liveWindow.recap.selfStopConfigured, true);
+  assert.equal(envConfiguredMetrics.liveWindow.recap.maxRuntimeMinutes, 1);
+  assert.equal(envConfiguredMetrics.liveWindow.card.selfStopConfigured, true);
+  assert.equal(envConfiguredMetrics.liveWindow.card.endsAt, null);
+  assert.equal(envConfiguredMetrics.liveWindow.card.remainingMinutes, null);
+
+  const envDisabledMetrics = buildAdminSocialMetricsData({
+    ...source,
+    liveWindowReceiptsPath: join(tmp, "missing-live-window-receipts.json"),
+    env: {
+      ...source.env,
+      SOCIAL_MAX_RUNTIME_MS: undefined,
+      SOCIAL_MAX_RUNTIME_SECONDS: undefined,
+      SOCIAL_MAX_RUNTIME_MINUTES: "0",
+    },
+  });
+  assert.equal(envDisabledMetrics.liveWindow.recap.selfStopConfigured, false);
+  assert.equal(envDisabledMetrics.liveWindow.recap.maxRuntimeMinutes, null);
+  assert.equal(envDisabledMetrics.liveWindow.card.selfStopConfigured, false);
+
   const serialized = JSON.stringify(metrics.liveWindow);
   assert.match(dashboardSource, /Live Window Dashboard Card v1/);
   assert.match(dashboardSource, /Window progress/);

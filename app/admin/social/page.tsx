@@ -1390,13 +1390,19 @@ export default function OpsDashboardPage() {
                   <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
                     <p className="text-white/35">Elapsed</p>
                     <p className="mt-1 text-lg font-black text-white">
-                      {metrics?.liveWindow?.card.elapsedMinutes ?? "—"}m
+                      {metrics?.liveWindow?.card.elapsedMinutes !== null &&
+                      typeof metrics?.liveWindow?.card.elapsedMinutes !== "undefined"
+                        ? `${metrics.liveWindow.card.elapsedMinutes}m`
+                        : "—"}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
                     <p className="text-white/35">Remaining</p>
                     <p className="mt-1 text-lg font-black text-white">
-                      {metrics?.liveWindow?.card.remainingMinutes ?? "—"}m
+                      {metrics?.liveWindow?.card.remainingMinutes !== null &&
+                      typeof metrics?.liveWindow?.card.remainingMinutes !== "undefined"
+                        ? `${metrics.liveWindow.card.remainingMinutes}m`
+                        : "—"}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-black/30 p-3">

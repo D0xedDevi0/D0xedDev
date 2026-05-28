@@ -731,6 +731,22 @@ function safeMetricNumber(value: unknown): number {
   return Number.isFinite(numeric) ? numeric : 0;
 }
 
+function positiveMetricNumber(value: unknown): number | null {
+  if (typeof value === "undefined" || value === null) return null;
+  const numeric = safeMetricNumber(value);
+  return numeric > 0 ? numeric : null;
+}
+
+function resolveMaxRuntimeMinutesFromEnv(env: Record<string, string | undefined>): number | null {
+  const maxRuntimeMs = positiveMetricNumber(env.SOCIAL_MAX_RUNTIME_MS);
+  if (maxRuntimeMs !== null) return Math.round(maxRuntimeMs / (60 * 1000));
+
+  const maxRuntimeSeconds = positiveMetricNumber(env.SOCIAL_MAX_RUNTIME_SECONDS);
+  if (maxRuntimeSeconds !== null) return Math.round(maxRuntimeSeconds / 60);
+
+  return positiveMetricNumber(env.SOCIAL_MAX_RUNTIME_MINUTES);
+}
+
 function loadAutonomyDecisionReceipts(path: string) {
   try {
     const raw = JSON.parse(readFileSync(path, "utf-8")) as unknown;
@@ -992,18 +1008,12 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
   const visualEngineEnabled =
     latestLiveWindowReceipt?.sideEffects.visualEngineEnabled ??
     env.VISUAL_ENGINE_ENABLED === "true";
+  const maxRuntimeMinutesFromEnv = resolveMaxRuntimeMinutesFromEnv(env);
   const selfStopConfigured =
     latestLiveWindowReceipt?.window.selfStopConfigured ??
-    Boolean(
-      env.SOCIAL_MAX_RUNTIME_MS ||
-        env.SOCIAL_MAX_RUNTIME_SECONDS ||
-        env.SOCIAL_MAX_RUNTIME_MINUTES,
-    );
+    maxRuntimeMinutesFromEnv !== null;
   const maxRuntimeMinutes =
-    latestLiveWindowReceipt?.window.maxRuntimeMinutes ??
-    (env.SOCIAL_MAX_RUNTIME_MINUTES
-      ? safeMetricNumber(env.SOCIAL_MAX_RUNTIME_MINUTES)
-      : null);
+    latestLiveWindowReceipt?.window.maxRuntimeMinutes ?? maxRuntimeMinutesFromEnv;
   const liveWindowCard = buildLiveWindowCard({
     latestReceipt: latestLiveWindowReceipt,
     mode: liveWindowMode,
