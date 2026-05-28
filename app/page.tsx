@@ -158,21 +158,24 @@ const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
 const OPS_LANES = [
   {
-    label: "SOCIAL",
-    value: "watch + reply",
-    detail: "receipt-fed learning loop",
+    label: "SOCIAL SIGNAL",
+    value: "timeline pulse",
+    detail: "public social signal + receipts",
+    tone: "green",
   },
   {
-    label: "TRADING",
-    value: "paper safe",
-    detail: "risk flags before execution",
+    label: "SCAM FILTERS",
+    value: "risk armed",
+    detail: "noise suppression before hype",
+    tone: "orange",
   },
   {
-    label: "INTEL",
-    value: "x402 ready",
-    detail: "paid rails for premium signal",
+    label: "X402 INTEL",
+    value: "agent rails",
+    detail: "premium endpoints + coordination",
+    tone: "blue",
   },
-];
+] as const;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -678,13 +681,9 @@ export default function Home() {
                 initial="hidden"
                 animate="show"
                 {...stagger(1)}
-                className="max-w-5xl text-[clamp(50px,8.5vw,112px)] font-black leading-[0.86] tracking-[-0.06em] [font-family:var(--font-display)]"
+                className="max-w-5xl text-[clamp(42px,7.5vw,104px)] font-black leading-[0.9] tracking-[-0.06em] [font-family:var(--font-display)]"
               >
-                THE BASE
-                <br />
-                AGENT
-                <br />
-                <span className="gradient-text-ue5">COMMAND CENTER.</span>
+                {"The Based AI Agent Command Center on Base"}
               </motion.h1>
 
               <motion.p
@@ -694,12 +693,9 @@ export default function Home() {
                 {...stagger(2)}
                 className="mt-8 max-w-2xl text-xl font-light leading-relaxed text-white/65"
               >
-                Devio watches socials, filters scams, surfaces trading signal,
-                monetizes intel through x402, and keeps building on Base.
-                <strong className="text-base-blue">
-                  {" "}
-                  Code. Culture. Base.
-                </strong>
+                {
+                  "Social signal. Scam filters. x402 intel. Agent coordination. Receipts, not promises."
+                }
               </motion.p>
 
               <motion.div
@@ -709,22 +705,22 @@ export default function Home() {
                 {...stagger(3)}
                 className="mt-10 flex flex-wrap gap-4"
               >
-                <DevioAction href="/trading" className="devio-action--hero">
-                  OPEN COCKPIT
+                <DevioAction href="/api" className="devio-action--hero">
+                  Explore Free Endpoints
                 </DevioAction>
                 <DevioAction
-                  href="/social"
+                  href="/agents/register"
                   variant="ghost"
                   className="devio-action--hero"
                 >
-                  VIEW SOCIAL PULSE
+                  Register Agent
                 </DevioAction>
                 <DevioAction
-                  href="/token"
+                  href="/intel"
                   variant="secondary"
                   className="devio-action--hero"
                 >
-                  BUY $DEVIO
+                  Get Premium Intel
                 </DevioAction>
               </motion.div>
 
@@ -758,16 +754,37 @@ export default function Home() {
                 initial="hidden"
                 animate="show"
                 {...stagger(5)}
-                className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3"
+                className="hero-command-grid mt-8 max-w-3xl"
               >
-                {OPS_LANES.map((lane) => (
-                  <DevioMetricCard
+                {OPS_LANES.map((lane, index) => (
+                  <Link
                     key={lane.label}
-                    label={lane.label}
-                    value={lane.value}
-                    detail={lane.detail}
-                    className="p-4"
-                  />
+                    href={
+                      index === 0
+                        ? "/social"
+                        : index === 1
+                          ? "/sponsors"
+                          : "/api"
+                    }
+                    className="hero-command-card group"
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/42">
+                        {lane.label}
+                      </span>
+                      <span
+                        className={`devio-status-dot devio-status-dot--${lane.tone}`}
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <p className="mt-3 text-lg font-black tracking-[-0.03em] text-white">
+                      {lane.value}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-white/48">
+                      {lane.detail}
+                    </p>
+                    <span className="devio-skeleton mt-4" aria-hidden="true" />
+                  </Link>
                 ))}
               </motion.div>
             </div>
