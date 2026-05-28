@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 
 function cx(...classes: Array<string | false | null | undefined>) {
