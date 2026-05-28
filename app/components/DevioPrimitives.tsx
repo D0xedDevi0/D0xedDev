@@ -213,6 +213,7 @@ export function DevioAction({
   disabled,
   variant = "primary",
   className,
+  magnetic = false,
 }: {
   children: ReactNode;
   href?: string;
@@ -220,6 +221,7 @@ export function DevioAction({
   disabled?: boolean;
   variant?: "primary" | "secondary" | "ghost" | "danger";
   className?: string;
+  magnetic?: boolean;
 }) {
   const classes = cx(
     "tap-scale devio-action inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-black uppercase tracking-[0.16em] no-underline transition disabled:cursor-not-allowed disabled:opacity-50",
@@ -236,14 +238,29 @@ export function DevioAction({
 
   if (href) {
     return (
-      <Link href={href} className={classes}>
+      <Link
+        href={href}
+        className={classes}
+        data-magnetic-target={magnetic ? true : undefined}
+        data-premium-intensity={
+          magnetic ? (variant === "primary" ? "strong" : "soft") : undefined
+        }
+      >
         {children}
       </Link>
     );
   }
 
   return (
-    <button onClick={onClick} disabled={disabled} className={classes}>
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={classes}
+      data-magnetic-target={magnetic ? true : undefined}
+      data-premium-intensity={
+        magnetic ? (variant === "primary" ? "strong" : "soft") : undefined
+      }
+    >
       {children}
     </button>
   );

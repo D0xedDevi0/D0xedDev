@@ -82,7 +82,13 @@ export default function CommandBentoCard({
 
   if (href) {
     return (
-      <Link className={classes} href={href} data-command-bento-card={label}>
+      <Link
+        className={classes}
+        href={href}
+        data-command-bento-card={label}
+        data-magnetic-target
+        data-premium-intensity="soft"
+      >
         {content}
       </Link>
     );

@@ -11,6 +11,7 @@ import CommandBentoCard from "@/app/components/CommandBentoCard";
 import DevioLogoMark from "@/app/components/DevioLogoMark";
 import DevioNeuralCore from "@/app/components/DevioNeuralCore";
 import NavBar from "@/app/components/NavBar";
+import PremiumInteractionLayer from "@/app/components/PremiumInteractionLayer";
 import {
   DevioAction,
   DevioEyebrow,
@@ -671,6 +672,82 @@ function DevioNeuralCoreSection() {
   );
 }
 
+function DevioPremiumInteractionSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 4 / premium interaction system"
+      title={
+        <>
+          <span>INTERACTIONS THAT </span>
+          <span className="text-cyan-blue">FEEL ALIVE</span>
+        </>
+      }
+      subtitle="Desktop-only cursor presence, magnetic CTA physics, and touch-safe fallbacks turn the public homepage into a premium command surface without touching admin, wallet, or live social controls."
+      tone="blue"
+      className="devio-premium-interaction-section px-6 py-[96px]"
+    >
+      <div className="premium-orbit-stage" data-premium-interaction-stage>
+        <div className="premium-orbit-stage__halo" aria-hidden="true" />
+        <div className="premium-orbit-stage__rail" aria-hidden="true" />
+        <div
+          className="premium-orbit-stage__rail premium-orbit-stage__rail--inner"
+          aria-hidden="true"
+        />
+        <div className="premium-orbit-stage__core">
+          <p>DEVIO UX CORE</p>
+          <h3>Magnetic when useful. Quiet when safety matters.</h3>
+          <span>
+            Phase 4 adds tactility to the public story: hover intent pulls CTAs,
+            cards react with subtle depth, and the cursor leaves a restrained
+            Base-blue signal trail only on capable desktop devices.
+          </span>
+        </div>
+        {[
+          ["cursor", "desktop-only"],
+          ["motion", "reduced-safe"],
+          ["cta", "magnetic"],
+          ["admin", "untouched"],
+        ].map(([label, value], index) => (
+          <div
+            key={label}
+            className={`premium-orbit-stage__node premium-orbit-stage__node--${index + 1}`}
+            aria-hidden="true"
+          >
+            <span>{label}</span>
+            <strong>{value}</strong>
+          </div>
+        ))}
+      </div>
+      <div className="premium-interaction-card-grid">
+        <article className="premium-interaction-card">
+          <p>01 / cursor presence</p>
+          <h3>Fine-pointer custom cursor</h3>
+          <span>
+            A restrained cursor ring and cyan trail follow intent with rAF
+            throttling, then disappear on touch or reduced-motion contexts.
+          </span>
+        </article>
+        <article className="premium-interaction-card">
+          <p>02 / magnetic CTAs</p>
+          <h3>Buttons pull like Base gravity</h3>
+          <span>
+            Hero actions and command cards expose durable magnetic hooks so
+            premium hover polish can evolve without rewriting product routes.
+          </span>
+        </article>
+        <article className="premium-interaction-card">
+          <p>03 / cockpit split</p>
+          <h3>Public wow, admin calm</h3>
+          <span>
+            The layer is homepage-only: public storytelling gets tactility while
+            admin and social control surfaces keep utility-first behavior.
+          </span>
+        </article>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function HomepageScrollStory() {
   return (
     <CinematicSection
@@ -852,6 +929,7 @@ export default function Home() {
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050505] text-white digital-noise">
+      <PremiumInteractionLayer />
       <SmoothCursorGlow />
       <NavBar />
 
@@ -944,13 +1022,18 @@ export default function Home() {
                 {...stagger(3)}
                 className="mt-10 flex flex-wrap gap-4"
               >
-                <DevioAction href="/api" className="devio-action--hero">
+                <DevioAction
+                  href="/api"
+                  className="devio-action--hero"
+                  magnetic
+                >
                   Explore Free Endpoints
                 </DevioAction>
                 <DevioAction
                   href="/agents/register"
                   variant="ghost"
                   className="devio-action--hero"
+                  magnetic
                 >
                   Register Agent
                 </DevioAction>
@@ -958,6 +1041,7 @@ export default function Home() {
                   href="/intel"
                   variant="secondary"
                   className="devio-action--hero"
+                  magnetic
                 >
                   Get Premium Intel
                 </DevioAction>
@@ -1086,6 +1170,7 @@ export default function Home() {
 
       <HomepageScrollStory />
       <DevioNeuralCoreSection />
+      <DevioPremiumInteractionSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
@@ -1189,13 +1274,14 @@ export default function Home() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <DevioAction href="/sponsors" className="px-8 py-4">
+              <DevioAction href="/sponsors" className="px-8 py-4" magnetic>
                 APPLY NOW
               </DevioAction>
               <DevioAction
                 href="/developers"
                 variant="secondary"
                 className="px-8 py-4"
+                magnetic
               >
                 ECOSYSTEM FIT
               </DevioAction>

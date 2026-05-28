@@ -1686,13 +1686,18 @@ body {
     transition: none !important;
   }
   .smooth-cursor-glow,
+  .premium-interaction-layer,
+  .premium-interaction-layer *,
+  .premium-orbit-stage,
+  .premium-orbit-stage *,
   .digital-noise::before,
   .command-menu-chrome,
   .command-menu-chrome::before {
     animation: none !important;
     transition: none !important;
   }
-  .smooth-cursor-glow {
+  .smooth-cursor-glow,
+  .premium-interaction-layer {
     display: none !important;
   }
   .base-signal-field__label {
@@ -2043,6 +2048,252 @@ body {
 }
 .smooth-cursor-glow[data-active="true"] {
   opacity: 1;
+}
+
+.premium-interaction-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.premium-interaction-layer[data-enabled="true"][data-active="true"] {
+  opacity: 1;
+}
+.premium-interaction-layer__cursor,
+.premium-interaction-layer__trail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(50vw, 42vh, 0) translate(-50%, -50%);
+}
+.premium-interaction-layer__cursor {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid rgba(103, 232, 249, 0.78);
+  box-shadow:
+    0 0 18px rgba(0, 212, 255, 0.42),
+    inset 0 0 18px rgba(0, 82, 255, 0.18);
+  mix-blend-mode: screen;
+}
+.premium-interaction-layer__trail {
+  width: 12rem;
+  height: 12rem;
+  background: radial-gradient(
+    circle,
+    rgba(0, 212, 255, 0.16),
+    rgba(0, 82, 255, 0.08) 42%,
+    transparent 72%
+  );
+  filter: blur(8px);
+  mix-blend-mode: screen;
+}
+
+.devio-premium-interaction-section {
+  border-block: 1px solid rgba(0, 82, 255, 0.12);
+}
+.premium-orbit-stage {
+  position: relative;
+  min-height: clamp(28rem, 58vw, 44rem);
+  overflow: hidden;
+  border: 1px solid rgba(0, 82, 255, 0.22);
+  border-radius: clamp(2rem, 5vw, 4.5rem);
+  background:
+    radial-gradient(circle at 50% 44%, rgba(0, 82, 255, 0.2), transparent 28%),
+    radial-gradient(circle at 76% 18%, rgba(0, 212, 255, 0.12), transparent 22%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018));
+  box-shadow:
+    inset 0 0 72px rgba(0, 82, 255, 0.11),
+    0 36px 120px rgba(0, 0, 0, 0.42);
+}
+.premium-orbit-stage__halo,
+.premium-orbit-stage__rail,
+.premium-orbit-stage__core,
+.premium-orbit-stage__node {
+  position: absolute;
+}
+.premium-orbit-stage__halo {
+  inset: 12%;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent,
+    rgba(0, 82, 255, 0.32),
+    rgba(0, 212, 255, 0.26),
+    transparent 58%
+  );
+  filter: blur(24px);
+  opacity: 0.74;
+  animation: premiumOrbitSpin 18s linear infinite;
+}
+.premium-orbit-stage__rail {
+  inset: 18%;
+  border: 1px dashed rgba(103, 232, 249, 0.32);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 0 40px rgba(0, 82, 255, 0.1),
+    0 0 34px rgba(0, 212, 255, 0.12);
+  animation: premiumOrbitSpin 24s linear infinite reverse;
+}
+.premium-orbit-stage__rail--inner {
+  inset: 30%;
+  border-style: solid;
+  opacity: 0.56;
+  animation-duration: 16s;
+  animation-direction: normal;
+}
+.premium-orbit-stage__core {
+  left: 50%;
+  top: 50%;
+  width: min(78%, 38rem);
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(103, 232, 249, 0.22);
+  border-radius: 2rem;
+  background: rgba(3, 5, 12, 0.72);
+  padding: clamp(1.35rem, 3vw, 2.6rem);
+  text-align: center;
+  backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 0 48px rgba(0, 82, 255, 0.13),
+    0 0 72px rgba(0, 82, 255, 0.17);
+}
+.premium-orbit-stage__core p,
+.premium-orbit-stage__node span,
+.premium-interaction-card p {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(103, 232, 249, 0.74);
+}
+.premium-orbit-stage__core h3,
+.premium-interaction-card h3 {
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 4.4rem);
+  font-weight: 950;
+  line-height: 0.94;
+  letter-spacing: -0.06em;
+  color: white;
+}
+.premium-orbit-stage__core span,
+.premium-interaction-card span {
+  display: block;
+  margin-top: 1rem;
+  color: rgba(255, 255, 255, 0.56);
+  line-height: 1.8;
+}
+.premium-orbit-stage__node {
+  min-width: 8.6rem;
+  border: 1px solid rgba(0, 82, 255, 0.3);
+  border-radius: 1.2rem;
+  background: rgba(3, 5, 12, 0.76);
+  padding: 0.82rem 1rem;
+  text-align: center;
+  box-shadow: 0 0 42px rgba(0, 82, 255, 0.14);
+  backdrop-filter: blur(14px);
+}
+.premium-orbit-stage__node strong {
+  display: block;
+  margin-top: 0.18rem;
+  color: white;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+.premium-orbit-stage__node--1 {
+  left: 10%;
+  top: 16%;
+}
+.premium-orbit-stage__node--2 {
+  right: 9%;
+  top: 20%;
+}
+.premium-orbit-stage__node--3 {
+  left: 13%;
+  bottom: 16%;
+}
+.premium-orbit-stage__node--4 {
+  right: 11%;
+  bottom: 14%;
+}
+.premium-interaction-card-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+.premium-interaction-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.6rem;
+  background: rgba(255, 255, 255, 0.035);
+  padding: 1.25rem;
+  box-shadow: inset 0 0 28px rgba(0, 82, 255, 0.06);
+}
+.premium-interaction-card h3 {
+  font-size: clamp(1.4rem, 2.5vw, 2.1rem);
+}
+
+@media (min-width: 900px) {
+  .premium-interaction-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-magnetic-target] {
+    transform: translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0);
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 220ms ease,
+      box-shadow 220ms ease,
+      background 220ms ease;
+    will-change: transform;
+  }
+  [data-magnetic-target][data-magnetic-active="true"] {
+    border-color: rgba(103, 232, 249, 0.58);
+    box-shadow:
+      0 0 30px rgba(0, 212, 255, 0.18),
+      0 0 74px rgba(0, 82, 255, 0.16);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .premium-interaction-layer {
+    display: none !important;
+  }
+  .premium-orbit-stage__halo,
+  .premium-orbit-stage__rail {
+    animation: none !important;
+  }
+  .premium-orbit-stage__node {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+  }
+  .premium-orbit-stage {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1rem;
+  }
+  .premium-orbit-stage__core {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    transform: none;
+  }
+}
+
+@keyframes premiumOrbitSpin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .command-menu-chrome {
