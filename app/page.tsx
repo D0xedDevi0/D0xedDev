@@ -138,6 +138,122 @@ const FEATURES = [
   },
 ];
 
+const SIGNAL_CONSTELLATION_NODES = [
+  {
+    id: "social",
+    label: "Social Signal",
+    title: "Timeline pulse",
+    copy: "Public posts, replies, media drops, and builder chatter enter as raw social signal before the agent amplifies anything.",
+    metric: "listen first",
+    x: "18%",
+    y: "28%",
+    tone: "green",
+  },
+  {
+    id: "risk",
+    label: "Scam Filter",
+    title: "Risk firewall",
+    copy: "Sponsor leads, trading notes, and replies route through scam/noise filters so hype never outruns safety posture.",
+    metric: "risk armed",
+    x: "78%",
+    y: "24%",
+    tone: "orange",
+  },
+  {
+    id: "review",
+    label: "Human Review",
+    title: "Approval bridge",
+    copy: "Sensitive lanes keep review-first gates, redaction, and sideEffects flags before a live action becomes real.",
+    metric: "approve lanes",
+    x: "84%",
+    y: "70%",
+    tone: "violet",
+  },
+  {
+    id: "x402",
+    label: "x402 Intel",
+    title: "Paid utility rail",
+    copy: "Verified signal graduates into Base-native endpoints and USDC micro-payment access for premium builder intel.",
+    metric: "Base payments",
+    x: "51%",
+    y: "86%",
+    tone: "blue",
+  },
+  {
+    id: "receipts",
+    label: "Receipt Archive",
+    title: "Proof loop",
+    copy: "Live windows, recaps, posts, and public-safe status routes make the cinematic surface inspectable instead of theatrical.",
+    metric: "receipts win",
+    x: "15%",
+    y: "72%",
+    tone: "cyan",
+  },
+  {
+    id: "culture",
+    label: "Base Culture",
+    title: "Builder gravity",
+    copy: "Cody, Based NUKEM, DEVIO, music, memes, and Base chads turn the product loop into culture that compounds.",
+    metric: "culture loops",
+    x: "50%",
+    y: "14%",
+    tone: "green",
+  },
+] as const;
+
+const SIGNAL_CONSTELLATION_ROUTES = [
+  {
+    id: "signal-to-risk",
+    label: "signal → risk",
+    from: "18% 28%",
+    to: "78% 24%",
+    angle: "-4deg",
+    width: "60%",
+    left: "20%",
+    top: "27%",
+  },
+  {
+    id: "risk-to-review",
+    label: "risk → review",
+    from: "78% 24%",
+    to: "84% 70%",
+    angle: "82deg",
+    width: "46%",
+    left: "81%",
+    top: "28%",
+  },
+  {
+    id: "review-to-x402",
+    label: "review → x402",
+    from: "84% 70%",
+    to: "51% 86%",
+    angle: "156deg",
+    width: "37%",
+    left: "52%",
+    top: "79%",
+  },
+  {
+    id: "x402-to-receipts",
+    label: "x402 → receipts",
+    from: "51% 86%",
+    to: "15% 72%",
+    angle: "198deg",
+    width: "39%",
+    left: "17%",
+    top: "79%",
+  },
+  {
+    id: "culture-to-signal",
+    label: "culture → signal",
+    from: "50% 14%",
+    to: "18% 28%",
+    angle: "156deg",
+    width: "35%",
+    left: "19%",
+    top: "21%",
+  },
+] as const;
+
 const RECEIPTS = [
   {
     label: "Social pulse",
@@ -615,6 +731,82 @@ function LiveCommandStrip({
         ))}
       </div>
     </div>
+  );
+}
+
+function SignalConstellationSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 6 / signal constellation"
+      title={
+        <>
+          <span>THE </span>
+          <span className="text-cyan-blue">SIGNAL CONSTELLATION</span>
+          <span> MAPS DEVIO&apos;S LIVE COMMAND FLOW</span>
+        </>
+      }
+      subtitle="A cinematic command map that shows how raw social energy becomes screened signal, human-reviewed autonomy, x402 utility, archived receipts, and Base culture without leaving the homepage."
+      tone="cyan"
+      className="signal-constellation px-6 py-[100px]"
+    >
+      <div className="signal-constellation__shell" data-phase6-signal-constellation>
+        <div className="signal-constellation__map" data-signal-constellation-map>
+          <div className="signal-constellation__aura" aria-hidden="true" />
+          <div className="signal-constellation__grid" aria-hidden="true" />
+          <div className="signal-constellation__core">
+            <p>DEVIO ROUTER</p>
+            <h3>Signal becomes proof</h3>
+            <span>
+              Every lane is visible: listen, filter, review, unlock, archive,
+              and loop back into culture.
+            </span>
+          </div>
+          {SIGNAL_CONSTELLATION_ROUTES.map((route) => (
+            <span
+              key={route.id}
+              aria-hidden="true"
+              className="signal-constellation__route"
+              data-signal-route={route.id}
+              data-route-from={route.from}
+              data-route-to={route.to}
+              style={{
+                left: route.left,
+                top: route.top,
+                width: route.width,
+                transform: `rotate(${route.angle})`,
+              }}
+            >
+              <span>{route.label}</span>
+            </span>
+          ))}
+          {SIGNAL_CONSTELLATION_NODES.map((node) => (
+            <article
+              key={node.id}
+              className="signal-constellation__node"
+              data-signal-node={node.id}
+              data-tone={node.tone}
+              data-magnetic-target
+              data-premium-intensity="0.22"
+              style={{ left: node.x, top: node.y }}
+            >
+              <p>{node.label}</p>
+              <h3>{node.title}</h3>
+              <span>{node.copy}</span>
+              <strong>{node.metric}</strong>
+            </article>
+          ))}
+        </div>
+        <div className="signal-constellation__legend" aria-label="Signal constellation legend">
+          {SIGNAL_CONSTELLATION_NODES.map((node, index) => (
+            <div key={node.id} data-signal-legend-item={node.id}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <strong>{node.label}</strong>
+              <p>{node.metric}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </CinematicSection>
   );
 }
 
@@ -1311,6 +1503,7 @@ export default function Home() {
         trading={trading}
       />
 
+      <SignalConstellationSection />
       <HomepageScrollStory />
       <DevioNeuralCoreSection />
       <DevioPremiumInteractionSection />
