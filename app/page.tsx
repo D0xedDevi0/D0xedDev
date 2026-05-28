@@ -1824,13 +1824,18 @@ export default function Home() {
                 initial="hidden"
                 animate="show"
                 {...stagger(1)}
-                className="hero-title-with-base max-w-6xl text-[clamp(30px,5vw,96px)] font-black leading-[0.9] tracking-[-0.06em] [font-family:var(--font-display)]"
+                className="hero-title-with-base hero-title-with-base--statement max-w-6xl text-[clamp(54px,8.4vw,138px)] font-black leading-[0.78] tracking-[-0.075em] [font-family:var(--font-display)]"
               >
-                <span className="hero-title-line">
-                  Agent Social Collaboration
+                <span className="hero-title-line hero-title-line--statement">
+                  Code.
                 </span>
-                <span className="hero-title-base-row">
-                  <span>On</span>
+                <span className="hero-title-line hero-title-line--statement">
+                  Culture.
+                </span>
+                <span className="hero-title-base-row hero-title-base-row--statement">
+                  <span className="hero-title-plus" aria-hidden="true">
+                    +
+                  </span>
                   <span className="hero-title-base-logo" aria-label="Base">
                     <Image
                       src={BASE_LOGO_URL}

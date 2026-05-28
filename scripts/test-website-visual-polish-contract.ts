@@ -346,8 +346,8 @@ async function assertTopTierDigitalVisualHooks() {
 
   assert.match(
     page,
-    /<span className="hero-title-line">\s*Agent Social Collaboration\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL/,
-    "homepage hero should stack Cody's Agent Social Collaboration headline over On + Base logo asset",
+    /<span className="hero-title-line hero-title-line--statement">\s*Code\.\s*<\/span>[\s\S]*<span className="hero-title-line hero-title-line--statement">\s*Culture\.\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*<span className="hero-title-plus" aria-hidden="true">\s*\+\s*<\/span>[\s\S]*BASE_LOGO_URL/,
+    "homepage hero should make Code. Culture. + Base logo stencil the statement-piece title",
   );
   assert.match(
     page,
