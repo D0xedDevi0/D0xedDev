@@ -32,6 +32,7 @@
 **Goal:** Upgrade the visual language without WebGL risk.
 
 **Build:**
+
 - Shared `CinematicSection` component for section rhythm, reveal hooks, and depth layers.
 - Shared `CommandBentoCard` component for deep glass bento cards.
 - Global cinematic surface tokens: noise overlay, dark glass, hairline borders, Base-blue/cyan glows, premium spacing.
@@ -40,6 +41,7 @@
 - Reduced-motion coverage.
 
 **Acceptance:**
+
 - Homepage feels less like a flat dashboard and more like a high-end sci-fi command surface.
 - No new dependencies required.
 - No WebGL/canvas.
@@ -50,6 +52,7 @@
 **Goal:** Convert homepage from static sections into a guided story.
 
 **Narrative beats:**
+
 1. DEVIO wakes up.
 2. Neural command core comes online.
 3. Social signal streams in.
@@ -60,6 +63,7 @@
 8. Builder story and $DEVIO utility close the loop.
 
 **Build:**
+
 - Scroll sections with staggered reveal hooks.
 - Signal lane storytelling component.
 - Receipt rail section.
@@ -68,6 +72,7 @@
 - Optional Lenis only after native scroll rhythm is proven.
 
 **Acceptance:**
+
 - User experiences a story, not a stack of cards.
 - Critical CTAs remain above fold and accessible.
 - Reduced-motion users get static readable sections.
@@ -77,6 +82,7 @@
 **Goal:** Add a real Awwwards-grade “alive agent” visual as progressive enhancement.
 
 **Build:**
+
 - `DevioNeuralCore` component lazy-loaded only on homepage.
 - R3F/Three particle lattice or custom canvas/WebGL scene.
 - Mouse-reactive neural nodes/filaments.
@@ -85,6 +91,7 @@
 - Performance budget and teardown cleanup.
 
 **Acceptance:**
+
 - Site still works with JS/WebGL disabled/failing.
 - No admin route impact.
 - Mobile gets lightweight fallback unless performance is proven.
@@ -94,6 +101,7 @@
 **Goal:** Make every hover, click, and transition feel intentional.
 
 **Build:**
+
 - Desktop-only custom cursor ring.
 - Magnetic CTA behavior for primary buttons.
 - Bento card hover physics: gradient shift, icon/mark lift, text micro-translation.
@@ -102,6 +110,7 @@
 - Optional GSAP only where Framer/CSS cannot meet quality.
 
 **Acceptance:**
+
 - Interactions feel premium but never fight usability.
 - Touch devices and reduced-motion remain clean.
 - Controls keep 44px+ targets and visible focus states.
@@ -111,6 +120,7 @@
 **Goal:** Ensure the award-level visuals are backed by real substance.
 
 **Build:**
+
 - Public-safe receipt archive section.
 - Live social/trading/x402 status modules with safe fallbacks.
 - $DEVIO utility explainers.
@@ -119,6 +129,7 @@
 - Changelog/proof-of-work timeline.
 
 **Acceptance:**
+
 - The site answers: what DEVIO is doing, what users can safely do next, what proof supports claims, what Base-native system is connected, and what risk controls protect users.
 
 ---
@@ -130,12 +141,14 @@
 **Objective:** Lock the Awwwards Visual System v1 requirements before implementation.
 
 **Files:**
+
 - Create: `scripts/test-awwwards-visual-system-contract.ts`
 - Modify: `package.json`
 
 **Step 1: Write failing contract**
 
 Assert:
+
 - `app/components/CinematicSection.tsx` exists and default-exports `CinematicSection`.
 - `app/components/CommandBentoCard.tsx` exists and default-exports `CommandBentoCard`.
 - Both expose stable `data-cinematic-section` / `data-command-bento-card` hooks.
@@ -160,9 +173,11 @@ Expected: FAIL because the script/package entry/components are missing.
 **Objective:** Create a reusable section wrapper for premium rhythm and depth.
 
 **Files:**
+
 - Create: `app/components/CinematicSection.tsx`
 
 **Requirements:**
+
 - `data-cinematic-section` hook.
 - Props: `eyebrow`, `title`, `subtitle`, `children`, `className`, `tone`.
 - Decorative depth layers must be `aria-hidden="true"`.
@@ -182,9 +197,11 @@ Expected: still FAIL until all pieces are wired.
 **Objective:** Create the shared deep-glass bento card primitive.
 
 **Files:**
+
 - Create: `app/components/CommandBentoCard.tsx`
 
 **Requirements:**
+
 - `data-command-bento-card` hook.
 - Props: `label`, `title`, `description`, `metric`, `status`, `children`, `href`, `className`.
 - If `href` exists, render an accessible link with visible focus.
@@ -204,9 +221,11 @@ Expected: still FAIL until CSS/page wiring exists.
 **Objective:** Add native CSS visual system foundations.
 
 **Files:**
+
 - Modify: `app/globals.css`
 
 **Requirements:**
+
 - `.cinematic-section`
 - `.cinematic-section__frame`
 - `.cinematic-noise`
@@ -231,9 +250,11 @@ Expected: still FAIL until homepage wiring exists.
 **Objective:** Upgrade homepage structure with the new components while preserving current copy and CTAs.
 
 **Files:**
+
 - Modify: `app/page.tsx`
 
 **Requirements:**
+
 - Import `CinematicSection` and `CommandBentoCard`.
 - Replace or augment the command grid with deep bento cards.
 - Preserve headline: `The Based AI Agent Command Center on Base`.
@@ -269,6 +290,7 @@ npm run build
 ```
 
 Then start the built app on a non-default port and browser-check:
+
 - `/` returns 200.
 - No console errors.
 - `data-cinematic-section` and `data-command-bento-card` exist.
@@ -292,6 +314,7 @@ git push
 ```
 
 Expected:
+
 - Runtime files under `skills/social-engine/data/` remain unstaged.
 - PR status becomes pending/green after CI.
 

@@ -36,6 +36,7 @@
     "test:x402-revenue-rpc-config": "npx tsx scripts/test-x402-revenue-rpc-config.ts",
     "test:homepage-hero-aura": "npx tsx scripts/test-homepage-hero-aura-contract.ts",
     "test:consistent-logo-treatment": "npx tsx scripts/test-consistent-logo-treatment-contract.ts",
+    "test:awwwards-visual-system": "npx tsx scripts/test-awwwards-visual-system-contract.ts",
     "ops:postgres-backup": "bash scripts/postgres-backup.sh",
     "test:phase29-incident-response": "npx tsx scripts/test-phase29-incident-response-runbook.ts",
     "test:phase29-postgres-backup": "npx tsx scripts/test-phase29-postgres-backup-guardrails.ts",
