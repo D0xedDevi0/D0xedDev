@@ -45,6 +45,7 @@
     "test:phase6-signal-constellation": "npx tsx scripts/test-phase6-signal-constellation-contract.ts",
     "test:phase7-origin-transmission": "npx tsx scripts/test-phase7-origin-transmission-contract.ts",
     "test:base-azul-upgrade": "npx tsx scripts/test-base-azul-upgrade-contract.ts",
+    "test:phase8-agent-collab-orbit": "npx tsx scripts/test-phase8-agent-collab-orbit-contract.ts",
     "ops:postgres-backup": "bash scripts/postgres-backup.sh",
     "test:phase29-incident-response": "npx tsx scripts/test-phase29-incident-response-runbook.ts",
     "test:phase29-postgres-backup": "npx tsx scripts/test-phase29-postgres-backup-guardrails.ts",
