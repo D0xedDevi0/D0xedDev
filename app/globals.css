@@ -2523,6 +2523,281 @@ body {
   }
 }
 
+.signal-constellation {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid rgba(103, 232, 249, 0.12);
+}
+.signal-constellation__shell {
+  display: grid;
+  gap: 1.1rem;
+}
+.signal-constellation__map {
+  position: relative;
+  min-height: clamp(46rem, 78vw, 58rem);
+  overflow: hidden;
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  border-radius: clamp(2rem, 5vw, 4.6rem);
+  background:
+    radial-gradient(circle at 50% 52%, rgba(0, 82, 255, 0.2), transparent 24%),
+    radial-gradient(circle at 16% 26%, rgba(66, 255, 158, 0.12), transparent 19%),
+    radial-gradient(circle at 84% 24%, rgba(249, 115, 22, 0.11), transparent 18%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.018)),
+    rgba(2, 6, 18, 0.86);
+  box-shadow:
+    inset 0 0 80px rgba(0, 82, 255, 0.1),
+    0 34px 120px rgba(0, 0, 0, 0.44);
+  isolation: isolate;
+}
+.signal-constellation__aura,
+.signal-constellation__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.signal-constellation__aura {
+  background:
+    conic-gradient(from 210deg at 50% 50%, transparent, rgba(0, 212, 255, 0.24), transparent 38%, rgba(0, 82, 255, 0.2), transparent 72%),
+    radial-gradient(circle at 50% 50%, rgba(103, 232, 249, 0.13), transparent 34%);
+  filter: blur(12px);
+  opacity: 0.9;
+  animation: signalConstellationDrift 16s ease-in-out infinite alternate;
+}
+.signal-constellation__grid {
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 232, 249, 0.065) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 50% 50%, black, transparent 76%);
+}
+.signal-constellation__core {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  z-index: 3;
+  width: min(72%, 28rem);
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  border-radius: 2rem;
+  background: rgba(3, 5, 12, 0.76);
+  padding: clamp(1.2rem, 3vw, 2.4rem);
+  text-align: center;
+  box-shadow:
+    inset 0 0 42px rgba(0, 82, 255, 0.14),
+    0 0 80px rgba(0, 212, 255, 0.16);
+  backdrop-filter: blur(18px);
+}
+.signal-constellation__core p,
+.signal-constellation__node p,
+.signal-constellation__legend span {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 950;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(103, 232, 249, 0.78);
+}
+.signal-constellation__core h3 {
+  margin-top: 0.7rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.5vw, 4.2rem);
+  font-weight: 950;
+  line-height: 0.92;
+  letter-spacing: -0.06em;
+  color: white;
+}
+.signal-constellation__core span,
+.signal-constellation__node span,
+.signal-constellation__legend p {
+  display: block;
+  margin-top: 0.85rem;
+  color: rgba(255, 255, 255, 0.58);
+  line-height: 1.65;
+}
+.signal-constellation__route {
+  position: absolute;
+  z-index: 1;
+  height: 2px;
+  transform-origin: left center;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, transparent, rgba(103, 232, 249, 0.58), rgba(0, 82, 255, 0.42), transparent);
+  box-shadow: 0 0 22px rgba(0, 212, 255, 0.18);
+}
+.signal-constellation__route::after {
+  content: "";
+  position: absolute;
+  right: 7%;
+  top: 50%;
+  width: 0.62rem;
+  height: 0.62rem;
+  transform: translateY(-50%) rotate(45deg);
+  border-right: 1px solid rgba(103, 232, 249, 0.8);
+  border-top: 1px solid rgba(103, 232, 249, 0.8);
+}
+.signal-constellation__route span {
+  position: absolute;
+  left: 50%;
+  top: -1.45rem;
+  transform: translateX(-50%);
+  color: rgba(103, 232, 249, 0.56);
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.signal-constellation__node {
+  position: absolute;
+  z-index: 4;
+  width: clamp(11.2rem, 18vw, 15.5rem);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 1.45rem;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.022)),
+    rgba(3, 5, 12, 0.78);
+  padding: 1rem;
+  box-shadow:
+    inset 0 0 32px rgba(0, 82, 255, 0.08),
+    0 18px 70px rgba(0, 0, 0, 0.34);
+  backdrop-filter: blur(16px);
+}
+.signal-constellation__node::before {
+  content: "";
+  position: absolute;
+  inset: -45% auto auto -30%;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.2), transparent 70%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+.signal-constellation__node[data-tone="green"]::before {
+  background: radial-gradient(circle, rgba(66, 255, 158, 0.22), transparent 70%);
+}
+.signal-constellation__node[data-tone="orange"]::before {
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.2), transparent 70%);
+}
+.signal-constellation__node[data-tone="violet"]::before {
+  background: radial-gradient(circle, rgba(167, 139, 250, 0.22), transparent 70%);
+}
+.signal-constellation__node h3 {
+  position: relative;
+  margin-top: 0.44rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+  font-weight: 950;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: white;
+}
+.signal-constellation__node span,
+.signal-constellation__node strong {
+  position: relative;
+}
+.signal-constellation__node strong {
+  display: inline-flex;
+  margin-top: 0.82rem;
+  border: 1px solid rgba(103, 232, 249, 0.2);
+  border-radius: 9999px;
+  background: rgba(0, 212, 255, 0.06);
+  padding: 0.38rem 0.62rem;
+  color: rgba(224, 251, 255, 0.86);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.signal-constellation__legend {
+  display: grid;
+  gap: 0.75rem;
+}
+.signal-constellation__legend div {
+  border: 1px solid rgba(255, 255, 255, 0.095);
+  border-radius: 1.2rem;
+  background: rgba(255, 255, 255, 0.035);
+  padding: 0.95rem;
+  box-shadow: inset 0 0 24px rgba(0, 82, 255, 0.055);
+}
+.signal-constellation__legend strong {
+  display: block;
+  margin-top: 0.25rem;
+  color: white;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  letter-spacing: -0.03em;
+}
+.signal-constellation__legend p {
+  margin-top: 0.28rem;
+  font-size: 0.84rem;
+}
+
+@media (min-width: 900px) {
+  .signal-constellation__legend {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .signal-constellation__node:hover {
+    z-index: 6;
+    border-color: rgba(103, 232, 249, 0.48);
+    box-shadow:
+      inset 0 0 38px rgba(0, 82, 255, 0.14),
+      0 24px 92px rgba(0, 212, 255, 0.16);
+  }
+}
+
+@media (max-width: 767px) {
+  .signal-constellation {
+    padding-block: 4.5rem !important;
+  }
+  .signal-constellation__map {
+    display: grid;
+    min-height: auto;
+    gap: 0.8rem;
+    border-radius: 1.8rem;
+    padding: 1rem;
+  }
+  .signal-constellation__core,
+  .signal-constellation__node {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    width: auto;
+    transform: none !important;
+  }
+  .signal-constellation__route {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signal-constellation__aura,
+  .signal-constellation__route,
+  .signal-constellation__node {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes signalConstellationDrift {
+  from {
+    transform: rotate(-8deg) scale(0.96);
+  }
+  to {
+    transform: rotate(8deg) scale(1.04);
+  }
+}
+
+.signal-constellation {
+  position: relative;
+}
+
 .command-menu-chrome {
   scrollbar-width: thin;
   scrollbar-color: rgba(103, 232, 249, 0.42) rgba(255, 255, 255, 0.04);
