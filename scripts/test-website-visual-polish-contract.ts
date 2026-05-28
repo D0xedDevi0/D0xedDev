@@ -346,8 +346,13 @@ async function assertTopTierDigitalVisualHooks() {
 
   assert.match(
     page,
-    /<span className="hero-title-line hero-title-line--statement">\s*Code\.\s*<\/span>[\s\S]*<span className="hero-title-line hero-title-line--statement">\s*Culture\.\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*<span className="hero-title-plus" aria-hidden="true">\s*\+\s*<\/span>[\s\S]*BASE_LOGO_URL/,
-    "homepage hero should make Code. Culture. + Base logo stencil the statement-piece title",
+    /<span className="hero-title-line hero-title-line--statement">\s*Code\.\s*<\/span>[\s\S]*<span className="hero-title-line hero-title-line--statement">\s*Culture\.\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL[\s\S]*<span className="hero-title-base-period" aria-hidden="true">\s*\.\s*<\/span>/,
+    "homepage hero should make Code. Culture. Base logo + white period the statement-piece title",
+  );
+  assert.doesNotMatch(
+    page,
+    /hero-title-plus|>\s*\+\s*<\/span>/,
+    "homepage hero should not include the old blue plus before the Base logo",
   );
   assert.match(
     page,

@@ -1833,9 +1833,6 @@ export default function Home() {
                   Culture.
                 </span>
                 <span className="hero-title-base-row hero-title-base-row--statement">
-                  <span className="hero-title-plus" aria-hidden="true">
-                    +
-                  </span>
                   <span className="hero-title-base-logo" aria-label="Base">
                     <Image
                       src={BASE_LOGO_URL}
@@ -1846,6 +1843,9 @@ export default function Home() {
                       unoptimized
                       priority
                     />
+                  </span>
+                  <span className="hero-title-base-period" aria-hidden="true">
+                    .
                   </span>
                 </span>
               </motion.h1>
