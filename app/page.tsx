@@ -9,6 +9,7 @@ import BaseSignalField from "@/app/components/BaseSignalField";
 import CinematicSection from "@/app/components/CinematicSection";
 import CommandBentoCard from "@/app/components/CommandBentoCard";
 import DevioLogoMark from "@/app/components/DevioLogoMark";
+import DevioNeuralCore from "@/app/components/DevioNeuralCore";
 import NavBar from "@/app/components/NavBar";
 import {
   DevioAction,
@@ -626,6 +627,50 @@ function LatestTweets() {
   );
 }
 
+function DevioNeuralCoreSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 3 / devio neural core"
+      title={
+        <>
+          <span>THE </span>
+          <span className="text-cyan-blue">NEURAL CORE</span>
+          <span> OF BASE SOCIAL COLLABORATION</span>
+        </>
+      }
+      subtitle="A homepage-only progressive WebGL prototype: static by default, enhanced only on capable motion-safe devices, and built around DEVIO receipts flowing through Base, social, x402, scam filters, and agent coordination."
+      tone="violet"
+      className="devio-neural-core-section px-6 py-[100px]"
+    >
+      <div className="devio-neural-core-layout">
+        <DevioNeuralCore />
+        <div className="devio-neural-core-copy">
+          <p>motion-safe signal layer</p>
+          <h3>
+            Native WebGL when it helps. Static proof when it doesn&apos;t.
+          </h3>
+          <span>
+            The neural core gives the public homepage an alive center of gravity
+            without touching admin routes, wallets, payments, or live social
+            controls. The visual reads as agent intelligence, but the contract
+            stays builder-safe: progressive enhancement, reduced-motion support,
+            and receipts-first product lanes.
+          </span>
+          <div
+            className="devio-neural-core-copy__chips"
+            aria-label="Neural core lanes"
+          >
+            <span>Base 8453</span>
+            <span>social graph</span>
+            <span>x402 intel</span>
+            <span>scam shield</span>
+          </div>
+        </div>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function HomepageScrollStory() {
   return (
     <CinematicSection
@@ -1040,6 +1085,7 @@ export default function Home() {
       />
 
       <HomepageScrollStory />
+      <DevioNeuralCoreSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">

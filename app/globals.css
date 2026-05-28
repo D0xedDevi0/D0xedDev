@@ -1051,6 +1051,321 @@
   }
 }
 
+.devio-neural-core-section {
+  position: relative;
+}
+.devio-neural-core-section .cinematic-section__header {
+  max-width: 920px;
+}
+.devio-neural-core-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.72fr);
+  gap: clamp(1.25rem, 4vw, 3rem);
+  align-items: center;
+}
+.devio-neural-core {
+  position: relative;
+  min-height: clamp(360px, 48vw, 620px);
+  overflow: hidden;
+  border: 1px solid rgba(128, 168, 255, 0.22);
+  border-radius: clamp(2rem, 5vw, 3.4rem);
+  background:
+    radial-gradient(circle at 50% 50%, rgba(0, 82, 255, 0.2), transparent 28%),
+    radial-gradient(
+      circle at 70% 22%,
+      rgba(103, 232, 249, 0.12),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.075),
+      rgba(255, 255, 255, 0.018)
+    ),
+    rgba(0, 3, 12, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 80px rgba(0, 82, 255, 0.12),
+    0 34px 120px rgba(0, 0, 0, 0.45),
+    0 0 90px rgba(0, 82, 255, 0.14);
+  isolation: isolate;
+}
+.devio-neural-core::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(103, 232, 249, 0.052) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 82, 255, 0.064) 1px, transparent 1px);
+  background-size: 34px 34px;
+  mask-image: radial-gradient(circle at center, #000 0, transparent 74%);
+  opacity: 0.7;
+}
+.devio-neural-core__canvas,
+.devio-neural-core__fallback {
+  position: absolute;
+  inset: 0;
+}
+.devio-neural-core__canvas {
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0.74;
+  mix-blend-mode: screen;
+}
+.devio-neural-core__fallback {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+}
+.devio-neural-core__fallback::before,
+.devio-neural-core__fallback::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.devio-neural-core__fallback::before {
+  width: 30%;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.86), transparent 9%),
+    radial-gradient(circle, rgba(0, 82, 255, 0.7), transparent 36%),
+    radial-gradient(circle, rgba(103, 232, 249, 0.2), transparent 68%);
+  filter: blur(0.3px);
+  box-shadow:
+    0 0 44px rgba(0, 82, 255, 0.7),
+    0 0 140px rgba(103, 232, 249, 0.22);
+  animation: devioNeuralCorePulse 3.8s ease-in-out infinite;
+}
+.devio-neural-core__fallback::after {
+  width: 78%;
+  aspect-ratio: 1;
+  border: 1px dashed rgba(103, 232, 249, 0.18);
+  background: conic-gradient(
+    from 90deg,
+    transparent 0deg,
+    rgba(0, 82, 255, 0.18) 46deg,
+    transparent 92deg,
+    rgba(103, 232, 249, 0.14) 164deg,
+    transparent 250deg,
+    rgba(0, 82, 255, 0.2) 320deg,
+    transparent 360deg
+  );
+  filter: blur(0.2px);
+  animation: devioNeuralCoreSpin 24s linear infinite;
+}
+.devio-neural-core__orbit {
+  position: absolute;
+  border: 1px solid rgba(103, 232, 249, 0.18);
+  border-radius: 9999px;
+  box-shadow:
+    inset 0 0 34px rgba(0, 82, 255, 0.1),
+    0 0 32px rgba(0, 82, 255, 0.13);
+  animation: devioNeuralCoreSpin 18s linear infinite;
+}
+.devio-neural-core__orbit--outer {
+  width: 82%;
+  aspect-ratio: 1;
+  border-style: dashed;
+}
+.devio-neural-core__orbit--mid {
+  width: 58%;
+  aspect-ratio: 1;
+  animation-duration: 14s;
+  animation-direction: reverse;
+}
+.devio-neural-core__orbit--inner {
+  width: 36%;
+  aspect-ratio: 1;
+  border-color: rgba(0, 82, 255, 0.32);
+  animation-duration: 9s;
+}
+.devio-neural-core__node {
+  position: absolute;
+  z-index: 3;
+  min-width: 5.35rem;
+  border: 1px solid rgba(103, 232, 249, 0.2);
+  border-radius: 9999px;
+  background: rgba(0, 7, 20, 0.72);
+  padding: 0.52rem 0.7rem;
+  color: rgba(226, 248, 255, 0.78);
+  font-family: var(--font-mono);
+  font-size: clamp(0.58rem, 1.2vw, 0.7rem);
+  font-weight: 950;
+  letter-spacing: 0.17em;
+  text-align: center;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 0 18px rgba(0, 82, 255, 0.14),
+    0 0 28px rgba(0, 82, 255, 0.18);
+  backdrop-filter: blur(14px);
+}
+.devio-neural-core__node--1 {
+  left: 50%;
+  top: 8%;
+  transform: translateX(-50%);
+}
+.devio-neural-core__node--2 {
+  right: 8%;
+  top: 28%;
+}
+.devio-neural-core__node--3 {
+  right: 16%;
+  bottom: 16%;
+}
+.devio-neural-core__node--4 {
+  left: 16%;
+  bottom: 16%;
+}
+.devio-neural-core__node--5 {
+  left: 8%;
+  top: 28%;
+}
+.devio-neural-core__node--6 {
+  left: 50%;
+  bottom: 7%;
+  transform: translateX(-50%);
+}
+.devio-neural-core__readout {
+  position: absolute;
+  left: clamp(1rem, 3vw, 1.75rem);
+  right: clamp(1rem, 3vw, 1.75rem);
+  bottom: clamp(1rem, 3vw, 1.75rem);
+  z-index: 4;
+  display: grid;
+  gap: 0.28rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.2rem;
+  background: rgba(0, 3, 12, 0.58);
+  padding: 1rem;
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+.devio-neural-core__readout span,
+.devio-neural-core__readout em,
+.devio-neural-core-copy p,
+.devio-neural-core-copy__chips span {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 950;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.devio-neural-core__readout span,
+.devio-neural-core-copy p {
+  color: rgba(103, 232, 249, 0.72);
+}
+.devio-neural-core__readout strong {
+  color: #fff;
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  line-height: 1;
+}
+.devio-neural-core__readout em {
+  color: rgba(255, 255, 255, 0.42);
+  font-style: normal;
+}
+.devio-neural-core-copy {
+  border: 1px solid rgba(120, 180, 255, 0.16);
+  border-radius: clamp(1.6rem, 4vw, 2.4rem);
+  background:
+    radial-gradient(
+      circle at top right,
+      rgba(0, 82, 255, 0.2),
+      transparent 44%
+    ),
+    rgba(255, 255, 255, 0.04);
+  padding: clamp(1.35rem, 4vw, 2.15rem);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(1.16);
+}
+.devio-neural-core-copy h3 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 4.6rem);
+  font-weight: 950;
+  letter-spacing: -0.075em;
+  line-height: 0.92;
+  text-wrap: balance;
+}
+.devio-neural-core-copy > span {
+  display: block;
+  margin-top: 1.1rem;
+  color: rgba(235, 245, 255, 0.66);
+  font-size: clamp(1rem, 1.4vw, 1.1rem);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.devio-neural-core-copy__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.4rem;
+}
+.devio-neural-core-copy__chips span {
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  border-radius: 9999px;
+  background: rgba(0, 82, 255, 0.1);
+  padding: 0.52rem 0.72rem;
+  color: rgba(226, 248, 255, 0.66);
+}
+@keyframes devioNeuralCoreSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes devioNeuralCorePulse {
+  0%,
+  100% {
+    opacity: 0.66;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@media (max-width: 767px) {
+  .devio-neural-core-section {
+    padding-top: 4.75rem !important;
+    padding-bottom: 4.75rem !important;
+  }
+  .devio-neural-core-layout {
+    grid-template-columns: 1fr;
+  }
+  .devio-neural-core {
+    min-height: 360px;
+  }
+  .devio-neural-core__canvas {
+    display: none;
+  }
+  .devio-neural-core__node {
+    min-width: 4.2rem;
+    padding: 0.42rem 0.52rem;
+  }
+  .devio-neural-core__readout {
+    position: absolute;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .devio-neural-core,
+  .devio-neural-core__fallback::before,
+  .devio-neural-core__fallback::after,
+  .devio-neural-core__orbit,
+  .devio-neural-core__node,
+  .devio-neural-core__canvas {
+    animation: none !important;
+    transition: none !important;
+  }
+  .devio-neural-core__canvas {
+    display: none;
+  }
+}
+
 .btn-primary {
   background-color: rgba(0, 82, 255, 0.8);
   color: #fff;

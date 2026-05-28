@@ -105,12 +105,12 @@ async function assertHomepageStory() {
   doesNotMatch(
     page,
     /from\s+["'](?:lenis|gsap|three|@react-three\/fiber)/i,
-    "Phase 2 should stay native React/CSS/Framer; no Lenis/GSAP/WebGL yet",
+    "Phase 2/3 should stay native React/CSS/Framer; no Lenis/GSAP/Three dependencies",
   );
   doesNotMatch(
     page,
-    /<canvas|webgl|getContext\(["']webgl/i,
-    "Phase 2 should not introduce canvas/WebGL",
+    /<canvas|getContext\(["']webgl/i,
+    "canvas/WebGL implementation should stay isolated inside the Phase 3 DevioNeuralCore component, not inline in the scroll story",
   );
 }
 
