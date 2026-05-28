@@ -418,17 +418,260 @@
     border-color: rgba(0, 82, 255, 0.52);
     background:
       radial-gradient(
-        circle at 16% 0%,
+        circle at top left,
+        rgba(0, 82, 255, 0.2),
+        transparent 58%
+      ),
+      rgba(255, 255, 255, 0.05);
+    transform: translateY(-2px);
+  }
+}
+.cinematic-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.cinematic-section__frame {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 1280px);
+  margin: 0 auto;
+}
+.cinematic-section__header {
+  max-width: 780px;
+  margin: 0 auto 4rem;
+  text-align: center;
+}
+.cinematic-section__eyebrow {
+  margin: 0 0 1rem;
+  color: rgba(102, 178, 255, 0.86);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.cinematic-section__title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.5rem, 7vw, 6.5rem);
+  font-weight: 950;
+  line-height: 0.9;
+  letter-spacing: -0.075em;
+  text-wrap: balance;
+}
+.cinematic-section__subtitle {
+  max-width: 680px;
+  margin: 1.25rem auto 0;
+  color: rgba(230, 240, 255, 0.62);
+  font-size: clamp(1rem, 1.6vw, 1.18rem);
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.cinematic-section__body {
+  position: relative;
+  z-index: 2;
+}
+.cinematic-noise {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(0, 82, 255, 0.12), transparent 34%),
+    radial-gradient(
+      circle at 84% 16%,
+      rgba(0, 212, 255, 0.08),
+      transparent 30%
+    ),
+    linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
+  background-size:
+    auto,
+    auto,
+    38px 38px,
+    38px 38px;
+  opacity: 0.72;
+  mask-image: radial-gradient(circle at center, #000 0, transparent 78%);
+}
+.cinematic-depth-orb {
+  position: absolute;
+  z-index: 0;
+  width: clamp(260px, 36vw, 620px);
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  pointer-events: none;
+  filter: blur(18px);
+  opacity: 0.44;
+  transform: translate3d(0, 0, 0);
+  animation: cinematicOrbDrift 14s ease-in-out infinite alternate;
+}
+.cinematic-depth-orb--primary {
+  top: 7%;
+  left: -14%;
+  background: radial-gradient(circle, rgba(0, 82, 255, 0.3), transparent 68%);
+}
+.cinematic-depth-orb--secondary {
+  right: -16%;
+  bottom: 2%;
+  animation-delay: -4s;
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.18), transparent 70%);
+}
+.command-bento-card {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  overflow: hidden;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid rgba(109, 177, 255, 0.18);
+  border-radius: 1.75rem;
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.075),
+      rgba(255, 255, 255, 0.022)
+    ),
+    radial-gradient(
+      circle at top left,
+      rgba(0, 82, 255, 0.18),
+      transparent 50%
+    ),
+    rgba(3, 8, 20, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 28px 80px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(0, 82, 255, 0.04);
+  color: #fff;
+  padding: 1.35rem;
+  text-decoration: none;
+  transform: translateZ(0);
+  transition:
+    border-color 260ms ease,
+    background 260ms ease,
+    box-shadow 260ms ease,
+    transform 260ms ease;
+  backdrop-filter: blur(22px) saturate(1.25);
+}
+.command-bento-card:focus-visible {
+  outline: 2px solid rgba(102, 178, 255, 0.95);
+  outline-offset: 4px;
+}
+.command-bento-card__scan {
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 44%,
+    transparent 58%
+  );
+  opacity: 0;
+  transform: translateX(-42%);
+  transition:
+    opacity 260ms ease,
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.command-bento-card__topline,
+.command-bento-card__footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.command-bento-card__label,
+.command-bento-card__status,
+.command-bento-card__metric {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.command-bento-card__label {
+  color: rgba(255, 255, 255, 0.45);
+}
+.command-bento-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  color: rgba(102, 178, 255, 0.78);
+}
+.command-bento-card__status-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: #22ff88;
+  box-shadow: 0 0 18px rgba(34, 255, 136, 0.8);
+}
+.command-bento-card__content {
+  position: relative;
+  z-index: 1;
+  margin: 1.5rem 0;
+}
+.command-bento-card__title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.3rem, 2.2vw, 2rem);
+  font-weight: 950;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.command-bento-card__description {
+  margin: 0.85rem 0 0;
+  color: rgba(230, 240, 255, 0.55);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.command-bento-card__metric {
+  color: rgba(255, 255, 255, 0.38);
+}
+.command-bento-card--hero {
+  min-height: 172px;
+}
+.command-bento-card--wide {
+  min-height: 280px;
+}
+@media (hover: hover) {
+  .hero-command-card:hover,
+  .command-bento-card:hover {
+    border-color: rgba(0, 82, 255, 0.52);
+    background:
+      radial-gradient(
+        circle at top left,
         rgba(0, 82, 255, 0.24),
-        transparent 42%
+        transparent 58%
       ),
       linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.075),
-        rgba(255, 255, 255, 0.024)
-      );
-    box-shadow: 0 18px 52px rgba(0, 82, 255, 0.16);
+        145deg,
+        rgba(255, 255, 255, 0.09),
+        rgba(255, 255, 255, 0.028)
+      ),
+      rgba(4, 10, 24, 0.82);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 34px 90px rgba(0, 0, 0, 0.44),
+      0 0 62px rgba(0, 82, 255, 0.16);
     transform: translateY(-4px);
+  }
+  .command-bento-card:hover .command-bento-card__scan {
+    opacity: 1;
+    transform: translateX(36%);
+  }
+  .command-bento-card:hover .command-bento-card__title {
+    color: #f8fbff;
+  }
+}
+@keyframes cinematicOrbDrift {
+  from {
+    transform: translate3d(0, 0, 0) scale(0.98);
+  }
+  to {
+    transform: translate3d(5%, -4%, 0) scale(1.05);
   }
 }
 @keyframes devioStatusPing {
@@ -453,6 +696,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-command-card,
+  .cinematic-section,
+  .cinematic-noise,
+  .cinematic-depth-orb,
+  .command-bento-card,
+  .command-bento-card__scan,
   .devio-logo-mark,
   .devio-logo-mark__image-wrap,
   .devio-logo-mark__glint,

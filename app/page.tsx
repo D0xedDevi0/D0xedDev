@@ -6,9 +6,10 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import AgentAura, { type AgentAuraTone } from "@/app/components/AgentAura";
 import BaseSignalField from "@/app/components/BaseSignalField";
+import CinematicSection from "@/app/components/CinematicSection";
+import CommandBentoCard from "@/app/components/CommandBentoCard";
 import DevioLogoMark from "@/app/components/DevioLogoMark";
 import NavBar from "@/app/components/NavBar";
-import FeatureCard from "@/app/components/FeatureCard";
 import {
   DevioAction,
   DevioEyebrow,
@@ -756,7 +757,7 @@ export default function Home() {
                 className="hero-command-grid mt-8 max-w-3xl"
               >
                 {OPS_LANES.map((lane, index) => (
-                  <Link
+                  <CommandBentoCard
                     key={lane.label}
                     href={
                       index === 0
@@ -765,25 +766,25 @@ export default function Home() {
                           ? "/sponsors"
                           : "/api"
                     }
-                    className="hero-command-card group"
+                    label={lane.label}
+                    title={lane.value}
+                    description={lane.detail}
+                    metric="public-safe lane"
+                    status={
+                      lane.tone === "green"
+                        ? "live"
+                        : lane.tone === "blue"
+                          ? "scanning"
+                          : "ready"
+                    }
+                    className="hero-command-card command-bento-card--hero"
                   >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="text-[10px] font-black uppercase tracking-[0.22em] text-white/42">
-                        {lane.label}
-                      </span>
-                      <span
-                        className={`devio-status-dot devio-status-dot--${lane.tone}`}
-                        aria-hidden="true"
-                      />
-                    </div>
-                    <p className="mt-3 text-lg font-black tracking-[-0.03em] text-white">
-                      {lane.value}
-                    </p>
-                    <p className="mt-1 text-xs leading-5 text-white/48">
-                      {lane.detail}
-                    </p>
-                    <span className="devio-skeleton mt-4" aria-hidden="true" />
-                  </Link>
+                    <span
+                      className={`devio-status-dot devio-status-dot--${lane.tone}`}
+                      aria-hidden="true"
+                    />
+                    <span className="devio-skeleton" aria-hidden="true" />
+                  </CommandBentoCard>
                 ))}
               </motion.div>
             </div>
@@ -882,52 +883,43 @@ export default function Home() {
       </section>
 
       {/* ── BENTO GRID FEATURES ── */}
-      <section className="relative px-6 py-[100px]">
-        <div className="mx-auto max-w-[1280px]">
-          <motion.div
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true }}
-            {...stagger(0)}
-            className="mb-16"
-          >
-            <DevioSectionHeader
-              align="center"
-              eyebrow="based agent stack"
-              title={
-                <>
-                  <span>BUILT FOR </span>
-                  <span className="text-cyan-blue">BASE</span>
-                </>
-              }
-              copy="The complete stack for social signal, trading intelligence, and monetized agent coordination."
-            />
-          </motion.div>
-
-          <div className="bento-grid">
-            {FEATURES.map((f, i) => (
-              <motion.div
-                key={f.title}
-                variants={fadeUp}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true }}
-                {...stagger(i * 0.8)}
-                whileTap={{ scale: 0.98 }}
-                className={f.wide ? "bento-wide" : ""}
-              >
-                <FeatureCard
-                  icon={f.icon}
-                  title={f.title}
-                  description={f.description}
-                  href={f.href}
-                />
-              </motion.div>
-            ))}
-          </div>
+      <CinematicSection
+        eyebrow="based agent stack"
+        title={
+          <>
+            <span>BUILT FOR </span>
+            <span className="text-cyan-blue">BASE</span>
+          </>
+        }
+        subtitle="The complete stack for social signal, trading intelligence, and monetized agent coordination."
+        tone="cyan"
+        className="px-6 py-[100px]"
+      >
+        <div className="bento-grid">
+          {FEATURES.map((f, i) => (
+            <motion.div
+              key={f.title}
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="show"
+              viewport={{ once: true }}
+              {...stagger(i * 0.8)}
+              whileTap={{ scale: 0.98 }}
+              className={f.wide ? "bento-wide" : ""}
+            >
+              <CommandBentoCard
+                label={f.icon}
+                title={f.title}
+                description={f.description}
+                href={f.href}
+                metric="command module"
+                status={i === 0 ? "primary" : "armed"}
+                className={f.wide ? "command-bento-card--wide" : undefined}
+              />
+            </motion.div>
+          ))}
         </div>
-      </section>
+      </CinematicSection>
 
       <ReceiptsSection />
       <LatestTweets />
