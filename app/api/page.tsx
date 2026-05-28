@@ -1,4 +1,5 @@
 import Link from "next/link";
+import DevioLogoMark from "@/app/components/DevioLogoMark";
 import PageContainer from "@/app/components/PageContainer";
 
 const ENDPOINTS = [
@@ -181,6 +182,9 @@ export default function ApiDocsPage() {
       {/* Header */}
       <section className="pt-32 pb-12 px-4">
         <div className="max-w-7xl mx-auto">
+          <div className="mb-6">
+            <DevioLogoMark variant="page" subtitle="x402 endpoint rail" />
+          </div>
           <div className="inline-flex items-center space-x-2 px-4 py-2 bg-base-blue/10 border border-base-blue/30 rounded-full mb-6">
             <span className="text-base-blue text-sm font-semibold">
               ⚡ API REFERENCE — api.d0xeddev.com

@@ -333,6 +333,83 @@ async function assertTopTierDigitalVisualHooks() {
 
   assert.match(
     page,
+    /The Based AI Agent Command Center on Base/,
+    "homepage hero should use Cody's stronger command-center headline",
+  );
+  assert.match(
+    page,
+    /Social signal\. Scam filters\. x402 intel\. Agent coordination\. Receipts, not promises\./,
+    "homepage hero should use the concise signal/scam/x402/receipts subcopy",
+  );
+  for (const cta of [
+    "Explore Free Endpoints",
+    "Register Agent",
+    "Get Premium Intel",
+  ]) {
+    assert.match(
+      page,
+      new RegExp(cta),
+      `homepage hero should include primary CTA: ${cta}`,
+    );
+  }
+  assert.doesNotMatch(
+    page,
+    /<DevioAction href="\/trading" className="devio-action--hero">\s*OPEN COCKPIT\s*<\/DevioAction>/,
+    "OPEN COCKPIT should no longer be a primary hero CTA",
+  );
+  assert.doesNotMatch(
+    page,
+    /<DevioAction[\s\S]*href="\/token"[\s\S]*>\s*BUY \$DEVIO\s*<\/DevioAction>/,
+    "BUY $DEVIO should not be a primary hero CTA in the refreshed command-center hero",
+  );
+  assert.match(
+    page,
+    /hero-command-grid/,
+    "homepage hero should include a named mobile-first dashboard card grid hook",
+  );
+  assert.match(
+    page,
+    /hero-command-card/,
+    "homepage hero dashboard cards should use a reusable command-card hook",
+  );
+  assert.match(
+    page,
+    /devio-status-dot/,
+    "homepage hero should expose animated status-dot hooks on command cards",
+  );
+  assert.match(
+    page,
+    /devio-skeleton/,
+    "homepage hero should expose loading skeleton hooks for syncing data states",
+  );
+  assert.match(
+    globals,
+    /\.hero-command-grid\s*{[\s\S]*grid-template-columns:\s*1fr/,
+    "hero command card grid should default to a mobile-first single column",
+  );
+  assert.match(
+    globals,
+    /@media \(min-width:\s*720px\)[\s\S]*\.hero-command-grid[\s\S]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
+    "hero command card grid should expand responsively on tablet/desktop",
+  );
+  assert.match(
+    globals,
+    /@media \(hover:\s*hover\)[\s\S]*\.hero-command-card:hover[\s\S]*translateY\(-4px\)/,
+    "hero command cards should get subtle hover lift only on hover-capable devices",
+  );
+  assert.match(
+    globals,
+    /@keyframes devioStatusPing/,
+    "global CSS should define subtle status-dot animation",
+  );
+  assert.match(
+    globals,
+    /@keyframes devioSkeletonScan/,
+    "global CSS should define subtle loading skeleton animation",
+  );
+
+  assert.match(
+    page,
     /<SmoothCursorGlow \/>/,
     "homepage should include a smooth ambient cursor glow layer for modern digital polish",
   );

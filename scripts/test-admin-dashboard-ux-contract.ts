@@ -74,6 +74,11 @@ async function assertAdminSubdomainRoutesToAdminDashboard() {
 
 async function assertNavHasReadableCommandMenu() {
   const nav = await readFile("app/components/NavBar.tsx", "utf-8");
+  const logo = await readFile(
+    "app/components/DevioLogoMark.tsx",
+    "utf-8",
+  ).catch(() => "");
+  const globals = await readFile("app/globals.css", "utf-8");
   const constants = await readFile("app/lib/constants.ts", "utf-8");
 
   assert.match(
@@ -87,23 +92,23 @@ async function assertNavHasReadableCommandMenu() {
     "NavBar should render grouped dropdown links",
   );
   assert.match(
-    nav,
+    nav + logo,
     /D0xed\s*<span>\s*Dev/i,
     "brand title should keep custom D0xed Dev split styling",
   );
   assert.match(
-    nav,
-    /width=\{48\}|w-12/i,
+    nav + logo + globals,
+    /width=\{48\}|w-12|nav:\s*48|width:\s*3rem/i,
     "main logo should be larger than the old 32px mark",
   );
   assert.match(
-    nav,
-    /text-\[22px\]|text-2xl/i,
+    nav + logo + globals,
+    /text-\[22px\]|text-2xl|font-size:\s*1\.38rem/i,
     "brand title should be larger and more prominent",
   );
   assert.match(
-    nav,
-    /cyan-300|from-cyan-200/i,
+    nav + logo + globals,
+    /cyan-300|from-cyan-200|103, 232, 249|#00d4ff/i,
     "brand/header accent should include cyan for readability",
   );
   assert.match(
@@ -276,12 +281,18 @@ async function assertCommandMenuSupportsKnownIntentSearch() {
 
 async function assertAdminRuntimeFallbacksAreOperatorReadable() {
   const admin = await readFile("app/admin/page.tsx", "utf-8");
-  const dashboardRoute = await readFile("app/api/admin/dashboard/route.ts", "utf-8");
+  const dashboardRoute = await readFile(
+    "app/api/admin/dashboard/route.ts",
+    "utf-8",
+  );
   const healthRoute = await readFile(
     "app/api/admin/agents/health/route.ts",
     "utf-8",
   );
-  const auditRoute = await readFile("app/api/admin/audit-log/route.ts", "utf-8");
+  const auditRoute = await readFile(
+    "app/api/admin/audit-log/route.ts",
+    "utf-8",
+  );
 
   assert.match(
     admin,
@@ -368,7 +379,10 @@ async function assertAdminRuntimeFallbacksAreOperatorReadable() {
 
 async function assertAdminShellSkipsPreloaderFailurePath() {
   const clientShell = await readFile("app/components/ClientShell.tsx", "utf-8");
-  const errorBoundary = await readFile("app/components/ErrorBoundary.tsx", "utf-8");
+  const errorBoundary = await readFile(
+    "app/components/ErrorBoundary.tsx",
+    "utf-8",
+  );
 
   assert.match(
     clientShell,

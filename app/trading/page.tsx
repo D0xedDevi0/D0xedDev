@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import PremiumDataSection from "@/app/components/PremiumDataSection";
+import DevioLogoMark from "@/app/components/DevioLogoMark";
 import { X402_ENDPOINTS } from "@/lib/x402-config";
 import type {
   PublicTradingSignal,
@@ -189,6 +190,9 @@ export default function TradingPage() {
     <PageContainer activePage="trading">
       <section className="px-4 pb-12 pt-32">
         <div className="mx-auto max-w-7xl">
+          <div className="mb-6">
+            <DevioLogoMark variant="page" subtitle="trading command" />
+          </div>
           <div className="mb-6 inline-flex items-center space-x-2 rounded-full border border-base-blue/30 bg-base-blue/10 px-4 py-2">
             <span className="text-sm font-semibold text-base-blue">
               📈 TRADING ENGINE — BASE MAINNET

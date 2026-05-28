@@ -183,6 +183,285 @@
   --devio-action-px: 2.25rem;
   --devio-action-py: 1rem;
 }
+.devio-logo-mark {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.75rem;
+  color: #fff;
+}
+.devio-logo-mark__image-wrap {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(103, 232, 249, 0.35);
+  background:
+    radial-gradient(
+      circle at 30% 15%,
+      rgba(255, 255, 255, 0.18),
+      transparent 34%
+    ),
+    rgba(0, 82, 255, 0.08);
+  box-shadow:
+    0 0 34px rgba(0, 212, 255, 0.22),
+    inset 0 0 20px rgba(0, 82, 255, 0.16);
+}
+.devio-logo-mark__image {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.devio-logo-mark__glint {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 35%),
+    linear-gradient(315deg, rgba(0, 82, 255, 0.28), transparent 48%);
+  opacity: 0.8;
+}
+.devio-logo-mark__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  line-height: 1;
+}
+.devio-logo-mark__label {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  color: rgba(255, 255, 255, 0.9);
+}
+.devio-logo-mark__subtitle {
+  margin-top: 0.35rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: rgba(207, 250, 254, 0.72);
+}
+.devio-logo-mark--nav .devio-logo-mark__image-wrap {
+  height: 3rem;
+  width: 3rem;
+  border-radius: 1rem;
+}
+.devio-logo-mark--nav .devio-logo-mark__label {
+  font-size: 1.38rem;
+}
+.devio-logo-mark--nav .devio-logo-mark__subtitle {
+  display: none;
+}
+.devio-logo-mark--compact {
+  gap: 0.7rem;
+}
+.devio-logo-mark--compact .devio-logo-mark__image-wrap {
+  height: 2.25rem;
+  width: 2.25rem;
+  border-radius: 0.75rem;
+}
+.devio-logo-mark--compact .devio-logo-mark__label {
+  font-size: 1.25rem;
+}
+.devio-logo-mark--compact .devio-logo-mark__subtitle {
+  color: #00d4ff;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+}
+.devio-logo-mark--page {
+  gap: 1rem;
+}
+.devio-logo-mark--page .devio-logo-mark__image-wrap {
+  height: 4rem;
+  width: 4rem;
+  border-radius: 1.35rem;
+  border-color: rgba(0, 82, 255, 0.54);
+  box-shadow:
+    0 0 42px rgba(0, 82, 255, 0.28),
+    0 0 96px rgba(0, 212, 255, 0.12),
+    inset 0 0 24px rgba(0, 82, 255, 0.18);
+}
+.devio-logo-mark--page .devio-logo-mark__label {
+  font-size: clamp(1.9rem, 4vw, 2.65rem);
+}
+.devio-logo-mark--page .devio-logo-mark__subtitle {
+  color: rgba(103, 232, 249, 0.82);
+}
+.devio-logo-mark--hero .devio-logo-mark__image-wrap {
+  height: 4.5rem;
+  width: 4.5rem;
+  border-radius: 1.5rem;
+}
+.devio-logo-mark--hero .devio-logo-mark__label {
+  font-size: clamp(2.1rem, 4.8vw, 3rem);
+}
+@media (min-width: 640px) {
+  .devio-logo-mark--nav .devio-logo-mark__subtitle {
+    display: block;
+  }
+}
+@media (hover: hover) {
+  .devio-logo-mark:hover .devio-logo-mark__image-wrap {
+    border-color: rgba(103, 232, 249, 0.62);
+    transform: translateY(-1px);
+  }
+  .devio-logo-mark:hover .devio-logo-mark__glint {
+    opacity: 1;
+  }
+}
+.hero-command-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+.hero-command-card {
+  position: relative;
+  min-height: 128px;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    radial-gradient(circle at 16% 0%, rgba(0, 82, 255, 0.16), transparent 42%),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.052),
+      rgba(255, 255, 255, 0.018)
+    );
+  padding: 1rem;
+  text-decoration: none;
+  box-shadow: inset 0 0 24px rgba(0, 82, 255, 0.08);
+  transition:
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+.hero-command-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(135deg, black, transparent 72%);
+  opacity: 0.28;
+}
+.devio-status-dot {
+  position: relative;
+  width: 0.55rem;
+  height: 0.55rem;
+  flex: 0 0 auto;
+  border-radius: 9999px;
+  background: #0052ff;
+  box-shadow: 0 0 14px rgba(0, 82, 255, 0.9);
+}
+.devio-status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -0.35rem;
+  border-radius: inherit;
+  border: 1px solid currentColor;
+  color: rgba(0, 82, 255, 0.65);
+  animation: devioStatusPing 1.9s ease-out infinite;
+}
+.devio-status-dot--green {
+  background: #34d399;
+  box-shadow: 0 0 14px rgba(52, 211, 153, 0.85);
+  color: rgba(52, 211, 153, 0.68);
+}
+.devio-status-dot--orange {
+  background: #fb923c;
+  box-shadow: 0 0 14px rgba(251, 146, 60, 0.82);
+  color: rgba(251, 146, 60, 0.66);
+}
+.devio-status-dot--blue {
+  background: #0052ff;
+  box-shadow: 0 0 14px rgba(0, 82, 255, 0.9);
+  color: rgba(0, 82, 255, 0.7);
+}
+.devio-skeleton {
+  display: block;
+  height: 0.45rem;
+  width: min(100%, 9rem);
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.devio-skeleton::after {
+  content: "";
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 82, 255, 0.72),
+    transparent
+  );
+  animation: devioSkeletonScan 2.4s ease-in-out infinite;
+}
+@media (min-width: 720px) {
+  .hero-command-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (hover: hover) {
+  .hero-command-card:hover {
+    border-color: rgba(0, 82, 255, 0.52);
+    background:
+      radial-gradient(
+        circle at 16% 0%,
+        rgba(0, 82, 255, 0.24),
+        transparent 42%
+      ),
+      linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.075),
+        rgba(255, 255, 255, 0.024)
+      );
+    box-shadow: 0 18px 52px rgba(0, 82, 255, 0.16);
+    transform: translateY(-4px);
+  }
+}
+@keyframes devioStatusPing {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.62);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.82);
+  }
+}
+@keyframes devioSkeletonScan {
+  0% {
+    transform: translateX(-115%);
+  }
+  55%,
+  100% {
+    transform: translateX(240%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-command-card,
+  .devio-logo-mark,
+  .devio-logo-mark__image-wrap,
+  .devio-logo-mark__glint,
+  .devio-status-dot::after,
+  .devio-skeleton::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
 .btn-primary {
   background-color: rgba(0, 82, 255, 0.8);
   color: #fff;

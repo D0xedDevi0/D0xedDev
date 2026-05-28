@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import DevioLogoMark from "./DevioLogoMark";
 import WalletConnect from "./WalletConnect";
-import { NAV_LINKS, LOGO_URL } from "@/app/lib/constants";
+import { NAV_LINKS } from "@/app/lib/constants";
 
 const PFP_URL =
   "https://ik.imagekit.io/cgu27mrqq/Deviomain.jpg?updatedAt=1770821710217";
@@ -179,26 +180,11 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
               href="/"
               className="group flex min-w-0 items-center gap-3 rounded-2xl py-2 pr-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"
             >
-              <span className="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl border border-cyan-300/35 bg-cyan-300/8 shadow-[0_0_34px_rgba(0,212,255,0.22)]">
-                <Image
-                  src={LOGO_URL}
-                  alt="D0xedDev Logo"
-                  width={48}
-                  height={48}
-                  unoptimized
-                  priority
-                  className="h-12 w-12 object-cover"
-                />
-                <span className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-base-blue/20" />
-              </span>
-              <span className="flex min-w-0 flex-col leading-none">
-                <span className="d0xed-brand-title text-[22px] sm:text-2xl">
-                  D0xed <span>Dev</span>
-                </span>
-                <span className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.32em] text-cyan-100/70 sm:block">
-                  builder cockpit
-                </span>
-              </span>
+              <DevioLogoMark
+                variant="nav"
+                subtitle="builder cockpit"
+                priority
+              />
             </Link>
 
             <div className="hidden items-center gap-2 lg:flex">
