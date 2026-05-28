@@ -141,8 +141,16 @@ function assertBaseAzulCss(css: string) {
     ok(css.includes(selector), `globals.css should style ${selector}`);
   }
 
+  const baseAzulStart = css.indexOf(".base-azul-upgrade {");
+  const baseAzulEnd = css.indexOf(".origin-transmission {");
+  ok(
+    baseAzulStart !== -1 && baseAzulEnd !== -1 && baseAzulEnd > baseAzulStart,
+    "globals.css should keep the Base Azul CSS section markers",
+  );
+  const baseAzulCssSection = css.slice(baseAzulStart, baseAzulEnd);
+
   match(
-    css,
+    baseAzulCssSection,
     /#0000ff/i,
     "Base Azul visuals should lean into the literal Azul/Base blue token #0000FF",
   );

@@ -2334,7 +2334,7 @@ body {
 .base-azul-upgrade {
   position: relative;
   overflow: hidden;
-  border-block: 1px solid rgba(0, 0, 255, 0.2);
+  border-block: 1px solid #0000ff33;
 }
 .base-azul-upgrade__stage {
   position: relative;
@@ -2454,13 +2454,16 @@ body {
   padding: 1.1rem;
   color: inherit;
   text-decoration: none;
-  transform: translateY(calc((var(--base-azul-index) % 2) * 10px));
+  transform: translateY(0);
   transition:
     transform 220ms ease,
     border-color 220ms ease,
     box-shadow 220ms ease,
     background 220ms ease;
   backdrop-filter: blur(16px);
+}
+.base-azul-upgrade__fact:nth-child(even) {
+  transform: translateY(10px);
 }
 .base-azul-upgrade__fact strong {
   color: white;

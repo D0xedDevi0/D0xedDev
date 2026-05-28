@@ -893,7 +893,7 @@ function BaseAzulUpgradeSection() {
         </div>
 
         <div className="base-azul-upgrade__facts">
-          {BASE_AZUL_UPGRADE_FACTS.map((fact, index) => (
+          {BASE_AZUL_UPGRADE_FACTS.map((fact) => (
             <Link
               key={fact.id}
               href={fact.href}
@@ -903,7 +903,6 @@ function BaseAzulUpgradeSection() {
               data-base-azul-fact={fact.id}
               data-magnetic-target
               data-premium-intensity="0.3"
-              style={{ "--base-azul-index": index } as React.CSSProperties}
             >
               <p>{fact.label}</p>
               <strong>{fact.value}</strong>
@@ -914,13 +913,15 @@ function BaseAzulUpgradeSection() {
           ))}
         </div>
 
-        <div
+        <section
           className="base-azul-upgrade__social"
-          aria-label="Base Azul safe social draft rail"
+          aria-labelledby="base-azul-social-draft-heading"
         >
           <div>
             <p>reviewed social lane</p>
-            <h3>No live post from this page.</h3>
+            <h3 id="base-azul-social-draft-heading">
+              No live post from this page.
+            </h3>
             <span>
               These are safe-only draft hooks for Cody/DEVIO review. Public
               posting still stays behind explicit approval and runtime gates.
@@ -934,7 +935,7 @@ function BaseAzulUpgradeSection() {
               </article>
             ))}
           </div>
-        </div>
+        </section>
       </div>
     </CinematicSection>
   );

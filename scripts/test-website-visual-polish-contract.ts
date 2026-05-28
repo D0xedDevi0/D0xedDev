@@ -99,10 +99,19 @@ async function assertElectricBlueShiftedToCyan() {
     /electric:\s*"#00D4FF"/,
     "devio electric token should now resolve to readable cyan",
   );
-  const globalsOutsideIntentionalBaseBrand = globalsOutsideBrandLoader.replace(
-    /\.base-azul-upgrade\s*\{[\s\S]*?@keyframes\s+baseAzulOrbSpin\s*\{[\s\S]*?\n\}/,
-    "",
+  const baseAzulStart = globalsOutsideBrandLoader.indexOf(
+    ".base-azul-upgrade {",
   );
+  const baseAzulEnd = globalsOutsideBrandLoader.indexOf(
+    ".origin-transmission {",
+  );
+  assert.ok(
+    baseAzulStart !== -1 && baseAzulEnd !== -1 && baseAzulEnd > baseAzulStart,
+    "Base Azul CSS section markers should exist for pure-blue exclusion checks",
+  );
+  const globalsOutsideIntentionalBaseBrand =
+    globalsOutsideBrandLoader.slice(0, baseAzulStart) +
+    globalsOutsideBrandLoader.slice(baseAzulEnd);
   assert.doesNotMatch(
     globalsOutsideIntentionalBaseBrand,
     /#0000ff|rgba\(0,\s*0,\s*255/i,
