@@ -154,6 +154,24 @@ export interface SocialLiveWindowReceiptPreview {
   };
 }
 
+export interface SocialLiveWindowCard {
+  state: "idle" | "active" | "self-stopped" | "missing-self-stop";
+  statusLabel: string;
+  tone: "muted" | "live" | "safe" | "warning";
+  mode: SocialLiveWindowReceiptPreview["mode"];
+  startedAt: string | null;
+  endsAt: string | null;
+  elapsedMinutes: number | null;
+  remainingMinutes: number | null;
+  progressPercent: number;
+  livePosts24h: number;
+  blocked24h: number;
+  selfStopConfigured: boolean;
+  safeOnlyReplies: boolean;
+  backlogRepliesEnabled: boolean;
+  visualEngineEnabled: boolean;
+}
+
 export interface AdminSocialMetricsSource {
   posts: JsonRecord[];
   engagementLog: JsonRecord[];
@@ -713,6 +731,22 @@ function safeMetricNumber(value: unknown): number {
   return Number.isFinite(numeric) ? numeric : 0;
 }
 
+function positiveMetricNumber(value: unknown): number | null {
+  if (typeof value === "undefined" || value === null) return null;
+  const numeric = safeMetricNumber(value);
+  return numeric > 0 ? numeric : null;
+}
+
+function resolveMaxRuntimeMinutesFromEnv(env: Record<string, string | undefined>): number | null {
+  const maxRuntimeMs = positiveMetricNumber(env.SOCIAL_MAX_RUNTIME_MS);
+  if (maxRuntimeMs !== null) return Math.round(maxRuntimeMs / (60 * 1000));
+
+  const maxRuntimeSeconds = positiveMetricNumber(env.SOCIAL_MAX_RUNTIME_SECONDS);
+  if (maxRuntimeSeconds !== null) return Math.round(maxRuntimeSeconds / 60);
+
+  return positiveMetricNumber(env.SOCIAL_MAX_RUNTIME_MINUTES);
+}
+
 function loadAutonomyDecisionReceipts(path: string) {
   try {
     const raw = JSON.parse(readFileSync(path, "utf-8")) as unknown;
@@ -800,6 +834,99 @@ function loadLiveWindowReceipts(path: string) {
   }
 }
 
+function clampPercent(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function addMinutes(iso: string, minutes: number): string | null {
+  const startMs = toTime(iso);
+  if (!startMs || !Number.isFinite(minutes) || minutes <= 0) return null;
+  return new Date(startMs + minutes * 60 * 1000).toISOString();
+}
+
+function buildLiveWindowCard(options: {
+  latestReceipt: SocialLiveWindowReceiptPreview | null;
+  mode: SocialLiveWindowReceiptPreview["mode"];
+  livePosts24h: number;
+  blocked24h: number;
+  safeOnlyReplies: boolean;
+  backlogRepliesEnabled: boolean;
+  visualEngineEnabled: boolean;
+  selfStopConfigured: boolean;
+  maxRuntimeMinutes: number | null;
+  now: Date;
+}): SocialLiveWindowCard {
+  const startedAt = options.latestReceipt?.window.startedAt ?? null;
+  const startedMs = startedAt ? toTime(startedAt) : 0;
+  const maxRuntimeMinutes = options.maxRuntimeMinutes;
+  const latestEvent = options.latestReceipt?.event;
+  const isStopped = latestEvent === "bounded_runtime_reached" || latestEvent === "stopped";
+  const elapsedMinutes = startedMs
+    ? Math.max(
+        0,
+        Math.round(
+          (((isStopped ? toTime(options.latestReceipt?.generatedAt) : 0) ||
+            options.now.getTime()) -
+            startedMs) /
+            (60 * 1000),
+        ),
+      )
+    : null;
+  const remainingMinutes =
+    elapsedMinutes !== null && maxRuntimeMinutes !== null
+      ? Math.max(0, maxRuntimeMinutes - elapsedMinutes)
+      : null;
+  const progressPercent =
+    elapsedMinutes !== null && maxRuntimeMinutes !== null && maxRuntimeMinutes > 0
+      ? clampPercent((elapsedMinutes / maxRuntimeMinutes) * 100)
+      : 0;
+  const state: SocialLiveWindowCard["state"] = !options.latestReceipt
+    ? "idle"
+    : latestEvent === "bounded_runtime_reached" || latestEvent === "stopped"
+      ? "self-stopped"
+      : options.selfStopConfigured
+        ? "active"
+        : "missing-self-stop";
+  const tone: SocialLiveWindowCard["tone"] =
+    state === "self-stopped"
+      ? "safe"
+      : state === "active"
+        ? "live"
+        : state === "missing-self-stop"
+          ? "warning"
+          : "muted";
+  const statusLabel =
+    state === "self-stopped"
+      ? "Self-stopped cleanly"
+      : state === "active"
+        ? "Live window active"
+        : state === "missing-self-stop"
+          ? "Self-stop missing"
+          : "Awaiting live window";
+
+  return {
+    state,
+    statusLabel,
+    tone,
+    mode: options.mode,
+    startedAt,
+    endsAt:
+      startedAt && maxRuntimeMinutes !== null
+        ? addMinutes(startedAt, maxRuntimeMinutes)
+        : null,
+    elapsedMinutes,
+    remainingMinutes,
+    progressPercent,
+    livePosts24h: options.livePosts24h,
+    blocked24h: options.blocked24h,
+    selfStopConfigured: options.selfStopConfigured,
+    safeOnlyReplies: options.safeOnlyReplies,
+    backlogRepliesEnabled: options.backlogRepliesEnabled,
+    visualEngineEnabled: options.visualEngineEnabled,
+  };
+}
+
 export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
   const now = source.now ?? new Date();
   const env = source.env ?? process.env;
@@ -868,7 +995,37 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
   );
   const latestLiveWindowReceipt = liveWindowReceipts[0] ?? null;
   const latestLivePost = latestPosts.find((post) => post.dryRun === false) ?? null;
+  const livePosts24h = posts24h.filter((post) => !post.dryRun).length;
   const blocked24h = engagement24h.filter((entry) => entry.type === "skipped").length;
+  const liveWindowMode =
+    latestLiveWindowReceipt?.mode ?? (env.SOCIAL_DRY_RUN === "false" ? "live" : "dry-run");
+  const safeOnlyReplies =
+    latestLiveWindowReceipt?.sideEffects.safeOnlyReplies ??
+    env.SOCIAL_AUTO_REPLY_TIER === "safe_only";
+  const backlogRepliesEnabled =
+    latestLiveWindowReceipt?.sideEffects.backlogRepliesEnabled ??
+    env.SOCIAL_REPLY_TO_EXISTING_BACKLOG === "true";
+  const visualEngineEnabled =
+    latestLiveWindowReceipt?.sideEffects.visualEngineEnabled ??
+    env.VISUAL_ENGINE_ENABLED === "true";
+  const maxRuntimeMinutesFromEnv = resolveMaxRuntimeMinutesFromEnv(env);
+  const selfStopConfigured =
+    latestLiveWindowReceipt?.window.selfStopConfigured ??
+    maxRuntimeMinutesFromEnv !== null;
+  const maxRuntimeMinutes =
+    latestLiveWindowReceipt?.window.maxRuntimeMinutes ?? maxRuntimeMinutesFromEnv;
+  const liveWindowCard = buildLiveWindowCard({
+    latestReceipt: latestLiveWindowReceipt,
+    mode: liveWindowMode,
+    livePosts24h,
+    blocked24h,
+    safeOnlyReplies,
+    backlogRepliesEnabled,
+    visualEngineEnabled,
+    selfStopConfigured,
+    maxRuntimeMinutes,
+    now,
+  });
 
   return {
     timestamp: now.toISOString(),
@@ -947,32 +1104,17 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
         latest: latestLiveWindowReceipt,
       },
       recap: {
-        mode: latestLiveWindowReceipt?.mode ?? (env.SOCIAL_DRY_RUN === "false" ? "live" : "dry-run"),
-        livePosts24h: posts24h.filter((post) => !post.dryRun).length,
+        mode: liveWindowMode,
+        livePosts24h,
         blocked24h,
         latestLivePost,
-        safeOnlyReplies:
-          latestLiveWindowReceipt?.sideEffects.safeOnlyReplies ??
-          env.SOCIAL_AUTO_REPLY_TIER === "safe_only",
-        backlogRepliesEnabled:
-          latestLiveWindowReceipt?.sideEffects.backlogRepliesEnabled ??
-          env.SOCIAL_REPLY_TO_EXISTING_BACKLOG === "true",
-        visualEngineEnabled:
-          latestLiveWindowReceipt?.sideEffects.visualEngineEnabled ??
-          env.VISUAL_ENGINE_ENABLED === "true",
-        selfStopConfigured:
-          latestLiveWindowReceipt?.window.selfStopConfigured ??
-          Boolean(
-            env.SOCIAL_MAX_RUNTIME_MS ||
-              env.SOCIAL_MAX_RUNTIME_SECONDS ||
-              env.SOCIAL_MAX_RUNTIME_MINUTES,
-          ),
-        maxRuntimeMinutes:
-          latestLiveWindowReceipt?.window.maxRuntimeMinutes ??
-          (env.SOCIAL_MAX_RUNTIME_MINUTES
-            ? safeMetricNumber(env.SOCIAL_MAX_RUNTIME_MINUTES)
-            : null),
+        safeOnlyReplies,
+        backlogRepliesEnabled,
+        visualEngineEnabled,
+        selfStopConfigured,
+        maxRuntimeMinutes,
       },
+      card: liveWindowCard,
     },
   };
 }
