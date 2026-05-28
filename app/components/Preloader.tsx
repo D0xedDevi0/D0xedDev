@@ -104,6 +104,7 @@ export default function Preloader({ onComplete }: PreloaderProps) {
       className="devio-preloader"
       data-exiting={exiting ? "true" : "false"}
       data-preview={isPreview ? "true" : "false"}
+      data-preview-duration-ms={String(PRELOADER_PREVIEW_DURATION_MS)}
       role="status"
       aria-live="polite"
       aria-label="Loading D0xedDev"
@@ -177,5 +178,9 @@ export function shouldShowPreloader(): boolean {
   if (typeof window === "undefined") return false;
   const params = new URLSearchParams(window.location.search);
   if (params.has(PRELOADER_FORCE_QUERY)) return true;
-  return !sessionStorage.getItem(SESSION_KEY);
+  try {
+    return !sessionStorage.getItem(SESSION_KEY);
+  } catch {
+    return true;
+  }
 }
