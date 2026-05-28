@@ -13,6 +13,38 @@ async function read(path: string) {
   return readFile(path, "utf8");
 }
 
+function collectMediaBlocks(css: string, mediaQuery: string) {
+  const blocks: string[] = [];
+  let searchFrom = 0;
+
+  while (searchFrom < css.length) {
+    const start = css.indexOf(mediaQuery, searchFrom);
+    if (start < 0) break;
+
+    const blockStart = css.indexOf("{", start);
+    if (blockStart < 0) break;
+
+    let depth = 1;
+    let cursor = blockStart + 1;
+    while (cursor < css.length && depth > 0) {
+      const char = css[cursor];
+      if (char === "{") depth += 1;
+      if (char === "}") depth -= 1;
+      cursor += 1;
+    }
+
+    if (depth === 0) {
+      blocks.push(css.slice(start, cursor));
+      searchFrom = cursor;
+      continue;
+    }
+
+    break;
+  }
+
+  return blocks;
+}
+
 function assertPhase5Data(page: string) {
   match(
     page,
@@ -121,9 +153,9 @@ function assertCss(css: string) {
     /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)[\s\S]*\.proof-timeline__item:hover/,
     "Phase 5 hover polish should be gated to fine pointers",
   );
-  match(
-    css,
-    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.phase5-proof-culture/,
+  const reducedMotionBlocks = collectMediaBlocks(css, "@media (prefers-reduced-motion: reduce)");
+  ok(
+    reducedMotionBlocks.some((block) => block.includes(".phase5-proof-culture")),
     "Phase 5 animated/depth layers should be covered by reduced-motion rules",
   );
   match(
@@ -141,10 +173,12 @@ function assertNoAdminLeak(page: string, admin: string, adminSocial: string) {
       "Phase 5 cinematic proof/culture section must not mount on admin routes",
     );
   }
-  const phase5Source = page.slice(
-    page.indexOf("const PROOF_TIMELINE"),
-    page.indexOf("const STORY_BEATS"),
-  );
+  const phase5Start = page.indexOf("const PROOF_TIMELINE");
+  const phase5End = page.indexOf("const STORY_BEATS");
+  ok(phase5Start >= 0, "Phase 5 tests expect const PROOF_TIMELINE marker in app/page.tsx");
+  ok(phase5End >= 0, "Phase 5 tests expect const STORY_BEATS marker in app/page.tsx");
+  ok(phase5End > phase5Start, "Phase 5 tests expect STORY_BEATS marker after PROOF_TIMELINE");
+  const phase5Source = page.slice(phase5Start, phase5End);
   doesNotMatch(
     phase5Source,
     /fake|placeholder|lorem ipsum/i,
