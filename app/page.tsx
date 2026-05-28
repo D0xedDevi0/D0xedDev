@@ -11,7 +11,6 @@ import FeatureCard from "@/app/components/FeatureCard";
 import {
   DevioAction,
   DevioEyebrow,
-  DevioMetricCard,
   DevioPanel,
   DevioSectionHeader,
   DevioStatusPill,
