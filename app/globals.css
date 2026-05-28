@@ -1036,7 +1036,7 @@ body {
   position: relative;
   z-index: 3;
   display: grid;
-  width: min(72vw, 540px, 78vh);
+  width: min(82vw, 660px, 86vh);
   aspect-ratio: 1;
   place-items: center;
   isolation: isolate;
@@ -1061,8 +1061,9 @@ body {
   border-radius: 0;
   background: var(--pixel-color);
   box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.16),
-    0 0 18px color-mix(in srgb, var(--pixel-color) 62%, transparent);
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 0 28px color-mix(in srgb, var(--pixel-color) 70%, transparent),
+    0 0 64px color-mix(in srgb, var(--pixel-color) 28%, transparent);
   opacity: 0;
   image-rendering: pixelated;
   transform: translate3d(-50%, -50%, 0) scale(0.2);

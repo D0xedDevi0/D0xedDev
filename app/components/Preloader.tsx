@@ -32,19 +32,19 @@ const PIXEL_COLORS = [
   "#06112f",
 ] as const;
 
-const SPIRAL_PIXELS = Array.from({ length: 72 }, (_, index) => {
-  const turn = index * 0.47;
-  const radius = 16 + index * 2.85;
+const SPIRAL_PIXELS = Array.from({ length: 88 }, (_, index) => {
+  const turn = index * 0.43;
+  const radius = 24 + index * 3.35;
   const size =
-    index % 11 === 0 ? 14 : index % 7 === 0 ? 11 : index % 4 === 0 ? 8 : 6;
+    index % 13 === 0 ? 22 : index % 8 === 0 ? 17 : index % 5 === 0 ? 13 : 9;
   const color = PIXEL_COLORS[index % PIXEL_COLORS.length];
 
   return {
     id: `pixel-${index}`,
     x: Math.cos(turn) * radius,
     y: Math.sin(turn) * radius,
-    xEnd: Math.cos(turn) * radius * 1.12,
-    yEnd: Math.sin(turn) * radius * 1.12,
+    xEnd: Math.cos(turn) * radius * 1.2,
+    yEnd: Math.sin(turn) * radius * 1.2,
     size,
     color,
     delay: `${0.48 + index * 0.018}s`,

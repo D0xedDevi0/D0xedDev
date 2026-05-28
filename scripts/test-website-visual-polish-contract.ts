@@ -177,8 +177,13 @@ async function assertD0xPixelSpiralLoader() {
   );
   assert.match(
     preloader,
-    /SPIRAL_PIXELS\s*=\s*Array\.from\(\{ length: 72 \}/,
-    "preloader should generate a dense radiating spiral of pixel squares",
+    /SPIRAL_PIXELS\s*=\s*Array\.from\(\{ length: 88 \}/,
+    "preloader should generate a denser radiating spiral of larger pixel squares",
+  );
+  assert.match(
+    preloader,
+    /index % 13 === 0 \? 22 : index % 8 === 0 \? 17 : index % 5 === 0 \? 13 : 9/,
+    "preloader pixels should radiate bigger around the centered logo",
   );
   assert.match(
     preloader,
