@@ -262,12 +262,12 @@ async function assertD0xPixelSpiralLoader() {
   );
   assert.match(
     globals,
-    /\.devio-preloader__pixel-word[\s\S]*font-family:\s*var\(--font-mono\)/,
+    /\.devio-preloader__pixel-word\s*{[^}]*font-family:\s*var\(--font-mono\)/,
     "pixel wordmark should use a sharp monospace/vintage terminal treatment",
   );
   assert.match(
     globals,
-    /\.devio-preloader__pixel-word[\s\S]*text-transform:\s*none/,
+    /\.devio-preloader__pixel-word\s*{[^}]*text-transform:\s*none/,
     "D0xed Dev wordmark should preserve mixed-case brand text",
   );
   assert.match(
