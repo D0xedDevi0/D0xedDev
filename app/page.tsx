@@ -671,6 +671,54 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const COMMAND_SPINE_STEPS = [
+  {
+    id: "listen",
+    label: "01 / listen",
+    title: "Public signal enters the spine.",
+    copy: "DEVIO watches public social, Base, and builder lanes as signal — not permission to act.",
+    receipt: "public-safe intake",
+    command: "listen.public_signal",
+    tone: "cyan",
+  },
+  {
+    id: "filter",
+    label: "02 / filter",
+    title: "Scam fog gets stripped first.",
+    copy: "Noise, unsafe claims, weak context, and low-quality drafts hit filters before hype ever reaches review.",
+    receipt: "risk filter armed",
+    command: "filter.scam_noise",
+    tone: "orange",
+  },
+  {
+    id: "review",
+    label: "03 / review",
+    title: "Human-readable receipts stay in front.",
+    copy: "Review-first proposals keep sideEffects=false until Cody or an approved lane explicitly greenlights action.",
+    receipt: "sideEffects=false",
+    command: "review.receipt_gate",
+    tone: "blue",
+  },
+  {
+    id: "publish",
+    label: "04 / publish",
+    title: "Approved drops become public proof.",
+    copy: "When a bounded live window is approved, posts move as public-safe receipts with external verification afterward.",
+    receipt: "bounded autonomy",
+    command: "publish.with_receipts",
+    tone: "green",
+  },
+  {
+    id: "monetize",
+    label: "05 / monetize",
+    title: "Useful signal graduates into x402 access.",
+    copy: "Premium intel stays preview-safe until payment rails are explicit, then x402 can meter agent-ready value on Base.",
+    receipt: "x402 ready path",
+    command: "monetize.base_intel",
+    tone: "violet",
+  },
+] as const;
+
 const SYSTEM_TELEMETRY_SIGNALS = [
   {
     id: "social-runtime",
@@ -1712,6 +1760,78 @@ function HomepageScrollStory() {
   );
 }
 
+function CommandSpineSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 12 / command spine"
+      title={
+        <>
+          <span>COMMAND </span>
+          <span className="text-cyan-blue">SPINE</span>
+        </>
+      }
+      subtitle="The homepage now shows the operating loop behind DEVIO: listen, filter, review, publish, and monetize — each stage public-safe, review-first, and built for Base receipts."
+      tone="blue"
+      className="command-spine px-6 py-[110px]"
+      dataAttributes={{ "data-phase12-command-spine": true }}
+    >
+      <div className="command-spine__stage" data-command-spine-stage>
+        <div
+          className="command-spine__path"
+          data-command-spine-path
+          aria-hidden="true"
+        >
+          {COMMAND_SPINE_STEPS.map((step, index) => (
+            <span
+              key={step.id}
+              className={`command-spine__path-dot command-spine__path-dot--${step.tone}`}
+              style={{ "--spine-index": index } as React.CSSProperties}
+            />
+          ))}
+        </div>
+
+        <div className="command-spine__rail">
+          {COMMAND_SPINE_STEPS.map((step, index) => (
+            <article
+              key={step.id}
+              className={`command-spine__step command-spine__step--${step.tone}`}
+              data-command-spine-step={step.id}
+              data-magnetic-target
+              data-premium-intensity="0.24"
+              style={{ "--spine-index": index } as React.CSSProperties}
+            >
+              <div className="command-spine__index" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </div>
+              <div>
+                <p>{step.label}</p>
+                <h3>{step.title}</h3>
+                <span>{step.copy}</span>
+              </div>
+              <strong>{step.receipt}</strong>
+            </article>
+          ))}
+        </div>
+
+        <aside className="command-spine__terminal" data-command-spine-terminal>
+          <p>DEVIO_COMMAND_SPINE</p>
+          <h3>Review-first autonomy, rendered as product.</h3>
+          <span>
+            Public signal flows through filters and approvals before anything
+            posts, signs, or monetizes. This module is static copy only: no
+            network calls, no paywall client, and no private runtime payloads.
+          </span>
+          <div>
+            {COMMAND_SPINE_STEPS.map((step) => (
+              <code key={step.id}>{step.command}</code>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function LiveOpsHorizonSection() {
   return (
     <CinematicSection
@@ -2264,6 +2384,7 @@ export default function Home() {
       <AgentCollabOrbitSection />
       <LiveOpsHorizonSection />
       <SystemTelemetrySection />
+      <CommandSpineSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
