@@ -297,25 +297,24 @@ fi
 
 echo ""
 echo "== Phase 3: Compose image availability =="
-if [[ -n "${APP_IMAGE:-}" ]]; then
-  if docker image inspect "$APP_IMAGE" >/dev/null 2>&1; then
-    echo "✅ Compose app image present locally: $APP_IMAGE"
-    echo "⚠️ Skipping compose pull because APP_IMAGE is preloaded in the local Docker cache"
-  else
-    echo "❌ APP_IMAGE is set but not present locally: $APP_IMAGE" >&2
-    exit 1
-  fi
+if [[ -z "${APP_IMAGE:-}" ]]; then
+  IMAGE_TAG="${EXPECTED_SHA:-$(git rev-parse HEAD)}"
+  APP_IMAGE="ghcr.io/basednukem/d0xeddev-app:${IMAGE_TAG}"
+  echo "ℹ️ APP_IMAGE not provided; defaulting to $APP_IMAGE"
+fi
+export APP_IMAGE
+
+if docker image inspect "$APP_IMAGE" >/dev/null 2>&1; then
+  echo "✅ Compose app image present locally: $APP_IMAGE"
+  echo "⚠️ Skipping compose pull because APP_IMAGE is preloaded in the local Docker cache"
 else
-  compose pull
+  echo "📦 Compose app image not present locally, attempting pull: $APP_IMAGE"
+  compose pull app
 fi
 
 echo ""
 echo "== Phase 4: Compose up -d =="
-if [[ -n "${APP_IMAGE:-}" ]]; then
-  compose up -d --no-build --pull never
-else
-  compose up -d
-fi
+compose up -d --no-build --pull never
 
 echo ""
 echo "== Phase 5: Container + endpoint health checks =="
