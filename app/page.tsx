@@ -1878,14 +1878,13 @@ function TrustCustodyLayerSection() {
         </div>
 
         <div className="trust-custody-layer__layers">
-          {TRUST_CUSTODY_LAYERS.map((layer, index) => (
+          {TRUST_CUSTODY_LAYERS.map((layer) => (
             <article
               key={layer.id}
               className={`trust-custody-layer__card trust-custody-layer__card--${layer.tone}`}
               data-trust-custody-layer={layer.id}
               data-magnetic-target
               data-premium-intensity="0.2"
-              style={{ "--custody-index": index } as React.CSSProperties}
             >
               <div>
                 <p>{layer.label}</p>
