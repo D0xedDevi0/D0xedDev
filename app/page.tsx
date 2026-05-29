@@ -671,6 +671,57 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const SYSTEM_TELEMETRY_SIGNALS = [
+  {
+    id: "social-runtime",
+    label: "social runtime",
+    title: "Bounded social window",
+    status: "self-stopped clean",
+    readout: "24h controller completed, no duplicate writer left behind.",
+    vector: "rotate(-34deg) translateX(42%)",
+    tone: "green",
+  },
+  {
+    id: "quality-fallback",
+    label: "quality fallback",
+    title: "Copy gate coverage",
+    status: "regression tested",
+    readout:
+      "too_few_words stays blocked; terminal-signal repair stays scoped.",
+    vector: "rotate(22deg) translateX(39%)",
+    tone: "cyan",
+  },
+  {
+    id: "x402-intel",
+    label: "x402 intel",
+    title: "Premium rails",
+    status: "read-only shell",
+    readout: "Paid intel remains preview-safe until explicit payment approval.",
+    vector: "rotate(74deg) translateX(35%)",
+    tone: "blue",
+  },
+  {
+    id: "base-heartbeat",
+    label: "Base heartbeat",
+    title: "Builder network",
+    status: "public signal",
+    readout:
+      "Base Azul, agent coordination, and culture receipts stay visible.",
+    vector: "rotate(148deg) translateX(37%)",
+    tone: "violet",
+  },
+  {
+    id: "site-deploy",
+    label: "site deploy",
+    title: "Visual PR loop",
+    status: "contract first",
+    readout:
+      "Every cinematic upgrade carries source tests, browser hooks, and admin isolation.",
+    vector: "rotate(214deg) translateX(41%)",
+    tone: "orange",
+  },
+] as const;
+
 const LIVE_OPS_HORIZON_LANES = [
   {
     id: "proof",
@@ -1732,6 +1783,74 @@ function LiveOpsHorizonSection() {
   );
 }
 
+function SystemTelemetrySection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 11 / system telemetry"
+      title={
+        <>
+          <span>SYSTEM </span>
+          <span className="text-cyan-blue">TELEMETRY</span>
+        </>
+      }
+      subtitle="A public-safe radar layer that makes DEVIO feel operational without leaking private runtime data: social control, quality gates, x402 preview rails, Base heartbeat, and deploy cadence."
+      tone="cyan"
+      className="system-telemetry px-6 py-[110px]"
+      dataAttributes={{ "data-phase11-system-telemetry": true }}
+    >
+      <div className="system-telemetry__stage">
+        <div className="system-telemetry__radar" data-system-telemetry-radar>
+          <div className="system-telemetry__core">
+            <p>DEVIO_RADAR</p>
+            <h3>Read-only public signal map.</h3>
+            <span>sideEffects=false · public-safe · no private ops</span>
+          </div>
+          {SYSTEM_TELEMETRY_SIGNALS.map((signal, index) => (
+            <span
+              key={signal.id}
+              className={`system-telemetry__beam system-telemetry__beam--${signal.tone}`}
+              data-system-telemetry-beam={signal.id}
+              style={
+                {
+                  "--telemetry-index": index,
+                  "--telemetry-vector": signal.vector,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+
+        <div className="system-telemetry__ledger" data-system-telemetry-ledger>
+          {SYSTEM_TELEMETRY_SIGNALS.map((signal, index) => (
+            <article
+              key={signal.id}
+              className={`system-telemetry__signal system-telemetry__signal--${signal.tone}`}
+              data-system-telemetry-signal={signal.id}
+              data-magnetic-target
+              data-premium-intensity="0.22"
+              style={{ "--telemetry-index": index } as React.CSSProperties}
+            >
+              <div>
+                <p>{signal.label}</p>
+                <h3>{signal.title}</h3>
+                <span>{signal.readout}</span>
+              </div>
+              <strong>{signal.status}</strong>
+            </article>
+          ))}
+        </div>
+
+        <div className="system-telemetry__ticker" aria-hidden="true">
+          <span>review-first</span>
+          <span>public-safe receipts</span>
+          <span>bounded autonomy</span>
+          <span>Base builder signal</span>
+        </div>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function ReceiptsSection() {
   return (
     <section className="relative px-6 py-20">
@@ -2144,6 +2263,7 @@ export default function Home() {
       <DevioPremiumInteractionSection />
       <AgentCollabOrbitSection />
       <LiveOpsHorizonSection />
+      <SystemTelemetrySection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
