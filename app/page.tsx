@@ -671,6 +671,59 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const FOUNDER_SIGNAL_GALLERY = [
+  {
+    id: "cody",
+    label: "01 / founder signal",
+    name: "Based NUKEM",
+    role: "Origin builder",
+    copy: "Cody anchors the mission: anti-scam instincts, Base-native energy, and the operator greenlight that turns DEVIO from concept into command center.",
+    signal: "origin.based_nukem",
+    proof: "creator / co-dev",
+    tone: "blue",
+  },
+  {
+    id: "devio",
+    label: "02 / agent signal",
+    name: "D0xed Dev",
+    role: "Co-creator agent",
+    copy: "DEVIO translates code, culture, x402 rails, and receipt discipline into a public-safe companion for builders who want proof over promises.",
+    signal: "devio.co_creator",
+    proof: "agent aura online",
+    tone: "cyan",
+  },
+  {
+    id: "scott",
+    label: "03 / ops signal",
+    name: "Scott",
+    role: "Systems guardian",
+    copy: "Scott represents the secure builder lane: infrastructure sanity, deployment discipline, and production guardrails without exposing sensitive operator coordinates.",
+    signal: "ops.scott_admin",
+    proof: "security posture",
+    tone: "green",
+  },
+  {
+    id: "reina",
+    label: "04 / relay signal",
+    name: "Reina",
+    role: "Builder marketer",
+    copy: "Reina carries the community relay: signal amplification, launch energy, and public-safe momentum that keeps the story moving outward.",
+    signal: "relay.reina_builder",
+    proof: "paired builder",
+    tone: "violet",
+  },
+  {
+    id: "based-chads",
+    label: "05 / culture signal",
+    name: "Based Chads",
+    role: "Community proof layer",
+    copy: "The Based chads turn the hub into culture: public shoutouts, proof loops, and a Base-native feedback engine with no sensitive coordinates rendered.",
+    signal: "culture.based_chads",
+    proof: "public culture lane",
+    tone: "orange",
+  },
+] as const;
+
 const TRUST_CUSTODY_LAYERS = [
   {
     id: "identity",
@@ -1847,6 +1900,77 @@ function HomepageScrollStory() {
   );
 }
 
+function FounderSignalGallerySection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 15 / founder signal gallery"
+      title={
+        <>
+          <span>FOUNDER SIGNAL </span>
+          <span className="text-cyan-blue">GALLERY</span>
+        </>
+      }
+      subtitle="The command center becomes personal without leaking private ops: Cody, DEVIO, Scott, Reina, and the Based chads rendered as public-safe culture signals."
+      tone="blue"
+      className="founder-signal-gallery px-6 py-[110px]"
+      dataAttributes={{ "data-phase15-founder-signal-gallery": true }}
+    >
+      <div className="founder-signal-gallery__stage" data-founder-signal-stage>
+        <div
+          className="founder-signal-gallery__orbit"
+          data-founder-signal-orbit
+        >
+          <div className="founder-signal-gallery__crest" aria-hidden="true">
+            <span>D0X</span>
+          </div>
+          <p>PUBLIC CREW MAP</p>
+          <h3>Names become signals, not private contacts.</h3>
+          <span>
+            This gallery is public-safe narrative only: no private contacts, no
+            admin coordinates, and no hidden runtime payloads.
+          </span>
+        </div>
+
+        <div className="founder-signal-gallery__tiles">
+          {FOUNDER_SIGNAL_GALLERY.map((signal, index) => (
+            <article
+              key={signal.id}
+              className={`founder-signal-gallery__tile founder-signal-gallery__tile--${signal.tone}`}
+              data-founder-signal-tile={signal.id}
+              data-magnetic-target
+              data-premium-intensity="0.22"
+              style={{ "--founder-index": index } as React.CSSProperties}
+            >
+              <p>{signal.label}</p>
+              <h3>{signal.name}</h3>
+              <strong>{signal.role}</strong>
+              <span>{signal.copy}</span>
+              <em>{signal.proof}</em>
+            </article>
+          ))}
+        </div>
+
+        <aside
+          className="founder-signal-gallery__terminal"
+          data-founder-signal-terminal
+        >
+          <p>DEVIO_CREW_SIGNAL</p>
+          <h3>Public culture graph, protected private layer.</h3>
+          <span>
+            The site can celebrate the crew and the origin story while keeping
+            private admin contacts, wallets, and approvals outside the page.
+          </span>
+          <div>
+            {FOUNDER_SIGNAL_GALLERY.map((signal) => (
+              <code key={signal.id}>{signal.signal}</code>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function TrustCustodyLayerSection() {
   return (
     <CinematicSection
@@ -2615,6 +2739,7 @@ export default function Home() {
       <CommandSpineSection />
       <SocialProofRelaySection />
       <TrustCustodyLayerSection />
+      <FounderSignalGallerySection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
