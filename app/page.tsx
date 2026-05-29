@@ -1538,7 +1538,11 @@ function HomepageScrollStory() {
       tone="blue"
       className="homepage-scroll-story px-6 py-24"
     >
-      <div data-homepage-scroll-story className="story-beat-list">
+      <div
+        data-homepage-scroll-story
+        data-scroll-rhythm="cinematic-journey"
+        className="story-beat-list"
+      >
         {STORY_BEATS.map((beat, index) => (
           <motion.article
             key={beat.id}
@@ -1550,12 +1554,17 @@ function HomepageScrollStory() {
             {...stagger(Math.min(index, 2) * 0.08)}
             className={`story-beat story-beat--${beat.tone}`}
           >
+            <div className="story-rhythm-marker" aria-hidden="true">
+              <span>{String(index + 1).padStart(2, "0")}</span>
+            </div>
+            <div className="story-beat__thread" aria-hidden="true" />
             <div className="story-beat__connector" aria-hidden="true" />
             <div className="story-beat__index" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}
             </div>
             <div className="story-beat__content">
-              <p className="story-beat__kicker">{beat.kicker}</p>
+              <p className="story-beat__phase">{beat.kicker}</p>
+              <p className="story-beat__kicker">{beat.signal}</p>
               <h3>{beat.title}</h3>
               <p>{beat.copy}</p>
               <div className="story-beat__meta">
@@ -1573,38 +1582,40 @@ function HomepageScrollStory() {
         ))}
       </div>
 
-      <div className="receipt-rail" data-receipt-rail>
-        <div>
-          <p>receipt rail</p>
-          <h3>Every cinematic claim routes back to proof.</h3>
+      <div className="story-journey-bridge">
+        <div className="receipt-rail" data-receipt-rail>
+          <div>
+            <p>receipt rail</p>
+            <h3>Every cinematic claim routes back to proof.</h3>
+          </div>
+          <div className="receipt-rail__items">
+            {RECEIPTS.slice(0, 4).map((receipt) => (
+              <Link key={receipt.label} href={receipt.href}>
+                <span>{receipt.label}</span>
+                <strong>{receipt.value}</strong>
+              </Link>
+            ))}
+          </div>
         </div>
-        <div className="receipt-rail__items">
-          {RECEIPTS.slice(0, 4).map((receipt) => (
-            <Link key={receipt.label} href={receipt.href}>
-              <span>{receipt.label}</span>
-              <strong>{receipt.value}</strong>
-            </Link>
-          ))}
-        </div>
-      </div>
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_0.85fr]">
-        <div className="builder-culture" data-builder-culture>
-          <p>builder culture</p>
-          <h3>Cody + DEVIO + Base-native receipts.</h3>
-          <span>
-            The brand story becomes a usable command layer: code, culture, and
-            public proof moving together instead of another static Web3 landing
-            page.
-          </span>
-        </div>
-        <div className="devio-utility" data-devio-utility>
-          <p>$DEVIO utility</p>
-          <h3>Culture closes with access, intel, and proof.</h3>
-          <span>
-            The token story stays tied to visible product lanes: x402 intel,
-            premium APIs, social receipts, and screened builder paths.
-          </span>
+        <div className="grid gap-5 lg:grid-cols-[1fr_0.85fr]">
+          <div className="builder-culture" data-builder-culture>
+            <p>builder culture</p>
+            <h3>Cody + DEVIO + Base-native receipts.</h3>
+            <span>
+              The brand story becomes a usable command layer: code, culture, and
+              public proof moving together instead of another static Web3
+              landing page.
+            </span>
+          </div>
+          <div className="devio-utility" data-devio-utility>
+            <p>$DEVIO utility</p>
+            <h3>Culture closes with access, intel, and proof.</h3>
+            <span>
+              The token story stays tied to visible product lanes: x402 intel,
+              premium APIs, social receipts, and screened builder paths.
+            </span>
+          </div>
         </div>
       </div>
     </CinematicSection>

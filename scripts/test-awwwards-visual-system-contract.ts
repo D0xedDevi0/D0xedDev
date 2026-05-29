@@ -92,8 +92,8 @@ async function assertHomepageWiring() {
   );
   match(
     page,
-    /<span className="hero-title-line">\s*Agent Social Collaboration\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL/,
-    "homepage should preserve the stacked agent social collaboration headline with Base logo asset",
+    /<span className="hero-title-line hero-title-line--statement">\s*Code\.\s*<\/span>[\s\S]*<span className="hero-title-line hero-title-line--statement">\s*Culture\.\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL[\s\S]*hero-title-base-period/,
+    "homepage should preserve the Code. Culture. Base-logo-period statement title",
   );
   match(
     page,

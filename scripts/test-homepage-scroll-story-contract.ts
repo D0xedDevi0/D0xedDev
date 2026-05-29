@@ -45,8 +45,8 @@ async function assertHomepageStory() {
 
   match(
     page,
-    /<span className="hero-title-line">\s*Agent Social Collaboration\s*<\/span>[\s\S]*<span className="hero-title-base-row">[\s\S]*<span>On<\/span>[\s\S]*<Image[\s\S]*src=\{BASE_LOGO_URL\}[\s\S]*alt="Base"/,
-    "hero headline should stack Agent Social Collaboration over On + official Base stencil logo",
+    /<span className="hero-title-line hero-title-line--statement">\s*Code\.\s*<\/span>[\s\S]*<span className="hero-title-line hero-title-line--statement">\s*Culture\.\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL[\s\S]*hero-title-base-period/,
+    "hero headline should preserve the Code. Culture. Base-logo-period statement title",
   );
   match(
     page,
@@ -68,6 +68,11 @@ async function assertHomepageStory() {
     page,
     /data-homepage-scroll-story/,
     "scroll story needs a stable browser QA hook",
+  );
+  match(
+    page,
+    /data-scroll-rhythm="cinematic-journey"/,
+    "scroll story should expose a cinematic journey rhythm hook for browser QA",
   );
   match(
     page,
@@ -127,6 +132,10 @@ async function assertCss() {
     "receipt-rail",
     "builder-culture",
     "devio-utility",
+    "story-rhythm-marker",
+    "story-beat__thread",
+    "story-beat__phase",
+    "story-journey-bridge",
   ]) {
     match(
       globals,
@@ -137,14 +146,45 @@ async function assertCss() {
 
   match(
     globals,
-    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.story-beat[\s\S]*\.story-signal-orbit/,
-    "reduced-motion block should cover scroll-story animations",
+    /\.story-beat:nth-child\(even\)[\s\S]*grid-template-columns:[\s\S]*minmax\(180px,\s*0\.42fr\)[\s\S]*minmax\(0,\s*1fr\)[\s\S]*3\.5rem,[\s\S]*0\.22fr/,
+    "desktop story rhythm should alternate beats so the page reads as a cinematic journey, not a repeated card stack",
+  );
+  match(
+    globals,
+    /\.story-beat\s*\{[\s\S]*min-height:\s*clamp\(280px,\s*34vw,\s*440px\)/,
+    "story beats should be cinematic without oversized blank vertical zones",
+  );
+  match(
+    globals,
+    /\.story-beat__visual\s*\{[\s\S]*min-height:\s*clamp\(128px,\s*18vw,\s*190px\)/,
+    "story visuals should stay compact enough to avoid empty mobile/desktop dead zones",
+  );
+  match(
+    globals,
+    /\.story-journey-bridge\s*\{[\s\S]*margin-top:\s*clamp\(1rem,\s*3vw,\s*2rem\)/,
+    "receipt bridge should tighten the handoff into the next cinematic section",
+  );
+  match(
+    globals,
+    /\.story-beat__content\s*>\s*p:not\(\.story-beat__kicker\):not\(\.story-beat__phase\)/,
+    "story body copy selector must exclude both signal and phase labels for readability",
+  );
+  match(
+    globals,
+    /\.story-journey-bridge[\s\S]*grid-template-columns:[\s\S]*minmax\(0,\s*0\.78fr\)[\s\S]*minmax\(0,\s*1fr\)/,
+    "receipt/culture bridge should have its own cinematic split layout",
   );
 
   match(
     globals,
-    /@media\s*\(max-width:\s*767px\)[\s\S]*\.homepage-scroll-story[\s\S]*\.story-beat/,
-    "mobile rhythm should explicitly tune the scroll story",
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.story-beat[\s\S]*\.story-rhythm-marker[\s\S]*\.story-beat__thread[\s\S]*\.story-signal-orbit/,
+    "reduced-motion block should cover scroll-story animations and new rhythm markers",
+  );
+
+  match(
+    globals,
+    /@media\s*\(max-width:\s*767px\)[\s\S]*\.homepage-scroll-story[\s\S]*\.story-beat[\s\S]*\.story-journey-bridge/,
+    "mobile rhythm should explicitly tune the scroll story and journey bridge",
   );
 }
 

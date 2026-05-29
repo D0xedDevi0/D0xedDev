@@ -126,8 +126,13 @@ function assertAgentCollabCss(css: string) {
   );
   match(
     css,
-    /@media\s*\(max-width:\s*767px\)[\s\S]*\.agent-collab-orbit__stage/,
-    "Phase 8 should include mobile stage layout handling",
+    /@media\s*\(max-width:\s*767px\)[\s\S]*\.agent-collab-orbit__stage[\s\S]*max-height:\s*none[\s\S]*overflow:\s*visible/,
+    "Phase 8 mobile stage should expand instead of clipping orbit content",
+  );
+  match(
+    css,
+    /@media\s*\(max-width:\s*767px\)[\s\S]*\.agent-collab-orbit__grid[\s\S]*display:\s*none/,
+    "Phase 8 mobile layout should hide decorative grid layers to reduce dead space",
   );
   match(
     css,
