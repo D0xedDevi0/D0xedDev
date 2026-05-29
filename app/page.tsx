@@ -671,6 +671,54 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const TRUST_CUSTODY_LAYERS = [
+  {
+    id: "identity",
+    label: "01 / identity",
+    title: "The trust anchor stays visible, never movable.",
+    copy: "Public identity can point at the Base trust wallet, but custody never leaves the operator boundary and no private keys enter the website layer.",
+    signal: "trust.wallet_anchor",
+    posture: "public anchor only",
+    tone: "blue",
+  },
+  {
+    id: "approvals",
+    label: "02 / approvals",
+    title: "Authority routes through explicit greenlights.",
+    copy: "DEVIO can draft, explain, and stage receipts, while real actions stay behind review-first approval gates with sideEffects=false until cleared.",
+    signal: "approval.explicit_gate",
+    posture: "human-readable receipts",
+    tone: "green",
+  },
+  {
+    id: "secrets",
+    label: "03 / secrets",
+    title: "Sensitive material never becomes content.",
+    copy: "Keys, admin contacts, and private operational details stay out of public sections; this surface only renders deterministic safe copy.",
+    signal: "secrets.never_surface",
+    posture: "redaction boundary",
+    tone: "orange",
+  },
+  {
+    id: "payments",
+    label: "04 / payments",
+    title: "Paid rails preview without charging anyone.",
+    copy: "x402 and premium intel can be described as product direction, but the homepage module stays static with no paywall client or transaction path.",
+    signal: "payments.preview_only",
+    posture: "no transaction path",
+    tone: "violet",
+  },
+  {
+    id: "runtime",
+    label: "05 / runtime",
+    title: "Live ops stay behind the glass.",
+    copy: "Runtime logs, controller state, and admin dashboards remain isolated while the public page shows only sanitized receipts and build narrative.",
+    signal: "runtime.public_boundary",
+    posture: "admin isolated",
+    tone: "cyan",
+  },
+] as const;
+
 const SOCIAL_PROOF_RELAY_BEATS = [
   {
     id: "capture",
@@ -1799,6 +1847,77 @@ function HomepageScrollStory() {
   );
 }
 
+function TrustCustodyLayerSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 14 / trust custody layer"
+      title={
+        <>
+          <span>TRUST CUSTODY </span>
+          <span className="text-cyan-blue">LAYER</span>
+        </>
+      }
+      subtitle="A public vault map for the D0xedDev command center: identity, approvals, secrets, payments, and runtime boundaries rendered as product trust — without exposing private ops."
+      tone="cyan"
+      className="trust-custody-layer px-6 py-[110px]"
+      dataAttributes={{ "data-phase14-trust-custody-layer": true }}
+    >
+      <div className="trust-custody-layer__stage">
+        <div className="trust-custody-layer__vault" data-trust-custody-vault>
+          <div className="trust-custody-layer__sigil" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </div>
+          <p>DEVIO_TRUST_VAULT</p>
+          <h3>No private keys. No silent authority.</h3>
+          <span>
+            Trust stays explicit: public anchor visible, sensitive material
+            hidden, actions gated, and sideEffects=false until approved.
+          </span>
+        </div>
+
+        <div className="trust-custody-layer__layers">
+          {TRUST_CUSTODY_LAYERS.map((layer) => (
+            <article
+              key={layer.id}
+              className={`trust-custody-layer__card trust-custody-layer__card--${layer.tone}`}
+              data-trust-custody-layer={layer.id}
+              data-magnetic-target
+              data-premium-intensity="0.2"
+            >
+              <div>
+                <p>{layer.label}</p>
+                <h3>{layer.title}</h3>
+                <span>{layer.copy}</span>
+              </div>
+              <strong>{layer.posture}</strong>
+            </article>
+          ))}
+        </div>
+
+        <aside
+          className="trust-custody-layer__terminal"
+          data-trust-custody-terminal
+        >
+          <p>PUBLIC_TRUST_BOUNDARY</p>
+          <h3>Visible confidence, private custody.</h3>
+          <span>
+            This section is deterministic static copy: no network calls, no
+            wallet signing, no private runtime payloads, and no transaction
+            path.
+          </span>
+          <div>
+            {TRUST_CUSTODY_LAYERS.map((layer) => (
+              <code key={layer.id}>{layer.signal}</code>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function SocialProofRelaySection() {
   return (
     <CinematicSection
@@ -2495,6 +2614,7 @@ export default function Home() {
       <SystemTelemetrySection />
       <CommandSpineSection />
       <SocialProofRelaySection />
+      <TrustCustodyLayerSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
