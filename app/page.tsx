@@ -671,6 +671,45 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const LIVE_OPS_HORIZON_LANES = [
+  {
+    id: "proof",
+    label: "24h proof",
+    title: "The live window landed clean.",
+    copy: "A full bounded run can now be summarized as public-safe proof: controller exit, external X verification, and quality repairs all visible without exposing private ops.",
+    metric: "22/22 verified",
+    signal: "live.window.complete",
+    tone: "green",
+  },
+  {
+    id: "doctor",
+    label: "Quality doctor",
+    title: "The next window inherits guardrails.",
+    copy: "too_few_words stays blocked, terminal-signal repairs stay scoped, and the fallback lane is regression-tested before longer cadence expands.",
+    metric: "safe copy gates",
+    signal: "quality.doctor.green",
+    tone: "cyan",
+  },
+  {
+    id: "expansion",
+    label: "Bounded expansion",
+    title: "Autonomy grows by receipts, not vibes.",
+    copy: "Every wider window still starts review-first with sideEffects=false until an explicit approval lane turns a draft into action.",
+    metric: "review-first",
+    signal: "sideEffects=false",
+    tone: "blue",
+  },
+  {
+    id: "velocity",
+    label: "Website velocity",
+    title: "The public surface keeps shipping proof.",
+    copy: "Homepage cinematic upgrades, contracts, browser QA, and changelog-ready PRs turn the command center into a living build receipt.",
+    metric: "PR cadence",
+    signal: "site.upgrade.loop",
+    tone: "violet",
+  },
+] as const;
+
 const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
 const OPS_LANES = [
@@ -1622,6 +1661,77 @@ function HomepageScrollStory() {
   );
 }
 
+function LiveOpsHorizonSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 10 / live ops horizon"
+      title={
+        <>
+          <span>LIVE OPS </span>
+          <span className="text-cyan-blue">HORIZON</span>
+        </>
+      }
+      subtitle="The 24h proof loop graduates into the public command-center story: verified social receipts, quality fallback coverage, bounded expansion, and website upgrades all moving in one safe lane."
+      tone="blue"
+      className="live-ops-horizon px-6 py-[110px]"
+      dataAttributes={{ "data-phase10-live-ops-horizon": true }}
+    >
+      <div className="live-ops-horizon__stage" data-live-ops-horizon-stage>
+        <div className="live-ops-horizon__pulse" aria-hidden="true" />
+        <div className="live-ops-horizon__rail" aria-hidden="true">
+          {LIVE_OPS_HORIZON_LANES.map((lane, index) => (
+            <span
+              key={lane.id}
+              style={{ "--live-ops-index": index } as React.CSSProperties}
+            />
+          ))}
+        </div>
+
+        <div className="live-ops-horizon__lanes">
+          {LIVE_OPS_HORIZON_LANES.map((lane, index) => (
+            <article
+              key={lane.id}
+              className={`live-ops-horizon__lane live-ops-horizon__lane--${lane.tone}`}
+              data-live-ops-horizon-lane={lane.id}
+              data-magnetic-target
+              data-premium-intensity="0.28"
+              style={{ "--live-ops-index": index } as React.CSSProperties}
+            >
+              <div className="live-ops-horizon__lane-index" aria-hidden="true">
+                {String(index + 1).padStart(2, "0")}
+              </div>
+              <p>{lane.label}</p>
+              <h3>{lane.title}</h3>
+              <span>{lane.copy}</span>
+              <strong>{lane.signal}</strong>
+            </article>
+          ))}
+        </div>
+
+        <aside
+          className="live-ops-horizon__console"
+          data-live-ops-horizon-console
+        >
+          <p>DEVIO_NEXT_WINDOW_READINESS</p>
+          <h3>Verified proof before wider autonomy.</h3>
+          <span>
+            This homepage module is read-only: review-first, sideEffects=false,
+            no posting clients, no signing clients, and no private runtime data.
+          </span>
+          <div className="live-ops-horizon__metrics">
+            {LIVE_OPS_HORIZON_LANES.map((lane) => (
+              <div key={lane.id} data-live-ops-horizon-metric={lane.id}>
+                <span>{lane.label}</span>
+                <strong>{lane.metric}</strong>
+              </div>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function ReceiptsSection() {
   return (
     <section className="relative px-6 py-20">
@@ -2033,6 +2143,7 @@ export default function Home() {
       <DevioNeuralCoreSection />
       <DevioPremiumInteractionSection />
       <AgentCollabOrbitSection />
+      <LiveOpsHorizonSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
