@@ -671,6 +671,45 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const SOCIAL_PROOF_RELAY_BEATS = [
+  {
+    id: "capture",
+    label: "01 / capture",
+    title: "Public signal becomes a receipt candidate.",
+    copy: "DEVIO frames social momentum as read-only context first: posts, proof windows, and Base builder signals enter without live posting from the page.",
+    proof: "public-safe intake",
+    signal: "capture.public_signal",
+    tone: "cyan",
+  },
+  {
+    id: "verify",
+    label: "02 / verify",
+    title: "Receipts get checked before they become story.",
+    copy: "The completed 24h run stays summarized as 22 verified receipts, external checks, and safe quality gates — not private runtime data.",
+    proof: "22 verified receipts",
+    signal: "verify.external_ids",
+    tone: "green",
+  },
+  {
+    id: "compose",
+    label: "03 / compose",
+    title: "Hype turns into review-first copy.",
+    copy: "Draft language routes through no live posting, sideEffects=false, and quality fallback coverage before any approved action lane can fire.",
+    proof: "sideEffects=false",
+    signal: "compose.review_first",
+    tone: "blue",
+  },
+  {
+    id: "surface",
+    label: "04 / surface",
+    title: "The site becomes the public proof layer.",
+    copy: "Homepage sections surface public-safe receipts, x402 previews, and agent coordination as product narrative while admin/runtime ops stay isolated.",
+    proof: "read-only public surface",
+    signal: "surface.site_receipt",
+    tone: "violet",
+  },
+] as const;
+
 const COMMAND_SPINE_STEPS = [
   {
     id: "listen",
@@ -1760,6 +1799,76 @@ function HomepageScrollStory() {
   );
 }
 
+function SocialProofRelaySection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 13 / social proof relay"
+      title={
+        <>
+          <span>SOCIAL PROOF </span>
+          <span className="text-cyan-blue">RELAY</span>
+        </>
+      }
+      subtitle="A cinematic handoff between command logic and public proof: capture signal, verify receipts, compose review-first copy, then surface only public-safe story on the site."
+      tone="cyan"
+      className="social-proof-relay px-6 py-[110px]"
+      dataAttributes={{ "data-phase13-social-proof-relay": true }}
+    >
+      <div className="social-proof-relay__stage" data-social-proof-relay-stage>
+        <div
+          className="social-proof-relay__thread"
+          data-social-proof-relay-thread
+          aria-hidden="true"
+        >
+          {SOCIAL_PROOF_RELAY_BEATS.map((beat, index) => (
+            <span
+              key={beat.id}
+              className={`social-proof-relay__signal social-proof-relay__signal--${beat.tone}`}
+              style={{ "--proof-index": index } as React.CSSProperties}
+            />
+          ))}
+        </div>
+
+        <div className="social-proof-relay__beats">
+          {SOCIAL_PROOF_RELAY_BEATS.map((beat, index) => (
+            <article
+              key={beat.id}
+              className={`social-proof-relay__beat social-proof-relay__beat--${beat.tone}`}
+              data-social-proof-relay-beat={beat.id}
+              data-magnetic-target
+              data-premium-intensity="0.23"
+              style={{ "--proof-index": index } as React.CSSProperties}
+            >
+              <p>{beat.label}</p>
+              <h3>{beat.title}</h3>
+              <span>{beat.copy}</span>
+              <strong>{beat.proof}</strong>
+            </article>
+          ))}
+        </div>
+
+        <aside
+          className="social-proof-relay__terminal"
+          data-social-proof-relay-terminal
+        >
+          <p>DEVIO_SOCIAL_PROOF_RELAY</p>
+          <h3>Public receipts without public risk.</h3>
+          <span>
+            This is a read-only website layer: no live posting, no runtime JSON
+            import, and no action side effects. It translates verified public
+            proof into the next cinematic beat.
+          </span>
+          <div>
+            {SOCIAL_PROOF_RELAY_BEATS.map((beat) => (
+              <code key={beat.id}>{beat.signal}</code>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function CommandSpineSection() {
   return (
     <CinematicSection
@@ -2385,6 +2494,7 @@ export default function Home() {
       <LiveOpsHorizonSection />
       <SystemTelemetrySection />
       <CommandSpineSection />
+      <SocialProofRelaySection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
