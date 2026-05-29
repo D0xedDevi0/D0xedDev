@@ -8,7 +8,7 @@ import { TASK_STATUS_COLORS } from "@/app/lib/constants";
 const ADMIN_WALLET_LIST = (
   process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLETS ||
   process.env.NEXT_PUBLIC_TRUSTED_ADMIN_WALLET ||
-  "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
+  ""
 )
   .split(",")
   .map((a) => a.trim())
@@ -16,6 +16,7 @@ const ADMIN_WALLET_LIST = (
 
 const ADMIN_WALLETS = new Set(ADMIN_WALLET_LIST.map((a) => a.toLowerCase()));
 const ADMIN_WALLET_LABEL = ADMIN_WALLET_LIST.join(", ");
+const HAS_ADMIN_WALLET_CONFIG = ADMIN_WALLET_LIST.length > 0;
 const ADMIN_WALLET_NOUN =
   ADMIN_WALLET_LIST.length > 1 ? "admin wallets" : "admin wallet";
 const ADMIN_WALLET_STATUS_LABEL =
@@ -109,8 +110,8 @@ function RuntimeStatusCard() {
           Admin shell online · x402 backend guarded
         </h3>
         <p className="admin-readable-muted mt-2 text-sm leading-6">
-          If signed admin widgets report "x402 backend unreachable", the
-          cockpit is still rendering correctly. The next ops move is checking
+          If signed admin widgets report "x402 backend unreachable", the cockpit
+          is still rendering correctly. The next ops move is checking
           X402_SERVER_URL, the x402 process, and reverse-proxy reachability from
           the deployed Next.js runtime.
         </p>
@@ -307,7 +308,9 @@ export default function AdminPage() {
 
   const loadAllWithAdminWallet = async () => {
     if (!isAdminConnected) {
-      const message = `Connect required ${ADMIN_WALLET_NOUN} before loading data.`;
+      const message = !HAS_ADMIN_WALLET_CONFIG
+        ? "No admin wallet configured. Set NEXT_PUBLIC_TRUSTED_ADMIN_WALLETS or NEXT_PUBLIC_TRUSTED_ADMIN_WALLET."
+        : `Connect required ${ADMIN_WALLET_NOUN} before loading data.`;
       setDashError(message);
       setHealthError(message);
       setAuditError(message);
@@ -373,101 +376,107 @@ export default function AdminPage() {
           {/* Signature Guide Banner */}
           <RuntimeStatusCard />
 
-      <div className="admin-panel admin-panel-warm p-5 mb-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100/70">
-              Wallet session
-            </p>
-            <h3 className="mt-1 text-lg font-black text-cyan-50">
-              {isAdminConnected
-                ? "Admin wallet connected"
-                : address
-                  ? "Connected wallet is not authorized"
-                  : `Connect required ${ADMIN_WALLET_NOUN}`}
-            </h3>
-            <p className="admin-readable-muted mt-2 text-sm leading-6">
-              The dashboard now signs fresh endpoint-specific messages in the
-              browser; no more manual signature paste-in for normal ops.
-            </p>
-            {address && (
-              <p className="mt-2 text-xs font-mono text-cyan-100/70">
-                Connected: {address}
-              </p>
-            )}
-            <div className="mt-4 grid grid-cols-1 gap-2 text-xs font-mono text-cyan-100/75 sm:grid-cols-3">
-              <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
-                <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
-                  {ADMIN_WALLET_STATUS_LABEL}
-                </span>
-                <span className="mt-1 block truncate text-cyan-50">
-                  {ADMIN_WALLET_LABEL}
-                </span>
-              </div>
-              <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
-                <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
-                  Auth state
-                </span>
-                <span
-                  className={
-                    isAdminConnected
-                      ? "mt-1 block text-emerald-200"
-                      : address
-                        ? "mt-1 block text-amber-200"
-                        : "mt-1 block text-cyan-100/62"
-                  }
-                >
+          <div className="admin-panel admin-panel-warm p-5 mb-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-cyan-100/70">
+                  Wallet session
+                </p>
+                <h3 className="mt-1 text-lg font-black text-cyan-50">
                   {isAdminConnected
-                    ? "Authorized"
-                    : address
-                      ? "Wrong wallet"
-                      : "Wallet not connected"}
-                </span>
+                    ? "Admin wallet connected"
+                    : !HAS_ADMIN_WALLET_CONFIG
+                      ? "No admin wallet configured"
+                      : address
+                        ? "Connected wallet is not authorized"
+                        : `Connect required ${ADMIN_WALLET_NOUN}`}
+                </h3>
+                <p className="admin-readable-muted mt-2 text-sm leading-6">
+                  The dashboard now signs fresh endpoint-specific messages in
+                  the browser; no more manual signature paste-in for normal ops.
+                </p>
+                {address && (
+                  <p className="mt-2 text-xs font-mono text-cyan-100/70">
+                    Connected: {address}
+                  </p>
+                )}
+                <div className="mt-4 grid grid-cols-1 gap-2 text-xs font-mono text-cyan-100/75 sm:grid-cols-3">
+                  <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
+                    <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
+                      {ADMIN_WALLET_STATUS_LABEL}
+                    </span>
+                    <span className="mt-1 block truncate text-cyan-50">
+                      {ADMIN_WALLET_LABEL || "No admin wallet configured"}
+                    </span>
+                  </div>
+                  <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
+                    <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
+                      Auth state
+                    </span>
+                    <span
+                      className={
+                        isAdminConnected
+                          ? "mt-1 block text-emerald-200"
+                          : address
+                            ? "mt-1 block text-amber-200"
+                            : "mt-1 block text-cyan-100/62"
+                      }
+                    >
+                      {isAdminConnected
+                        ? "Authorized"
+                        : address
+                          ? "Wrong wallet"
+                          : "Wallet not connected"}
+                    </span>
+                  </div>
+                  <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
+                    <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
+                      Backend reachability
+                    </span>
+                    <span className="mt-1 block text-cyan-50">
+                      Shell online · data may be degraded
+                    </span>
+                  </div>
+                </div>
               </div>
-              <div className="rounded-2xl border border-cyan-300/16 bg-black/25 px-3 py-2">
-                <span className="block text-[0.62rem] font-black uppercase tracking-[0.14em] text-cyan-100/48">
-                  Backend reachability
-                </span>
-                <span className="mt-1 block text-cyan-50">
-                  Shell online · data may be degraded
-                </span>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                {!address && (
+                  <button
+                    onClick={connect}
+                    disabled={isConnecting}
+                    className="rounded-xl bg-cyan-300 px-4 py-2 text-xs font-black text-black shadow-[0_0_24px_rgba(0,212,255,0.24)] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isConnecting ? "Connecting…" : "Connect Admin Wallet"}
+                  </button>
+                )}
+                <button
+                  onClick={loadAllWithAdminWallet}
+                  disabled={
+                    !isAdminConnected ||
+                    dashLoading ||
+                    healthLoading ||
+                    auditLoading
+                  }
+                  className="rounded-xl bg-white px-4 py-2 text-xs font-black text-black shadow-[0_0_24px_rgba(255,255,255,0.18)] transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {dashLoading || healthLoading || auditLoading
+                    ? "Signing & Loading…"
+                    : "Sign Admin Wallet & Load Dashboard"}
+                </button>
               </div>
             </div>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row">
-            {!address && (
-              <button
-                onClick={connect}
-                disabled={isConnecting}
-                className="rounded-xl bg-cyan-300 px-4 py-2 text-xs font-black text-black shadow-[0_0_24px_rgba(0,212,255,0.24)] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isConnecting ? "Connecting…" : "Connect Admin Wallet"}
-              </button>
-            )}
-            <button
-              onClick={loadAllWithAdminWallet}
-              disabled={!isAdminConnected || dashLoading || healthLoading || auditLoading}
-              className="rounded-xl bg-white px-4 py-2 text-xs font-black text-black shadow-[0_0_24px_rgba(255,255,255,0.18)] transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {dashLoading || healthLoading || auditLoading
-                ? "Signing & Loading…"
-                : "Sign Admin Wallet & Load Dashboard"}
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <div className="admin-panel admin-panel-warm p-6 mb-6">
+          <div className="admin-panel admin-panel-warm p-6 mb-6">
             <h3 className="text-cyan-50 font-bold text-lg mb-2">
               🔐 Admin Access Required
             </h3>
             <p className="admin-readable-muted text-sm mb-3">
               Normal ops use the wallet-connected action above: connect the
-              required {ADMIN_WALLET_NOUN},
-              sign in-browser, and load the dashboard without copy-pasting
-              signatures. The canonical message format remains available under
-              each section's Advanced manual signing panel for break-glass
-              debugging.
+              required {ADMIN_WALLET_NOUN}, sign in-browser, and load the
+              dashboard without copy-pasting signatures. The canonical message
+              format remains available under each section's Advanced manual
+              signing panel for break-glass debugging.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-cyan-100/72">
               <div>

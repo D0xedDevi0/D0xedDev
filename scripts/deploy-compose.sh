@@ -190,12 +190,6 @@ prepare_runtime_env_file() {
       fi
     fi
 
-    if [[ -z "$(get_env_value X402_PAYMENT_ADDRESS)" ]]; then
-      set_env_value X402_PAYMENT_ADDRESS "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-    fi
-    if [[ -z "$(get_env_value ADMIN_WALLET)" ]]; then
-      set_env_value ADMIN_WALLET "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-    fi
     if [[ -z "$(get_env_value BASE_RPC_URL)" ]]; then
       set_env_value BASE_RPC_URL "https://mainnet.base.org"
     fi

@@ -2,7 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAddress, verifyMessage } from "ethers";
 
 export type AdminAuthResult =
-  | { ok: true; wallet: string; timestamp: number; pathname: string }
+  | {
+      ok: true;
+      wallet: string;
+      actor: string;
+      timestamp: number;
+      pathname: string;
+    }
   | { ok: false; status: number; message: string };
 
 function normalizeAdminWallet(address: string): string | null {
@@ -13,22 +19,17 @@ function normalizeAdminWallet(address: string): string | null {
   }
 }
 
-function parseAdminWallets(): Set<string> {
-  const multi = process.env.TRUSTED_ADMIN_WALLETS;
-  if (multi) {
-    const parsed = new Set(
-      multi
-        .split(",")
-        .map(normalizeAdminWallet)
-        .filter((address): address is string => Boolean(address)),
-    );
-    if (parsed.size > 0) return parsed;
-  }
-  const single =
-    process.env.TRUSTED_ADMIN_WALLET ||
-    process.env.ADMIN_WALLET ||
-    "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e";
-  return new Set([single.toLowerCase()]);
+export function parseAdminWallets(): Set<string> {
+  const candidates = [
+    ...(process.env.TRUSTED_ADMIN_WALLETS ?? "").split(","),
+    process.env.TRUSTED_ADMIN_WALLET ?? "",
+    process.env.ADMIN_WALLET ?? "",
+  ];
+  return new Set(
+    candidates
+      .map(normalizeAdminWallet)
+      .filter((address): address is string => Boolean(address)),
+  );
 }
 
 export const ADMIN_WALLETS = parseAdminWallets();
@@ -38,12 +39,25 @@ export function getAdminSignatureMessage(pathname: string, timestamp: number) {
 }
 
 export function verifyAdminRequest(req: NextRequest): AdminAuthResult {
+  if (ADMIN_WALLETS.size === 0) {
+    return {
+      ok: false,
+      status: 503,
+      message:
+        "No trusted admin wallet configured. Set TRUSTED_ADMIN_WALLETS, TRUSTED_ADMIN_WALLET, or ADMIN_WALLET.",
+    };
+  }
+
   const { searchParams, pathname } = new URL(req.url);
   const signature = searchParams.get("sig");
   const timestampRaw = searchParams.get("ts");
 
   if (!signature) {
-    return { ok: false, status: 401, message: '"sig" query param is required.' };
+    return {
+      ok: false,
+      status: 401,
+      message: '"sig" query param is required.',
+    };
   }
   if (timestampRaw === null) {
     return { ok: false, status: 401, message: '"ts" query param is required.' };
@@ -84,13 +98,21 @@ export function verifyAdminRequest(req: NextRequest): AdminAuthResult {
       };
     }
 
-    return { ok: true, wallet: recovered, timestamp, pathname };
+    return {
+      ok: true,
+      wallet: recovered,
+      actor: recovered,
+      timestamp,
+      pathname,
+    };
   } catch {
     return { ok: false, status: 401, message: "Invalid signature." };
   }
 }
 
-export function adminAuthErrorResponse(auth: Extract<AdminAuthResult, { ok: false }>) {
+export function adminAuthErrorResponse(
+  auth: Extract<AdminAuthResult, { ok: false }>,
+) {
   return NextResponse.json(
     { status: "error", message: auth.message },
     { status: auth.status },

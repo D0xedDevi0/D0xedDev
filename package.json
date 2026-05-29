@@ -63,7 +63,8 @@
     "test:phase12-command-spine": "npx tsx scripts/test-phase12-command-spine-contract.ts",
     "test:phase13-social-proof-relay": "npx tsx scripts/test-phase13-social-proof-relay-contract.ts",
     "test:phase14-trust-custody-layer": "npx tsx scripts/test-phase14-trust-custody-layer-contract.ts",
-    "test:phase15-founder-signal-gallery": "npx tsx scripts/test-phase15-founder-signal-gallery-contract.ts"
+    "test:phase15-founder-signal-gallery": "npx tsx scripts/test-phase15-founder-signal-gallery-contract.ts",
+    "test:security-repo-hygiene-admin-auth": "npx tsx scripts/test-security-repo-hygiene-admin-auth.ts"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",

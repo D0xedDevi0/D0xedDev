@@ -84,3 +84,7 @@ ml/models/*.joblib
 ml/models/*.pkl
 ml/models/retrain_log.json
 ml/models/evaluation.json
+
+# Agent scratch/workspace homes must never be committed
+.openclaw/
+home/

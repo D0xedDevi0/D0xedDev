@@ -1,6 +1,6 @@
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { getAddress, verifyMessage } from "ethers";
+import { adminAuthErrorResponse, verifyAdminRequest } from "../../../auth";
 import { readReplyQueue, writeReplyQueue } from "../../queue-model";
 import { appendLivePostAuditReceipt } from "../../live-post-audit";
 import { replyToTweet } from "./twitter-post-client";
@@ -13,78 +13,8 @@ const LIVE_POST_AUDIT_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/live-post-audit.json",
 );
-function normalizeAdminWallet(address: string): string | null {
-  try {
-    return getAddress(address.trim()).toLowerCase();
-  } catch {
-    return null;
-  }
-}
-
-const ADMIN_WALLETS = (() => {
-  const multi = process.env.TRUSTED_ADMIN_WALLETS;
-  if (multi) {
-    const parsed = new Set(
-      multi
-        .split(",")
-        .map(normalizeAdminWallet)
-        .filter((address): address is string => Boolean(address)),
-    );
-    if (parsed.size > 0) return parsed;
-  }
-  return new Set([
-    (
-      process.env.TRUSTED_ADMIN_WALLET ||
-      process.env.ADMIN_WALLET ||
-      "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-    ).toLowerCase(),
-  ]);
-})();
 const MAX_REPLY_LENGTH = 280;
 const LIVE_POSTING_APPROVAL = "APPROVE EXECUTION";
-
-type AdminAuthResult =
-  | { ok: true; actor: string }
-  | { ok: false; status: number; message: string };
-
-function verifyAdmin(req: NextRequest): AdminAuthResult {
-  const { searchParams, pathname } = new URL(req.url);
-  const signature = searchParams.get("sig");
-  const timestampRaw = searchParams.get("ts");
-  const timestamp = Number(timestampRaw);
-
-  if (!signature)
-    return {
-      ok: false,
-      status: 401,
-      message: '"sig" query param is required.',
-    };
-  if (!timestamp || Number.isNaN(timestamp))
-    return { ok: false, status: 401, message: '"ts" query param is required.' };
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (Math.abs(nowSec - timestamp) > 300)
-    return {
-      ok: false,
-      status: 401,
-      message: "Timestamp out of allowed window (±5 min).",
-    };
-
-  const message = `devio:admin:${pathname}:${timestamp}`;
-  try {
-    const recovered = verifyMessage(message, signature);
-    if (!ADMIN_WALLETS.has(recovered.toLowerCase())) {
-      return {
-        ok: false,
-        status: 403,
-        message: "Signature does not match admin wallet.",
-      };
-    }
-    return { ok: true, actor: recovered.toLowerCase() };
-  } catch {
-    return { ok: false, status: 401, message: "Invalid signature." };
-  }
-}
 
 function livePostingConfigured() {
   return Boolean(
@@ -99,13 +29,8 @@ function livePostingConfigured() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = verifyAdmin(req);
-  if (auth.ok === false) {
-    return NextResponse.json(
-      { status: "error", message: auth.message },
-      { status: auth.status },
-    );
-  }
+  const auth = verifyAdminRequest(req);
+  if (auth.ok === false) return adminAuthErrorResponse(auth);
 
   if (!livePostingConfigured()) {
     return NextResponse.json(

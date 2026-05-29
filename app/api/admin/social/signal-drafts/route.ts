@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { getAddress, verifyMessage } from "ethers";
+import { adminAuthErrorResponse, verifyAdminRequest } from "../../auth";
 import { normalizeTradingSignalIntel } from "../../../../lib/public-status";
 import {
   applySignalDraftAction,
@@ -20,70 +20,6 @@ const SIGNAL_DRAFT_QUEUE_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/signal-draft-queue.json",
 );
-function normalizeAdminWallet(address: string): string | null {
-  try {
-    return getAddress(address.trim()).toLowerCase();
-  } catch {
-    return null;
-  }
-}
-
-const ADMIN_WALLETS = (() => {
-  const multi = process.env.TRUSTED_ADMIN_WALLETS;
-  if (multi) {
-    const parsed = new Set(
-      multi
-        .split(",")
-        .map(normalizeAdminWallet)
-        .filter((address): address is string => Boolean(address)),
-    );
-    if (parsed.size > 0) return parsed;
-  }
-  return new Set([
-    (
-      process.env.TRUSTED_ADMIN_WALLET ||
-      process.env.ADMIN_WALLET ||
-      "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-    ).toLowerCase(),
-  ]);
-})();
-
-type AdminAuthResult =
-  | { ok: true; actor: string }
-  | { ok: false; status: number; message: string };
-
-function authError(message: string, status: number): AdminAuthResult {
-  return { ok: false, status, message };
-}
-
-function verifyAdmin(req: NextRequest): AdminAuthResult {
-  const { searchParams, pathname } = new URL(req.url);
-  const signature = searchParams.get("sig");
-  const timestampRaw = searchParams.get("ts");
-  const timestamp = Number(timestampRaw);
-
-  if (!signature) return authError('"sig" query param is required.', 401);
-  if (!timestamp || Number.isNaN(timestamp)) {
-    return authError('"ts" query param is required.', 401);
-  }
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (Math.abs(nowSec - timestamp) > 300) {
-    return authError("Timestamp out of allowed window (±5 min).", 401);
-  }
-
-  const message = `devio:admin:${pathname}:${timestamp}`;
-  try {
-    const recovered = verifyMessage(message, signature);
-    if (!ADMIN_WALLETS.has(recovered.toLowerCase())) {
-      return authError("Signature does not match admin wallet.", 403);
-    }
-    return { ok: true as const, actor: recovered.toLowerCase() };
-  } catch {
-    return authError("Invalid signature.", 401);
-  }
-}
-
 async function readTradingSignals() {
   try {
     const raw = await readFile(SIGNALS_LOG_PATH, "utf-8");
@@ -104,13 +40,8 @@ async function readTradingSignals() {
 }
 
 export async function GET(req: NextRequest) {
-  const auth = verifyAdmin(req);
-  if (auth.ok === false) {
-    return NextResponse.json(
-      { status: "error", message: auth.message },
-      { status: auth.status },
-    );
-  }
+  const auth = verifyAdminRequest(req);
+  if (auth.ok === false) return adminAuthErrorResponse(auth);
 
   const signalIntel = await readTradingSignals();
   const currentQueue = await readSignalDraftQueue(SIGNAL_DRAFT_QUEUE_PATH);
@@ -142,13 +73,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = verifyAdmin(req);
-  if (auth.ok === false) {
-    return NextResponse.json(
-      { status: "error", message: auth.message },
-      { status: auth.status },
-    );
-  }
+  const auth = verifyAdminRequest(req);
+  if (auth.ok === false) return adminAuthErrorResponse(auth);
 
   let body: unknown;
   try {

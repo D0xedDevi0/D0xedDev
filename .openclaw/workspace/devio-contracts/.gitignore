@@ -1,4 +1,0 @@
-# Hardhat build artifacts and cache
-node_modules/
-cache/
-artifacts/

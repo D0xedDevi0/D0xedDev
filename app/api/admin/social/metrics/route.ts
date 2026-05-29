@@ -1,7 +1,7 @@
 import { readFile } from "fs/promises";
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
-import { getAddress, verifyMessage } from "ethers";
+import { adminAuthErrorResponse, verifyAdminRequest } from "../../auth";
 import { buildAdminSocialMetricsData } from "./metrics-model";
 
 const SOCIAL_DATA_DIR = resolve(process.cwd(), "skills/social-engine/data");
@@ -22,34 +22,6 @@ const LIVE_WINDOW_RECEIPTS_PATH = resolve(
   SOCIAL_DATA_DIR,
   "live-window-receipts.json",
 );
-function normalizeAdminWallet(address: string): string | null {
-  try {
-    return getAddress(address.trim()).toLowerCase();
-  } catch {
-    return null;
-  }
-}
-
-const ADMIN_WALLETS = (() => {
-  const multi = process.env.TRUSTED_ADMIN_WALLETS;
-  if (multi) {
-    const parsed = new Set(
-      multi
-        .split(",")
-        .map(normalizeAdminWallet)
-        .filter((address): address is string => Boolean(address)),
-    );
-    if (parsed.size > 0) return parsed;
-  }
-  return new Set([
-    (
-      process.env.TRUSTED_ADMIN_WALLET ||
-      process.env.ADMIN_WALLET ||
-      "0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e"
-    ).toLowerCase(),
-  ]);
-})();
-
 type JsonValue =
   | Record<string, unknown>
   | Array<Record<string, unknown>>
@@ -66,55 +38,9 @@ async function readJsonFile<T extends JsonValue>(
   }
 }
 
-function verifyAdmin(req: NextRequest) {
-  const { searchParams, pathname } = new URL(req.url);
-  const signature = searchParams.get("sig");
-  const timestampRaw = searchParams.get("ts");
-  const timestamp = Number(timestampRaw);
-
-  if (!signature)
-    return {
-      ok: false,
-      status: 401,
-      message: '"sig" query param is required.',
-    };
-  if (!timestamp || Number.isNaN(timestamp))
-    return { ok: false, status: 401, message: '"ts" query param is required.' };
-
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (Math.abs(nowSec - timestamp) > 300) {
-    return {
-      ok: false,
-      status: 401,
-      message: "Timestamp out of allowed window (±5 min).",
-    };
-  }
-
-  const message = `devio:admin:${pathname}:${timestamp}`;
-  try {
-    const recovered = verifyMessage(message, signature);
-    if (!ADMIN_WALLETS.has(recovered.toLowerCase())) {
-      return {
-        ok: false,
-        status: 403,
-        message: "Signature does not match admin wallet.",
-      };
-    }
-  } catch {
-    return { ok: false, status: 401, message: "Invalid signature." };
-  }
-
-  return { ok: true };
-}
-
 export async function GET(req: NextRequest) {
-  const auth = verifyAdmin(req);
-  if (!auth.ok) {
-    return NextResponse.json(
-      { status: "error", message: auth.message },
-      { status: auth.status },
-    );
-  }
+  const auth = verifyAdminRequest(req);
+  if (auth.ok === false) return adminAuthErrorResponse(auth);
 
   try {
     const [

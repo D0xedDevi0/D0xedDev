@@ -1,1 +1,0 @@
-const { ethers } = require('ethers'); const provider = new ethers.JsonRpcProvider('https://mainnet.base.org'); provider.getBalance('0x23129c0472172D75bEd1e6dd061301796760Ecd9').then(b => console.log('ETH Balance:', ethers.formatEther(b)));
