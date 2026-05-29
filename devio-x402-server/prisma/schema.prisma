@@ -27,7 +27,7 @@ enum TaskStatus {
 model Agent {
   id                String             @id @default(uuid())
   name              String
-  wallet            String
+  wallet            String             @unique
   description       String?
   capabilities      String[]
   endpoint_url      String?
@@ -43,6 +43,8 @@ model Agent {
   payout_queue      AgentPayoutQueue[]
   messages          Message[]
 
+  @@index([status, created_at])
+  @@index([created_at])
   @@map("agents")
 }
 
