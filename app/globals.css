@@ -4541,6 +4541,261 @@ body {
   }
 }
 
+.live-ops-horizon {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid rgba(0, 82, 255, 0.14);
+}
+.live-ops-horizon__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(19rem, 0.62fr);
+  gap: clamp(1.1rem, 3vw, 2rem);
+  overflow: hidden;
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  border-radius: clamp(2rem, 5vw, 3.6rem);
+  background:
+    radial-gradient(circle at 18% 24%, rgba(0, 82, 255, 0.22), transparent 32%),
+    radial-gradient(
+      circle at 82% 70%,
+      rgba(103, 232, 249, 0.14),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.065),
+      rgba(0, 82, 255, 0.026)
+    ),
+    rgba(0, 4, 16, 0.86);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 120px rgba(0, 82, 255, 0.1),
+    0 40px 140px rgba(0, 0, 0, 0.44);
+  padding: clamp(1.1rem, 3vw, 2rem);
+}
+.live-ops-horizon__pulse {
+  position: absolute;
+  inset: -28% 18% auto auto;
+  width: min(34rem, 70vw);
+  aspect-ratio: 1;
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  border-radius: 9999px;
+  background: conic-gradient(
+    from 120deg,
+    transparent,
+    rgba(0, 82, 255, 0.2),
+    transparent 34%,
+    rgba(103, 232, 249, 0.16),
+    transparent
+  );
+  opacity: 0.74;
+  filter: blur(0.2px) drop-shadow(0 0 42px rgba(0, 82, 255, 0.18));
+  animation: liveOpsPulse 18s linear infinite;
+  pointer-events: none;
+}
+.live-ops-horizon__rail {
+  position: absolute;
+  left: clamp(2rem, 5vw, 4rem);
+  top: 50%;
+  z-index: 0;
+  width: min(60%, 42rem);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 82, 255, 0.82),
+    rgba(103, 232, 249, 0.36),
+    transparent
+  );
+  pointer-events: none;
+}
+.live-ops-horizon__rail span {
+  position: absolute;
+  top: 50%;
+  left: calc(8% + var(--live-ops-index) * 26%);
+  width: 0.7rem;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: #0052ff;
+  box-shadow:
+    0 0 18px rgba(0, 82, 255, 0.9),
+    0 0 44px rgba(103, 232, 249, 0.3);
+}
+.live-ops-horizon__lanes {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.8rem, 2vw, 1rem);
+}
+.live-ops-horizon__lane,
+.live-ops-horizon__console {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: clamp(1.25rem, 3vw, 2rem);
+  background: rgba(4, 8, 22, 0.72);
+  box-shadow: inset 0 0 38px rgba(0, 82, 255, 0.1);
+  backdrop-filter: blur(18px) saturate(1.15);
+}
+.live-ops-horizon__lane {
+  min-height: clamp(15rem, 24vw, 18rem);
+  padding: clamp(1rem, 2.5vw, 1.45rem);
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease;
+}
+.live-ops-horizon__lane-index {
+  position: absolute;
+  right: 1rem;
+  top: 0.9rem;
+  color: rgba(255, 255, 255, 0.18);
+  font-family: var(--font-mono);
+  font-size: clamp(1.6rem, 4vw, 3.4rem);
+  font-weight: 950;
+  letter-spacing: -0.08em;
+}
+.live-ops-horizon__lane p,
+.live-ops-horizon__console p,
+.live-ops-horizon__metrics span {
+  color: rgba(103, 232, 249, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 950;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.live-ops-horizon__lane h3,
+.live-ops-horizon__console h3 {
+  position: relative;
+  z-index: 1;
+  max-width: 11ch;
+  margin-top: 0.75rem;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3.4vw, 3.35rem);
+  font-weight: 950;
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  text-wrap: balance;
+}
+.live-ops-horizon__lane span,
+.live-ops-horizon__console > span {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 50ch;
+  margin-top: 1rem;
+  color: rgba(235, 245, 255, 0.68);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.live-ops-horizon__lane strong {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  color: rgba(103, 232, 249, 0.82);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 950;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.live-ops-horizon__lane--green {
+  border-color: rgba(66, 255, 158, 0.2);
+}
+.live-ops-horizon__lane--violet {
+  border-color: rgba(168, 85, 247, 0.22);
+}
+.live-ops-horizon__lane--blue,
+.live-ops-horizon__lane--cyan {
+  border-color: rgba(0, 212, 255, 0.2);
+}
+.live-ops-horizon__console {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  padding: clamp(1.15rem, 3vw, 1.75rem);
+}
+.live-ops-horizon__console h3 {
+  max-width: 12ch;
+}
+.live-ops-horizon__metrics {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1.5rem;
+}
+.live-ops-horizon__metrics div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1rem;
+  background: rgba(0, 0, 0, 0.22);
+  padding: 0.85rem;
+}
+.live-ops-horizon__metrics strong {
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  text-align: right;
+  text-transform: uppercase;
+}
+@media (hover: hover) and (pointer: fine) {
+  .live-ops-horizon__lane:hover {
+    transform: translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0)
+      translateY(-5px);
+    border-color: rgba(103, 232, 249, 0.46);
+    background: rgba(0, 82, 255, 0.12);
+    box-shadow:
+      inset 0 0 58px rgba(0, 82, 255, 0.13),
+      0 28px 95px rgba(0, 82, 255, 0.16);
+  }
+}
+@media (max-width: 767px) {
+  .live-ops-horizon {
+    padding-block: 4.5rem !important;
+  }
+  .live-ops-horizon__stage {
+    grid-template-columns: 1fr;
+    overflow: visible;
+    border-radius: 1.75rem;
+    padding: 1rem;
+  }
+  .live-ops-horizon__lanes,
+  .live-ops-horizon__rail {
+    grid-template-columns: 1fr;
+  }
+  .live-ops-horizon__rail {
+    display: none;
+  }
+  .live-ops-horizon__lane {
+    min-height: auto;
+    padding-bottom: 3.2rem;
+  }
+  .live-ops-horizon__pulse {
+    inset: -7rem -8rem auto auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-ops-horizon__pulse,
+  .live-ops-horizon__lane {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@keyframes liveOpsPulse {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 /* ── Hero grid responsive layout ───────────────────────────────────── */
 .hero-grid {
   display: grid;
