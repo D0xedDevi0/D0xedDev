@@ -58,7 +58,8 @@
     "social:live:controller": "npx tsx scripts/social-live-run-controller.ts",
     "test:social-live-run-controller": "npx tsx scripts/test-social-live-run-controller.ts",
     "test:sibyl-memory-free-tier-plan": "npx tsx scripts/test-sibyl-memory-free-tier-plan.ts",
-    "test:phase10-live-ops-horizon": "npx tsx scripts/test-phase10-live-ops-horizon-contract.ts"
+    "test:phase10-live-ops-horizon": "npx tsx scripts/test-phase10-live-ops-horizon-contract.ts",
+    "test:phase11-system-telemetry": "npx tsx scripts/test-phase11-system-telemetry-contract.ts"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",
