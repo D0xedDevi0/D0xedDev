@@ -162,8 +162,13 @@ async function assertHeroActionHitTargetsDoNotDependOnTailwindPadding() {
   );
   assert.match(
     page,
-    /Code\.[\s\S]*Culture\.[\s\S]*hero-title-plus[\s\S]*BASE_LOGO_URL/,
-    "Homepage should keep the Code. Culture. + Base logo stencil statement title",
+    /Code\.[\s\S]*Culture\.[\s\S]*BASE_LOGO_URL[\s\S]*hero-title-base-period/,
+    "Homepage should keep the Code. Culture. Base logo + white period statement title",
+  );
+  assert.doesNotMatch(
+    page,
+    /hero-title-plus|>\s*\+\s*<\/span>/,
+    "Homepage statement title should remove the old blue plus",
   );
   assert.match(
     page,
