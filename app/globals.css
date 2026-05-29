@@ -4575,7 +4575,7 @@ body {
 }
 .social-proof-relay__thread {
   position: absolute;
-  inset: 2rem 37% 2rem 2.25rem;
+  inset: 2rem auto 2rem 2.25rem;
   width: 2px;
   background: linear-gradient(
     180deg,
