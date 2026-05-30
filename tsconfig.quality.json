@@ -20,6 +20,8 @@
     "skills/social-engine/scripts/mention-monitor.ts",
     "skills/social-engine/scripts/platform-router.ts",
     "skills/social-engine/scripts/reply-strategy.ts",
+    "skills/social-engine/scripts/social-learning.ts",
+    "skills/social-engine/scripts/social-metrics-sync.ts",
     "skills/social-engine/scripts/social-quality.ts",
     "skills/social-engine/scripts/social-runtime.ts",
     "skills/social-engine/scripts/topic-engine.ts",
@@ -29,7 +31,9 @@
     "skills/social-engine/tests/test-reply-strategy.ts",
     "skills/social-engine/tests/test-mention-monitor.ts",
     "skills/social-engine/tests/test-social-runtime.ts",
-    "skills/social-engine/tests/test-platform-router.ts"
+    "skills/social-engine/tests/test-platform-router.ts",
+    "skills/social-engine/tests/test-social-learning.ts",
+    "skills/social-engine/tests/test-social-metrics-sync.ts"
   ],
   "exclude": ["node_modules"]
 }

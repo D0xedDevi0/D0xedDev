@@ -35,6 +35,8 @@ assertScript("test:social-engine:standalone", [
   "skills/social-engine/tests/test-topic-engine.ts",
   "skills/social-engine/tests/test-reply-strategy.ts",
   "skills/social-engine/tests/test-mention-monitor.ts",
+  "skills/social-engine/tests/test-social-learning.ts",
+  "skills/social-engine/tests/test-social-metrics-sync.ts",
 ]);
 assertScript("test:security-framework-rate-limiter", [
   "scripts/test-security-framework-rate-limiter-contract.ts",
@@ -43,10 +45,15 @@ assertScript("test:social-engine-ab-testing", [
   "scripts/test-social-engine-ab-testing-contract.ts",
   "skills/social-engine/tests/test-ab-testing.ts",
 ]);
+assertScript("test:social-metrics-sync", [
+  "scripts/test-social-metrics-sync-contract.ts",
+  "skills/social-engine/tests/test-social-metrics-sync.ts",
+]);
 assertScript("quality:extended", [
   "npm run test:extended-quality-gates",
   "npm run test:security-framework-rate-limiter",
   "npm run test:social-engine-ab-testing",
+  "npm run test:social-metrics-sync",
   "npm run typecheck:quality",
   "npm run lint:scripts",
   "npm run lint:social-engine",
