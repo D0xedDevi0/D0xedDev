@@ -64,7 +64,13 @@
     "test:phase13-social-proof-relay": "npx tsx scripts/test-phase13-social-proof-relay-contract.ts",
     "test:phase14-trust-custody-layer": "npx tsx scripts/test-phase14-trust-custody-layer-contract.ts",
     "test:phase15-founder-signal-gallery": "npx tsx scripts/test-phase15-founder-signal-gallery-contract.ts",
-    "test:security-repo-hygiene-admin-auth": "npx tsx scripts/test-security-repo-hygiene-admin-auth.ts"
+    "test:security-repo-hygiene-admin-auth": "npx tsx scripts/test-security-repo-hygiene-admin-auth.ts",
+    "test:extended-quality-gates": "npx tsx scripts/test-extended-quality-gates-contract.ts",
+    "typecheck:quality": "tsc --noEmit --pretty false -p tsconfig.quality.json",
+    "lint:scripts": "eslint scripts --ext .ts,.js --no-ignore --quiet",
+    "lint:social-engine": "eslint skills/social-engine/scripts skills/social-engine/tests --ext .ts,.js --no-ignore --quiet",
+    "test:social-engine:standalone": "npx tsx skills/social-engine/tests/test-topic-engine.ts && npx tsx skills/social-engine/tests/test-reply-strategy.ts && npx tsx skills/social-engine/tests/test-mention-monitor.ts && npx tsx skills/social-engine/tests/test-social-runtime.ts && npx tsx skills/social-engine/tests/test-platform-router.ts",
+    "quality:extended": "npm run test:extended-quality-gates && npm run typecheck:quality && npm run lint:scripts && npm run lint:social-engine && npm run test:social-engine:standalone && npm test --prefix devio-x402-server"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",

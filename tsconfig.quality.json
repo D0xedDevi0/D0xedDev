@@ -1,0 +1,35 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "module": "esnext",
+    "target": "es2022",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  "include": [
+    "scripts/test-extended-quality-gates-contract.ts",
+    "skills/social-engine/scripts/based-nukem-screener.ts",
+    "skills/social-engine/scripts/circuit-breaker.ts",
+    "skills/social-engine/scripts/content-filter.ts",
+    "skills/social-engine/scripts/content-generator.ts",
+    "skills/social-engine/scripts/homoglyph-detector.ts",
+    "skills/social-engine/scripts/kill-switch.ts",
+    "skills/social-engine/scripts/llm-content-filter.ts",
+    "skills/social-engine/scripts/mention-monitor.ts",
+    "skills/social-engine/scripts/platform-router.ts",
+    "skills/social-engine/scripts/reply-strategy.ts",
+    "skills/social-engine/scripts/social-quality.ts",
+    "skills/social-engine/scripts/social-runtime.ts",
+    "skills/social-engine/scripts/topic-engine.ts",
+    "skills/social-engine/scripts/twitter-client.ts",
+    "skills/social-engine/scripts/visual-engine-plan.ts",
+    "skills/social-engine/tests/test-topic-engine.ts",
+    "skills/social-engine/tests/test-reply-strategy.ts",
+    "skills/social-engine/tests/test-mention-monitor.ts",
+    "skills/social-engine/tests/test-social-runtime.ts",
+    "skills/social-engine/tests/test-platform-router.ts"
+  ],
+  "exclude": ["node_modules"]
+}

@@ -9,7 +9,23 @@
  *   evaluateContentWithLlm(text) → Promise<LlmFilterResult>
  */
 
-import { callLlmWithFallback } from '../../../lib/llm-router.js';
+import * as llmRouterModule from "../../../lib/llm-router.js";
+import type {
+  LlmCallOptions,
+  LlmMessage,
+  LlmResponse,
+} from "../../../lib/llm-router.js";
+
+type LlmRouterCompatModule = typeof llmRouterModule & {
+  default?: typeof llmRouterModule;
+};
+
+const llmRouter =
+  (llmRouterModule as LlmRouterCompatModule).default ?? llmRouterModule;
+const callLlmWithFallback = llmRouter.callLlmWithFallback as (
+  messages: LlmMessage[],
+  opts?: LlmCallOptions,
+) => Promise<LlmResponse>;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -52,25 +68,39 @@ const SAFE_THRESHOLD = 70;
  * Strip markdown code fences from LLM response text and parse as JSON.
  * Falls back to a safe result if parsing fails.
  */
-function parseLlmResponse(raw: string): { score: number; reasoning: string; categories: string[] } {
+function parseLlmResponse(raw: string): {
+  score: number;
+  reasoning: string;
+  categories: string[];
+} {
   // Strip markdown fences (```json ... ``` or ``` ... ```)
   let cleaned = raw.trim();
-  cleaned = cleaned.replace(/^```(?:json)?\s*\n?/i, '').replace(/\n?```\s*$/i, '');
+  cleaned = cleaned
+    .replace(/^```(?:json)?\s*\n?/i, "")
+    .replace(/\n?```\s*$/i, "");
   cleaned = cleaned.trim();
 
   try {
     const parsed = JSON.parse(cleaned);
     return {
-      score: typeof parsed.score === 'number' ? Math.max(0, Math.min(100, parsed.score)) : 0,
-      reasoning: typeof parsed.reasoning === 'string' ? parsed.reasoning : 'No reasoning provided',
-      categories: Array.isArray(parsed.categories) ? parsed.categories : ['safe'],
+      score:
+        typeof parsed.score === "number"
+          ? Math.max(0, Math.min(100, parsed.score))
+          : 0,
+      reasoning:
+        typeof parsed.reasoning === "string"
+          ? parsed.reasoning
+          : "No reasoning provided",
+      categories: Array.isArray(parsed.categories)
+        ? parsed.categories
+        : ["safe"],
     };
   } catch {
     // Non-JSON response — treat as unable to evaluate, pass through safely
     return {
       score: 0,
       reasoning: `LLM returned non-JSON response: ${raw.slice(0, 100)}`,
-      categories: ['parse_error'],
+      categories: ["parse_error"],
     };
   }
 }
@@ -85,12 +115,14 @@ function parseLlmResponse(raw: string): { score: number; reasoning: string; cate
  * @param text  The social media content to evaluate.
  * @returns     An `LlmFilterResult` with the safety verdict.
  */
-export async function evaluateContentWithLlm(text: string): Promise<LlmFilterResult> {
+export async function evaluateContentWithLlm(
+  text: string,
+): Promise<LlmFilterResult> {
   try {
     const response = await callLlmWithFallback(
       [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: text },
+        { role: "system", content: SYSTEM_PROMPT },
+        { role: "user", content: text },
       ],
       {
         temperature: 0.1,
@@ -111,8 +143,9 @@ export async function evaluateContentWithLlm(text: string): Promise<LlmFilterRes
     return {
       safe: true,
       score: 0,
-      reasoning: 'LLM content filter unavailable — all providers failed, defaulting to safe',
-      categories: ['fallback'],
+      reasoning:
+        "LLM content filter unavailable — all providers failed, defaulting to safe",
+      categories: ["fallback"],
     };
   }
 }

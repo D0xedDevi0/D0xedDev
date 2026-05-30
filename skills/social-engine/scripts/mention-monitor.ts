@@ -5,35 +5,38 @@
  * Run continuously or call pollMentions() on a schedule.
  */
 
-import { constants } from 'fs';
-import { mkdir, open, readFile, unlink, writeFile } from 'fs/promises';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { searchMentions, replyToTweet, Tweet } from './twitter-client.js';
-import { generateReply } from './content-generator.js';
+import { constants } from "fs";
+import { mkdir, open, readFile, unlink, writeFile } from "fs/promises";
+import { resolve, dirname } from "path";
+import { fileURLToPath } from "url";
+import { searchMentions, replyToTweet, Tweet } from "./twitter-client.js";
+import { generateReply } from "./content-generator.js";
 import {
   buildReplyGenerationContext,
   shouldAutoReplyToMention,
   shouldEscalateMention,
-} from './reply-strategy.js';
+} from "./reply-strategy.js";
 import {
   formatBasedNukemContext,
   screenMentionWithBasedNukem,
-} from './based-nukem-screener.js';
-import { canPollTwitterMentions, getSocialRuntimeDiagnostics } from './social-runtime.js';
-import { killSwitch } from './kill-switch.js';
-import { circuitBreaker } from './circuit-breaker.js';
+} from "./based-nukem-screener.js";
+import {
+  canPollTwitterMentions,
+  getSocialRuntimeDiagnostics,
+} from "./social-runtime.js";
+import { killSwitch } from "./kill-switch.js";
+import { circuitBreaker } from "./circuit-breaker.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const ENGAGEMENT_LOG_PATH = resolve(__dirname, '../data/engagement-log.json');
-const MENTION_CLAIMS_DIR = resolve(__dirname, '../data/mention-claims');
+const ENGAGEMENT_LOG_PATH = resolve(__dirname, "../data/engagement-log.json");
+const MENTION_CLAIMS_DIR = resolve(__dirname, "../data/mention-claims");
 const NUMERIC_TWEET_ID_PATTERN = /^\d+$/;
 
 // ─── State file helpers ───────────────────────────────────────────────────────
 
 interface EngagementEntry {
   tweetId: string;
-  type: 'reply' | 'like' | 'retweet' | 'escalated' | 'skipped';
+  type: "reply" | "like" | "retweet" | "escalated" | "skipped";
   targetTweetId: string;
   replyText?: string;
   timestamp: string;
@@ -43,7 +46,7 @@ interface EngagementEntry {
 
 async function loadEngagementLog(): Promise<EngagementEntry[]> {
   try {
-    const raw = await readFile(ENGAGEMENT_LOG_PATH, 'utf-8');
+    const raw = await readFile(ENGAGEMENT_LOG_PATH, "utf-8");
     return JSON.parse(raw);
   } catch {
     return [];
@@ -61,16 +64,17 @@ async function appendEngagementLog(entry: EngagementEntry): Promise<void> {
 export async function getRecentReplyTexts(limit = 12): Promise<string[]> {
   const log = await loadEngagementLog();
   return log
-    .filter((entry) => entry.type === 'reply' && typeof entry.replyText === 'string')
+    .filter(
+      (entry) => entry.type === "reply" && typeof entry.replyText === "string",
+    )
     .slice(-Math.max(1, limit))
     .map((entry) => entry.replyText as string)
     .reverse();
 }
 
 // Track the last mention ID seen so we don't re-process
-let lastSeenMentionId: string | undefined = process.env.SOCIAL_LAST_SEEN_MENTION_ID;
-let lastSeenMentionIdLoaded = false;
-
+let lastSeenMentionId: string | undefined =
+  process.env.SOCIAL_LAST_SEEN_MENTION_ID;
 // Track already-replied tweet IDs — seeded from engagement log on first poll
 // to avoid re-replies after process restart.
 const repliedIds = new Set<string>();
@@ -85,20 +89,25 @@ let pollInFlight = false;
 let coldStartSeeded = false;
 
 function killSwitchAllowsReadOnlyPolls(): boolean {
-  return process.env.SOCIAL_ALLOW_MENTION_POLL_WHEN_KILLED === 'true';
+  return process.env.SOCIAL_ALLOW_MENTION_POLL_WHEN_KILLED === "true";
 }
 
 function isReadOnlyListenerMode(): boolean {
-  return process.env.SOCIAL_LISTENER_ONLY === 'true' || killSwitchAllowsReadOnlyPolls();
+  return (
+    process.env.SOCIAL_LISTENER_ONLY === "true" ||
+    killSwitchAllowsReadOnlyPolls()
+  );
 }
 
-export function deriveLastSeenMentionCursor(log: EngagementEntry[]): string | undefined {
+export function deriveLastSeenMentionCursor(
+  log: EngagementEntry[],
+): string | undefined {
   let newest: string | undefined;
   for (const entry of log) {
     if (
-      entry.type !== 'reply' &&
-      entry.type !== 'escalated' &&
-      entry.type !== 'skipped'
+      entry.type !== "reply" &&
+      entry.type !== "escalated" &&
+      entry.type !== "skipped"
     ) {
       continue;
     }
@@ -128,9 +137,9 @@ async function ensureRepliedIdsLoaded(): Promise<void> {
   const log = await loadEngagementLog();
   for (const entry of log) {
     if (
-      entry.type === 'reply' ||
-      entry.type === 'escalated' ||
-      entry.type === 'skipped'
+      entry.type === "reply" ||
+      entry.type === "escalated" ||
+      entry.type === "skipped"
     ) {
       repliedIds.add(entry.targetTweetId);
     }
@@ -142,14 +151,17 @@ async function ensureRepliedIdsLoaded(): Promise<void> {
 
 function sanitizeMentionText(mentionText: string): string {
   return mentionText
-    .replace(/[\x00-\x1F\x7F]/g, ' ')
-    .replace(/[`{}<>]/g, '')
+    .replace(/[\x00-\x1F\x7F]/g, " ")
+    .replace(/[`{}<>]/g, "")
     .slice(0, 400)
     .trim();
 }
 
 function isSameOrOlderTweetId(candidate: string, cursor: string): boolean {
-  if (!NUMERIC_TWEET_ID_PATTERN.test(candidate) || !NUMERIC_TWEET_ID_PATTERN.test(cursor)) {
+  if (
+    !NUMERIC_TWEET_ID_PATTERN.test(candidate) ||
+    !NUMERIC_TWEET_ID_PATTERN.test(cursor)
+  ) {
     return candidate === cursor;
   }
   try {
@@ -163,7 +175,7 @@ export function getMentionClaimLockPath(
   mentionId: string,
   claimRoot = MENTION_CLAIMS_DIR,
 ): string {
-  const safeMentionId = mentionId.replace(/[^0-9A-Za-z_-]/g, '_');
+  const safeMentionId = mentionId.replace(/[^0-9A-Za-z_-]/g, "_");
   return resolve(claimRoot, `${safeMentionId}.lock`);
 }
 
@@ -174,15 +186,20 @@ export async function tryClaimMentionForReply(
   await mkdir(claimRoot, { recursive: true });
   const claimPath = getMentionClaimLockPath(mentionId, claimRoot);
   try {
-    const handle = await open(claimPath, constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY);
+    const handle = await open(
+      claimPath,
+      constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
+    );
     try {
-      await handle.writeFile(JSON.stringify({ mentionId, claimedAt: new Date().toISOString() }));
+      await handle.writeFile(
+        JSON.stringify({ mentionId, claimedAt: new Date().toISOString() }),
+      );
     } finally {
       await handle.close();
     }
     return true;
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === 'EEXIST') return false;
+    if ((err as NodeJS.ErrnoException).code === "EEXIST") return false;
     throw err;
   }
 }
@@ -194,7 +211,7 @@ export async function releaseMentionClaimForRetry(
   try {
     await unlink(getMentionClaimLockPath(mentionId, claimRoot));
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
 }
 
@@ -223,7 +240,9 @@ async function buildMentionReplyContext(mentionText: string): Promise<string> {
  */
 export async function pollMentions(): Promise<void> {
   if (pollInFlight) {
-    console.log('[mention-monitor] Previous poll still running; skipping overlapping tick.');
+    console.log(
+      "[mention-monitor] Previous poll still running; skipping overlapping tick.",
+    );
     return;
   }
   pollInFlight = true;
@@ -238,19 +257,25 @@ export async function pollMentions(): Promise<void> {
 async function pollMentionsOnce(): Promise<void> {
   if (await killSwitch.isKilled()) {
     if (!killSwitchAllowsReadOnlyPolls()) {
-      console.log('[mention-monitor] Kill switch is active — skipping mention poll.');
+      console.log(
+        "[mention-monitor] Kill switch is active — skipping mention poll.",
+      );
       return;
     }
-    console.log('[mention-monitor] Kill switch is active — read-only mention polling allowed; live replies remain blocked.');
+    console.log(
+      "[mention-monitor] Kill switch is active — read-only mention polling allowed; live replies remain blocked.",
+    );
   }
   if (await circuitBreaker.isTripped()) {
-    console.log('[mention-monitor] Circuit breaker is tripped — skipping mention poll.');
+    console.log(
+      "[mention-monitor] Circuit breaker is tripped — skipping mention poll.",
+    );
     return;
   }
 
   if (!canPollTwitterMentions(getSocialRuntimeDiagnostics(process.env))) {
     console.warn(
-      '[mention-monitor] Skipping poll — Twitter mention prerequisites are not ready.',
+      "[mention-monitor] Skipping poll — Twitter mention prerequisites are not ready.",
     );
     return;
   }
@@ -260,22 +285,31 @@ async function pollMentionsOnce(): Promise<void> {
   try {
     mentions = await searchMentions(lastSeenMentionId);
   } catch (err) {
-    console.error('[mention-monitor] Failed to fetch mentions:', (err as Error).message);
+    console.error(
+      "[mention-monitor] Failed to fetch mentions:",
+      (err as Error).message,
+    );
     return;
   }
 
   const activeCursor = lastSeenMentionId;
   const freshMentions = activeCursor
-    ? mentions.filter((mention) => !isSameOrOlderTweetId(mention.id, activeCursor))
+    ? mentions.filter(
+        (mention) => !isSameOrOlderTweetId(mention.id, activeCursor),
+      )
     : mentions;
 
   if (freshMentions.length === 0) {
-    console.log('[mention-monitor] No new mentions beyond cursor.');
+    console.log("[mention-monitor] No new mentions beyond cursor.");
     coldStartSeeded = true;
     return;
   }
 
-  if (!coldStartSeeded && !lastSeenMentionId && process.env.SOCIAL_REPLY_TO_EXISTING_BACKLOG !== 'true') {
+  if (
+    !coldStartSeeded &&
+    !lastSeenMentionId &&
+    process.env.SOCIAL_REPLY_TO_EXISTING_BACKLOG !== "true"
+  ) {
     lastSeenMentionId = freshMentions[0].id;
     coldStartSeeded = true;
     console.log(
@@ -285,13 +319,17 @@ async function pollMentionsOnce(): Promise<void> {
   }
 
   coldStartSeeded = true;
-  console.log(`[mention-monitor] Found ${freshMentions.length} new mention(s).`);
+  console.log(
+    `[mention-monitor] Found ${freshMentions.length} new mention(s).`,
+  );
 
   for (const mention of freshMentions) {
     if (repliedIds.has(mention.id)) continue;
     const claimed = await tryClaimMentionForReply(mention.id);
     if (!claimed) {
-      console.log(`[mention-monitor] Mention ${mention.id} is already claimed; skipping duplicate worker.`);
+      console.log(
+        `[mention-monitor] Mention ${mention.id} is already claimed; skipping duplicate worker.`,
+      );
       continue;
     }
     repliedIds.add(mention.id);
@@ -304,13 +342,13 @@ async function pollMentionsOnce(): Promise<void> {
     });
     const screenerContext = formatBasedNukemContext(screenerDecision);
 
-    if (screenerDecision.action === 'block_reply') {
+    if (screenerDecision.action === "block_reply") {
       await appendEngagementLog({
         tweetId: `skipped-${mention.id}`,
-        type: 'skipped',
+        type: "skipped",
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
-        reason: `based_nukem_block:${screenerDecision.riskFlags.join(',') || screenerDecision.intent}`,
+        reason: `based_nukem_block:${screenerDecision.riskFlags.join(",") || screenerDecision.intent}`,
         context: screenerContext,
       });
       console.warn(
@@ -319,13 +357,13 @@ async function pollMentionsOnce(): Promise<void> {
       continue;
     }
 
-    if (screenerDecision.action === 'escalate_admin') {
+    if (screenerDecision.action === "escalate_admin") {
       await appendEngagementLog({
         tweetId: `escalated-${mention.id}`,
-        type: 'escalated',
+        type: "escalated",
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
-        reason: `based_nukem_escalate:${screenerDecision.riskFlags.join(',') || screenerDecision.intent}`,
+        reason: `based_nukem_escalate:${screenerDecision.riskFlags.join(",") || screenerDecision.intent}`,
         context: screenerContext,
       });
       console.warn(
@@ -334,10 +372,10 @@ async function pollMentionsOnce(): Promise<void> {
       continue;
     }
 
-    if (screenerDecision.action === 'queue_for_review') {
+    if (screenerDecision.action === "queue_for_review") {
       await appendEngagementLog({
         tweetId: `escalated-${mention.id}`,
-        type: 'escalated',
+        type: "escalated",
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
         reason: `based_nukem_queue:${screenerDecision.tier}`,
@@ -352,23 +390,25 @@ async function pollMentionsOnce(): Promise<void> {
     if (shouldEscalateMention(mention.text)) {
       await appendEngagementLog({
         tweetId: `escalated-${mention.id}`,
-        type: 'escalated',
+        type: "escalated",
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
-        reason: 'escalation_required',
+        reason: "escalation_required",
         context: `${await buildMentionReplyContext(mention.text)}\n\n${screenerContext}`,
       });
-      console.warn(`[mention-monitor] Escalated mention ${mention.id} for human review.`);
+      console.warn(
+        `[mention-monitor] Escalated mention ${mention.id} for human review.`,
+      );
       continue;
     }
 
     if (!shouldAutoReplyToMention(mention.text)) {
       await appendEngagementLog({
         tweetId: `skipped-${mention.id}`,
-        type: 'skipped',
+        type: "skipped",
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
-        reason: 'auto_reply_disabled',
+        reason: "auto_reply_disabled",
         context: screenerContext,
       });
       continue;
@@ -379,7 +419,9 @@ async function pollMentionsOnce(): Promise<void> {
 
     let replyText: string | null = null;
     try {
-      replyText = await generateReply(mention.text, replyContext, { recentReplies });
+      replyText = await generateReply(mention.text, replyContext, {
+        recentReplies,
+      });
     } catch (err) {
       console.error(
         `[mention-monitor] Failed to generate reply for ${mention.id}:`,
@@ -390,13 +432,15 @@ async function pollMentionsOnce(): Promise<void> {
     }
 
     if (!replyText) {
-      console.warn(`[mention-monitor] Content safety blocked reply to ${mention.id}`);
+      console.warn(
+        `[mention-monitor] Content safety blocked reply to ${mention.id}`,
+      );
       await appendEngagementLog({
         tweetId: `skipped-${mention.id}`,
-        type: 'skipped',
+        type: "skipped",
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
-        reason: 'content_filter_block',
+        reason: "content_filter_block",
         context: replyContext,
       });
       continue;
@@ -407,16 +451,18 @@ async function pollMentionsOnce(): Promise<void> {
       if (isReadOnlyListenerMode()) {
         await appendEngagementLog({
           tweetId: `escalated-${mention.id}`,
-          type: 'escalated',
+          type: "escalated",
           targetTweetId: mention.id,
           timestamp: new Date().toISOString(),
           reason: killSwitchAllowsReadOnlyPolls()
-            ? 'kill_switch_read_only_no_auto_reply'
-            : 'listener_only_no_auto_reply',
+            ? "kill_switch_read_only_no_auto_reply"
+            : "listener_only_no_auto_reply",
           replyText,
           context: replyContext,
         });
-        console.log(`[mention-monitor] Listener-only mode queued mention ${mention.id}; no reply posted.`);
+        console.log(
+          `[mention-monitor] Listener-only mode queued mention ${mention.id}; no reply posted.`,
+        );
         lastSeenMentionId = mention.id;
         continue;
       }
@@ -433,7 +479,7 @@ async function pollMentionsOnce(): Promise<void> {
 
     await appendEngagementLog({
       tweetId: result.id,
-      type: 'reply',
+      type: "reply",
       targetTweetId: mention.id,
       replyText,
       timestamp: new Date().toISOString(),
@@ -454,7 +500,9 @@ async function pollMentionsOnce(): Promise<void> {
  * Start continuous mention monitoring with a given poll interval.
  * @param intervalMs - Polling interval in milliseconds (default: 5 minutes)
  */
-export function startMentionMonitor(intervalMs = 5 * 60 * 1000): NodeJS.Timeout {
+export function startMentionMonitor(
+  intervalMs = 5 * 60 * 1000,
+): NodeJS.Timeout {
   console.log(
     `[mention-monitor] Starting — polling every ${Math.round(intervalMs / 1000)}s`,
   );
@@ -468,6 +516,6 @@ export function startMentionMonitor(intervalMs = 5 * 60 * 1000): NodeJS.Timeout 
 
   // Keep the production mention listener alive by default. Tests or one-shot
   // scripts can opt into unref so the interval does not hold Node open.
-  if (process.env.SOCIAL_TIMER_UNREF === 'true' && timer.unref) timer.unref();
+  if (process.env.SOCIAL_TIMER_UNREF === "true" && timer.unref) timer.unref();
   return timer;
 }

@@ -5,12 +5,34 @@
  * Uses LLMRouter from lib/llm-router.ts and persona prompts from lib/persona-loader.ts.
  */
 
-import { callLlmWithFallback } from "../../../lib/llm-router.js";
-import {
-  loadPersonaSystemPrompt,
-  generateTweetPrompt,
-  generateReplyPrompt,
-} from "../../../lib/persona-loader.js";
+import * as llmRouterModule from "../../../lib/llm-router.js";
+import * as personaLoaderModule from "../../../lib/persona-loader.js";
+import type {
+  LlmCallOptions,
+  LlmMessage,
+  LlmResponse,
+} from "../../../lib/llm-router.js";
+
+type LlmRouterCompatModule = typeof llmRouterModule & {
+  default?: typeof llmRouterModule;
+};
+type PersonaLoaderCompatModule = typeof personaLoaderModule & {
+  default?: typeof personaLoaderModule;
+};
+
+const llmRouter =
+  (llmRouterModule as LlmRouterCompatModule).default ?? llmRouterModule;
+const personaLoader =
+  (personaLoaderModule as PersonaLoaderCompatModule).default ??
+  personaLoaderModule;
+
+const callLlmWithFallback = llmRouter.callLlmWithFallback as (
+  messages: LlmMessage[],
+  opts?: LlmCallOptions,
+) => Promise<LlmResponse>;
+const { loadPersonaSystemPrompt, generateTweetPrompt, generateReplyPrompt } =
+  personaLoader;
+
 import { filterContent, filterContentEnhanced } from "./content-filter.js";
 import {
   cleanSocialText,
