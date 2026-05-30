@@ -35,6 +35,7 @@ import {
   type VisualMediaGenerationStatus,
   type VisualMediaProviderClient,
 } from "./visual-media-provider.js";
+import { selectVariant, type ContentVariant } from "./ab-testing.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const POSTED_TWEETS_PATH = resolve(__dirname, "../data/posted-tweets.json");
@@ -69,6 +70,43 @@ export interface SchedulerVisualMediaTimeoutOptions {
 }
 
 const DEFAULT_VISUAL_MEDIA_HANDOFF_TIMEOUT_MS = 2500;
+
+function isABTestingEnabled(): boolean {
+  return process.env.SOCIAL_AB_TEST_ENABLED === "true";
+}
+
+function buildABVariantText(content: GeneratedContent): string {
+  const hook = content.style === "alpha"
+    ? "alpha variant:"
+    : content.style === "scam-alert"
+      ? "security variant:"
+      : content.style === "community"
+        ? "community variant:"
+        : "builder variant:";
+  const candidate = `${hook} ${content.text}`;
+  return candidate.length <= 280 ? candidate : `${hook} ${content.topic}`.slice(0, 280);
+}
+
+export function maybeSelectABVariant(
+  content: GeneratedContent,
+  options: { enabled?: boolean; testId?: string; random?: () => number } = {},
+): { content: GeneratedContent; variant?: ContentVariant } {
+  const enabled = options.enabled ?? isABTestingEnabled();
+  if (!enabled) return { content };
+
+  const variant = selectVariant(content.text, buildABVariantText(content), content.style, {
+    testId: options.testId,
+    random: options.random,
+  });
+
+  return {
+    content: {
+      ...content,
+      text: variant.text,
+    },
+    variant,
+  };
+}
 
 // ─── Posted tweets log ────────────────────────────────────────────────────────
 
@@ -106,6 +144,11 @@ interface PostedTweet {
     assetUrl?: string;
     localPath?: string;
     reason?: string;
+  };
+  abTest?: {
+    testId: string;
+    variantId: string;
+    variant: "A" | "B";
   };
 }
 
@@ -374,9 +417,27 @@ export async function runScheduledPost(): Promise<void> {
     return;
   }
 
+  let selectedContent = content;
+  let selectedABVariant: ContentVariant | undefined;
+  try {
+    const abSelection = maybeSelectABVariant(content);
+    selectedContent = abSelection.content;
+    selectedABVariant = abSelection.variant;
+    if (selectedABVariant) {
+      console.log(
+        `[scheduler] A/B test ${selectedABVariant.testId} selected variant ${selectedABVariant.variant}`,
+      );
+    }
+  } catch (err) {
+    console.warn(
+      "[scheduler] A/B variant selection failed — posting original content:",
+      (err as Error).message,
+    );
+  }
+
   let mediaHandoff: SchedulerVisualMediaHandoffResult | undefined;
   try {
-    mediaHandoff = await maybeGenerateVisualMediaForContentWithTimeout(content, {
+    mediaHandoff = await maybeGenerateVisualMediaForContentWithTimeout(selectedContent, {
       onLateResult: (lateHandoff) => {
         if (lateHandoff.receipt) {
           console.log(
@@ -408,7 +469,7 @@ export async function runScheduledPost(): Promise<void> {
   let result;
   try {
     const router = new PlatformRouter();
-    const crossPostResult = await router.crossPost(content.text, {
+    const crossPostResult = await router.crossPost(selectedContent.text, {
       visualMediaReceipt: mediaHandoff?.receipt,
     });
     // Use primary result (first successful platform, or first overall)
@@ -430,7 +491,7 @@ export async function runScheduledPost(): Promise<void> {
       "metrics" in primary && primary.metrics ? primary.metrics : undefined;
     result = {
       id: primary.postId ?? `multi-${Date.now()}`,
-      text: content.text,
+      text: selectedContent.text,
       dryRun: process.env.SOCIAL_DRY_RUN !== "false",
       platformPostIds,
       metrics: primaryMetrics,
@@ -456,7 +517,16 @@ export async function runScheduledPost(): Promise<void> {
     schedulePromptContext,
     platformPostIds: result.platformPostIds,
     metrics: result.metrics,
-    visualPlan: content.visualPlan,
+    visualPlan: selectedContent.visualPlan,
+    ...(selectedABVariant
+      ? {
+          abTest: {
+            testId: selectedABVariant.testId,
+            variantId: selectedABVariant.id,
+            variant: selectedABVariant.variant,
+          },
+        }
+      : {}),
     ...(mediaHandoff?.receipt
       ? {
           visualMediaReceipt: {
