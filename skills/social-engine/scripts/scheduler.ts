@@ -20,6 +20,7 @@ import {
   buildSchedulePromptContext,
 } from "./social-strategy.js";
 import { refreshPerformanceMemory } from "./social-learning.js";
+import { syncPostedTweetMetrics } from "./social-metrics-sync.js";
 import {
   appendVisualMediaAssetReceipt,
   buildMediaAssetReceipt,
@@ -319,42 +320,10 @@ export async function runScheduledPost(): Promise<void> {
   const learning = await refreshPerformanceMemory({
     fetchLiveMetrics: async () => {
       const { getRecentTweetMetrics } = await import("./twitter-client.js");
-      const metrics = await getRecentTweetMetrics(10);
-      if (metrics.length === 0) {
-        return [];
-      }
-
-      const postedTweets = await loadPostedTweets();
-      const postedById = new Map<string, PostedTweet>();
-      for (const entry of postedTweets) {
-        postedById.set(entry.id, entry);
-        if (entry.platformPostIds?.twitter) {
-          postedById.set(entry.platformPostIds.twitter, entry);
-        }
-      }
-
-      return metrics
-        .map((metric) => {
-          const posted = postedById.get(metric.tweetId);
-          if (!posted?.topic || !posted.style) {
-            return null;
-          }
-          return {
-            id: metric.tweetId,
-            topic: posted.topic,
-            style: posted.style,
-            createdAt: posted.postedAt,
-            source: posted.source,
-            text: posted.text,
-            metrics: {
-              impressions: metric.impressions,
-              likes: metric.likes,
-              shares: metric.shares,
-              replies: metric.replies,
-            },
-          };
-        })
-        .filter(Boolean);
+      const syncResult = await syncPostedTweetMetrics({
+        fetchLiveMetrics: () => getRecentTweetMetrics(10),
+      });
+      return syncResult.performanceEntries;
     },
   });
   const scheduleContext = resolveScheduleContext();
