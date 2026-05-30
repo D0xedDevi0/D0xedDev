@@ -76,12 +76,14 @@ Every log entry includes a `requestId` (UUID v4) and ISO timestamp.
 
 ### `rate-limiter.ts`
 
-In-memory rate limiter that returns Express middleware.
+Express middleware with Redis-backed production mode and an in-memory fallback.
 
 | Export | Signature | Description |
 |--------|-----------|-------------|
-| `createRateLimiter` | `(options) => RequestHandler` | Create rate-limit middleware with configurable window and request cap. |
-| `cleanupExpiredEntries` | `() => void` | Remove stale window entries to prevent memory leaks; call periodically. |
+| `createRateLimiter` | `(options) => RequestHandler` | Create rate-limit middleware with configurable window/request cap and optional Redis store. |
+| `cleanupExpiredEntries` | `() => void` | Remove stale in-memory window entries; no-op for Redis because TTL handles expiry. |
+| `RedisRateLimitStore` | `(url) => RateLimitStore` | Multi-process store using Redis sorted sets and key TTLs. |
+| `InMemoryRateLimitStore` | `() => RateLimitStore` | Single-process/dev fallback. Do not rely on it across PM2 clusters or multiple instances. |
 
 **Options**
 ```ts
@@ -89,12 +91,11 @@ interface RateLimiterOptions {
   windowMs: number;           // Time window in milliseconds (e.g. 60_000)
   maxRequests: number;        // Max requests per window per key
   keyGenerator?: (req) => string; // Defaults to req.ip
+  redisUrl?: string;          // Defaults to process.env.REDIS_URL, then in-memory fallback
 }
 ```
 
-Responds with `HTTP 429` and a `Retry-After` header when the limit is exceeded.
-
-> **TODO:** Replace the in-memory store with Redis (e.g. `ioredis`) for multi-process / multi-instance deployments.
+Responds with `HTTP 429` and a `Retry-After` header when the limit is exceeded. For production/multi-process deployments, set `REDIS_URL` and ensure `ioredis` is installed as a direct dependency.
 
 ---
 

@@ -86,18 +86,25 @@ export class RedisRateLimitStore implements RateLimitStore {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private async getClient(): Promise<any> {
     if (this.redis) return this.redis;
-    const { default: Redis } = await import('ioredis');
-    const client = new Redis(this.url, {
-      enableOfflineQueue: false,
-      lazyConnect: true,
-      maxRetriesPerRequest: 1,
-    });
-    client.on('error', (err: Error) => {
-      console.error('[rate-limiter] Redis error:', err.message);
-    });
-    await client.connect();
-    this.redis = client;
-    return client;
+
+    try {
+      const { default: Redis } = await import('ioredis');
+      const client = new Redis(this.url, {
+        enableOfflineQueue: false,
+        lazyConnect: true,
+        maxRetriesPerRequest: 1,
+      });
+      client.on('error', (err: Error) => {
+        console.error('[rate-limiter] Redis error:', err.message);
+      });
+      await client.connect();
+      this.redis = client;
+      return client;
+    } catch (err) {
+      throw new Error(
+        `Redis rate-limit store unavailable. Install ioredis and verify REDIS_URL connectivity: ${(err as Error).message}`,
+      );
+    }
   }
 
   async addHit(key: string, now: number, windowMs: number): Promise<number> {
@@ -131,7 +138,7 @@ function getOrCreateStore(redisUrl?: string): RateLimitStore {
 
   const url = redisUrl ?? process.env.REDIS_URL;
   if (url) {
-    console.log(`[rate-limiter] Using Redis store (${url})`);
+    console.log('[rate-limiter] Using Redis store (REDIS_URL configured)');
     activeStore = new RedisRateLimitStore(url);
   } else {
     console.log('[rate-limiter] Using in-memory store (single-process only)');
