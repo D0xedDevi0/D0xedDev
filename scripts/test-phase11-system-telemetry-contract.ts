@@ -32,7 +32,7 @@ async function assertHomepageSystemTelemetry() {
   const dataSlice = sliceBetween(
     page,
     "const SYSTEM_TELEMETRY_SIGNALS = [",
-    "const LIVE_OPS_HORIZON_LANES = [",
+    "const LIVE_OPS_HORIZON_PROOF = [",
   );
   const renderSlice = sliceBetween(
     page,

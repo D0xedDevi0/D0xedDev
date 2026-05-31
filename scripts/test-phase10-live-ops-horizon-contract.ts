@@ -31,35 +31,37 @@ async function assertHomepageLiveOpsHorizon() {
   const page = await read(files.page);
   const sectionSlice = sliceBetween(
     page,
+    "const LIVE_OPS_HORIZON_PROOF = [",
     "const LIVE_OPS_HORIZON_LANES = [",
-    "const OPS_LANES = [",
   );
   const renderSlice = sliceBetween(
     page,
     "function LiveOpsHorizonSection()",
-    "function ReceiptsSection()",
+    "function SystemTelemetrySection()",
   );
 
   match(
     page,
-    /const\s+LIVE_OPS_HORIZON_LANES\s*=\s*\[/,
-    "homepage should define deterministic Phase 10 live ops horizon lanes",
+    /const\s+LIVE_OPS_HORIZON_PROOF\s*=\s*\[/,
+    "homepage should define deterministic verified live-ops proof data",
   );
   equal(
     (sectionSlice.match(/id:\s*"/g) ?? []).length,
-    4,
-    "Phase 10 should ship four deterministic live ops horizon lanes",
+    5,
+    "Phase 10 should ship five deterministic verified proof cards",
   );
   for (const expected of [
-    "24h proof",
-    "Quality doctor",
-    "Bounded expansion",
-    "Website velocity",
+    "24/24 verified",
+    "382 impressions",
+    "20 likes",
+    "24 live learning entries",
+    "0 non-benign errors",
+    "learning.status=live",
   ]) {
     match(
-      sectionSlice,
+      sectionSlice + renderSlice,
       new RegExp(expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-      `missing live ops horizon lane: ${expected}`,
+      `missing live ops proof: ${expected}`,
     );
   }
 
@@ -80,8 +82,8 @@ async function assertHomepageLiveOpsHorizon() {
   );
   match(
     renderSlice,
-    /data-live-ops-horizon-lane=\{lane\.id\}/,
-    "each Phase 10 lane needs a stable browser QA hook",
+    /data-live-ops-horizon-proof=\{proof\.id\}/,
+    "each verified proof card needs a stable browser QA hook",
   );
   match(
     renderSlice,
@@ -95,24 +97,29 @@ async function assertHomepageLiveOpsHorizon() {
   );
   match(
     renderSlice,
+    /data-live-ops-horizon-lane=\{lane\.id\}/,
+    "Phase 10 next-lane cards need stable browser QA hooks",
+  );
+  match(
+    renderSlice,
     /sideEffects=false/,
     "Phase 10 copy should keep the public section explicitly review-first/no side effects",
   );
   match(
     renderSlice,
-    /review-first/i,
-    "Phase 10 copy should reinforce review-first safety posture",
+    /no posting clients, no signing clients, no private runtime data/i,
+    "Phase 10 copy should say no posting/signing/private runtime data",
   );
   match(
     page,
-    /<AgentCollabOrbitSection\s*\/?>[\s\S]*<LiveOpsHorizonSection\s*\/?>[\s\S]*\/\* ── LATEST SIGNAL CARD ── \*\//,
-    "Phase 10 should land after the agent collaboration orbit and before current mission/latest signal",
+    /<AgentCollabOrbitSection\s*\/?>[\s\S]*<LiveOpsHorizonSection\s*\/?>[\s\S]*<SystemTelemetrySection\s*\/?>/,
+    "Phase 10 should land after agent collaboration orbit and before system telemetry",
   );
 
   doesNotMatch(
     sectionSlice + renderSlice,
-    /Math\.random\(|Date\.now\(|setInterval\(|fetch\(|twitter|xurl|sendTweet|postTweet|wallet action|payment client|transfer\(|useAccount|writeContract/i,
-    "Phase 10 section must stay deterministic and side-effect free",
+    /Math\.random\(|Date\.now\(|setInterval\(|fetch\(|twitter|xurl|sendTweet|postTweet|wallet action|payment client|transfer\(|useAccount|writeContract|posted-tweets\.json|performance-memory\.json/i,
+    "Phase 10 section must stay deterministic, side-effect free, and avoid runtime JSON imports",
   );
   doesNotMatch(
     sectionSlice + renderSlice,
@@ -130,10 +137,12 @@ async function assertCssAndPackage() {
     "live-ops-horizon",
     "live-ops-horizon__stage",
     "live-ops-horizon__rail",
-    "live-ops-horizon__lane",
-    "live-ops-horizon__pulse",
+    "live-ops-horizon__proof-grid",
+    "live-ops-horizon__proof-card",
     "live-ops-horizon__console",
     "live-ops-horizon__metrics",
+    "live-ops-horizon__lane-grid",
+    "live-ops-horizon__lane",
   ]) {
     match(
       globals,
@@ -144,7 +153,7 @@ async function assertCssAndPackage() {
 
   match(
     globals,
-    /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)[\s\S]*\.live-ops-horizon__lane/,
+    /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)[\s\S]*\.live-ops-horizon__proof-card[\s\S]*\.live-ops-horizon__lane/,
     "Phase 10 hover polish should be scoped to hover-capable pointers",
   );
   match(
@@ -154,8 +163,8 @@ async function assertCssAndPackage() {
   );
   match(
     globals,
-    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.live-ops-horizon__pulse[\s\S]*\.live-ops-horizon__lane/,
-    "Phase 10 reduced-motion block should stop pulse/lane animations",
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.live-ops-horizon__rail[\s\S]*\.live-ops-horizon__proof-card[\s\S]*\.live-ops-horizon__lane/,
+    "Phase 10 reduced-motion block should stop rail/proof/lane animations",
   );
   ok(
     pkg.scripts?.["test:phase10-live-ops-horizon"] ===

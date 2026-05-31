@@ -910,42 +910,68 @@ const SYSTEM_TELEMETRY_SIGNALS = [
   },
 ] as const;
 
-const LIVE_OPS_HORIZON_LANES = [
+const LIVE_OPS_HORIZON_PROOF = [
   {
-    id: "proof",
-    label: "24h proof",
-    title: "The live window landed clean.",
-    copy: "A full bounded run can now be summarized as public-safe proof: controller exit, external X verification, and quality repairs all visible without exposing private ops.",
-    metric: "22/22 verified",
-    signal: "live.window.complete",
+    id: "verified-posts",
+    label: "External X verification",
+    value: "24/24 verified",
+    detail: "Every post ID from the bounded 24h window resolved through a read-only public metrics lookup.",
     tone: "green",
   },
   {
-    id: "doctor",
-    label: "Quality doctor",
-    title: "The next window inherits guardrails.",
-    copy: "too_few_words stays blocked, terminal-signal repairs stay scoped, and the fallback lane is regression-tested before longer cadence expands.",
-    metric: "safe copy gates",
-    signal: "quality.doctor.green",
+    id: "reach",
+    label: "Public reach",
+    value: "382 impressions",
+    detail: "The verified receipt set accumulated measurable public reach without synthetic counters or private runtime dumps.",
     tone: "cyan",
   },
   {
-    id: "expansion",
-    label: "Bounded expansion",
-    title: "Autonomy grows by receipts, not vibes.",
-    copy: "Every wider window still starts review-first with sideEffects=false until an explicit approval lane turns a draft into action.",
-    metric: "review-first",
-    signal: "sideEffects=false",
+    id: "engagement",
+    label: "Engagement signal",
+    value: "20 likes",
+    detail: "The same public snapshot captured 2 shares and 6 replies, giving the learning loop real social signal.",
+    tone: "violet",
+  },
+  {
+    id: "learning",
+    label: "Live learning memory",
+    value: "24 live learning entries",
+    detail: "learning.status=live after the metrics sync, with community style leading the first verified sample.",
     tone: "blue",
   },
   {
-    id: "velocity",
-    label: "Website velocity",
-    title: "The public surface keeps shipping proof.",
-    copy: "Homepage cinematic upgrades, contracts, browser QA, and changelog-ready PRs turn the command center into a living build receipt.",
-    metric: "PR cadence",
-    signal: "site.upgrade.loop",
-    tone: "violet",
+    id: "doctor",
+    label: "Post-window doctor",
+    value: "0 non-benign errors",
+    detail: "The window self-stopped cleanly after 1440 minutes with no safety blocks, rejects, or suspicious error lines.",
+    tone: "orange",
+  },
+] as const;
+
+const LIVE_OPS_HORIZON_LANES = [
+  {
+    id: "public-proof",
+    label: "public proof",
+    title: "Receipts became product story.",
+    copy: "Verified posts, public metrics, self-stop posture, and doctor counters now land as a homepage-safe proof surface.",
+    signal: "proof.receipts.public",
+    tone: "green",
+  },
+  {
+    id: "learning-loop",
+    label: "learning loop",
+    title: "Metrics now tune the voice.",
+    copy: "The first live-backed memory sample teaches the scheduler which styles and topics earned real engagement.",
+    signal: "learning.status=live",
+    tone: "cyan",
+  },
+  {
+    id: "next-window",
+    label: "next window",
+    title: "Expansion stays bounded.",
+    copy: "Longer cadence still starts review-first with sideEffects=false until an explicit approval lane turns drafts into action.",
+    signal: "bounded.autonomy.ready",
+    tone: "blue",
   },
 ] as const;
 
@@ -2187,46 +2213,41 @@ function CommandSpineSection() {
 function LiveOpsHorizonSection() {
   return (
     <CinematicSection
-      eyebrow="phase 10 / live ops horizon"
+      eyebrow="phase 10 / verified live ops proof"
       title={
         <>
           <span>LIVE OPS </span>
-          <span className="text-cyan-blue">HORIZON</span>
+          <span className="text-cyan-blue">PROOF HORIZON</span>
         </>
       }
-      subtitle="The 24h proof loop graduates into the public command-center story: verified social receipts, quality fallback coverage, bounded expansion, and website upgrades all moving in one safe lane."
+      subtitle="The 24h social window is now a public-safe product receipt: every post verified externally, metrics synced into live learning memory, and the safety doctor stayed clean."
       tone="blue"
       className="live-ops-horizon px-6 py-[110px]"
       dataAttributes={{ "data-phase10-live-ops-horizon": true }}
     >
       <div className="live-ops-horizon__stage" data-live-ops-horizon-stage>
-        <div className="live-ops-horizon__pulse" aria-hidden="true" />
         <div className="live-ops-horizon__rail" aria-hidden="true">
-          {LIVE_OPS_HORIZON_LANES.map((lane, index) => (
+          {LIVE_OPS_HORIZON_PROOF.map((proof, index) => (
             <span
-              key={lane.id}
+              key={proof.id}
               style={{ "--live-ops-index": index } as React.CSSProperties}
             />
           ))}
         </div>
 
-        <div className="live-ops-horizon__lanes">
-          {LIVE_OPS_HORIZON_LANES.map((lane, index) => (
+        <div className="live-ops-horizon__proof-grid">
+          {LIVE_OPS_HORIZON_PROOF.map((proof, index) => (
             <article
-              key={lane.id}
-              className={`live-ops-horizon__lane live-ops-horizon__lane--${lane.tone}`}
-              data-live-ops-horizon-lane={lane.id}
+              key={proof.id}
+              className={`live-ops-horizon__proof-card live-ops-horizon__proof-card--${proof.tone}`}
+              data-live-ops-horizon-proof={proof.id}
               data-magnetic-target
-              data-premium-intensity="0.28"
+              data-premium-intensity="0.24"
               style={{ "--live-ops-index": index } as React.CSSProperties}
             >
-              <div className="live-ops-horizon__lane-index" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </div>
-              <p>{lane.label}</p>
-              <h3>{lane.title}</h3>
-              <span>{lane.copy}</span>
-              <strong>{lane.signal}</strong>
+              <p>{proof.label}</p>
+              <strong>{proof.value}</strong>
+              <span>{proof.detail}</span>
             </article>
           ))}
         </div>
@@ -2235,21 +2256,39 @@ function LiveOpsHorizonSection() {
           className="live-ops-horizon__console"
           data-live-ops-horizon-console
         >
-          <p>DEVIO_NEXT_WINDOW_READINESS</p>
-          <h3>Verified proof before wider autonomy.</h3>
+          <p>DEVIO_VERIFIED_SOCIAL_MEMORY</p>
+          <h3>Receipts before wider autonomy.</h3>
           <span>
             This homepage module is read-only: review-first, sideEffects=false,
-            no posting clients, no signing clients, and no private runtime data.
+            no posting clients, no signing clients, no private runtime data.
           </span>
           <div className="live-ops-horizon__metrics">
-            {LIVE_OPS_HORIZON_LANES.map((lane) => (
-              <div key={lane.id} data-live-ops-horizon-metric={lane.id}>
-                <span>{lane.label}</span>
-                <strong>{lane.metric}</strong>
+            {LIVE_OPS_HORIZON_PROOF.slice(0, 4).map((proof) => (
+              <div key={proof.id} data-live-ops-horizon-metric={proof.id}>
+                <span>{proof.label}</span>
+                <strong>{proof.value}</strong>
               </div>
             ))}
           </div>
         </aside>
+
+        <div className="live-ops-horizon__lane-grid" aria-label="Live ops next lanes">
+          {LIVE_OPS_HORIZON_LANES.map((lane, index) => (
+            <article
+              key={lane.id}
+              className={`live-ops-horizon__lane live-ops-horizon__lane--${lane.tone}`}
+              data-live-ops-horizon-lane={lane.id}
+              data-magnetic-target
+              data-premium-intensity="0.2"
+              style={{ "--live-ops-index": index } as React.CSSProperties}
+            >
+              <p>{lane.label}</p>
+              <h3>{lane.title}</h3>
+              <span>{lane.copy}</span>
+              <strong>{lane.signal}</strong>
+            </article>
+          ))}
+        </div>
       </div>
     </CinematicSection>
   );
