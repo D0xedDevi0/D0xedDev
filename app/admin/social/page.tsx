@@ -1397,7 +1397,7 @@ export default function OpsDashboardPage() {
                   Social Learning Observability
                 </h2>
                 <p className="mt-1 text-sm text-white/45">
-                  Metrics sync status and A/B result ledger from posted-tweet
+                  Metrics sync status and A/B result ledger from posted-tweets
                   receipts. Read-only: no live posting, provider calls, or wallet
                   actions are introduced by this panel.
                 </p>
@@ -1460,7 +1460,7 @@ export default function OpsDashboardPage() {
               </div>
               <div className="grid gap-2 text-sm md:grid-cols-3">
                 <div className="rounded-xl bg-white/[0.04] p-3 text-white/55">
-                  total tests:{" "}
+                  total entries:{" "}
                   <span className="font-black text-white">
                     {metrics?.observability?.abTesting.total ?? "—"}
                   </span>
@@ -1489,9 +1489,9 @@ export default function OpsDashboardPage() {
                   No synced live metric receipts loaded yet.
                 </p>
               )}
-              {metrics?.observability?.latestSyncedPosts.map((post) => (
+              {metrics?.observability?.latestSyncedPosts.map((post, index) => (
                 <div
-                  key={String(post.tweetId ?? post.metricsSyncedAt)}
+                  key={String(post.tweetId ?? post.metricsSyncedAt ?? index)}
                   className="rounded-2xl border border-white/10 bg-black/30 p-4"
                 >
                   <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
@@ -1539,7 +1539,11 @@ export default function OpsDashboardPage() {
                       <div className="rounded-xl bg-white/[0.04] p-2 text-white/55">
                         A/B
                         <div className="text-lg font-black text-white">
-                          {post.abTest?.resultRecorded ? "recorded" : "pending"}
+                          {post.abTest
+                            ? post.abTest.resultRecorded
+                              ? "recorded"
+                              : "pending"
+                            : "—"}
                         </div>
                       </div>
                     </div>

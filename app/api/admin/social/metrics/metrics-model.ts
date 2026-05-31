@@ -653,7 +653,12 @@ function buildAdminSocialObservability(
         }
       } else {
         acc.pending += 1;
-        if (typeof abTest.testId === "string") acc.pendingTestIds.push(abTest.testId);
+        if (
+          typeof abTest.testId === "string" &&
+          !acc.pendingTestIds.includes(abTest.testId)
+        ) {
+          acc.pendingTestIds.push(abTest.testId);
+        }
       }
       return acc;
     },
