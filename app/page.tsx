@@ -671,6 +671,12 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const LIVE_OPS_HORIZON_CONSOLE_METRICS = [
+  { id: "windows", label: "Bounded Windows", value: "12", status: "green" },
+  { id: "receipts", label: "Receipts Logged", value: "47", status: "green" },
+  { id: "agents", label: "Active Agents", value: "8", status: "green" },
+] as const;
+
 const AGENT_REPUTATION_GRID = [
   {
     id: "aura",
@@ -2002,6 +2008,26 @@ function AgentReputationGridSection() {
       subtitle="A public-safe reputation map for DEVIO: aura, receipts, reply guardrails, x402 trust rails, community signal, and operator boundaries — all static, review-first, and no private runtime data."
       tone="cyan"
       className="agent-reputation-grid px-6 py-[110px]"
+      <CinematicSection
+        id="live-ops-horizon-console"
+        dataAttributes={{ "data-phase17-live-ops-horizon-console": true }}
+        className="live-ops-horizon-console px-6 py-[90px]"
+      >
+        <div className="console-header" data-console-header>
+          <DevioSectionHeader eyebrow="LIVE OPS" title="Horizon Console" />
+          <DevioStatusPill status="green">BOUNDED • LIVE</DevioStatusPill>
+        </div>
+
+        <div className="console-grid" data-console-grid>
+          {LIVE_OPS_HORIZON_CONSOLE_METRICS.map((metric) => (
+            <div key={metric.id} className="metric-card" data-metric-card={metric.id}>
+              <div className="metric-value" data-metric-value>{metric.value}</div>
+              <div className="metric-label">{metric.label}</div>
+            </div>
+          ))}
+        </div>
+      </CinematicSection>
+
       dataAttributes={{ "data-phase16-agent-reputation-grid": true }}
     >
       <div className="agent-reputation-grid__stage" data-agent-reputation-stage>

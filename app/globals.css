@@ -6363,3 +6363,48 @@ body {
     transform: rotate(360deg);
   }
 }
+
+/* Phase 17 – Live Ops Horizon Console */
+.live-ops-horizon-console {
+  background: #0a0a0a;
+  border-top: 1px solid #1a1a1a;
+}
+
+.live-ops-horizon-console .console-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+
+.live-ops-horizon-console .console-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+}
+
+.live-ops-horizon-console .metric-card {
+  background: #111;
+  border: 1px solid #222;
+  padding: 1.5rem;
+  border-radius: 12px;
+  transition: transform 0.2s ease;
+}
+
+.live-ops-horizon-console .metric-card:hover {
+  transform: translateY(-2px);
+  border-color: #3a3a3a;
+}
+
+.live-ops-horizon-console .metric-value {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1;
+}
+
+.live-ops-horizon-console .metric-label {
+  font-size: 0.875rem;
+  color: #888;
+  margin-top: 0.5rem;
+}
