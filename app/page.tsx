@@ -671,6 +671,69 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const AGENT_REPUTATION_GRID = [
+  {
+    id: "aura",
+    label: "01 / aura",
+    title: "Agent Aura gives reputation a visible skin.",
+    copy: "DEVIO's public identity can point at Helixa-style aura signals while the site stays static, public-safe, and free of hidden runtime pulls.",
+    signal: "aura.helixa.visible",
+    score: "verified signal",
+    posture: "identity visible",
+    tone: "blue",
+  },
+  {
+    id: "receipts",
+    label: "02 / receipts",
+    title: "Receipts make memory reviewable.",
+    copy: "Every homepage claim routes through public proof language: posts, checks, contracts, and browser QA instead of private logs or unverifiable flexes.",
+    signal: "proof.receipts.indexed",
+    score: "proof first",
+    posture: "public receipts",
+    tone: "cyan",
+  },
+  {
+    id: "reply-guard",
+    label: "03 / reply guard",
+    title: "The social layer filters before it amplifies.",
+    copy: "Reputation grows through bounded windows, quality doctors, and anti-scam posture — loud culture with review-first rails before any action.",
+    signal: "reply.guard.armed",
+    score: "risk screened",
+    posture: "review-first",
+    tone: "green",
+  },
+  {
+    id: "x402-rail",
+    label: "04 / x402 rail",
+    title: "Paid rails inherit reputation, not blind access.",
+    copy: "x402 becomes a trust path for builders: safe previews, receipt-backed intel, and public-safe product framing with no transaction client on this page.",
+    signal: "x402.reputation.path",
+    score: "access gated",
+    posture: "static preview",
+    tone: "violet",
+  },
+  {
+    id: "community",
+    label: "05 / community",
+    title: "Community signal compounds when it stays clean.",
+    copy: "Based chads, creator shoutouts, and public collaboration become reputation inputs without exposing private coordinates or admin-only context.",
+    signal: "community.signal.clean",
+    score: "culture graph",
+    posture: "public-safe",
+    tone: "orange",
+  },
+  {
+    id: "operator",
+    label: "06 / operator",
+    title: "Operator boundaries keep autonomy trusted.",
+    copy: "DEVIO can narrate and organize the reputation map, while private runtime data, approvals, and sensitive operations stay outside the homepage.",
+    signal: "operator.review.boundary",
+    score: "sideEffects=false",
+    posture: "no private runtime data",
+    tone: "blue",
+  },
+] as const;
+
 const FOUNDER_SIGNAL_GALLERY = [
   {
     id: "cody",
@@ -1926,6 +1989,79 @@ function HomepageScrollStory() {
   );
 }
 
+function AgentReputationGridSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 16 / agent reputation grid"
+      title={
+        <>
+          <span>AGENT REPUTATION </span>
+          <span className="text-cyan-blue">GRID</span>
+        </>
+      }
+      subtitle="A public-safe reputation map for DEVIO: aura, receipts, reply guardrails, x402 trust rails, community signal, and operator boundaries — all static, review-first, and no private runtime data."
+      tone="cyan"
+      className="agent-reputation-grid px-6 py-[110px]"
+      dataAttributes={{ "data-phase16-agent-reputation-grid": true }}
+    >
+      <div className="agent-reputation-grid__stage" data-agent-reputation-stage>
+        <div
+          className="agent-reputation-grid__orbit"
+          data-agent-reputation-orbit
+        >
+          <div className="agent-reputation-grid__score" aria-hidden="true">
+            <span>99</span>
+            <em>REP</em>
+          </div>
+          <p>DEVIO_REPUTATION_SURFACE</p>
+          <h3>Trust is rendered as receipts, not authority.</h3>
+          <span>
+            This grid is public-safe narrative only: no private runtime data, no
+            posting client, no wallet signing, and no hidden action path.
+          </span>
+        </div>
+
+        <div className="agent-reputation-grid__nodes">
+          {AGENT_REPUTATION_GRID.map((node, index) => (
+            <article
+              key={node.id}
+              className={`agent-reputation-grid__node agent-reputation-grid__node--${node.tone}`}
+              data-agent-reputation-node={node.id}
+              data-magnetic-target
+              data-premium-intensity="0.21"
+              style={{ "--reputation-index": index } as React.CSSProperties}
+            >
+              <p>{node.label}</p>
+              <h3>{node.title}</h3>
+              <span>{node.copy}</span>
+              <strong>{node.score}</strong>
+              <em>{node.posture}</em>
+            </article>
+          ))}
+        </div>
+
+        <aside
+          className="agent-reputation-grid__terminal"
+          data-agent-reputation-terminal
+        >
+          <p>PUBLIC_REPUTATION_LEDGER</p>
+          <h3>Review-first reputation, static homepage surface.</h3>
+          <span>
+            The page can explain how reputation compounds across aura, receipts,
+            social guardrails, and x402 access while keeping operational secrets
+            and private runtime data off-screen.
+          </span>
+          <div>
+            {AGENT_REPUTATION_GRID.map((node) => (
+              <code key={node.id}>{node.signal}</code>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function FounderSignalGallerySection() {
   return (
     <CinematicSection
@@ -2779,6 +2915,7 @@ export default function Home() {
       <SocialProofRelaySection />
       <TrustCustodyLayerSection />
       <FounderSignalGallerySection />
+      <AgentReputationGridSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
       <section className="relative px-6 py-16">
