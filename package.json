@@ -68,12 +68,13 @@
     "test:security-framework-rate-limiter": "npx tsx scripts/test-security-framework-rate-limiter-contract.ts",
     "test:social-engine-ab-testing": "npx tsx scripts/test-social-engine-ab-testing-contract.ts && npx tsx skills/social-engine/tests/test-ab-testing.ts",
     "test:social-metrics-sync": "npx tsx scripts/test-social-metrics-sync-contract.ts && npx tsx skills/social-engine/tests/test-social-metrics-sync.ts",
+    "test:admin-social-observability": "npx tsx scripts/test-admin-social-observability-contract.ts",
     "test:extended-quality-gates": "npx tsx scripts/test-extended-quality-gates-contract.ts",
     "typecheck:quality": "tsc --noEmit --pretty false -p tsconfig.quality.json",
     "lint:scripts": "eslint scripts --ext .ts,.js --no-ignore --quiet",
     "lint:social-engine": "eslint skills/social-engine/scripts skills/social-engine/tests --ext .ts,.js --no-ignore --quiet",
     "test:social-engine:standalone": "npx tsx skills/social-engine/tests/test-topic-engine.ts && npx tsx skills/social-engine/tests/test-reply-strategy.ts && npx tsx skills/social-engine/tests/test-mention-monitor.ts && npx tsx skills/social-engine/tests/test-social-runtime.ts && npx tsx skills/social-engine/tests/test-platform-router.ts && npx tsx skills/social-engine/tests/test-social-learning.ts && npx tsx skills/social-engine/tests/test-ab-testing.ts && npx tsx skills/social-engine/tests/test-social-metrics-sync.ts",
-    "quality:extended": "npm run test:extended-quality-gates && npm run test:security-framework-rate-limiter && npm run test:social-engine-ab-testing && npm run test:social-metrics-sync && npm run typecheck:quality && npm run lint:scripts && npm run lint:social-engine && npm run test:social-engine:standalone && npm test --prefix devio-x402-server"
+    "quality:extended": "npm run test:extended-quality-gates && npm run test:security-framework-rate-limiter && npm run test:social-engine-ab-testing && npm run test:social-metrics-sync && npm run test:admin-social-observability && npm run typecheck:quality && npm run lint:scripts && npm run lint:social-engine && npm run test:social-engine:standalone && npm test --prefix devio-x402-server"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",

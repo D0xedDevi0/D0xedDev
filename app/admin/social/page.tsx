@@ -307,6 +307,46 @@ interface SocialMetrics {
       };
     };
   };
+  observability?: {
+    metricsSync: {
+      lastSyncedAt: string | null;
+      syncedLivePosts: number;
+      pendingLivePosts: number;
+      dryRunSyncedPosts: number;
+      learningStatus: "live" | "fallback" | "unknown";
+      learningSampleSize: number;
+    };
+    abTesting: {
+      total: number;
+      recorded: number;
+      pending: number;
+      latestRecordedAt: string | null;
+      byVariant: Record<string, number>;
+      pendingTestIds: string[];
+    };
+    latestSyncedPosts: Array<{
+      tweetId?: string;
+      text?: string;
+      style?: string;
+      platform?: string;
+      postedAt?: string;
+      metricsSyncedAt?: string;
+      engagementScore: number;
+      metrics: {
+        impressions?: number;
+        likes?: number;
+        shares?: number;
+        replies?: number;
+      };
+      abTest?: {
+        testId?: string;
+        variantId?: string;
+        variant?: string;
+        resultRecorded: boolean;
+        resultRecordedAt?: string;
+      };
+    }>;
+  };
   autonomy?: {
     receipts: {
       total: number;
@@ -1342,6 +1382,165 @@ export default function OpsDashboardPage() {
                               : label}
                           </button>
                         ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </DevioPanel>
+
+          <DevioPanel tone="default" className="mt-6 p-5">
+            <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-white">
+                  Social Learning Observability
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Metrics sync status and A/B result ledger from posted-tweet
+                  receipts. Read-only: no live posting, provider calls, or wallet
+                  actions are introduced by this panel.
+                </p>
+              </div>
+              <span className="rounded-full border border-base-blue/35 bg-base-blue/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-base-blue-light">
+                Metrics sync status
+              </span>
+            </div>
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+              <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
+                <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                  Last metricsSyncedAt
+                </p>
+                <p className="mt-2 text-lg font-black text-white">
+                  {formatDate(metrics?.observability?.metricsSync.lastSyncedAt)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
+                <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                  Synced live posts
+                </p>
+                <p className="mt-2 text-2xl font-black text-emerald-200">
+                  {metrics?.observability?.metricsSync.syncedLivePosts ?? "—"}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
+                <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                  Pending live metrics
+                </p>
+                <p className="mt-2 text-2xl font-black text-orange-200">
+                  {metrics?.observability?.metricsSync.pendingLivePosts ?? "—"}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-black/30 p-4">
+                <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                  Learning samples
+                </p>
+                <p className="mt-2 text-2xl font-black text-base-blue-light">
+                  {metrics?.observability?.metricsSync.learningSampleSize ?? "—"}
+                </p>
+                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-white/35">
+                  {metrics?.observability?.metricsSync.learningStatus ?? "unknown"}
+                </p>
+              </div>
+            </div>
+            <div className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-4">
+              <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-lg font-black text-white">
+                    A/B result ledger
+                  </h3>
+                  <p className="text-xs text-white/45">
+                    Recorded vs pending paired tests. Pending IDs stay visible so
+                    the next sync can close the loop.
+                  </p>
+                </div>
+                <span className="rounded-full border border-white/15 bg-white/[0.04] px-2 py-1 text-xs uppercase tracking-[0.14em] text-white/55">
+                  latest {formatDate(metrics?.observability?.abTesting.latestRecordedAt)}
+                </span>
+              </div>
+              <div className="grid gap-2 text-sm md:grid-cols-3">
+                <div className="rounded-xl bg-white/[0.04] p-3 text-white/55">
+                  total tests:{" "}
+                  <span className="font-black text-white">
+                    {metrics?.observability?.abTesting.total ?? "—"}
+                  </span>
+                </div>
+                <div className="rounded-xl bg-emerald-400/10 p-3 text-emerald-100">
+                  recorded:{" "}
+                  <span className="font-black">
+                    {metrics?.observability?.abTesting.recorded ?? "—"}
+                  </span>
+                </div>
+                <div className="rounded-xl bg-orange-400/10 p-3 text-orange-100">
+                  pending:{" "}
+                  <span className="font-black">
+                    {metrics?.observability?.abTesting.pending ?? "—"}
+                  </span>
+                </div>
+              </div>
+              <p className="mt-3 break-words font-mono text-xs text-white/40">
+                pendingTestIds:{" "}
+                {(metrics?.observability?.abTesting.pendingTestIds ?? []).join(", ") || "—"}
+              </p>
+            </div>
+            <div className="mt-4 space-y-3">
+              {(metrics?.observability?.latestSyncedPosts ?? []).length === 0 && (
+                <p className="text-sm text-white/40">
+                  No synced live metric receipts loaded yet.
+                </p>
+              )}
+              {metrics?.observability?.latestSyncedPosts.map((post) => (
+                <div
+                  key={String(post.tweetId ?? post.metricsSyncedAt)}
+                  className="rounded-2xl border border-white/10 bg-black/30 p-4"
+                >
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+                        <span className="rounded-full border border-base-blue/35 bg-base-blue/10 px-2 py-1 font-bold uppercase tracking-[0.14em] text-base-blue-light">
+                          {post.style ?? "unknown"}
+                        </span>
+                        <span className="font-mono text-white/35">
+                          {shortId(String(post.tweetId ?? ""))}
+                        </span>
+                        <span className="text-white/35">
+                          metricsSyncedAt {formatDate(post.metricsSyncedAt)}
+                        </span>
+                      </div>
+                      <p className="text-sm leading-6 text-white/70">
+                        {post.text ?? "—"}
+                      </p>
+                    </div>
+                    <div className="grid min-w-full grid-cols-2 gap-2 text-xs sm:min-w-[24rem] sm:grid-cols-5">
+                      <div className="rounded-xl bg-white/[0.04] p-2 text-white/55">
+                        Score
+                        <div className="text-lg font-black text-white">
+                          {post.engagementScore}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white/[0.04] p-2 text-white/55">
+                        Impr
+                        <div className="text-lg font-black text-white">
+                          {post.metrics.impressions ?? 0}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white/[0.04] p-2 text-white/55">
+                        Likes
+                        <div className="text-lg font-black text-white">
+                          {post.metrics.likes ?? 0}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white/[0.04] p-2 text-white/55">
+                        Share/Reply
+                        <div className="text-lg font-black text-white">
+                          {post.metrics.shares ?? 0}/{post.metrics.replies ?? 0}
+                        </div>
+                      </div>
+                      <div className="rounded-xl bg-white/[0.04] p-2 text-white/55">
+                        A/B
+                        <div className="text-lg font-black text-white">
+                          {post.abTest?.resultRecorded ? "recorded" : "pending"}
+                        </div>
                       </div>
                     </div>
                   </div>

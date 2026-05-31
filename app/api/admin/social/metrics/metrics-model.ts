@@ -172,6 +172,44 @@ export interface SocialLiveWindowCard {
   visualEngineEnabled: boolean;
 }
 
+export interface SyncedPostPreview {
+  tweetId?: unknown;
+  text?: unknown;
+  style?: unknown;
+  platform?: unknown;
+  postedAt?: unknown;
+  metricsSyncedAt?: unknown;
+  engagementScore: number;
+  metrics: Partial<PerformanceMetrics>;
+  abTest?: {
+    testId?: unknown;
+    variantId?: unknown;
+    variant?: unknown;
+    resultRecorded: boolean;
+    resultRecordedAt?: unknown;
+  };
+}
+
+export interface AdminSocialObservability {
+  metricsSync: {
+    lastSyncedAt: string | null;
+    syncedLivePosts: number;
+    pendingLivePosts: number;
+    dryRunSyncedPosts: number;
+    learningStatus: "live" | "fallback" | "unknown";
+    learningSampleSize: number;
+  };
+  abTesting: {
+    total: number;
+    recorded: number;
+    pending: number;
+    latestRecordedAt: string | null;
+    byVariant: Record<string, number>;
+    pendingTestIds: string[];
+  };
+  latestSyncedPosts: SyncedPostPreview[];
+}
+
 export interface AdminSocialMetricsSource {
   posts: JsonRecord[];
   engagementLog: JsonRecord[];
@@ -571,6 +609,113 @@ export function engagementTypeCounts(log: JsonRecord[]) {
     acc[type] = (acc[type] ?? 0) + 1;
     return acc;
   }, {});
+}
+
+function normalizePerformanceMetrics(value: unknown): Partial<PerformanceMetrics> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const metrics = value as JsonRecord;
+  return {
+    impressions: Number(metrics.impressions ?? 0) || 0,
+    likes: Number(metrics.likes ?? 0) || 0,
+    shares: Number(metrics.shares ?? 0) || 0,
+    replies: Number(metrics.replies ?? 0) || 0,
+  };
+}
+
+function buildAdminSocialObservability(
+  posts: JsonRecord[],
+  learningMemory: PerformanceMemory,
+): AdminSocialObservability {
+  const postsWithSyncedMetrics = posts.filter((post) => {
+    return typeof post.metricsSyncedAt === "string" && post.metrics !== undefined;
+  });
+  const syncedLivePosts = postsWithSyncedMetrics.filter((post) => !post.dryRun);
+  const pendingLivePosts = posts.filter(
+    (post) => !post.dryRun && typeof post.metricsSyncedAt !== "string",
+  );
+  const dryRunSyncedPosts = postsWithSyncedMetrics.filter((post) => post.dryRun);
+
+  const abPosts = posts.filter(
+    (post) => post.abTest && typeof post.abTest === "object" && !Array.isArray(post.abTest),
+  );
+  const abTesting = abPosts.reduce<AdminSocialObservability["abTesting"]>(
+    (acc, post) => {
+      const abTest = post.abTest as JsonRecord;
+      const variant = String(abTest.variant ?? "unknown");
+      acc.byVariant[variant] = (acc.byVariant[variant] ?? 0) + 1;
+      if (typeof abTest.resultRecordedAt === "string") {
+        acc.recorded += 1;
+        if (
+          !acc.latestRecordedAt ||
+          toTime(abTest.resultRecordedAt) > toTime(acc.latestRecordedAt)
+        ) {
+          acc.latestRecordedAt = abTest.resultRecordedAt;
+        }
+      } else {
+        acc.pending += 1;
+        if (typeof abTest.testId === "string") acc.pendingTestIds.push(abTest.testId);
+      }
+      return acc;
+    },
+    {
+      total: abPosts.length,
+      recorded: 0,
+      pending: 0,
+      latestRecordedAt: null,
+      byVariant: {},
+      pendingTestIds: [],
+    },
+  );
+
+  const latestSyncedPosts = syncedLivePosts
+    .slice()
+    .sort((a, b) => toTime(b.metricsSyncedAt) - toTime(a.metricsSyncedAt))
+    .slice(0, 5)
+    .map((post): SyncedPostPreview => {
+      const metrics = normalizePerformanceMetrics(post.metrics);
+      const abTest =
+        post.abTest && typeof post.abTest === "object" && !Array.isArray(post.abTest)
+          ? (post.abTest as JsonRecord)
+          : null;
+      return {
+        tweetId: post.tweetId ?? post.id,
+        text: post.text,
+        style: post.style,
+        platform: post.platform ?? "twitter",
+        postedAt: post.postedAt,
+        metricsSyncedAt: post.metricsSyncedAt,
+        metrics,
+        engagementScore: scorePerformanceMetrics(metrics),
+        ...(abTest
+          ? {
+              abTest: {
+                testId: abTest.testId,
+                variantId: abTest.variantId,
+                variant: abTest.variant,
+                resultRecorded: typeof abTest.resultRecordedAt === "string",
+                resultRecordedAt: abTest.resultRecordedAt,
+              },
+            }
+          : {}),
+      };
+    });
+
+  return {
+    metricsSync: {
+      lastSyncedAt: postsWithSyncedMetrics.reduce<string | null>((latest, post) => {
+        const syncedAt = typeof post.metricsSyncedAt === "string" ? post.metricsSyncedAt : null;
+        if (!syncedAt) return latest;
+        return !latest || toTime(syncedAt) > toTime(latest) ? syncedAt : latest;
+      }, null),
+      syncedLivePosts: syncedLivePosts.length,
+      pendingLivePosts: pendingLivePosts.length,
+      dryRunSyncedPosts: dryRunSyncedPosts.length,
+      learningStatus: learningMemory.lastRefreshStatus ?? "unknown",
+      learningSampleSize: learningMemory.entries.length,
+    },
+    abTesting,
+    latestSyncedPosts,
+  };
 }
 
 export function normalizeLearningMemory(value: JsonRecord): PerformanceMemory {
@@ -983,6 +1128,7 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
       timestamp: entry.timestamp,
     }));
   const learningMemory = normalizeLearningMemory(source.performanceMemory);
+  const observability = buildAdminSocialObservability(posts, learningMemory);
   const learningReport = buildLearningReport(
     learningMemory,
     buildLearningInsights(learningMemory),
@@ -1072,6 +1218,7 @@ export function buildAdminSocialMetricsData(source: AdminSocialMetricsSource) {
       memory: source.performanceMemory,
       report: learningReport,
     },
+    observability,
     autonomy: {
       receipts: {
         total: autonomyDecisionReceipts.length,
