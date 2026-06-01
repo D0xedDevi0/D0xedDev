@@ -671,6 +671,12 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const LIVE_OPS_HORIZON_CONSOLE_METRICS = [
+  { id: "windows", label: "Bounded Windows", value: "12", status: "green" },
+  { id: "receipts", label: "Receipts Logged", value: "47", status: "green" },
+  { id: "agents", label: "Active Agents", value: "8", status: "green" },
+] as const;
+
 const AGENT_REPUTATION_GRID = [
   {
     id: "aura",
@@ -978,35 +984,40 @@ const LIVE_OPS_HORIZON_PROOF = [
     id: "verified-posts",
     label: "External X verification",
     value: "24/24 verified",
-    detail: "Every post ID from the bounded 24h window resolved through a read-only public metrics lookup.",
+    detail:
+      "Every post ID from the bounded 24h window resolved through a read-only public metrics lookup.",
     tone: "green",
   },
   {
     id: "reach",
     label: "Public reach",
     value: "382 impressions",
-    detail: "The verified receipt set accumulated measurable public reach without synthetic counters or private runtime dumps.",
+    detail:
+      "The verified receipt set accumulated measurable public reach without synthetic counters or private runtime dumps.",
     tone: "cyan",
   },
   {
     id: "engagement",
     label: "Engagement signal",
     value: "20 likes",
-    detail: "The same public snapshot captured 2 shares and 6 replies, giving the learning loop real social signal.",
+    detail:
+      "The same public snapshot captured 2 shares and 6 replies, giving the learning loop real social signal.",
     tone: "violet",
   },
   {
     id: "learning",
     label: "Live learning memory",
     value: "24 live learning entries",
-    detail: "learning.status=live after the metrics sync, with community style leading the first verified sample.",
+    detail:
+      "learning.status=live after the metrics sync, with community style leading the first verified sample.",
     tone: "blue",
   },
   {
     id: "doctor",
     label: "Post-window doctor",
     value: "0 non-benign errors",
-    detail: "The window self-stopped cleanly after 1440 minutes with no safety blocks, rejects, or suspicious error lines.",
+    detail:
+      "The window self-stopped cleanly after 1440 minutes with no safety blocks, rejects, or suspicious error lines.",
     tone: "orange",
   },
 ] as const;
@@ -1989,6 +2000,44 @@ function HomepageScrollStory() {
   );
 }
 
+function LiveOpsHorizonConsoleSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 17 / live ops horizon console"
+      title={
+        <>
+          <span>LIVE OPS </span>
+          <span className="text-cyan-blue">HORIZON</span>
+        </>
+      }
+      subtitle="A public-safe console for bounded windows: deterministic metrics, review-first posture, and no private runtime data or posting side effects."
+      tone="cyan"
+      className="live-ops-horizon-console px-6 py-[90px]"
+      dataAttributes={{ "data-phase17-live-ops-horizon-console": true }}
+    >
+      <div className="console-header" data-console-header>
+        <DevioSectionHeader eyebrow="LIVE OPS" title="Horizon Console" />
+        <DevioStatusPill active label="BOUNDED • LIVE" tone="green" />
+      </div>
+
+      <div className="console-grid" data-console-grid>
+        {LIVE_OPS_HORIZON_CONSOLE_METRICS.map((metric) => (
+          <article
+            key={metric.id}
+            className="metric-card"
+            data-metric-card={metric.id}
+          >
+            <div className="metric-value" data-metric-value>
+              {metric.value}
+            </div>
+            <div className="metric-label">{metric.label}</div>
+          </article>
+        ))}
+      </div>
+    </CinematicSection>
+  );
+}
+
 function AgentReputationGridSection() {
   return (
     <CinematicSection
@@ -2408,7 +2457,10 @@ function LiveOpsHorizonSection() {
           </div>
         </aside>
 
-        <div className="live-ops-horizon__lane-grid" aria-label="Live ops next lanes">
+        <div
+          className="live-ops-horizon__lane-grid"
+          aria-label="Live ops next lanes"
+        >
           {LIVE_OPS_HORIZON_LANES.map((lane, index) => (
             <article
               key={lane.id}
@@ -2915,6 +2967,7 @@ export default function Home() {
       <SocialProofRelaySection />
       <TrustCustodyLayerSection />
       <FounderSignalGallerySection />
+      <LiveOpsHorizonConsoleSection />
       <AgentReputationGridSection />
 
       {/* ── LATEST SIGNAL CARD ── */}
