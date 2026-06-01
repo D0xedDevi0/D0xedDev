@@ -4560,8 +4560,17 @@ body {
   pointer-events: none;
   background:
     radial-gradient(circle at 18% 20%, rgba(0, 82, 255, 0.25), transparent 31%),
-    radial-gradient(circle at 78% 28%, rgba(103, 232, 249, 0.16), transparent 34%),
-    linear-gradient(120deg, transparent 0 44%, rgba(255, 255, 255, 0.08) 44% 45%, transparent 45% 100%);
+    radial-gradient(
+      circle at 78% 28%,
+      rgba(103, 232, 249, 0.16),
+      transparent 34%
+    ),
+    linear-gradient(
+      120deg,
+      transparent 0 44%,
+      rgba(255, 255, 255, 0.08) 44% 45%,
+      transparent 45% 100%
+    );
   opacity: 0.82;
 }
 .agent-reputation-grid__orbit,
@@ -4571,7 +4580,11 @@ body {
   z-index: 1;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.078), rgba(255, 255, 255, 0.024)),
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.078),
+      rgba(255, 255, 255, 0.024)
+    ),
     rgba(3, 7, 18, 0.75);
   box-shadow: 0 26px 94px rgba(0, 0, 0, 0.3);
   backdrop-filter: blur(22px);
@@ -4604,8 +4617,17 @@ body {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle, rgba(103, 232, 249, 0.34), rgba(0, 82, 255, 0.13) 54%, transparent 72%),
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 13px);
+    radial-gradient(
+      circle,
+      rgba(103, 232, 249, 0.34),
+      rgba(0, 82, 255, 0.13) 54%,
+      transparent 72%
+    ),
+    repeating-linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0 1px,
+      transparent 1px 13px
+    );
   box-shadow:
     inset 0 0 44px rgba(0, 82, 255, 0.22),
     0 0 82px rgba(0, 82, 255, 0.22);
@@ -4672,8 +4694,17 @@ body {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 0%, var(--reputation-accent, rgba(0, 82, 255, 0.25)), transparent 42%),
-    linear-gradient(135deg, transparent 0 72%, rgba(255, 255, 255, 0.075) 72% 73%, transparent 73% 100%);
+    radial-gradient(
+      circle at 18% 0%,
+      var(--reputation-accent, rgba(0, 82, 255, 0.25)),
+      transparent 42%
+    ),
+    linear-gradient(
+      135deg,
+      transparent 0 72%,
+      rgba(255, 255, 255, 0.075) 72% 73%,
+      transparent 73% 100%
+    );
   opacity: 0.9;
 }
 .agent-reputation-grid__node > * {
@@ -6090,8 +6121,16 @@ body {
   border-radius: clamp(2rem, 5vw, 3.6rem);
   background:
     radial-gradient(circle at 18% 24%, rgba(0, 82, 255, 0.22), transparent 32%),
-    radial-gradient(circle at 82% 70%, rgba(103, 232, 249, 0.14), transparent 30%),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.065), rgba(0, 82, 255, 0.026)),
+    radial-gradient(
+      circle at 82% 70%,
+      rgba(103, 232, 249, 0.14),
+      transparent 30%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.065),
+      rgba(0, 82, 255, 0.026)
+    ),
     rgba(0, 4, 16, 0.86);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.09),
@@ -6106,7 +6145,13 @@ body {
   z-index: 0;
   width: min(68%, 52rem);
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(0, 82, 255, 0.82), rgba(103, 232, 249, 0.36), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 82, 255, 0.82),
+    rgba(103, 232, 249, 0.36),
+    transparent
+  );
   animation: liveOpsRail 11s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -6288,7 +6333,8 @@ body {
 @media (hover: hover) and (pointer: fine) {
   .live-ops-horizon__proof-card:hover,
   .live-ops-horizon__lane:hover {
-    transform: translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0) translateY(-5px);
+    transform: translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0)
+      translateY(-5px);
     border-color: rgba(103, 232, 249, 0.46);
     background: rgba(0, 82, 255, 0.12);
     box-shadow:

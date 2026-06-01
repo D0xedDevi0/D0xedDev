@@ -56,7 +56,11 @@ async function main() {
 
   // CSS guardrails
   match(css, /\.live-ops-horizon-console/, "missing console CSS class");
-  doesNotMatch(css, /@media.*prefers-reduced-motion.*no-preference/, "reduced motion must be respected");
+  doesNotMatch(
+    css,
+    /@media.*prefers-reduced-motion.*no-preference/,
+    "reduced motion must be respected",
+  );
 
   console.log("✅ Phase 17 Live Ops Horizon Console RED contract passed");
 }
