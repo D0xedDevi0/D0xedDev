@@ -135,7 +135,7 @@ async function main() {
   }
 
   equal(
-    pkg.scripts["test:phase16-agent-reputation-grid"],
+    pkg.scripts["test:phase16-agent-reputation-grid-contract"],
     "npx tsx scripts/test-phase16-agent-reputation-grid-contract.ts",
     "missing package script",
   );

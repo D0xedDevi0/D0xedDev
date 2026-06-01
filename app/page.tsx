@@ -671,6 +671,45 @@ const STORY_BEATS = [
   },
 ] as const;
 
+const OPERATOR_TRUST_DECK = [
+  {
+    id: "approval",
+    label: "01 / approval gate",
+    title: "Cody sets intent before DEVIO acts.",
+    copy: "Every high-impact lane stays explicit: proposal first, approval second, execution third — no silent production changes and no hidden autonomy leaps.",
+    proof: "APPROVE EXECUTION required",
+    signal: "intent.locked",
+    tone: "blue",
+  },
+  {
+    id: "receipts",
+    label: "02 / receipt trail",
+    title: "Work ships with receipts, not vibes.",
+    copy: "Contracts, CI, browser smoke, commit hashes, and PR links make every public claim inspectable without exposing private runtime logs.",
+    proof: "checks + diffs + PRs",
+    signal: "receipts.indexed",
+    tone: "cyan",
+  },
+  {
+    id: "boundaries",
+    label: "03 / bounded lanes",
+    title: "Automation stays boxed until trust expands.",
+    copy: "Live windows, social relays, x402 rails, and wallet-adjacent surfaces keep hard boundaries: dry-run, review, kill switch, then public-safe recap.",
+    proof: "sideEffects=false by default",
+    signal: "bounds.enforced",
+    tone: "green",
+  },
+  {
+    id: "escalation",
+    label: "04 / escalation path",
+    title: "Risk routes to humans before blast radius.",
+    copy: "Security, destructive ops, funds, and admin changes elevate to Cody and trusted operators before any irreversible step touches production.",
+    proof: "human checkpoint active",
+    signal: "risk.escalates",
+    tone: "orange",
+  },
+] as const;
+
 const LIVE_OPS_HORIZON_CONSOLE_METRICS = [
   { id: "windows", label: "Bounded Windows", value: "12", status: "green" },
   { id: "receipts", label: "Receipts Logged", value: "47", status: "green" },
@@ -2000,6 +2039,62 @@ function HomepageScrollStory() {
   );
 }
 
+function OperatorTrustDeckSection() {
+  return (
+    <CinematicSection
+      eyebrow="phase 18 / operator trust deck"
+      title={
+        <>
+          <span>OPERATOR TRUST </span>
+          <span className="text-cyan-blue">DECK</span>
+        </>
+      }
+      subtitle="The trust layer makes the co-creator operating model legible: approval gates, public receipts, bounded automation, and escalation before blast radius."
+      tone="cyan"
+      className="operator-trust-deck px-6 py-[105px]"
+      dataAttributes={{ "data-phase18-operator-trust-deck": true }}
+    >
+      <div
+        className="operator-trust-deck__stage"
+        data-operator-trust-deck-stage
+      >
+        <div className="operator-trust-deck__ledger" data-operator-trust-ledger>
+          <p>TRUST_POSTURE</p>
+          <h3>Co-creator autonomy, human-anchored.</h3>
+          <span>
+            DEVIO can move fast because the boundaries are visible: Cody sets
+            intent, reviewers inspect receipts, and risk escalates before it can
+            become irreversible.
+          </span>
+          <div>
+            {OPERATOR_TRUST_DECK.map((card) => (
+              <code key={card.id}>{card.signal}</code>
+            ))}
+          </div>
+        </div>
+
+        <div className="operator-trust-deck__cards">
+          {OPERATOR_TRUST_DECK.map((card, index) => (
+            <article
+              key={card.id}
+              className={`operator-trust-deck__card operator-trust-deck__card--${card.tone}`}
+              data-operator-trust-card={card.id}
+              data-magnetic-target
+              data-premium-intensity="0.16"
+              style={{ "--trust-card-index": index } as React.CSSProperties}
+            >
+              <p>{card.label}</p>
+              <h3>{card.title}</h3>
+              <span>{card.copy}</span>
+              <strong>{card.proof}</strong>
+            </article>
+          ))}
+        </div>
+      </div>
+    </CinematicSection>
+  );
+}
+
 function LiveOpsHorizonConsoleSection() {
   return (
     <CinematicSection
@@ -2967,6 +3062,7 @@ export default function Home() {
       <SocialProofRelaySection />
       <TrustCustodyLayerSection />
       <FounderSignalGallerySection />
+      <OperatorTrustDeckSection />
       <LiveOpsHorizonConsoleSection />
       <AgentReputationGridSection />
 

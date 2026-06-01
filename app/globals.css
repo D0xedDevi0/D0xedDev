@@ -6454,3 +6454,236 @@ body {
   color: #888;
   margin-top: 0.5rem;
 }
+
+.operator-trust-deck {
+  position: relative;
+  overflow: hidden;
+  border-block: 1px solid rgba(0, 82, 255, 0.12);
+}
+
+.operator-trust-deck__stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(280px, 0.76fr) minmax(0, 1.45fr);
+  gap: 24px;
+  align-items: stretch;
+}
+
+.operator-trust-deck__stage::before {
+  content: "";
+  position: absolute;
+  inset: -14% -7%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 17% 24%, rgba(0, 82, 255, 0.23), transparent 32%),
+    radial-gradient(
+      circle at 84% 18%,
+      rgba(34, 197, 94, 0.14),
+      transparent 29%
+    ),
+    linear-gradient(
+      118deg,
+      transparent 0 48%,
+      rgba(103, 232, 249, 0.1) 48% 49%,
+      transparent 49% 100%
+    );
+  opacity: 0.86;
+}
+
+.operator-trust-deck__ledger,
+.operator-trust-deck__card {
+  position: relative;
+  z-index: 1;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.082),
+      rgba(255, 255, 255, 0.026)
+    ),
+    rgba(3, 7, 18, 0.78);
+  box-shadow: 0 26px 96px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(22px);
+}
+
+.operator-trust-deck__ledger {
+  min-height: 100%;
+  border-radius: 34px;
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.operator-trust-deck__ledger::after {
+  content: "";
+  position: absolute;
+  inset: auto 28px 28px auto;
+  width: 108px;
+  aspect-ratio: 1;
+  border: 1px dashed rgba(103, 232, 249, 0.24);
+  border-radius: 999px;
+  animation: operatorTrustPulse 7s ease-in-out infinite;
+}
+
+.operator-trust-deck__ledger > p,
+.operator-trust-deck__card p {
+  margin: 0;
+  color: rgba(103, 232, 249, 0.76);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 950;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.operator-trust-deck__ledger h3,
+.operator-trust-deck__card h3 {
+  margin: 12px 0 0;
+  max-width: 12ch;
+  color: #fff;
+  font-size: clamp(1.55rem, 3vw, 3.35rem);
+  line-height: 0.9;
+  letter-spacing: -0.07em;
+  text-transform: uppercase;
+}
+
+.operator-trust-deck__card h3 {
+  max-width: 16ch;
+  font-size: clamp(1.16rem, 1.85vw, 2rem);
+}
+
+.operator-trust-deck__ledger > span,
+.operator-trust-deck__card span {
+  display: block;
+  margin-top: 14px;
+  color: rgba(255, 255, 255, 0.62);
+  line-height: 1.72;
+}
+
+.operator-trust-deck__ledger div {
+  display: grid;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.operator-trust-deck__ledger code {
+  width: fit-content;
+  border: 1px solid rgba(103, 232, 249, 0.14);
+  border-radius: 999px;
+  background: rgba(0, 82, 255, 0.12);
+  padding: 8px 10px;
+  color: rgba(219, 234, 254, 0.9);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.operator-trust-deck__cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.operator-trust-deck__card {
+  --trust-accent: rgba(0, 82, 255, 0.25);
+  min-height: 260px;
+  border-radius: 28px;
+  padding: 24px;
+  overflow: hidden;
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.operator-trust-deck__card::before {
+  content: "";
+  position: absolute;
+  inset: -40% auto auto -25%;
+  width: 190px;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--trust-accent);
+  filter: blur(28px);
+  opacity: 0.62;
+}
+
+.operator-trust-deck__card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.operator-trust-deck__card strong {
+  display: inline-flex;
+  margin-top: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 8px 10px;
+  color: rgba(255, 255, 255, 0.84);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.operator-trust-deck__card--blue {
+  --trust-accent: rgba(0, 82, 255, 0.3);
+}
+.operator-trust-deck__card--cyan {
+  --trust-accent: rgba(103, 232, 249, 0.26);
+}
+.operator-trust-deck__card--green {
+  --trust-accent: rgba(34, 197, 94, 0.24);
+}
+.operator-trust-deck__card--orange {
+  --trust-accent: rgba(249, 115, 22, 0.25);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .operator-trust-deck__card:hover {
+    transform: translate3d(var(--magnetic-x, 0), var(--magnetic-y, 0), 0)
+      translateY(-5px);
+    border-color: rgba(103, 232, 249, 0.38);
+    box-shadow: 0 34px 110px rgba(0, 82, 255, 0.18);
+  }
+}
+
+@media (max-width: 767px) {
+  .operator-trust-deck {
+    padding-block: 4.75rem !important;
+  }
+  .operator-trust-deck__stage,
+  .operator-trust-deck__cards {
+    grid-template-columns: 1fr;
+  }
+  .operator-trust-deck__ledger,
+  .operator-trust-deck__card {
+    border-radius: 24px;
+    padding: 20px;
+  }
+  .operator-trust-deck__card {
+    min-height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operator-trust-deck__ledger::after,
+  .operator-trust-deck__card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes operatorTrustPulse {
+  0%,
+  100% {
+    transform: scale(0.86);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.72;
+  }
+}
