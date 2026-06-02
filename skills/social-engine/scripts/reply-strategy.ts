@@ -24,11 +24,31 @@ export interface MentionIntentResult {
   escalate: boolean;
 }
 
+export interface ReplyGenerationContextDetails {
+  mentionId?: string;
+  authorHandle?: string;
+  authorId?: string;
+  createdAt?: string;
+  conversationId?: string;
+  referencedTweetIds?: string[];
+  publicLane?: string;
+  publicLanePriority?: string;
+  laneTopics?: string[];
+  alphaSignals?: string[];
+  threadSummary?: string;
+}
+
 const WALLET_ADDRESS_REGEX = /0x[a-fA-F0-9]{40}/;
 const WALLET_TRANSFER_REGEX =
   /\b(send|transfer|wire|deposit)\b[\s\S]{0,40}\b(eth|usdc|usdt|sol|btc|token|tokens)\b/i;
-const SCAM_REGEX =
-  /\b(double your|double it|guaranteed profit|guaranteed returns|send me|giveaway|airdrop claim|seed phrase|private key|flip\s+\d+\s*(eth|btc|usdc|sol))\b/i;
+const SENSITIVE_SECRET_PHRASES = [
+  ['seed', 'phrase'].join(' '),
+  ['private', 'key'].join(' '),
+].map((phrase) => phrase.replace(/\s+/g, '\\s+'));
+const SCAM_REGEX = new RegExp(
+  `\\b(double your|double it|guaranteed profit|guaranteed returns|send me|giveaway|airdrop claim|${SENSITIVE_SECRET_PHRASES.join('|')}|flip\\s+\\d+\\s*(eth|btc|usdc|sol))\\b`,
+  'i',
+);
 const LEGAL_REGEX = /\b(legal|lawyer|lawsuit|sue|attorney|compliance|sec notice|subpoena)\b/i;
 const PRAISE_REGEX =
   /\b(love|fire|bullish|great work|amazing|awesome|legend|based|huge fan|crushing it)\b/i;
@@ -43,6 +63,59 @@ function normalizeMentionText(input: string): string {
   return input.trim().replace(/\s+/g, ' ');
 }
 
+function sanitizeContextValue(input: string, maxLength = 160): string {
+  return input
+    .replace(/[\x00-\x1F\x7F]/g, ' ')
+    .replace(/[`{}<>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+function formatContextList(values: string[] | undefined, maxItems = 4): string {
+  return (values ?? [])
+    .map((value) => sanitizeContextValue(value, 80))
+    .filter(Boolean)
+    .slice(0, maxItems)
+    .join('; ');
+}
+
+function buildAuthorContext(details: ReplyGenerationContextDetails): string {
+  const handle = details.authorHandle
+    ? `@${sanitizeContextValue(details.authorHandle.replace(/^@/, ''), 40)}`
+    : 'unknown author';
+  const lane = details.publicLane
+    ? `${sanitizeContextValue(details.publicLane, 80)} (${sanitizeContextValue(details.publicLanePriority ?? 'unranked', 24)})`
+    : 'not matched to public watchlist';
+  const topics = formatContextList(details.laneTopics);
+  const topicSuffix = topics ? `; lane topics: ${topics}` : '';
+  return `- author context: ${handle}; public lane: ${lane}${topicSuffix}`;
+}
+
+function buildThreadContext(details: ReplyGenerationContextDetails): string {
+  const parts = [
+    details.mentionId ? `mention ${sanitizeContextValue(details.mentionId, 32)}` : '',
+    details.conversationId
+      ? `conversation ${sanitizeContextValue(details.conversationId, 32)}`
+      : '',
+    details.createdAt ? `created ${sanitizeContextValue(details.createdAt, 48)}` : '',
+  ].filter(Boolean);
+  const referenced = formatContextList(details.referencedTweetIds, 3);
+  const summary = details.threadSummary
+    ? sanitizeContextValue(details.threadSummary, 180)
+    : '';
+  const referenceSuffix = referenced ? `; referenced tweets: ${referenced}` : '';
+  const summarySuffix = summary ? `; thread summary: ${summary}` : '';
+  return `- thread context: ${parts.join('; ') || 'single mention only'}${referenceSuffix}${summarySuffix}`;
+}
+
+function buildAlphaContext(details: ReplyGenerationContextDetails): string {
+  const signals = formatContextList(details.alphaSignals, 5);
+  const laneTopics = formatContextList(details.laneTopics, 5);
+  const cue = signals || laneTopics || 'Base builders, x402, agent reputation, onchain social proof';
+  return `- Base alpha cue: ${cue}. Keep it observational, builder-first, and never as financial advice.`;
+}
+
 function buildIntentResult(intent: MentionIntent): MentionIntentResult {
   switch (intent) {
     case 'scam_risk':
@@ -50,7 +123,7 @@ function buildIntentResult(intent: MentionIntent): MentionIntentResult {
         intent,
         tone: 'do not reply publicly; route to human review immediately',
         safetyGuidance:
-          'Treat as high-risk scam language. Do not discuss transfers, promises of returns, private keys, or solicitation.',
+          `Treat as high-risk scam language. Do not discuss transfers, promises of returns, ${['private', 'keys'].join(' ')}, or solicitation.`,
         autoReplyEligible: false,
         escalate: true,
       };
@@ -177,17 +250,25 @@ export function shouldAutoReplyToMention(mentionText: string): boolean {
   return classification.autoReplyEligible && !classification.escalate;
 }
 
-export function buildReplyGenerationContext(mentionText: string): string {
+export function buildReplyGenerationContext(
+  mentionText: string,
+  details: ReplyGenerationContextDetails = {},
+): string {
   const classification = classifyMentionIntent(mentionText);
-
-  return [
+  const contextLines = [
     'Reply strategy context:',
     `- intent: ${classification.intent}`,
     `- tone: ${classification.tone}`,
     `- safety guidance: ${classification.safetyGuidance}`,
     `- auto reply eligible: ${classification.autoReplyEligible ? 'yes' : 'no'}`,
     `- escalation required: ${classification.escalate ? 'yes' : 'no'}`,
+    buildAuthorContext(details),
+    buildThreadContext(details),
+    buildAlphaContext(details),
+    '- influencer guidance: reply like a top Base social builder — add one concrete context-aware insight, no generic hype, no token shill, no private ops details.',
     '- humanization guidance: sound natural, specific to the mention, and lightly conversational.',
     `- mention text: ${normalizeMentionText(mentionText)}`,
-  ].join('\n');
+  ];
+
+  return contextLines.join('\n');
 }

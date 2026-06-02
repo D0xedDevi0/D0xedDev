@@ -24,6 +24,10 @@ import {
   canPollTwitterMentions,
   getSocialRuntimeDiagnostics,
 } from "./social-runtime.js";
+import {
+  findWatchlistLaneForHandle,
+  loadWatchlistConfig,
+} from "./watchlist.js";
 import { killSwitch } from "./kill-switch.js";
 import { circuitBreaker } from "./circuit-breaker.js";
 
@@ -227,9 +231,28 @@ async function markMentionRetryable(mentionId: string): Promise<void> {
   }
 }
 
-async function buildMentionReplyContext(mentionText: string): Promise<string> {
-  const sanitizedMentionText = sanitizeMentionText(mentionText);
-  return buildReplyGenerationContext(sanitizedMentionText);
+async function buildMentionReplyContext(mention: Tweet): Promise<string> {
+  const sanitizedMentionText = sanitizeMentionText(mention.text);
+  let lane;
+  try {
+    const watchlist = await loadWatchlistConfig();
+    lane = findWatchlistLaneForHandle(watchlist, mention.authorUsername);
+  } catch {
+    lane = undefined;
+  }
+
+  return buildReplyGenerationContext(sanitizedMentionText, {
+    mentionId: mention.id,
+    authorId: mention.authorId,
+    authorHandle: mention.authorUsername,
+    createdAt: mention.createdAt,
+    conversationId: mention.conversationId,
+    referencedTweetIds: mention.referencedTweetIds,
+    publicLane: lane?.label,
+    publicLanePriority: lane?.priority,
+    laneTopics: lane?.topics,
+    alphaSignals: lane?.topics?.map((topic) => `${topic} via @${mention.authorUsername}`),
+  });
 }
 
 // ─── Poll logic ───────────────────────────────────────────────────────────────
@@ -394,7 +417,7 @@ async function pollMentionsOnce(): Promise<void> {
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
         reason: "escalation_required",
-        context: `${await buildMentionReplyContext(mention.text)}\n\n${screenerContext}`,
+        context: `${await buildMentionReplyContext(mention)}\n\n${screenerContext}`,
       });
       console.warn(
         `[mention-monitor] Escalated mention ${mention.id} for human review.`,
@@ -414,7 +437,7 @@ async function pollMentionsOnce(): Promise<void> {
       continue;
     }
 
-    const replyContext = `${await buildMentionReplyContext(mention.text)}\n\n${screenerContext}`;
+    const replyContext = `${await buildMentionReplyContext(mention)}\n\n${screenerContext}`;
     const recentReplies = await getRecentReplyTexts(12);
 
     let replyText: string | null = null;

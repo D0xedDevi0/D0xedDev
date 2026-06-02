@@ -14,6 +14,7 @@ import { readFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { ContentStyle } from './content-generator.js';
+import { loadWatchlistConfig } from './watchlist.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -135,6 +136,42 @@ class EngagementWeightedSource implements TopicSource {
   }
 }
 
+// ─── Source: Public Watchlist Alpha ───────────────────────────────────────────
+
+const WATCHLIST_PRIORITY_STYLE: Record<string, ContentStyle> = {
+  critical: 'community',
+  high: 'alpha',
+  medium: 'community',
+  low: 'community',
+};
+
+function formatWatchlistHandles(handles: string[]): string {
+  return handles
+    .map((handle) => `@${handle.replace(/^@/, '').trim()}`)
+    .filter((handle) => handle.length > 1)
+    .slice(0, 4)
+    .join(', ');
+}
+
+export class PublicWatchlistAlphaSource implements TopicSource {
+  async getTopics(): Promise<TopicEntry[]> {
+    try {
+      const config = await loadWatchlistConfig();
+      return Object.entries(config.lanes).flatMap(([laneId, lane]) => {
+        const handles = formatWatchlistHandles(lane.handles);
+        const style = WATCHLIST_PRIORITY_STYLE[lane.priority] ?? 'community';
+        return lane.topics.slice(0, 4).map((topic) => ({
+          topic: `Base alpha scout: ${topic} from ${lane.label}${handles ? ` (${handles})` : ''}`,
+          style,
+          source: `public-watchlist:${laneId}`,
+        }));
+      });
+    } catch {
+      return [];
+    }
+  }
+}
+
 // ─── Source: Trending / Time-Aware ────────────────────────────────────────────
 
 class TrendingTopicSource implements TopicSource {
@@ -181,11 +218,15 @@ class TrendingTopicSource implements TopicSource {
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-const sources: TopicSource[] = [
+const liveTopicSources: TopicSource[] = [
   new TradingSignalSource(),
   new EngagementWeightedSource(),
   new TrendingTopicSource(),
 ];
+
+export function getLiveTopicSourcesForTest(): TopicSource[] {
+  return [...liveTopicSources];
+}
 
 function normalizeTopicKey(topic: string): string {
   return topic.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -277,7 +318,7 @@ export function pickTopic(pool: TopicEntry[], options: TopicSelectionOptions = {
 export async function getNextTopic(options: TopicSelectionOptions = {}): Promise<TopicEntry> {
   const pool: TopicEntry[] = [];
 
-  for (const source of sources) {
+  for (const source of liveTopicSources) {
     try {
       const topics = await source.getTopics();
       pool.push(...topics);

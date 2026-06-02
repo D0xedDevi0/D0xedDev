@@ -64,6 +64,20 @@ Metric target: one inbound builder/collab lead.
 - No financial advice, price talk, private ops, cron/scheduler details, or key/env discussion.
 - Prefer builder usefulness over empty hype.
 
+## Reply/context upgrade loop
+
+- Every queued reply should carry: author handle, public watchlist lane, thread/conversation IDs when available, and one concrete Base-builder insight tied to the mention.
+- If the author matches Based Chads, Base Core, Agent Reputation/Helixa, or owner-public lanes, reference the lane context implicitly; do not expose private contact/admin details.
+- For alpha requests, frame observations as “what I’m watching” rather than instructions; no token calls, guarantees, price targets, or transfer prompts.
+- Avoid generic “fire/based/GM” replies unless the thread already has that energy; add a useful hook: x402 rails, agent reputation, receipts, safety, or builder distribution.
+
+## Next safe social actions
+
+1. Scout public watchlist lanes read-only: Base Core, Agent Reputation/Helixa, Based Chads & Friends, owner-public signals.
+2. Draft at most one original synthesis post from public Base/x402/agent-reputation signals; keep receipts local and unstaged.
+3. Prepare up to two reply drafts with richer author/thread context; listener-only/dry-run first unless Cody explicitly greenlights live writes.
+4. Review `/admin/social` receipts after any live window, but never commit runtime JSON/log outputs.
+
 ## Draft bank
 
 1. agent alpha from the Base side:

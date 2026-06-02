@@ -28,6 +28,8 @@ export interface Tweet {
   authorId?: string;
   authorUsername?: string;
   createdAt?: string;
+  conversationId?: string;
+  referencedTweetIds?: string[];
 }
 
 export interface TweetPerformanceMetrics {
@@ -48,6 +50,8 @@ interface TweetV2Like {
   text: string;
   author_id?: string;
   created_at?: string;
+  conversation_id?: string;
+  referenced_tweets?: Array<{ id?: string; type?: string }>;
   public_metrics?: {
     impression_count?: number;
     like_count?: number;
@@ -317,7 +321,7 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
     since_id: sinceId,
     expansions: ['author_id'],
     'user.fields': ['username'],
-    'tweet.fields': ['created_at', 'author_id'],
+    'tweet.fields': ['created_at', 'author_id', 'conversation_id', 'referenced_tweets'],
   });
 
   const usernameById = new Map(
@@ -338,6 +342,10 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
     authorId: t.author_id,
     authorUsername: t.author_id ? usernameById.get(t.author_id) : undefined,
     createdAt: t.created_at,
+    conversationId: t.conversation_id,
+    referencedTweetIds: (t.referenced_tweets ?? [])
+      .map((ref) => ref.id)
+      .filter((id): id is string => Boolean(id)),
   }));
 }
 

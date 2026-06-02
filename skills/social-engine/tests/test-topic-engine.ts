@@ -10,7 +10,9 @@
 import assert from "node:assert/strict";
 import type { ContentStyle } from "../scripts/content-generator.js";
 import {
+  getLiveTopicSourcesForTest,
   pickTopic,
+  PublicWatchlistAlphaSource,
   scoreTopicCandidate,
   type TopicEntry,
   type TopicSelectionOptions,
@@ -155,6 +157,30 @@ async function main(): Promise<void> {
     assert.equal(selected.topic, "Only alpha");
     assert.equal(selected.style, "alpha");
     assert.equal(selected.fatigueReason, "avoid");
+  });
+
+  await test("public watchlist alpha source surfaces Based Chads and Base lanes", async () => {
+    const source = new PublicWatchlistAlphaSource();
+    const topics = await source.getTopics();
+    const topicText = topics.map((entry) => entry.topic).join("\n");
+
+    assert.ok(topics.some((entry) => entry.source === "public-watchlist:core_base"));
+    assert.ok(topics.some((entry) => entry.source === "public-watchlist:based_chads"));
+    assert.match(topicText, /Base alpha scout:/);
+    assert.match(topicText, /@base/);
+    assert.match(topicText, /@1CrypticPoet/);
+    assert.ok(!topicText.includes("TELEGRAM"));
+    assert.ok(!topicText.includes("private"));
+  });
+
+  await test("live topic sources exclude public watchlist alpha scout by default", async () => {
+    const sourcePools = await Promise.all(
+      getLiveTopicSourcesForTest().map((source) => source.getTopics()),
+    );
+    const sources = sourcePools.flat().map((entry) => entry.source);
+
+    assert.ok(sources.length > 0);
+    assert.ok(!sources.some((source) => source.startsWith("public-watchlist:")));
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

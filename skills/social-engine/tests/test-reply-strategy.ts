@@ -87,6 +87,34 @@ async function main(): Promise<void> {
     assert.match(context, /human|natural|specific/i);
   });
 
+  await test("reply context carries author, thread, and Base alpha cues", () => {
+    const context = buildReplyGenerationContext(
+      "Quigley is talking Agent Aura again — any Base alpha here?",
+      {
+        mentionId: "2057170949120671957",
+        authorHandle: "QuigleyNFT",
+        authorId: "public-author-1",
+        createdAt: "2026-06-01T20:00:00.000Z",
+        conversationId: "2057170000000000000",
+        referencedTweetIds: ["2057169999999999999"],
+        publicLane: "Agent Reputation / Helixa",
+        publicLanePriority: "high",
+        laneTopics: ["Agent Aura", "agent verification", "onchain reputation"],
+        alphaSignals: ["Agent Aura via @QuigleyNFT"],
+        threadSummary: "Public builder signal about agent reputation on Base.",
+      },
+    );
+
+    assert.match(context, /author context: @QuigleyNFT/i);
+    assert.match(context, /public lane: Agent Reputation \/ Helixa \(high\)/i);
+    assert.match(context, /thread context: mention 2057170949120671957/i);
+    assert.match(context, /conversation 2057170000000000000/i);
+    assert.match(context, /Base alpha cue: Agent Aura via @QuigleyNFT/i);
+    assert.match(context, /top Base social builder/i);
+    assert.match(context, /never as financial advice/i);
+    assert.ok(!context.includes("<admin>"));
+  });
+
   await test("auto-reply helper answers safe mentions and blocks risky ones", () => {
     assert.equal(
       shouldAutoReplyToMention(

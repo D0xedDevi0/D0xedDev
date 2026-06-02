@@ -25,6 +25,18 @@ export interface WatchlistConfig {
   };
 }
 
+export interface WatchlistLaneMatch {
+  id: string;
+  label: string;
+  priority: WatchlistLane['priority'];
+  handles: string[];
+  topics: string[];
+}
+
+export function normalizeWatchlistHandle(handle: string): string {
+  return handle.replace(/^@/, '').trim().toLowerCase();
+}
+
 export async function loadWatchlistConfig(): Promise<WatchlistConfig> {
   const raw = await readFile(WATCHLIST_PATH, 'utf-8');
   const parsed = JSON.parse(raw) as WatchlistConfig;
@@ -34,6 +46,22 @@ export async function loadWatchlistConfig(): Promise<WatchlistConfig> {
 export function flattenWatchlistHandles(config: WatchlistConfig): string[] {
   const handles = Object.values(config.lanes).flatMap((lane) => lane.handles);
   return Array.from(new Set(handles.map((handle) => handle.replace(/^@/, '').trim()).filter(Boolean)));
+}
+
+export function findWatchlistLaneForHandle(
+  config: WatchlistConfig,
+  handle: string | undefined,
+): WatchlistLaneMatch | undefined {
+  const normalized = handle ? normalizeWatchlistHandle(handle) : '';
+  if (!normalized) return undefined;
+
+  for (const [id, lane] of Object.entries(config.lanes)) {
+    if (lane.handles.some((candidate) => normalizeWatchlistHandle(candidate) === normalized)) {
+      return { id, ...lane };
+    }
+  }
+
+  return undefined;
 }
 
 export function buildWatchlistPromptContext(config: WatchlistConfig): string {

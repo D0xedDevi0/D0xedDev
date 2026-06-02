@@ -374,6 +374,7 @@ async function main(): Promise<void> {
       loadWatchlistConfig,
       flattenWatchlistHandles,
       buildWatchlistPromptContext,
+      findWatchlistLaneForHandle,
     } = await import("../scripts/watchlist.js");
     const config = await loadWatchlistConfig();
     const handles = flattenWatchlistHandles(config);
@@ -384,6 +385,11 @@ async function main(): Promise<void> {
     assert.match(context, /Agent Aura/i);
     assert.match(context, /@QuigleyNFT/);
     assert.ok(!context.includes("8146621248"));
+
+    const lane = findWatchlistLaneForHandle(config, "@QuigleyNFT");
+    assert.equal(lane?.id, "agent_reputation");
+    assert.equal(lane?.priority, "high");
+    assert.ok(lane?.topics.includes("Agent Aura"));
   });
 
   // ─── Summary ──────────────────────────────────────────────────────────────
