@@ -23,6 +23,7 @@ import {
   tryClaimMentionForReply,
 } from "../scripts/mention-monitor.js";
 import {
+  DEFAULT_TRUSTED_CURATOR_HANDLES,
   analyzeTrustedCuratorMention,
   extractMentionedHandles,
   formatTrustedCuratorSignal,
@@ -139,6 +140,13 @@ async function main(): Promise<void> {
     assert.equal(isReadOnlyListenerMode(env), true);
   });
 
+  await test("trusted curator defaults include Cody and Scott", () => {
+    assert.deepEqual(DEFAULT_TRUSTED_CURATOR_HANDLES, [
+      "d0xb00m",
+      "smcintoshi",
+    ]);
+  });
+
   await test("trusted curator mentions extract co-tagged based-chad watch candidates", () => {
     const signal = analyzeTrustedCuratorMention({
       id: "2061900000000000001",
@@ -152,6 +160,23 @@ async function main(): Promise<void> {
     assert.equal(signal.curatorHandle, "d0xb00m");
     assert.deepEqual(signal.watchCandidateHandles, ["base", "jessepollak"]);
     assert.equal(signal.targetTweetId, "2061899999999999999");
+    assert.equal(signal.targetTweetIdSource, "referenced_tweet");
+    assert.equal(signal.recommendedAction, "queue_repost_candidate");
+  });
+
+  await test("Scott trusted curator mentions work the same way", () => {
+    const signal = analyzeTrustedCuratorMention({
+      id: "2061900000000000011",
+      text: "@D0xedDevi0 wizard eyes on @base @QuigleyNFT",
+      authorUsername: "smcintoshi",
+      conversationId: "2061899999999999998",
+      referencedTweetIds: ["2061899999999999998"],
+    });
+
+    assert.equal(signal.isTrustedCuratorSignal, true);
+    assert.equal(signal.curatorHandle, "smcintoshi");
+    assert.deepEqual(signal.watchCandidateHandles, ["base", "quigleynft"]);
+    assert.equal(signal.targetTweetId, "2061899999999999998");
     assert.equal(signal.targetTweetIdSource, "referenced_tweet");
     assert.equal(signal.recommendedAction, "queue_repost_candidate");
   });
@@ -173,7 +198,7 @@ async function main(): Promise<void> {
     assert.equal(signal.targetTweetId, "2061899999999999999");
   });
 
-  await test("trusted curator signals require Cody's public account and a DEVIO self-tag", () => {
+  await test("trusted curator signals require a trusted public account and a DEVIO self-tag", () => {
     const random = analyzeTrustedCuratorMention({
       id: "2061900000000000003",
       text: "@D0xedDevi0 @base repost this",

@@ -1,7 +1,7 @@
 import type { Tweet } from "./twitter-client.js";
 import { normalizeWatchlistHandle } from "./watchlist.js";
 
-export const DEFAULT_TRUSTED_CURATOR_HANDLES = ["d0xb00m"];
+export const DEFAULT_TRUSTED_CURATOR_HANDLES = ["d0xb00m", "smcintoshi"];
 export const DEFAULT_SELF_HANDLES = ["d0xeddevi0", "d0xeddev"];
 
 export type TrustedCuratorTargetSource =
