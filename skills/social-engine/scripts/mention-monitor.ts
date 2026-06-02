@@ -9,7 +9,7 @@ import { constants } from "fs";
 import { mkdir, open, readFile, unlink, writeFile } from "fs/promises";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { searchMentions, replyToTweet, Tweet } from "./twitter-client.js";
+import { searchMentions, replyToTweet, retweet, Tweet } from "./twitter-client.js";
 import { generateReply } from "./content-generator.js";
 import {
   buildReplyGenerationContext,
@@ -27,9 +27,15 @@ import {
 import {
   findWatchlistLaneForHandle,
   loadWatchlistConfig,
+  promoteHandlesToWatchlistFile,
 } from "./watchlist.js";
 import { killSwitch } from "./kill-switch.js";
 import { circuitBreaker } from "./circuit-breaker.js";
+import {
+  analyzeTrustedCuratorMention,
+  formatTrustedCuratorSignal,
+  parseHandleList,
+} from "./trusted-curator.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, "../data/engagement-log.json");
@@ -101,6 +107,23 @@ function isReadOnlyListenerMode(): boolean {
     process.env.SOCIAL_LISTENER_ONLY === "true" ||
     killSwitchAllowsReadOnlyPolls()
   );
+}
+
+function trustedCuratorAutoRepostEnabled(): boolean {
+  return process.env.SOCIAL_TRUSTED_CURATOR_AUTO_REPOST === "true";
+}
+
+function getTrustedCuratorHandles(): string[] {
+  return parseHandleList(process.env.SOCIAL_TRUSTED_CURATOR_HANDLES, [
+    "d0xb00m",
+  ]);
+}
+
+function getSelfMentionHandles(): string[] {
+  return parseHandleList(process.env.SOCIAL_SELF_HANDLES, [
+    "d0xeddevi0",
+    "d0xeddev",
+  ]);
 }
 
 export function deriveLastSeenMentionCursor(
@@ -255,6 +278,92 @@ async function buildMentionReplyContext(mention: Tweet): Promise<string> {
   });
 }
 
+export function buildTrustedCuratorSignalContext(mention: Tweet): string | null {
+  const signal = analyzeTrustedCuratorMention(mention, {
+    trustedCuratorHandles: getTrustedCuratorHandles(),
+    selfHandles: getSelfMentionHandles(),
+    autoRepostEnabled: trustedCuratorAutoRepostEnabled(),
+  });
+
+  if (!signal.isTrustedCuratorSignal) return null;
+  return formatTrustedCuratorSignal(signal);
+}
+
+async function handleTrustedCuratorSignal(mention: Tweet): Promise<boolean> {
+  const signal = analyzeTrustedCuratorMention(mention, {
+    trustedCuratorHandles: getTrustedCuratorHandles(),
+    selfHandles: getSelfMentionHandles(),
+    autoRepostEnabled: trustedCuratorAutoRepostEnabled(),
+  });
+
+  if (!signal.isTrustedCuratorSignal) return false;
+
+  let context = formatTrustedCuratorSignal(signal);
+  const targetTweetId = signal.targetTweetId ?? mention.id;
+
+  if (signal.watchCandidateHandles.length > 0) {
+    try {
+      const promotion = await promoteHandlesToWatchlistFile(
+        signal.watchCandidateHandles,
+      );
+      if (promotion.addedHandles.length > 0) {
+        context = `${context}\n- watchlist promotion: added ${promotion.addedHandles.map((handle) => `@${handle}`).join(", ")} to ${promotion.laneId}`;
+      } else {
+        context = `${context}\n- watchlist promotion: no new handles; candidates already tracked`;
+      }
+    } catch (err) {
+      context = `${context}\n- watchlist promotion blocked: ${(err as Error).message}`;
+    }
+  }
+
+  if (
+    signal.recommendedAction === "auto_repost_candidate" &&
+    !isReadOnlyListenerMode()
+  ) {
+    try {
+      await retweet(targetTweetId);
+      await appendEngagementLog({
+        tweetId: `retweet-${targetTweetId}`,
+        type: "retweet",
+        targetTweetId,
+        timestamp: new Date().toISOString(),
+        reason: "trusted_curator_auto_repost",
+        context,
+      });
+      console.log(
+        `[mention-monitor] Trusted curator @${signal.curatorHandle} triggered repost candidate ${targetTweetId}.`,
+      );
+      return true;
+    } catch (err) {
+      await appendEngagementLog({
+        tweetId: `escalated-${mention.id}`,
+        type: "escalated",
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: `trusted_curator_repost_blocked:${(err as Error).message}`,
+        context,
+      });
+      console.warn(
+        `[mention-monitor] Trusted curator repost blocked for ${targetTweetId}: ${(err as Error).message}`,
+      );
+      return true;
+    }
+  }
+
+  await appendEngagementLog({
+    tweetId: `escalated-${mention.id}`,
+    type: "escalated",
+    targetTweetId: mention.id,
+    timestamp: new Date().toISOString(),
+    reason: "trusted_curator_queue_repost_or_quote_candidate",
+    context,
+  });
+  console.log(
+    `[mention-monitor] Queued trusted curator signal from @${signal.curatorHandle} for ${targetTweetId}.`,
+  );
+  return true;
+}
+
 // ─── Poll logic ───────────────────────────────────────────────────────────────
 
 /**
@@ -407,6 +516,11 @@ async function pollMentionsOnce(): Promise<void> {
       console.log(
         `[mention-monitor] Based NUKEM queued mention ${mention.id}: ${screenerDecision.reason}`,
       );
+      continue;
+    }
+
+    if (await handleTrustedCuratorSignal(mention)) {
+      lastSeenMentionId = mention.id;
       continue;
     }
 

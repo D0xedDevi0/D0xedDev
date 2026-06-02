@@ -1,4 +1,4 @@
-import { readFile } from 'fs/promises';
+import { readFile, writeFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -79,4 +79,59 @@ export function buildWatchlistPromptContext(config: WatchlistConfig): string {
     `- max engagement writes/run: ${config.engagementPolicy.maxEngagementWritesPerRun}`,
     `- avoid: ${config.engagementPolicy.avoid.join(', ')}`,
   ].join('\n');
+}
+
+export interface WatchlistPromotionResult {
+  config: WatchlistConfig;
+  addedHandles: string[];
+  laneId: string;
+}
+
+export function promoteHandlesToWatchlistLane(
+  config: WatchlistConfig,
+  handles: string[],
+  laneId = 'based_chads',
+  updatedAt = new Date().toISOString(),
+): WatchlistPromotionResult {
+  const lane = config.lanes[laneId];
+  if (!lane) {
+    return { config, addedHandles: [], laneId };
+  }
+
+  const existing = new Set(lane.handles.map(normalizeWatchlistHandle));
+  const addedHandles = Array.from(
+    new Set(handles.map(normalizeWatchlistHandle).filter(Boolean)),
+  ).filter((handle) => !existing.has(handle));
+
+  if (addedHandles.length === 0) {
+    return { config, addedHandles: [], laneId };
+  }
+
+  return {
+    laneId,
+    addedHandles,
+    config: {
+      ...config,
+      updatedAt,
+      lanes: {
+        ...config.lanes,
+        [laneId]: {
+          ...lane,
+          handles: [...lane.handles, ...addedHandles],
+        },
+      },
+    },
+  };
+}
+
+export async function promoteHandlesToWatchlistFile(
+  handles: string[],
+  laneId = 'based_chads',
+): Promise<WatchlistPromotionResult> {
+  const config = await loadWatchlistConfig();
+  const result = promoteHandlesToWatchlistLane(config, handles, laneId);
+  if (result.addedHandles.length > 0) {
+    await writeFile(WATCHLIST_PATH, `${JSON.stringify(result.config, null, 2)}\n`);
+  }
+  return result;
 }

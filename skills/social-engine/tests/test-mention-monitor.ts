@@ -15,12 +15,22 @@ import {
   shouldEscalateMention,
 } from "../scripts/reply-strategy.js";
 import {
+  buildTrustedCuratorSignalContext,
   deriveLastSeenMentionCursor,
   getMentionClaimLockPath,
   releaseMentionClaimForRetry,
   resolveLastSeenMentionCursor,
   tryClaimMentionForReply,
 } from "../scripts/mention-monitor.js";
+import {
+  analyzeTrustedCuratorMention,
+  extractMentionedHandles,
+  formatTrustedCuratorSignal,
+} from "../scripts/trusted-curator.js";
+import {
+  promoteHandlesToWatchlistLane,
+  type WatchlistConfig,
+} from "../scripts/watchlist.js";
 
 let passed = 0;
 let failed = 0;
@@ -127,6 +137,134 @@ async function main(): Promise<void> {
     const env = { SOCIAL_LISTENER_ONLY: "true" };
     assert.equal(killSwitchAllowsReadOnlyPolls(env), false);
     assert.equal(isReadOnlyListenerMode(env), true);
+  });
+
+  await test("trusted curator mentions extract co-tagged based-chad watch candidates", () => {
+    const signal = analyzeTrustedCuratorMention({
+      id: "2061900000000000001",
+      text: "@D0xedDevi0 keep eyes on @base and @jessepollak please",
+      authorUsername: "d0xb00m",
+      conversationId: "2061899999999999999",
+      referencedTweetIds: ["2061899999999999999"],
+    });
+
+    assert.equal(signal.isTrustedCuratorSignal, true);
+    assert.equal(signal.curatorHandle, "d0xb00m");
+    assert.deepEqual(signal.watchCandidateHandles, ["base", "jessepollak"]);
+    assert.equal(signal.targetTweetId, "2061899999999999999");
+    assert.equal(signal.targetTweetIdSource, "referenced_tweet");
+    assert.equal(signal.recommendedAction, "queue_repost_candidate");
+  });
+
+  await test("trusted curator auto-repost only activates for referenced targets when explicitly enabled", () => {
+    const signal = analyzeTrustedCuratorMention(
+      {
+        id: "2061900000000000002",
+        text: "@D0xedDevi0 this one matters @base",
+        authorUsername: "d0xb00m",
+        conversationId: "2061899999999999999",
+        referencedTweetIds: ["2061899999999999999"],
+      },
+      { autoRepostEnabled: true },
+    );
+
+    assert.equal(signal.isTrustedCuratorSignal, true);
+    assert.equal(signal.recommendedAction, "auto_repost_candidate");
+    assert.equal(signal.targetTweetId, "2061899999999999999");
+  });
+
+  await test("trusted curator signals require Cody's public account and a DEVIO self-tag", () => {
+    const random = analyzeTrustedCuratorMention({
+      id: "2061900000000000003",
+      text: "@D0xedDevi0 @base repost this",
+      authorUsername: "randomuser",
+    });
+    const noSelfTag = analyzeTrustedCuratorMention({
+      id: "2061900000000000004",
+      text: "@base is cooking",
+      authorUsername: "d0xb00m",
+    });
+
+    assert.equal(random.isTrustedCuratorSignal, false);
+    assert.equal(random.reason, "author_not_trusted_curator");
+    assert.equal(noSelfTag.isTrustedCuratorSignal, false);
+    assert.equal(noSelfTag.reason, "trusted_curator_without_self_tag");
+  });
+
+  await test("trusted curator context is safe, explicit, and mentions X policy limits", () => {
+    const context = buildTrustedCuratorSignalContext({
+      id: "2061900000000000005",
+      text: "@D0xedDevi0 watch @base @Virtuals_io",
+      authorUsername: "d0xb00m",
+      conversationId: "2061900000000000000",
+    });
+
+    assert.ok(context);
+    assert.match(context ?? "", /TRUSTED CURATOR SIGNAL/);
+    assert.match(context ?? "", /@d0xb00m/);
+    assert.match(context ?? "", /@base/);
+    assert.match(context ?? "", /based-chad watch candidates/);
+    assert.match(context ?? "", /obey X reply\/quote restrictions/);
+  });
+
+  await test("trusted curator formatter handles mentions with no extra watch candidates", () => {
+    const handles = extractMentionedHandles("gm @D0xedDevi0 @d0xb00m");
+    const formatted = formatTrustedCuratorSignal({
+      isTrustedCuratorSignal: true,
+      curatorHandle: "d0xb00m",
+      mentionedHandles: handles,
+      watchCandidateHandles: [],
+      targetTweetId: "2061900000000000006",
+      targetTweetIdSource: "mention",
+      recommendedAction: "queue_repost_candidate",
+      reason: "trusted_curator_tag_queue_for_safe_repost_or_quote",
+    });
+
+    assert.deepEqual(handles, ["d0xeddevi0", "d0xb00m"]);
+    assert.match(formatted, /based-chad watch candidates: none/);
+    assert.match(formatted, /target source: mention/);
+  });
+
+  await test("trusted curator co-tags promote new handles into the Based Chads lane", () => {
+    const config: WatchlistConfig = {
+      version: 1,
+      updatedAt: "2026-05-15T00:00:00.000Z",
+      description: "fixture",
+      lanes: {
+        based_chads: {
+          label: "Based Chads & Friends",
+          priority: "medium",
+          handles: ["base"],
+          topics: ["Base culture"],
+        },
+        owner_public: {
+          label: "Owner / Deployer Public Signals",
+          priority: "critical",
+          handles: ["d0xb00m"],
+          topics: ["trusted curator tags"],
+        },
+      },
+      engagementPolicy: {
+        maxOriginalPostsPerRun: 1,
+        maxEngagementWritesPerRun: 2,
+        preferOriginalSynthesisWhenApiBlocksReplies: true,
+        avoid: ["private admin details"],
+      },
+    };
+
+    const result = promoteHandlesToWatchlistLane(
+      config,
+      ["@Base", "@Virtuals_io", "virtuals_io"],
+      "based_chads",
+      "2026-06-02T00:00:00.000Z",
+    );
+
+    assert.deepEqual(result.addedHandles, ["virtuals_io"]);
+    assert.equal(result.config.updatedAt, "2026-06-02T00:00:00.000Z");
+    assert.deepEqual(result.config.lanes.based_chads.handles, [
+      "base",
+      "virtuals_io",
+    ]);
   });
 
   await test("last-seen mention cursor derives newest numeric handled target", () => {
