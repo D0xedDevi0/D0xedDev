@@ -74,12 +74,14 @@ assert.equal(socialEngine.includes('SOCIAL_LISTENER_ONLY'), true);
 assert.equal(socialEngine.includes('!listenerOnly && process.env.SOCIAL_INITIAL_POST_ON_START'), true);
 assert.equal(socialEngine.includes('Scheduler disabled by SOCIAL_LISTENER_ONLY=true'), true);
 assert.ok(
-  mentionMonitor.includes("SOCIAL_LISTENER_ONLY === 'true'") &&
-    mentionMonitor.includes("listener_only_no_auto_reply"),
+  /SOCIAL_LISTENER_ONLY\s*===\s*["']true["']/.test(mentionMonitor) &&
+    mentionMonitor.includes("listener_only_no_auto_reply") &&
+    mentionMonitor.includes("continue;") &&
+    mentionMonitor.includes("replyToTweet"),
   'mention monitor must escalate/log instead of auto-replying in listener-only mode',
 );
 assert.ok(
-  mentionMonitor.includes("SOCIAL_REPLY_TO_EXISTING_BACKLOG !== 'true'"),
+  /SOCIAL_REPLY_TO_EXISTING_BACKLOG\s*!==\s*["']true["']/.test(mentionMonitor),
   'mention monitor must keep backlog replay disabled by default',
 );
 

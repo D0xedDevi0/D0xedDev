@@ -52,6 +52,17 @@ assertScript("test:social-metrics-sync", [
 assertScript("test:admin-social-observability", [
   "scripts/test-admin-social-observability-contract.ts",
 ]);
+assertScript("test:admin-social-queue", ["scripts/test-admin-social-queue.ts"]);
+assertScript("test:public-cockpit", ["scripts/test-public-cockpit-contract.ts"]);
+assertScript("test:social-live-gates", ["scripts/test-social-live-gates.ts"]);
+assertScript("test:build-phase-autopilot", [
+  "scripts/test-build-phase-autopilot-contract.ts",
+]);
+assertScript("test:build-phase-autopilot:docs", [
+  "scripts/test-build-phase-autopilot-docs.ts",
+]);
+assertScript("build-phase:autopilot", ["scripts/build-phase-autopilot.ts"]);
+assertScript("security:staged", ["scripts/staged-security-scan.py"]);
 assertScript("quality:extended", [
   "npm run test:extended-quality-gates",
   "npm run test:security-framework-rate-limiter",

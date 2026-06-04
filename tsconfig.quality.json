@@ -10,6 +10,10 @@
   },
   "include": [
     "scripts/test-extended-quality-gates-contract.ts",
+    "scripts/test-build-phase-autopilot-contract.ts",
+    "scripts/test-build-phase-autopilot-docs.ts",
+    "scripts/build-phase-autopilot.ts",
+    "app/lib/build-phase-autopilot.ts",
     "skills/social-engine/scripts/based-nukem-screener.ts",
     "skills/social-engine/scripts/circuit-breaker.ts",
     "skills/social-engine/scripts/content-filter.ts",
