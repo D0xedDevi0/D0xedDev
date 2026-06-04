@@ -103,6 +103,32 @@ export interface SocialFeedResponse extends PublicStatusEnvelope {
   stats: SocialFeedStats;
 }
 
+export interface PublicSocialProofQueueSummary {
+  pending: number;
+  mediaReview: number;
+  approved: number;
+  blocked: number;
+}
+
+export interface PublicSocialProofLiveWindowSummary {
+  receipts: number;
+  boundedStops: number;
+  latestEvent?: string;
+}
+
+export interface PublicSocialProofResponse extends PublicStatusEnvelope {
+  lane: "public-social-proof";
+  proofCards: Array<{
+    id: "human-review" | "media-grounding" | "bounded-live" | "receipts";
+    label: string;
+    value: string;
+    detail: string;
+  }>;
+  queue: PublicSocialProofQueueSummary;
+  visualMedia: PublicVisualMediaStatus;
+  liveWindow: PublicSocialProofLiveWindowSummary;
+}
+
 export interface TradingStatsSummary {
   totalTrades: number;
   winRate: number;
@@ -403,6 +429,93 @@ export function normalizeSocialFeedResponse(
         typeof stats.dryRunMode === "boolean" ? stats.dryRunMode : true,
     },
   };
+}
+
+export function normalizePublicSocialProofResponse(
+  value: unknown,
+  updatedAt = new Date().toISOString(),
+  degradedMessage?: string,
+): PublicSocialProofResponse {
+  const source = isObject(value) ? value : {};
+  const sourceStatus = isCockpitDataStatus(source.status)
+    ? source.status
+    : "degraded";
+  const status: CockpitDataStatus = degradedMessage ? "degraded" : sourceStatus;
+  const queue = normalizePublicSocialProofQueue(source.queue);
+  const liveWindow = normalizePublicSocialProofLiveWindow(source.liveWindow);
+  const visualMedia = normalizePublicVisualMediaStatus(source.visualMedia);
+
+  return {
+    ...buildPublicStatusEnvelope(status, updatedAt, degradedMessage),
+    lane: "public-social-proof",
+    proofCards: buildPublicSocialProofCards(queue, visualMedia, liveWindow),
+    queue,
+    visualMedia,
+    liveWindow,
+  };
+}
+
+function normalizePublicSocialProofQueue(
+  value: unknown,
+): PublicSocialProofQueueSummary {
+  const source = isObject(value) ? value : {};
+  return {
+    pending: Math.max(0, Math.floor(asNumber(source.pending))),
+    mediaReview: Math.max(0, Math.floor(asNumber(source.mediaReview))),
+    approved: Math.max(0, Math.floor(asNumber(source.approved))),
+    blocked: Math.max(0, Math.floor(asNumber(source.blocked))),
+  };
+}
+
+function normalizePublicSocialProofLiveWindow(
+  value: unknown,
+): PublicSocialProofLiveWindowSummary {
+  const source = isObject(value) ? value : {};
+  const latestEvent = publicSafeProofLabel(source.latestEvent);
+  return {
+    receipts: Math.max(0, Math.floor(asNumber(source.receipts))),
+    boundedStops: Math.max(0, Math.floor(asNumber(source.boundedStops))),
+    ...(latestEvent ? { latestEvent } : {}),
+  };
+}
+
+function buildPublicSocialProofCards(
+  queue: PublicSocialProofQueueSummary,
+  visualMedia: PublicVisualMediaStatus,
+  liveWindow: PublicSocialProofLiveWindowSummary,
+): PublicSocialProofResponse["proofCards"] {
+  return [
+    {
+      id: "human-review",
+      label: "Human review queue",
+      value: `${queue.pending} pending`,
+      detail: `${queue.approved} approved / ${queue.blocked} blocked with public-safe receipts only.`,
+    },
+    {
+      id: "media-grounding",
+      label: "Media grounding",
+      value: `${queue.mediaReview} awaiting vision`,
+      detail: `Visual mode: ${visualMedia.mode}; provider calls and uploads stay disabled on the public API.`,
+    },
+    {
+      id: "bounded-live",
+      label: "Bounded live windows",
+      value: `${liveWindow.receipts} receipts`,
+      detail: `${liveWindow.boundedStops} self-stop receipt${liveWindow.boundedStops === 1 ? "" : "s"} recorded before longer autonomy lanes.`,
+    },
+    {
+      id: "receipts",
+      label: "Receipts over promises",
+      value: liveWindow.latestEvent ?? "syncing",
+      detail: "Public proof shows counts and safety posture, never prompts, asset URLs, local paths, or admin secrets.",
+    },
+  ];
+}
+
+function publicSafeProofLabel(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return /^[a-z0-9_.:-]{1,48}$/i.test(trimmed) ? trimmed : undefined;
 }
 
 export function hasTradingStatsDataShape(value: unknown): boolean {

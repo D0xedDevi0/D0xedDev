@@ -5,6 +5,7 @@ import {
   buildPublicStatusEnvelope,
   isCockpitDataStatus,
   normalizePublicSocialPost,
+  normalizePublicSocialProofResponse,
   normalizeSocialFeedResponse,
   normalizeSocialStatusResponse,
   normalizeTokenStatsResponse,
@@ -105,6 +106,71 @@ const socialStatusWithArbitraryUpstreamMessage = normalizeSocialStatusResponse(
 );
 assert.equal(socialStatusWithArbitraryUpstreamMessage.status, "degraded");
 assert.equal(socialStatusWithArbitraryUpstreamMessage.message, undefined);
+
+const publicSocialProof = normalizePublicSocialProofResponse(
+  {
+    status: "ready",
+    queue: { pending: 3.8, mediaReview: 2, approved: 9, blocked: 4 },
+    visualMedia: {
+      mode: "generated",
+      providerCallsEnabled: true,
+      uploadEnabled: true,
+      latestReceiptStatus: "generated",
+      receiptCount24h: 2,
+      prompt: "raw private prompt",
+      assetUrl: "https://private.example/generated.png",
+      localPath: "/opt/data/private/generated.png",
+    },
+    liveWindow: {
+      receipts: 6,
+      boundedStops: 1,
+      latestEvent: "bounded_runtime_reached",
+      adminNote: "secret operator note",
+    },
+  },
+  fixedNow,
+);
+assert.equal(publicSocialProof.status, "ready");
+assert.equal(publicSocialProof.lane, "public-social-proof");
+assert.deepEqual(publicSocialProof.queue, {
+  pending: 3,
+  mediaReview: 2,
+  approved: 9,
+  blocked: 4,
+});
+assert.equal(publicSocialProof.visualMedia.providerCallsEnabled, false);
+assert.equal(publicSocialProof.visualMedia.uploadEnabled, false);
+assert.equal(publicSocialProof.visualMedia.latestReceiptStatus, "generated");
+assert.equal(publicSocialProof.liveWindow.latestEvent, "bounded_runtime_reached");
+assert.deepEqual(
+  publicSocialProof.proofCards.map((card) => card.id),
+  ["human-review", "media-grounding", "bounded-live", "receipts"],
+);
+for (const forbidden of [
+  "raw private prompt",
+  "assetUrl",
+  "localPath",
+  "private.example",
+  "/opt/data/private",
+  "adminNote",
+  "secret operator note",
+]) {
+  assert.equal(
+    JSON.stringify(publicSocialProof).includes(forbidden),
+    false,
+    `${forbidden} leaked from public proof`,
+  );
+}
+
+const publicSocialProofWithUnsafeEvent = normalizePublicSocialProofResponse(
+  {
+    status: "ready",
+    liveWindow: { receipts: 1, boundedStops: 0, latestEvent: "/opt/data/.env" },
+  },
+  fixedNow,
+);
+assert.equal(publicSocialProofWithUnsafeEvent.liveWindow.latestEvent, undefined);
+assert.equal(publicSocialProofWithUnsafeEvent.proofCards[3]?.value, "syncing");
 
 const tradingStats = normalizeTradingStatsResponse(
   {

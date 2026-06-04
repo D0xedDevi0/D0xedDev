@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import NavBar from "@/app/components/NavBar";
 import type {
+  PublicSocialProofResponse,
   SocialFeedResponse,
   SocialStatusResponse,
 } from "@/app/lib/public-status";
@@ -16,6 +17,7 @@ const TWITTER_HANDLE = process.env.NEXT_PUBLIC_TWITTER_HANDLE ?? "D0xedDevi0";
 
 type FeedResponse = SocialFeedResponse;
 type StatusResponse = SocialStatusResponse;
+type ProofResponse = PublicSocialProofResponse;
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -92,17 +94,20 @@ function visualMediaLabel(
 export default function SocialPage() {
   const [feed, setFeed] = useState<FeedResponse | null>(null);
   const [engineStatus, setEngineStatus] = useState<StatusResponse | null>(null);
+  const [socialProof, setSocialProof] = useState<ProofResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       try {
-        const [feedRes, statusRes] = await Promise.all([
+        const [feedRes, statusRes, proofRes] = await Promise.all([
           fetch("/api/social/feed"),
           fetch("/api/social/status"),
+          fetch("/api/social/proof"),
         ]);
         if (feedRes.ok) setFeed(await feedRes.json());
         if (statusRes.ok) setEngineStatus(await statusRes.json());
+        if (proofRes.ok) setSocialProof(await proofRes.json());
       } catch {
         // silently handle fetch errors
       } finally {
@@ -285,6 +290,84 @@ export default function SocialPage() {
                 {engineStatus?.visualMedia?.uploadEnabled ? "on" : "off"}
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* ── Public Proof Ledger ── */}
+        <div
+          className="rounded-2xl p-5 mb-10"
+          data-social-proof="public-ledger"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(34,197,94,0.12), rgba(0,82,255,0.08), rgba(255,255,255,0.035))",
+            border: "1px solid rgba(34,197,94,0.18)",
+          }}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-widest text-emerald-200/80 mb-2">
+                Public Proof Ledger
+              </h2>
+              <p className="text-sm text-white/55 max-w-2xl leading-relaxed">
+                Receipt-first social autonomy: human review counts, media
+                grounding backlog, bounded live-window stops, and public-safe
+                proof cards. No prompts, local paths, asset URLs, private queue
+                notes, or admin secrets leave this surface.
+              </p>
+            </div>
+            <div className="text-right">
+              <div className="text-2xl font-black text-white">
+                {socialProof?.queue.pending ?? engineStatus?.mentionCount24h ?? 0}
+              </div>
+              <div className="text-[11px] uppercase tracking-widest text-white/35">
+                pending review
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {(socialProof?.proofCards ?? [
+              {
+                id: "human-review" as const,
+                label: "Human review queue",
+                value: "syncing",
+                detail: "Public-safe queue receipts are syncing from the social engine.",
+              },
+              {
+                id: "media-grounding" as const,
+                label: "Media grounding",
+                value: "syncing",
+                detail: "Opaque GIFs/images/videos stay queued until visual context exists.",
+              },
+              {
+                id: "bounded-live" as const,
+                label: "Bounded live windows",
+                value: "syncing",
+                detail: "Live autonomy windows are bounded and recap-first before expansion.",
+              },
+              {
+                id: "receipts" as const,
+                label: "Receipts over promises",
+                value: "syncing",
+                detail: "Only sanitized proof counts and posture are exposed publicly.",
+              },
+            ]).map((card) => (
+              <div
+                key={card.id}
+                className="rounded-xl border border-white/10 bg-black/20 p-4"
+                data-social-proof-card={card.id}
+              >
+                <div className="text-[11px] uppercase tracking-widest text-white/35 mb-2">
+                  {card.label}
+                </div>
+                <div className="text-xl font-black text-white mb-2">
+                  {card.value}
+                </div>
+                <p className="text-xs text-white/50 leading-relaxed">
+                  {card.detail}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 

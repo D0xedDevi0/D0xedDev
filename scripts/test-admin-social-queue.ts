@@ -42,6 +42,51 @@ assert.deepEqual(summarizeReplyQueue(sampleQueue), {
   receipts: 0,
 });
 
+const mediaQueue = normalizeReplyQueue({
+  items: [
+    {
+      id: "mention-2062000000000000022-media_requires_visual_analysis",
+      mentionId: "2062000000000000022",
+      mentionAuthor: "based_builder",
+      mentionText: "@D0xedDevi0 this GIF is the Base timeline today",
+      proposedReply: "Needs visual pass before DEVIO replies.",
+      riskFlags: ["media_requires_visual_analysis"],
+      styleTag: "media-review",
+      confidence: 0,
+      status: "pending",
+      source: "mention-monitor",
+      reviewReason: "media_requires_visual_analysis",
+      context: "Reply strategy context:\n- media context: 1) animated gif from mention preview available.",
+      media: [
+        {
+          kind: "animated_gif",
+          source: "mention",
+          tweetId: "2062000000000000022",
+          previewImageUrl: "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg",
+        },
+      ],
+      thread: {
+        conversationId: "2062000000000000000",
+        referencedTweetIds: ["2061999999999999999"],
+      },
+      createdAt: "2026-06-04T14:01:00.000Z",
+      updatedAt: "2026-06-04T14:01:00.000Z",
+    },
+  ],
+  receipts: [],
+});
+assert.equal(mediaQueue.items[0].reviewReason, "media_requires_visual_analysis");
+assert.equal(mediaQueue.items[0].media?.[0]?.kind, "animated_gif");
+assert.equal(
+  mediaQueue.items[0].media?.[0]?.previewImageUrl,
+  "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg",
+);
+assert.equal(mediaQueue.items[0].thread?.conversationId, "2062000000000000000");
+assert.deepEqual(mediaQueue.items[0].thread?.referencedTweetIds, [
+  "2061999999999999999",
+]);
+assert.match(mediaQueue.items[0].context ?? "", /Reply strategy context/);
+
 const approved = applyReplyQueueAction(sampleQueue, {
   id: "rq-1",
   action: "approved",

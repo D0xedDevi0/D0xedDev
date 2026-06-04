@@ -33,6 +33,8 @@ import {
 } from "./watchlist.js";
 import { killSwitch } from "./kill-switch.js";
 import { circuitBreaker } from "./circuit-breaker.js";
+import type { ReplyQueueItem } from "../../../app/api/admin/social/queue-model.js";
+import * as queueModel from "../../../app/api/admin/social/queue-model.js";
 import {
   analyzeTrustedCuratorMention,
   formatTrustedCuratorSignal,
@@ -42,6 +44,7 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, "../data/engagement-log.json");
 const MENTION_CLAIMS_DIR = resolve(__dirname, "../data/mention-claims");
+const REVIEW_QUEUE_PATH = resolve(__dirname, "../../../data/social/reply-queue.json");
 const NUMERIC_TWEET_ID_PATTERN = /^\d+$/;
 
 // ─── State file helpers ───────────────────────────────────────────────────────
@@ -140,6 +143,69 @@ export function buildMentionMediaContext(mention: Tweet): ReplyMediaContext[] | 
     durationMs: item.durationMs,
   }));
   return media.length > 0 ? media : undefined;
+}
+
+export function buildReviewQueueItemFromMention(
+  mention: Tweet,
+  input: {
+    reason: string;
+    context: string;
+    proposedReply?: string;
+    now?: string;
+  },
+): ReplyQueueItem {
+  const now = input.now ?? new Date().toISOString();
+  const reason = sanitizeMentionText(input.reason).slice(0, 120) || "human_review_required";
+  return {
+    id: `mention-${mention.id}-${reason}`,
+    mentionId: mention.id,
+    mentionAuthor: mention.authorUsername ?? "unknown",
+    mentionText: sanitizeMentionText(mention.text),
+    proposedReply:
+      input.proposedReply?.trim() ||
+      "Needs human visual/context review before D0xedDev replies publicly.",
+    riskFlags: [reason],
+    styleTag: reason.includes("media") ? "media-review" : "human-review",
+    confidence: 0,
+    status: "pending",
+    createdAt: now,
+    updatedAt: now,
+    source: "mention-monitor",
+    reviewReason: reason,
+    context: input.context.slice(0, 4000),
+    media: buildMentionMediaContext(mention)?.map((item) => ({
+      kind: item.kind,
+      ...(item.source ? { source: item.source } : {}),
+      ...(item.tweetId ? { tweetId: item.tweetId } : {}),
+      ...(item.altText ? { altText: item.altText } : {}),
+      ...(item.visualDescription ? { visualDescription: item.visualDescription } : {}),
+      ...(item.previewImageUrl ? { previewImageUrl: item.previewImageUrl } : {}),
+      ...(item.url ? { url: item.url } : {}),
+      ...(item.durationMs ? { durationMs: item.durationMs } : {}),
+    })),
+    thread: {
+      ...(mention.conversationId ? { conversationId: mention.conversationId } : {}),
+      ...(mention.referencedTweetIds?.length
+        ? { referencedTweetIds: mention.referencedTweetIds }
+        : {}),
+    },
+  };
+}
+
+type QueueModelRuntime = typeof queueModel & { default?: typeof queueModel };
+
+function getQueueModelRuntime(): typeof queueModel {
+  return ((queueModel as QueueModelRuntime).default ?? queueModel) as typeof queueModel;
+}
+
+async function appendMentionToReviewQueue(item: ReplyQueueItem): Promise<void> {
+  const runtime = getQueueModelRuntime();
+  const queue = await runtime.readReplyQueue(REVIEW_QUEUE_PATH);
+  const existingIndex = queue.items.findIndex((candidate) => candidate.id === item.id);
+  const items = existingIndex >= 0
+    ? queue.items.map((candidate, index) => (index === existingIndex ? item : candidate))
+    : [item, ...queue.items];
+  await runtime.writeReplyQueue(REVIEW_QUEUE_PATH, { ...queue, items });
 }
 
 export function deriveLastSeenMentionCursor(
@@ -571,12 +637,19 @@ async function pollMentionsOnce(): Promise<void> {
     const replyContext = `${await buildMentionReplyContext(mention)}\n\n${screenerContext}`;
     const mediaContext = buildMentionMediaContext(mention);
     if (mediaNeedsVisualAnalysis(mediaContext)) {
+      const reviewReason = "media_requires_visual_analysis";
+      await appendMentionToReviewQueue(
+        buildReviewQueueItemFromMention(mention, {
+          reason: reviewReason,
+          context: replyContext,
+        }),
+      );
       await appendEngagementLog({
         tweetId: `escalated-${mention.id}`,
         type: "escalated",
         targetTweetId: mention.id,
         timestamp: new Date().toISOString(),
-        reason: "media_requires_visual_analysis",
+        reason: reviewReason,
         context: replyContext,
       });
       console.log(

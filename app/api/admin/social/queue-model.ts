@@ -13,6 +13,22 @@ export type ReplyQueueStatus =
 export type ReplyQueueAction = Exclude<ReplyQueueStatus, "pending">;
 export type PersistedReplyQueueStatus = Exclude<ReplyQueueStatus, "posted">;
 
+export interface ReplyQueueMediaItem {
+  kind: string;
+  source?: string;
+  tweetId?: string;
+  altText?: string;
+  visualDescription?: string;
+  previewImageUrl?: string;
+  url?: string;
+  durationMs?: number;
+}
+
+export interface ReplyQueueThreadContext {
+  conversationId?: string;
+  referencedTweetIds?: string[];
+}
+
 export interface ReplyQueueItem {
   id: string;
   mentionId: string;
@@ -26,6 +42,10 @@ export interface ReplyQueueItem {
   createdAt: string;
   updatedAt: string;
   source?: string;
+  reviewReason?: string;
+  context?: string;
+  media?: ReplyQueueMediaItem[];
+  thread?: ReplyQueueThreadContext;
 }
 
 export interface ReplyQueueReceipt {
@@ -210,6 +230,52 @@ function normalizeItem(item: ReplyQueueItem): ReplyQueueItem {
     createdAt: typeof item.createdAt === "string" ? item.createdAt : now,
     updatedAt: typeof item.updatedAt === "string" ? item.updatedAt : now,
     ...(typeof item.source === "string" ? { source: item.source } : {}),
+    ...(typeof item.reviewReason === "string"
+      ? { reviewReason: cleanString(item.reviewReason).slice(0, 120) }
+      : {}),
+    ...(typeof item.context === "string"
+      ? { context: cleanString(item.context).slice(0, 4000) }
+      : {}),
+    ...(Array.isArray(item.media)
+      ? { media: item.media.map(normalizeMediaItem).filter(Boolean) as ReplyQueueMediaItem[] }
+      : {}),
+    ...(item.thread && typeof item.thread === "object" && !Array.isArray(item.thread)
+      ? { thread: normalizeThreadContext(item.thread) }
+      : {}),
+  };
+}
+
+function normalizeMediaItem(item: unknown): ReplyQueueMediaItem | null {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const raw = item as Partial<ReplyQueueMediaItem>;
+  if (typeof raw.kind !== "string" || !raw.kind.trim()) return null;
+  return {
+    kind: cleanString(raw.kind).slice(0, 32),
+    ...(typeof raw.source === "string" ? { source: cleanString(raw.source).slice(0, 40) } : {}),
+    ...(typeof raw.tweetId === "string" ? { tweetId: cleanString(raw.tweetId).slice(0, 40) } : {}),
+    ...(typeof raw.altText === "string" ? { altText: cleanString(raw.altText).slice(0, 500) } : {}),
+    ...(typeof raw.visualDescription === "string"
+      ? { visualDescription: cleanString(raw.visualDescription).slice(0, 500) }
+      : {}),
+    ...(typeof raw.previewImageUrl === "string"
+      ? { previewImageUrl: cleanString(raw.previewImageUrl).slice(0, 500) }
+      : {}),
+    ...(typeof raw.url === "string" ? { url: cleanString(raw.url).slice(0, 500) } : {}),
+    ...(typeof raw.durationMs === "number" && Number.isFinite(raw.durationMs)
+      ? { durationMs: Math.max(0, Math.round(raw.durationMs)) }
+      : {}),
+  };
+}
+
+function normalizeThreadContext(thread: ReplyQueueThreadContext): ReplyQueueThreadContext {
+  const referencedTweetIds = Array.isArray(thread.referencedTweetIds)
+    ? thread.referencedTweetIds.map(String).map(cleanString).filter(Boolean).slice(0, 8)
+    : undefined;
+  return {
+    ...(typeof thread.conversationId === "string"
+      ? { conversationId: cleanString(thread.conversationId).slice(0, 40) }
+      : {}),
+    ...(referencedTweetIds && referencedTweetIds.length > 0 ? { referencedTweetIds } : {}),
   };
 }
 
