@@ -112,6 +112,13 @@ assert.equal(metrics.observability.metricsSync.pendingLivePosts, 1);
 assert.equal(metrics.observability.metricsSync.dryRunSyncedPosts, 1);
 assert.equal(metrics.observability.metricsSync.learningStatus, "live");
 assert.equal(metrics.observability.metricsSync.learningSampleSize, 1);
+assert.equal(metrics.observability.feedbackLoop.status, "learning-live");
+assert.equal(metrics.observability.feedbackLoop.actionLabel, "Use live winners in next prompts");
+assert.deepEqual(metrics.observability.feedbackLoop.leanStyles, ["alpha"]);
+assert.deepEqual(metrics.observability.feedbackLoop.leanTopics, ["Base agents"]);
+assert.equal(metrics.observability.feedbackLoop.promptContext.includes("Recent winning styles: alpha"), true);
+assert.equal(metrics.observability.feedbackLoop.weeklyRecommendations.length, 3);
+assert.equal(metrics.observability.feedbackLoop.weeklyRecommendations[0].includes("alpha"), true);
 assert.equal(metrics.observability.abTesting.total, 3);
 assert.equal(metrics.observability.abTesting.recorded, 2);
 assert.equal(metrics.observability.abTesting.pending, 1);
@@ -126,6 +133,9 @@ assert.equal(metrics.observability.latestSyncedPosts[1].abTest?.resultRecorded, 
 
 assert.match(dashboardSource, /Social Learning Observability/);
 assert.match(dashboardSource, /Metrics sync status/);
+assert.match(dashboardSource, /Closed-loop feedback/);
+assert.match(dashboardSource, /Turns synced receipts into prompt guidance without live write/);
+assert.match(dashboardSource, /Weekly recommendations/);
 assert.match(dashboardSource, /A\/B result ledger/);
 assert.match(dashboardSource, /metricsSyncedAt/);
 assert.match(dashboardSource, /pendingTestIds/);

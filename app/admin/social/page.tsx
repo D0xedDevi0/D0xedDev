@@ -316,6 +316,16 @@ interface SocialMetrics {
       learningStatus: "live" | "fallback" | "unknown";
       learningSampleSize: number;
     };
+    feedbackLoop: {
+      status: "learning-live" | "collecting-metrics" | "needs-live-metrics";
+      actionLabel: string;
+      promptContext: string;
+      leanStyles: string[];
+      leanTopics: string[];
+      reduceTopics: string[];
+      avoidTopics: string[];
+      weeklyRecommendations: string[];
+    };
     abTesting: {
       total: number;
       recorded: number;
@@ -1441,6 +1451,91 @@ export default function OpsDashboardPage() {
                 <p className="mt-1 text-xs uppercase tracking-[0.14em] text-white/35">
                   {metrics?.observability?.metricsSync.learningStatus ?? "unknown"}
                 </p>
+              </div>
+            </div>
+            <div className="mt-4 rounded-2xl border border-base-blue/20 bg-base-blue/[0.06] p-4">
+              <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-lg font-black text-white">
+                    Closed-loop feedback
+                  </h3>
+                  <p className="text-xs text-white/45">
+                    Turns synced receipts into prompt guidance without live write
+                    controls.
+                  </p>
+                </div>
+                <span className="rounded-full border border-base-blue/30 bg-base-blue/10 px-2 py-1 text-xs font-black uppercase tracking-[0.14em] text-base-blue-light">
+                  {metrics?.observability?.feedbackLoop.status ?? "needs-live-metrics"}
+                </span>
+              </div>
+              <div className="grid gap-3 md:grid-cols-2">
+                <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
+                  <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                    Next action
+                  </p>
+                  <p className="mt-2 text-sm font-bold text-white/75">
+                    {metrics?.observability?.feedbackLoop.actionLabel ??
+                      "Collect live post metrics before changing cadence"}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
+                  <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                    Lean styles / topics
+                  </p>
+                  <p className="mt-2 text-sm text-white/70">
+                    {(metrics?.observability?.feedbackLoop.leanStyles ?? []).join(
+                      " + ",
+                    ) || "styles pending"}{" "}
+                    ·{" "}
+                    {(metrics?.observability?.feedbackLoop.leanTopics ?? []).join(
+                      " + ",
+                    ) || "topics pending"}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 rounded-2xl border border-white/10 bg-black/25 p-3">
+                <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                  Prompt context
+                </p>
+                <p className="mt-2 text-sm leading-6 text-white/65">
+                  {metrics?.observability?.feedbackLoop.promptContext ??
+                    "No prompt context available yet."}
+                </p>
+              </div>
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <div className="rounded-2xl border border-white/10 bg-black/25 p-3">
+                  <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                    Reduce / avoid
+                  </p>
+                  <p className="mt-2 text-sm text-white/65">
+                    reduce:{" "}
+                    {(metrics?.observability?.feedbackLoop.reduceTopics ?? []).join(
+                      ", ",
+                    ) || "—"}
+                    <br />
+                    avoid:{" "}
+                    {(metrics?.observability?.feedbackLoop.avoidTopics ?? []).join(
+                      ", ",
+                    ) || "—"}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-black/25 p-3">
+                  <p className="text-xs uppercase tracking-[0.16em] text-white/35">
+                    Weekly recommendations
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-white/65">
+                    {(
+                      metrics?.observability?.feedbackLoop.weeklyRecommendations ??
+                      []
+                    ).map((recommendation) => (
+                      <li key={recommendation}>{recommendation}</li>
+                    ))}
+                    {(
+                      metrics?.observability?.feedbackLoop.weeklyRecommendations ??
+                      []
+                    ).length === 0 && <li>Awaiting metrics-backed recommendations.</li>}
+                  </ul>
+                </div>
               </div>
             </div>
             <div className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-4">

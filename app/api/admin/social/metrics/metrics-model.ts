@@ -199,6 +199,16 @@ export interface AdminSocialObservability {
     learningStatus: "live" | "fallback" | "unknown";
     learningSampleSize: number;
   };
+  feedbackLoop: {
+    status: "learning-live" | "collecting-metrics" | "needs-live-metrics";
+    actionLabel: string;
+    promptContext: string;
+    leanStyles: ContentStyle[];
+    leanTopics: string[];
+    reduceTopics: string[];
+    avoidTopics: string[];
+    weeklyRecommendations: string[];
+  };
   abTesting: {
     total: number;
     recorded: number;
@@ -634,6 +644,20 @@ function buildAdminSocialObservability(
     (post) => !post.dryRun && typeof post.metricsSyncedAt !== "string",
   );
   const dryRunSyncedPosts = postsWithSyncedMetrics.filter((post) => post.dryRun);
+  const learningInsights = buildLearningInsights(learningMemory);
+  const learningReport = buildLearningReport(learningMemory, learningInsights);
+  const feedbackStatus =
+    learningMemory.lastRefreshStatus === "live"
+      ? "learning-live"
+      : postsWithSyncedMetrics.length > 0
+        ? "collecting-metrics"
+        : "needs-live-metrics";
+  const actionLabel =
+    feedbackStatus === "learning-live"
+      ? "Use live winners in next prompts"
+      : feedbackStatus === "collecting-metrics"
+        ? "Refresh learning memory from synced receipts"
+        : "Collect live post metrics before changing cadence";
 
   const abPosts = posts.filter(
     (post) => post.abTest && typeof post.abTest === "object" && !Array.isArray(post.abTest),
@@ -717,6 +741,16 @@ function buildAdminSocialObservability(
       dryRunSyncedPosts: dryRunSyncedPosts.length,
       learningStatus: learningMemory.lastRefreshStatus ?? "unknown",
       learningSampleSize: learningMemory.entries.length,
+    },
+    feedbackLoop: {
+      status: feedbackStatus,
+      actionLabel,
+      promptContext: learningInsights.promptContext,
+      leanStyles: learningInsights.recommendations.leanStyles,
+      leanTopics: learningInsights.recommendations.leanTopics,
+      reduceTopics: learningInsights.recommendations.reduceTopics,
+      avoidTopics: learningInsights.recommendations.avoidTopics,
+      weeklyRecommendations: learningReport.weeklyRecommendations,
     },
     abTesting,
     latestSyncedPosts,
