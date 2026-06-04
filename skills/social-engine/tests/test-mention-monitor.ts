@@ -11,11 +11,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   buildReplyGenerationContext,
+  mediaNeedsVisualAnalysis,
   shouldAutoReplyToMention,
   shouldEscalateMention,
 } from "../scripts/reply-strategy.js";
 import {
   buildTrustedCuratorSignalContext,
+  buildMentionMediaContext,
   deriveLastSeenMentionCursor,
   getMentionClaimLockPath,
   releaseMentionClaimForRetry,
@@ -114,6 +116,39 @@ async function main(): Promise<void> {
     assert.match(result.context ?? "", /intent:\s*general_question/i);
     assert.match(result.context ?? "", /tone:/i);
     assert.match(result.context ?? "", /humanization guidance/i);
+  });
+
+  await test("opaque attached media requires visual analysis before auto-reply", () => {
+    const mediaContext = buildMentionMediaContext({
+      id: "2062000000000000020",
+      text: "@D0xedDevi0 this GIF is the whole timeline rn",
+      media: [
+        {
+          mediaKey: "m-gif",
+          type: "animated_gif",
+          previewImageUrl: "https://pbs.twimg.com/tweet_video_thumb/gif.jpg",
+        },
+      ],
+    });
+
+    assert.equal(mediaNeedsVisualAnalysis(mediaContext), true);
+  });
+
+  await test("alt-text grounded media can proceed to reply generation", () => {
+    const mediaContext = buildMentionMediaContext({
+      id: "2062000000000000021",
+      text: "@D0xedDevi0 thoughts on this Base meme?",
+      media: [
+        {
+          mediaKey: "m-photo",
+          type: "photo",
+          altText: "Wojak staring at an x402 checkout while an AI agent pays automatically",
+          url: "https://pbs.twimg.com/media/photo.jpg",
+        },
+      ],
+    });
+
+    assert.equal(mediaNeedsVisualAnalysis(mediaContext), false);
   });
 
   await test("mention context strips prompt-shaping characters before reply guidance", () => {

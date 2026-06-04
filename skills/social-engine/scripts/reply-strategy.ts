@@ -24,6 +24,19 @@ export interface MentionIntentResult {
   escalate: boolean;
 }
 
+export type ReplyMediaKind = 'photo' | 'video' | 'animated_gif' | 'unknown';
+
+export interface ReplyMediaContext {
+  kind: ReplyMediaKind;
+  source?: 'mention' | 'referenced_tweet' | 'quoted_tweet' | 'conversation';
+  tweetId?: string;
+  altText?: string;
+  visualDescription?: string;
+  previewImageUrl?: string;
+  url?: string;
+  durationMs?: number;
+}
+
 export interface ReplyGenerationContextDetails {
   mentionId?: string;
   authorHandle?: string;
@@ -36,6 +49,7 @@ export interface ReplyGenerationContextDetails {
   laneTopics?: string[];
   alphaSignals?: string[];
   threadSummary?: string;
+  media?: ReplyMediaContext[];
 }
 
 const WALLET_ADDRESS_REGEX = /0x[a-fA-F0-9]{40}/;
@@ -114,6 +128,51 @@ function buildAlphaContext(details: ReplyGenerationContextDetails): string {
   const laneTopics = formatContextList(details.laneTopics, 5);
   const cue = signals || laneTopics || 'Base builders, x402, agent reputation, onchain social proof';
   return `- Base alpha cue: ${cue}. Keep it observational, builder-first, and never as financial advice.`;
+}
+
+function buildMediaContext(details: ReplyGenerationContextDetails): string {
+  const media = (details.media ?? []).slice(0, 4);
+  if (media.length === 0) {
+    return '- media context: no attached media detected; do not claim to see an image, video, meme, or GIF.';
+  }
+
+  const summaries = media.map((item, index) => {
+    const kind = sanitizeContextValue(item.kind.replace('_', ' '), 24);
+    const source = item.source
+      ? sanitizeContextValue(item.source.replace('_', ' '), 32)
+      : 'unknown source';
+    const tweet = item.tweetId
+      ? ` tweet ${sanitizeContextValue(item.tweetId, 32)}`
+      : '';
+    const alt = item.altText
+      ? ` alt: ${sanitizeContextValue(item.altText, 120)}`
+      : '';
+    const description = item.visualDescription
+      ? ` visual: ${sanitizeContextValue(item.visualDescription, 140)}`
+      : '';
+    const preview = item.previewImageUrl ? ' preview available' : '';
+    const duration = item.durationMs
+      ? ` duration ${Math.round(item.durationMs / 1000)}s`
+      : '';
+    return `${index + 1}) ${kind} from ${source}${tweet}${alt}${description}${preview}${duration}`;
+  });
+
+  const opaqueCount = media.filter((item) => !mediaItemHasVisualGrounding(item)).length;
+  const grounding = opaqueCount > 0
+    ? ` ${opaqueCount} media item(s) still need vision/alt-text before strong claims.`
+    : ' All media items have alt text or visual description grounding.';
+
+  return `- media context: ${summaries.join('; ')}.${grounding} Reply media-native: reference only visible/metadata-backed details; if a GIF/video has no transcript, react to the meme format/visual cue without inventing dialogue.`;
+}
+
+function mediaItemHasVisualGrounding(item: ReplyMediaContext): boolean {
+  return Boolean(item.altText?.trim() || item.visualDescription?.trim());
+}
+
+export function mediaNeedsVisualAnalysis(
+  media: ReplyMediaContext[] | undefined,
+): boolean {
+  return (media ?? []).some((item) => !mediaItemHasVisualGrounding(item));
 }
 
 function buildIntentResult(intent: MentionIntent): MentionIntentResult {
@@ -265,6 +324,7 @@ export function buildReplyGenerationContext(
     buildAuthorContext(details),
     buildThreadContext(details),
     buildAlphaContext(details),
+    buildMediaContext(details),
     '- influencer guidance: reply like a top Base social builder — add one concrete context-aware insight, no generic hype, no token shill, no private ops details.',
     '- humanization guidance: sound natural, specific to the mention, and lightly conversational.',
     `- mention text: ${normalizeMentionText(mentionText)}`,

@@ -13,9 +13,11 @@ import { searchMentions, replyToTweet, retweet, Tweet } from "./twitter-client.j
 import { generateReply } from "./content-generator.js";
 import {
   buildReplyGenerationContext,
+  mediaNeedsVisualAnalysis,
   shouldAutoReplyToMention,
   shouldEscalateMention,
 } from "./reply-strategy.js";
+import type { ReplyMediaContext } from "./reply-strategy.js";
 import {
   formatBasedNukemContext,
   screenMentionWithBasedNukem,
@@ -116,14 +118,28 @@ function trustedCuratorAutoRepostEnabled(): boolean {
 function getTrustedCuratorHandles(): string[] {
   return parseHandleList(process.env.SOCIAL_TRUSTED_CURATOR_HANDLES, [
     "d0xb00m",
+    "smcintoshi",
   ]);
 }
 
 function getSelfMentionHandles(): string[] {
   return parseHandleList(process.env.SOCIAL_SELF_HANDLES, [
-    "d0xeddevi0",
-    "d0xeddev",
+    "D0xedDevi0",
+    "D0xedDev",
   ]);
+}
+
+export function buildMentionMediaContext(mention: Tweet): ReplyMediaContext[] | undefined {
+  const media = (mention.media ?? []).map((item) => ({
+    kind: item.type,
+    source: "mention" as const,
+    tweetId: mention.id,
+    altText: item.altText,
+    previewImageUrl: item.previewImageUrl,
+    url: item.url,
+    durationMs: item.durationMs,
+  }));
+  return media.length > 0 ? media : undefined;
 }
 
 export function deriveLastSeenMentionCursor(
@@ -275,6 +291,7 @@ async function buildMentionReplyContext(mention: Tweet): Promise<string> {
     publicLanePriority: lane?.priority,
     laneTopics: lane?.topics,
     alphaSignals: lane?.topics?.map((topic) => `${topic} via @${mention.authorUsername}`),
+    media: buildMentionMediaContext(mention),
   });
 }
 
@@ -552,6 +569,22 @@ async function pollMentionsOnce(): Promise<void> {
     }
 
     const replyContext = `${await buildMentionReplyContext(mention)}\n\n${screenerContext}`;
+    const mediaContext = buildMentionMediaContext(mention);
+    if (mediaNeedsVisualAnalysis(mediaContext)) {
+      await appendEngagementLog({
+        tweetId: `escalated-${mention.id}`,
+        type: "escalated",
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: "media_requires_visual_analysis",
+        context: replyContext,
+      });
+      console.log(
+        `[mention-monitor] Queued mention ${mention.id}; attached media needs visual analysis before reply.`,
+      );
+      continue;
+    }
+
     const recentReplies = await getRecentReplyTexts(12);
 
     let replyText: string | null = null;

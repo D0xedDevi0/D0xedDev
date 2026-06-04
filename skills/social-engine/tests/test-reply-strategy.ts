@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import {
   buildReplyGenerationContext,
   classifyMentionIntent,
+  mediaNeedsVisualAnalysis,
   shouldAutoReplyToMention,
   shouldEscalateMention,
 } from "../scripts/reply-strategy.js";
@@ -113,6 +114,97 @@ async function main(): Promise<void> {
     assert.match(context, /top Base social builder/i);
     assert.match(context, /never as financial advice/i);
     assert.ok(!context.includes("<admin>"));
+  });
+
+  await test("reply context carries media cues for photos, videos, and GIFs", () => {
+    const context = buildReplyGenerationContext(
+      "@D0xedDevi0 thoughts on this Base agent meme?",
+      {
+        mentionId: "2062000000000000001",
+        authorHandle: "BaseBuilder",
+        media: [
+          {
+            kind: "photo",
+            source: "mention",
+            tweetId: "2062000000000000001",
+            altText: "DEVIO cyberpunk agent pointing at an x402 checkout button",
+            url: "https://pbs.twimg.com/media/photo.jpg",
+          },
+          {
+            kind: "animated_gif",
+            source: "referenced_tweet",
+            tweetId: "2061999999999999999",
+            previewImageUrl: "https://pbs.twimg.com/tweet_video_thumb/gif.jpg",
+          },
+          {
+            kind: "video",
+            source: "quoted_tweet",
+            tweetId: "2061888888888888888",
+            previewImageUrl: "https://pbs.twimg.com/ext_tw_video_thumb/video.jpg",
+            durationMs: 42000,
+          },
+        ],
+      },
+    );
+
+    assert.match(context, /media context:/i);
+    assert.match(context, /photo from mention tweet 2062000000000000001/i);
+    assert.match(context, /alt: DEVIO cyberpunk agent pointing at an x402 checkout button/i);
+    assert.match(context, /animated gif from referenced tweet/i);
+    assert.match(context, /video from quoted tweet/i);
+    assert.match(context, /duration 42s/i);
+    assert.match(context, /2 media item\(s\) still need vision\/alt-text before strong claims/i);
+    assert.match(context, /Reply media-native/i);
+    assert.match(context, /without inventing dialogue/i);
+    assert.equal(
+      mediaNeedsVisualAnalysis([
+        {
+          kind: "photo",
+          altText: "DEVIO cyberpunk agent pointing at an x402 checkout button",
+        },
+        { kind: "animated_gif", previewImageUrl: "https://pbs.twimg.com/gif.jpg" },
+      ]),
+      true,
+    );
+  });
+
+  await test("reply context accepts media grounded by visual description", () => {
+    const context = buildReplyGenerationContext(
+      "@D0xedDevi0 did you see this AI checkout clip?",
+      {
+        media: [
+          {
+            kind: "video",
+            source: "mention",
+            tweetId: "2062000000000000002",
+            visualDescription:
+              "short demo of an AI agent completing a Base x402 checkout flow",
+            previewImageUrl: "https://pbs.twimg.com/ext_tw_video_thumb/video.jpg",
+          },
+        ],
+      },
+    );
+
+    assert.match(context, /visual: short demo of an AI agent completing a Base x402 checkout flow/i);
+    assert.match(context, /All media items have alt text or visual description grounding/i);
+    assert.equal(
+      mediaNeedsVisualAnalysis([
+        {
+          kind: "video",
+          visualDescription: "agent completes checkout",
+        },
+      ]),
+      false,
+    );
+  });
+
+  await test("reply context forbids blind media claims when no media is detected", () => {
+    const context = buildReplyGenerationContext(
+      "@D0xedDevi0 what do you think about this Base agent post?",
+    );
+
+    assert.match(context, /no attached media detected/i);
+    assert.match(context, /do not claim to see an image, video, meme, or GIF/i);
   });
 
   await test("auto-reply helper answers safe mentions and blocks risky ones", () => {

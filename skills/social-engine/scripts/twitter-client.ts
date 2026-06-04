@@ -22,6 +22,17 @@ export interface TweetResult {
   dryRun: boolean;
 }
 
+export type TweetMediaType = 'photo' | 'video' | 'animated_gif' | 'unknown';
+
+export interface TweetMediaAttachment {
+  mediaKey: string;
+  type: TweetMediaType;
+  url?: string;
+  previewImageUrl?: string;
+  altText?: string;
+  durationMs?: number;
+}
+
 export interface Tweet {
   id: string;
   text: string;
@@ -30,6 +41,7 @@ export interface Tweet {
   createdAt?: string;
   conversationId?: string;
   referencedTweetIds?: string[];
+  media?: TweetMediaAttachment[];
 }
 
 export interface TweetPerformanceMetrics {
@@ -52,12 +64,22 @@ interface TweetV2Like {
   created_at?: string;
   conversation_id?: string;
   referenced_tweets?: Array<{ id?: string; type?: string }>;
+  attachments?: { media_keys?: string[] };
   public_metrics?: {
     impression_count?: number;
     like_count?: number;
     retweet_count?: number;
     reply_count?: number;
   };
+}
+
+interface MediaV2Like {
+  media_key: string;
+  type?: string;
+  url?: string;
+  preview_image_url?: string;
+  alt_text?: string;
+  duration_ms?: number;
 }
 
 interface TweetV2PostTweetResultLike {
@@ -82,7 +104,10 @@ interface TwitterApiLike {
     ) => Promise<{
       data?: {
         data?: TweetV2Like[];
-        includes?: { users?: Array<{ id: string; username?: string }> };
+        includes?: {
+          users?: Array<{ id: string; username?: string }>;
+          media?: MediaV2Like[];
+        };
       };
       rateLimit?: { remaining?: number; reset?: number };
     }>;
@@ -158,6 +183,53 @@ function getConfiguredIdentity(): TwitterIdentity {
     userId: twitter.userId,
     username: twitter.username,
   };
+}
+
+function normalizeTweetMediaType(type: string | undefined): TweetMediaType {
+  if (type === 'photo' || type === 'video' || type === 'animated_gif') {
+    return type;
+  }
+  return 'unknown';
+}
+
+export function buildMediaMap(
+  media:
+    | Array<{
+        media_key: string;
+        type?: string;
+        url?: string;
+        preview_image_url?: string;
+        alt_text?: string;
+        duration_ms?: number;
+      }>
+    | undefined,
+): Map<string, TweetMediaAttachment> {
+  return new Map(
+    (media ?? [])
+      .filter((item) => item.media_key)
+      .map((item) => [
+        item.media_key,
+        {
+          mediaKey: item.media_key,
+          type: normalizeTweetMediaType(item.type),
+          url: item.url,
+          previewImageUrl: item.preview_image_url,
+          altText: item.alt_text,
+          durationMs: item.duration_ms,
+        },
+      ] as const),
+  );
+}
+
+export function mapTweetMedia(
+  tweet: { attachments?: { media_keys?: string[] } },
+  mediaByKey: Map<string, TweetMediaAttachment>,
+): TweetMediaAttachment[] | undefined {
+  const keys = tweet.attachments?.media_keys ?? [];
+  const attachments = keys
+    .map((key) => mediaByKey.get(key))
+    .filter((item): item is TweetMediaAttachment => Boolean(item));
+  return attachments.length > 0 ? attachments : undefined;
 }
 
 export async function resolveTwitterIdentity(): Promise<TwitterIdentity> {
@@ -319,9 +391,16 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
   const timeline = await bearer.v2.search(`@${handle} -is:retweet`, {
     max_results: 20,
     since_id: sinceId,
-    expansions: ['author_id'],
+    expansions: ['author_id', 'attachments.media_keys'],
     'user.fields': ['username'],
-    'tweet.fields': ['created_at', 'author_id', 'conversation_id', 'referenced_tweets'],
+    'tweet.fields': [
+      'created_at',
+      'author_id',
+      'conversation_id',
+      'referenced_tweets',
+      'attachments',
+    ],
+    'media.fields': ['type', 'url', 'preview_image_url', 'alt_text', 'duration_ms'],
   });
 
   const usernameById = new Map(
@@ -329,6 +408,7 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
       .filter((user) => user.id && user.username)
       .map((user) => [user.id, user.username!] as const),
   );
+  const mediaByKey = buildMediaMap(timeline.data?.includes?.media);
 
   updateRateLimit(
     'mentions',
@@ -346,6 +426,7 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
     referencedTweetIds: (t.referenced_tweets ?? [])
       .map((ref) => ref.id)
       .filter((id): id is string => Boolean(id)),
+    media: mapTweetMedia(t, mediaByKey),
   }));
 }
 
