@@ -1,14 +1,15 @@
 import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuthErrorResponse, verifyAdminRequest } from "../../../auth";
-import { readReplyQueue, writeReplyQueue } from "../../queue-model";
+import {
+  readReplyQueue,
+  resolveReplyQueuePath,
+  writeReplyQueue,
+} from "../../queue-model";
 import { appendLivePostAuditReceipt } from "../../live-post-audit";
 import { replyToTweet } from "./twitter-post-client";
 
-const REPLY_QUEUE_PATH = resolve(
-  process.cwd(),
-  "skills/social-engine/data/reply-queue.json",
-);
+const REPLY_QUEUE_PATH = resolveReplyQueuePath();
 const LIVE_POST_AUDIT_PATH = resolve(
   process.cwd(),
   "skills/social-engine/data/live-post-audit.json",

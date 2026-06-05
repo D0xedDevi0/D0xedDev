@@ -108,6 +108,8 @@ export interface PublicSocialProofQueueSummary {
   mediaReview: number;
   approved: number;
   blocked: number;
+  livePostingEnabled: false;
+  humanApprovalRequired: true;
 }
 
 export interface PublicSocialProofLiveWindowSummary {
@@ -464,6 +466,8 @@ function normalizePublicSocialProofQueue(
     mediaReview: Math.max(0, Math.floor(asNumber(source.mediaReview))),
     approved: Math.max(0, Math.floor(asNumber(source.approved))),
     blocked: Math.max(0, Math.floor(asNumber(source.blocked))),
+    livePostingEnabled: false,
+    humanApprovalRequired: true,
   };
 }
 
@@ -489,7 +493,7 @@ function buildPublicSocialProofCards(
       id: "human-review",
       label: "Human review queue",
       value: `${queue.pending} pending`,
-      detail: `${queue.approved} approved / ${queue.blocked} blocked with public-safe receipts only.`,
+      detail: `${queue.approved} approved / ${queue.blocked} blocked. Human approval required; live posting remains disabled on public proof.`,
     },
     {
       id: "media-grounding",
@@ -507,7 +511,8 @@ function buildPublicSocialProofCards(
       id: "receipts",
       label: "Receipts over promises",
       value: liveWindow.latestEvent ?? "syncing",
-      detail: "Public proof shows counts and safety posture, never prompts, asset URLs, local paths, or admin secrets.",
+      detail:
+        "Public proof shows counts and safety posture, never prompts, asset URLs, local paths, or admin secrets.",
     },
   ];
 }

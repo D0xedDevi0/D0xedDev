@@ -9,7 +9,12 @@ import { constants } from "fs";
 import { mkdir, open, readFile, unlink, writeFile } from "fs/promises";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { searchMentions, replyToTweet, retweet, Tweet } from "./twitter-client.js";
+import {
+  searchMentions,
+  replyToTweet,
+  retweet,
+  Tweet,
+} from "./twitter-client.js";
 import { generateReply } from "./content-generator.js";
 import {
   buildReplyGenerationContext,
@@ -44,7 +49,7 @@ import {
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, "../data/engagement-log.json");
 const MENTION_CLAIMS_DIR = resolve(__dirname, "../data/mention-claims");
-const REVIEW_QUEUE_PATH = resolve(__dirname, "../../../data/social/reply-queue.json");
+const REPO_ROOT = resolve(__dirname, "../../..");
 const NUMERIC_TWEET_ID_PATTERN = /^\d+$/;
 
 // ─── State file helpers ───────────────────────────────────────────────────────
@@ -132,7 +137,9 @@ function getSelfMentionHandles(): string[] {
   ]);
 }
 
-export function buildMentionMediaContext(mention: Tweet): ReplyMediaContext[] | undefined {
+export function buildMentionMediaContext(
+  mention: Tweet,
+): ReplyMediaContext[] | undefined {
   const media = (mention.media ?? []).map((item) => ({
     kind: item.type,
     source: "mention" as const,
@@ -155,7 +162,8 @@ export function buildReviewQueueItemFromMention(
   },
 ): ReplyQueueItem {
   const now = input.now ?? new Date().toISOString();
-  const reason = sanitizeMentionText(input.reason).slice(0, 120) || "human_review_required";
+  const reason =
+    sanitizeMentionText(input.reason).slice(0, 120) || "human_review_required";
   return {
     id: `mention-${mention.id}-${reason}`,
     mentionId: mention.id,
@@ -178,13 +186,19 @@ export function buildReviewQueueItemFromMention(
       ...(item.source ? { source: item.source } : {}),
       ...(item.tweetId ? { tweetId: item.tweetId } : {}),
       ...(item.altText ? { altText: item.altText } : {}),
-      ...(item.visualDescription ? { visualDescription: item.visualDescription } : {}),
-      ...(item.previewImageUrl ? { previewImageUrl: item.previewImageUrl } : {}),
+      ...(item.visualDescription
+        ? { visualDescription: item.visualDescription }
+        : {}),
+      ...(item.previewImageUrl
+        ? { previewImageUrl: item.previewImageUrl }
+        : {}),
       ...(item.url ? { url: item.url } : {}),
       ...(item.durationMs ? { durationMs: item.durationMs } : {}),
     })),
     thread: {
-      ...(mention.conversationId ? { conversationId: mention.conversationId } : {}),
+      ...(mention.conversationId
+        ? { conversationId: mention.conversationId }
+        : {}),
       ...(mention.referencedTweetIds?.length
         ? { referencedTweetIds: mention.referencedTweetIds }
         : {}),
@@ -195,17 +209,28 @@ export function buildReviewQueueItemFromMention(
 type QueueModelRuntime = typeof queueModel & { default?: typeof queueModel };
 
 function getQueueModelRuntime(): typeof queueModel {
-  return ((queueModel as QueueModelRuntime).default ?? queueModel) as typeof queueModel;
+  return ((queueModel as QueueModelRuntime).default ??
+    queueModel) as typeof queueModel;
+}
+
+export function getReviewQueuePath(): string {
+  return getQueueModelRuntime().resolveReplyQueuePath(REPO_ROOT);
 }
 
 async function appendMentionToReviewQueue(item: ReplyQueueItem): Promise<void> {
   const runtime = getQueueModelRuntime();
-  const queue = await runtime.readReplyQueue(REVIEW_QUEUE_PATH);
-  const existingIndex = queue.items.findIndex((candidate) => candidate.id === item.id);
-  const items = existingIndex >= 0
-    ? queue.items.map((candidate, index) => (index === existingIndex ? item : candidate))
-    : [item, ...queue.items];
-  await runtime.writeReplyQueue(REVIEW_QUEUE_PATH, { ...queue, items });
+  const reviewQueuePath = getReviewQueuePath();
+  const queue = await runtime.readReplyQueue(reviewQueuePath);
+  const existingIndex = queue.items.findIndex(
+    (candidate) => candidate.id === item.id,
+  );
+  const items =
+    existingIndex >= 0
+      ? queue.items.map((candidate, index) =>
+          index === existingIndex ? item : candidate,
+        )
+      : [item, ...queue.items];
+  await runtime.writeReplyQueue(reviewQueuePath, { ...queue, items });
 }
 
 export function deriveLastSeenMentionCursor(
@@ -356,12 +381,16 @@ async function buildMentionReplyContext(mention: Tweet): Promise<string> {
     publicLane: lane?.label,
     publicLanePriority: lane?.priority,
     laneTopics: lane?.topics,
-    alphaSignals: lane?.topics?.map((topic) => `${topic} via @${mention.authorUsername}`),
+    alphaSignals: lane?.topics?.map(
+      (topic) => `${topic} via @${mention.authorUsername}`,
+    ),
     media: buildMentionMediaContext(mention),
   });
 }
 
-export function buildTrustedCuratorSignalContext(mention: Tweet): string | null {
+export function buildTrustedCuratorSignalContext(
+  mention: Tweet,
+): string | null {
   const signal = analyzeTrustedCuratorMention(mention, {
     trustedCuratorHandles: getTrustedCuratorHandles(),
     selfHandles: getSelfMentionHandles(),

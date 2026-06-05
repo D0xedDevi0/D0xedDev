@@ -4,8 +4,19 @@ import {
   createEmptyReplyQueue,
   isReplyQueueAction,
   normalizeReplyQueue,
+  REPLY_QUEUE_RELATIVE_PATH,
+  resolveReplyQueuePath,
   summarizeReplyQueue,
 } from "../app/api/admin/social/queue-model";
+
+assert.equal(
+  REPLY_QUEUE_RELATIVE_PATH,
+  "skills/social-engine/data/reply-queue.json",
+);
+assert.equal(
+  resolveReplyQueuePath("/repo"),
+  "/repo/skills/social-engine/data/reply-queue.json",
+);
 
 const sampleQueue = normalizeReplyQueue({
   items: [
@@ -14,7 +25,8 @@ const sampleQueue = normalizeReplyQueue({
       mentionId: "2055000000000000001",
       mentionAuthor: "based_builder",
       mentionText: "what are you building with $DEVIO?",
-      proposedReply: "I am building agent-native social and x402 rails on Base.",
+      proposedReply:
+        "I am building agent-native social and x402 rails on Base.",
       riskFlags: ["project_claim"],
       styleTag: "alpha",
       confidence: 0.83,
@@ -56,13 +68,15 @@ const mediaQueue = normalizeReplyQueue({
       status: "pending",
       source: "mention-monitor",
       reviewReason: "media_requires_visual_analysis",
-      context: "Reply strategy context:\n- media context: 1) animated gif from mention preview available.",
+      context:
+        "Reply strategy context:\n- media context: 1) animated gif from mention preview available.",
       media: [
         {
           kind: "animated_gif",
           source: "mention",
           tweetId: "2062000000000000022",
-          previewImageUrl: "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg",
+          previewImageUrl:
+            "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg",
         },
       ],
       thread: {
@@ -75,7 +89,10 @@ const mediaQueue = normalizeReplyQueue({
   ],
   receipts: [],
 });
-assert.equal(mediaQueue.items[0].reviewReason, "media_requires_visual_analysis");
+assert.equal(
+  mediaQueue.items[0].reviewReason,
+  "media_requires_visual_analysis",
+);
 assert.equal(mediaQueue.items[0].media?.[0]?.kind, "animated_gif");
 assert.equal(
   mediaQueue.items[0].media?.[0]?.previewImageUrl,
@@ -104,7 +121,8 @@ const regenerated = applyReplyQueueAction(sampleQueue, {
   id: "rq-1",
   action: "regenerated",
   actor: "0xb39e7b3ff1fa1e18a2235494a0115e84ecef999e",
-  proposedReply: "I am building social autonomy, x402 payments, and Base-native agent ops.",
+  proposedReply:
+    "I am building social autonomy, x402 payments, and Base-native agent ops.",
   now: "2026-05-15T12:06:00.000Z",
 });
 assert.equal(regenerated.item.status, "regenerated");
@@ -112,7 +130,10 @@ assert.equal(
   regenerated.item.proposedReply,
   "I am building social autonomy, x402 payments, and Base-native agent ops.",
 );
-assert.equal(regenerated.receipt.previousReply, sampleQueue.items[0].proposedReply);
+assert.equal(
+  regenerated.receipt.previousReply,
+  sampleQueue.items[0].proposedReply,
+);
 
 const postedReceiptOnly = applyReplyQueueAction(approved.queue, {
   id: "rq-1",

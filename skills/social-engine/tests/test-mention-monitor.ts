@@ -21,6 +21,7 @@ import {
   buildReviewQueueItemFromMention,
   deriveLastSeenMentionCursor,
   getMentionClaimLockPath,
+  getReviewQueuePath,
   releaseMentionClaimForRetry,
   resolveLastSeenMentionCursor,
   tryClaimMentionForReply,
@@ -143,7 +144,8 @@ async function main(): Promise<void> {
         {
           mediaKey: "m-photo",
           type: "photo",
-          altText: "Wojak staring at an x402 checkout while an AI agent pays automatically",
+          altText:
+            "Wojak staring at an x402 checkout while an AI agent pays automatically",
           url: "https://pbs.twimg.com/media/photo.jpg",
         },
       ],
@@ -166,19 +168,24 @@ async function main(): Promise<void> {
           {
             mediaKey: "m-gif-2",
             type: "animated_gif",
-            previewImageUrl: "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg",
+            previewImageUrl:
+              "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg",
           },
         ],
       },
       {
         reason: "media_requires_visual_analysis",
-        context: "Reply strategy context:\n- media context: 1) animated gif from mention preview available.",
+        context:
+          "Reply strategy context:\n- media context: 1) animated gif from mention preview available.",
         proposedReply: "Needs visual pass before DEVIO replies.",
         now: "2026-06-04T14:01:00.000Z",
       },
     );
 
-    assert.equal(item.id, "mention-2062000000000000022-media_requires_visual_analysis");
+    assert.equal(
+      item.id,
+      "mention-2062000000000000022-media_requires_visual_analysis",
+    );
     assert.equal(item.mentionId, "2062000000000000022");
     assert.equal(item.mentionAuthor, "based_builder");
     assert.equal(item.status, "pending");
@@ -187,10 +194,24 @@ async function main(): Promise<void> {
     assert.match(item.proposedReply, /Needs visual pass/);
     assert.equal(item.reviewReason, "media_requires_visual_analysis");
     assert.equal(item.media?.[0]?.kind, "animated_gif");
-    assert.equal(item.media?.[0]?.previewImageUrl, "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg");
+    assert.equal(
+      item.media?.[0]?.previewImageUrl,
+      "https://pbs.twimg.com/tweet_video_thumb/base.gif.jpg",
+    );
     assert.equal(item.thread?.conversationId, "2062000000000000000");
     assert.deepEqual(item.thread?.referencedTweetIds, ["2061999999999999999"]);
     assert.match(item.context ?? "", /Reply strategy context/);
+  });
+
+  await test("mention monitor writes to the shared admin review queue path", () => {
+    assert.match(
+      getReviewQueuePath(),
+      /skills\/social-engine\/data\/reply-queue\.json$/,
+    );
+    assert.doesNotMatch(
+      getReviewQueuePath(),
+      /data\/social\/reply-queue\.json$/,
+    );
   });
 
   await test("mention context strips prompt-shaping characters before reply guidance", () => {

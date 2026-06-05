@@ -7,13 +7,14 @@ import {
 } from "@/app/lib/public-status";
 import {
   readReplyQueue,
+  resolveReplyQueuePath,
   summarizeReplyQueue,
 } from "@/app/api/admin/social/queue-model";
 
 function getSocialProofDataPaths() {
   const dataRoot = resolve(process.cwd(), "skills/social-engine/data");
   return {
-    replyQueue: resolve(dataRoot, "reply-queue.json"),
+    replyQueue: resolveReplyQueuePath(),
     visualMediaAssets: resolve(dataRoot, "visual-media-assets.json"),
     liveWindowReceipts: resolve(dataRoot, "live-window-receipts.json"),
   };
@@ -47,7 +48,9 @@ async function readLiveWindowPublicSummary(
       boundedStops: receipts.filter(
         (receipt) => receipt.event === "bounded_runtime_reached",
       ).length,
-      ...(typeof latest?.event === "string" ? { latestEvent: latest.event } : {}),
+      ...(typeof latest?.event === "string"
+        ? { latestEvent: latest.event }
+        : {}),
     };
   } catch {
     return { receipts: 0, boundedStops: 0 };
@@ -64,10 +67,15 @@ export async function GET() {
       item.reviewReason === "media_requires_visual_analysis" ||
       item.riskFlags.includes("media_requires_visual_analysis"),
   ).length;
-  const visualMedia = await buildPublicVisualMediaStatus(paths.visualMediaAssets, {
-    visualEngineEnabled: process.env.VISUAL_ENGINE_ENABLED === "true",
-  });
-  const liveWindow = await readLiveWindowPublicSummary(paths.liveWindowReceipts);
+  const visualMedia = await buildPublicVisualMediaStatus(
+    paths.visualMediaAssets,
+    {
+      visualEngineEnabled: process.env.VISUAL_ENGINE_ENABLED === "true",
+    },
+  );
+  const liveWindow = await readLiveWindowPublicSummary(
+    paths.liveWindowReceipts,
+  );
 
   const payload = normalizePublicSocialProofResponse(
     {

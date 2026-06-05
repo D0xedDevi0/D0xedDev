@@ -1,18 +1,15 @@
-import { resolve } from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuthErrorResponse, verifyAdminRequest } from "../../auth";
 import {
   applyReplyQueueAction,
   isReplyQueueAction,
   readReplyQueue,
+  resolveReplyQueuePath,
   summarizeReplyQueue,
   writeReplyQueue,
 } from "../queue-model";
 
-const REPLY_QUEUE_PATH = resolve(
-  process.cwd(),
-  "skills/social-engine/data/reply-queue.json",
-);
+const REPLY_QUEUE_PATH = resolveReplyQueuePath();
 const MAX_REGENERATED_REPLY_LENGTH = 280;
 
 export async function GET(req: NextRequest) {

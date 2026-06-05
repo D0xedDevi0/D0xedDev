@@ -1,6 +1,13 @@
 import { readFile, writeFile } from "fs/promises";
-import { dirname } from "path";
+import { dirname, resolve } from "path";
 import { mkdir } from "fs/promises";
+
+export const REPLY_QUEUE_RELATIVE_PATH =
+  "skills/social-engine/data/reply-queue.json";
+
+export function resolveReplyQueuePath(root = process.cwd()): string {
+  return resolve(root, REPLY_QUEUE_RELATIVE_PATH);
+}
 
 export type ReplyQueueStatus =
   | "pending"
@@ -237,9 +244,15 @@ function normalizeItem(item: ReplyQueueItem): ReplyQueueItem {
       ? { context: cleanString(item.context).slice(0, 4000) }
       : {}),
     ...(Array.isArray(item.media)
-      ? { media: item.media.map(normalizeMediaItem).filter(Boolean) as ReplyQueueMediaItem[] }
+      ? {
+          media: item.media
+            .map(normalizeMediaItem)
+            .filter(Boolean) as ReplyQueueMediaItem[],
+        }
       : {}),
-    ...(item.thread && typeof item.thread === "object" && !Array.isArray(item.thread)
+    ...(item.thread &&
+    typeof item.thread === "object" &&
+    !Array.isArray(item.thread)
       ? { thread: normalizeThreadContext(item.thread) }
       : {}),
   };
@@ -251,31 +264,47 @@ function normalizeMediaItem(item: unknown): ReplyQueueMediaItem | null {
   if (typeof raw.kind !== "string" || !raw.kind.trim()) return null;
   return {
     kind: cleanString(raw.kind).slice(0, 32),
-    ...(typeof raw.source === "string" ? { source: cleanString(raw.source).slice(0, 40) } : {}),
-    ...(typeof raw.tweetId === "string" ? { tweetId: cleanString(raw.tweetId).slice(0, 40) } : {}),
-    ...(typeof raw.altText === "string" ? { altText: cleanString(raw.altText).slice(0, 500) } : {}),
+    ...(typeof raw.source === "string"
+      ? { source: cleanString(raw.source).slice(0, 40) }
+      : {}),
+    ...(typeof raw.tweetId === "string"
+      ? { tweetId: cleanString(raw.tweetId).slice(0, 40) }
+      : {}),
+    ...(typeof raw.altText === "string"
+      ? { altText: cleanString(raw.altText).slice(0, 500) }
+      : {}),
     ...(typeof raw.visualDescription === "string"
       ? { visualDescription: cleanString(raw.visualDescription).slice(0, 500) }
       : {}),
     ...(typeof raw.previewImageUrl === "string"
       ? { previewImageUrl: cleanString(raw.previewImageUrl).slice(0, 500) }
       : {}),
-    ...(typeof raw.url === "string" ? { url: cleanString(raw.url).slice(0, 500) } : {}),
+    ...(typeof raw.url === "string"
+      ? { url: cleanString(raw.url).slice(0, 500) }
+      : {}),
     ...(typeof raw.durationMs === "number" && Number.isFinite(raw.durationMs)
       ? { durationMs: Math.max(0, Math.round(raw.durationMs)) }
       : {}),
   };
 }
 
-function normalizeThreadContext(thread: ReplyQueueThreadContext): ReplyQueueThreadContext {
+function normalizeThreadContext(
+  thread: ReplyQueueThreadContext,
+): ReplyQueueThreadContext {
   const referencedTweetIds = Array.isArray(thread.referencedTweetIds)
-    ? thread.referencedTweetIds.map(String).map(cleanString).filter(Boolean).slice(0, 8)
+    ? thread.referencedTweetIds
+        .map(String)
+        .map(cleanString)
+        .filter(Boolean)
+        .slice(0, 8)
     : undefined;
   return {
     ...(typeof thread.conversationId === "string"
       ? { conversationId: cleanString(thread.conversationId).slice(0, 40) }
       : {}),
-    ...(referencedTweetIds && referencedTweetIds.length > 0 ? { referencedTweetIds } : {}),
+    ...(referencedTweetIds && referencedTweetIds.length > 0
+      ? { referencedTweetIds }
+      : {}),
   };
 }
 

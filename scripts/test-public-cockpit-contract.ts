@@ -137,11 +137,26 @@ assert.deepEqual(publicSocialProof.queue, {
   mediaReview: 2,
   approved: 9,
   blocked: 4,
+  livePostingEnabled: false,
+  humanApprovalRequired: true,
 });
+assert.equal(publicSocialProof.queue.livePostingEnabled, false);
+assert.equal(publicSocialProof.queue.humanApprovalRequired, true);
+assert.match(
+  publicSocialProof.proofCards[0]?.detail ?? "",
+  /Human approval required/,
+);
+assert.match(
+  publicSocialProof.proofCards[0]?.detail ?? "",
+  /live posting remains disabled/,
+);
 assert.equal(publicSocialProof.visualMedia.providerCallsEnabled, false);
 assert.equal(publicSocialProof.visualMedia.uploadEnabled, false);
 assert.equal(publicSocialProof.visualMedia.latestReceiptStatus, "generated");
-assert.equal(publicSocialProof.liveWindow.latestEvent, "bounded_runtime_reached");
+assert.equal(
+  publicSocialProof.liveWindow.latestEvent,
+  "bounded_runtime_reached",
+);
 assert.deepEqual(
   publicSocialProof.proofCards.map((card) => card.id),
   ["human-review", "media-grounding", "bounded-live", "receipts"],
@@ -169,7 +184,10 @@ const publicSocialProofWithUnsafeEvent = normalizePublicSocialProofResponse(
   },
   fixedNow,
 );
-assert.equal(publicSocialProofWithUnsafeEvent.liveWindow.latestEvent, undefined);
+assert.equal(
+  publicSocialProofWithUnsafeEvent.liveWindow.latestEvent,
+  undefined,
+);
 assert.equal(publicSocialProofWithUnsafeEvent.proofCards[3]?.value, "syncing");
 
 const tradingStats = normalizeTradingStatsResponse(
