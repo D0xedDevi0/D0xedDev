@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
 import {
   applyReplyQueueAction,
+  buildReplyQueueReceiptLedger,
   createEmptyReplyQueue,
   isReplyQueueAction,
   normalizeReplyQueue,
@@ -204,6 +205,38 @@ assert.equal(postedReceiptOnly.item.status, "approved");
 assert.equal(postedReceiptOnly.receipt.action, "posted");
 assert.equal(postedReceiptOnly.queue.receipts.length, 2);
 
+const ledger = buildReplyQueueReceiptLedger(postedReceiptOnly.queue);
+assert.deepEqual(ledger.summary, {
+  total: 2,
+  approved: 1,
+  rejected: 0,
+  regenerated: 0,
+  unsafe: 0,
+  posted: 1,
+});
+assert.deepEqual(ledger.items, [
+  {
+    id: "rq-1-posted-1778846820000",
+    queueItemId: "rq-1",
+    action: "posted",
+    actorLabel: "0xb39e…999e",
+    hasNote: false,
+    hasReplyDiff: false,
+    createdAt: "2026-05-15T12:07:00.000Z",
+    finalReplyPreview: "I am building agent-native social and x402 rails on Base.",
+  },
+  {
+    id: "rq-1-approved-1778846700000",
+    queueItemId: "rq-1",
+    action: "approved",
+    actorLabel: "0xb39e…999e",
+    hasNote: true,
+    hasReplyDiff: false,
+    createdAt: "2026-05-15T12:05:00.000Z",
+    finalReplyPreview: "I am building agent-native social and x402 rails on Base.",
+  },
+]);
+
 assert.throws(
   () =>
     applyReplyQueueAction(createEmptyReplyQueue(), {
@@ -219,9 +252,14 @@ const queueRouteSource = readFileSync(
   "utf-8",
 );
 assert.match(queueRouteSource, /actionPosture: getReplyQueueActionPosture\(item\)/);
+assert.match(queueRouteSource, /receiptLedger: buildReplyQueueReceiptLedger\(queue\)/);
 
 const adminSocialPageSource = readFileSync("app/admin/social/page.tsx", "utf-8");
 assert.match(adminSocialPageSource, /fallbackReplyActionPosture/);
+assert.match(adminSocialPageSource, /Reply Receipt Ledger/);
+assert.match(adminSocialPageSource, /queue\?\.receiptLedger\?\.summary\.approved/);
+assert.match(adminSocialPageSource, /receipt\.actorLabel/);
+assert.match(adminSocialPageSource, /receipt\.finalReplyPreview/);
 assert.match(adminSocialPageSource, /posture\.label/);
 assert.match(adminSocialPageSource, /Live posting requires approved status/);
 assert.match(adminSocialPageSource, /action === "posted" && !posture\.canPostLive/);

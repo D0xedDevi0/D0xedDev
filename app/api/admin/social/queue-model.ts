@@ -165,6 +165,29 @@ export interface ReplyQueueActionPosture {
   reasons: string[];
 }
 
+export interface ReplyQueueReceiptLedgerItem {
+  id: string;
+  queueItemId: string;
+  action: ReplyQueueStatus;
+  actorLabel: string;
+  hasNote: boolean;
+  hasReplyDiff: boolean;
+  createdAt: string;
+  finalReplyPreview?: string;
+}
+
+export interface ReplyQueueReceiptLedger {
+  summary: {
+    total: number;
+    approved: number;
+    rejected: number;
+    regenerated: number;
+    unsafe: number;
+    posted: number;
+  };
+  items: ReplyQueueReceiptLedgerItem[];
+}
+
 export function getReplyQueueActionPosture(
   item: ReplyQueueItem,
 ): ReplyQueueActionPosture {
@@ -202,6 +225,42 @@ export function getReplyQueueActionPosture(
     label: "Approved for live-post gate",
     reasons: [],
   };
+}
+
+export function buildReplyQueueReceiptLedger(
+  queue: ReplyQueueFile,
+): ReplyQueueReceiptLedger {
+  const summary = {
+    total: queue.receipts.length,
+    approved: 0,
+    rejected: 0,
+    regenerated: 0,
+    unsafe: 0,
+    posted: 0,
+  };
+
+  const items = queue.receipts.map((receipt) => {
+    if (receipt.action in summary && receipt.action !== "pending") {
+      summary[receipt.action as ReplyQueueAction] += 1;
+    }
+
+    return {
+      id: receipt.id,
+      queueItemId: receipt.queueItemId,
+      action: receipt.action,
+      actorLabel: formatReceiptActorLabel(receipt.actor),
+      hasNote: Boolean(cleanString(receipt.note)),
+      hasReplyDiff: Boolean(
+        receipt.previousReply && receipt.previousReply !== receipt.finalReply,
+      ),
+      createdAt: receipt.createdAt,
+      ...(cleanString(receipt.finalReply)
+        ? { finalReplyPreview: cleanString(receipt.finalReply).slice(0, 96) }
+        : {}),
+    };
+  });
+
+  return { summary, items };
 }
 
 export function applyReplyQueueAction(
@@ -402,6 +461,15 @@ function isReplyQueueStatus(value: unknown): value is ReplyQueueStatus {
     value === "unsafe" ||
     value === "posted"
   );
+}
+
+function formatReceiptActorLabel(actor: unknown): string {
+  const value = cleanString(actor);
+  if (!value) return "unknown";
+  if (/^0x[a-fA-F0-9]{40}$/.test(value)) {
+    return `${value.slice(0, 6).toLowerCase()}…${value.slice(-4).toLowerCase()}`;
+  }
+  return value.replace(/[^a-zA-Z0-9_@.:-]/g, "").slice(0, 32) || "unknown";
 }
 
 function cleanString(value: unknown): string {

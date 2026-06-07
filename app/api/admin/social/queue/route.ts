@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuthErrorResponse, verifyAdminRequest } from "../../auth";
 import {
+  buildReplyQueueReceiptLedger,
   getReplyQueueActionPosture,
   applyReplyQueueAction,
   isReplyQueueAction,
@@ -33,6 +34,8 @@ export async function GET(req: NextRequest) {
       summary: summarizeReplyQueue(queue),
       items,
       receipts: queue.receipts.slice(0, 25),
+      receiptLedger: buildReplyQueueReceiptLedger(queue),
+      mode: "human-in-the-loop",
     },
   });
 }

@@ -53,6 +53,29 @@ interface ReplyQueueReceipt {
   createdAt: string;
 }
 
+interface ReplyQueueReceiptLedgerItem {
+  id: string;
+  queueItemId: string;
+  action: ReplyQueueStatus;
+  actorLabel: string;
+  hasNote: boolean;
+  hasReplyDiff: boolean;
+  createdAt: string;
+  finalReplyPreview?: string;
+}
+
+interface ReplyQueueReceiptLedger {
+  summary: {
+    total: number;
+    approved: number;
+    rejected: number;
+    regenerated: number;
+    unsafe: number;
+    posted: number;
+  };
+  items: ReplyQueueReceiptLedgerItem[];
+}
+
 interface ReplyQueueData {
   timestamp: string;
   summary: {
@@ -67,6 +90,7 @@ interface ReplyQueueData {
   };
   items: ReplyQueueItem[];
   receipts: ReplyQueueReceipt[];
+  receiptLedger?: ReplyQueueReceiptLedger;
 }
 
 type SignalDraftStatus = "pending" | "approved" | "rejected" | "unsafe";
@@ -1253,6 +1277,96 @@ export default function OpsDashboardPage() {
                 </div>
                 );
               })}
+            </div>
+          </DevioPanel>
+
+          <DevioPanel tone="default" className="mt-6 p-5">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="text-2xl font-black text-white">
+                  Reply Receipt Ledger
+                </h2>
+                <p className="mt-1 text-sm text-white/45">
+                  Audit trail for admin queue decisions: approvals, edits,
+                  rejects, unsafe marks, and live-post receipt attempts with
+                  sanitized actor labels.
+                </p>
+              </div>
+              <DevioStatusPill
+                active
+                tone="blue"
+                label={`${queue?.receiptLedger?.summary.total ?? 0} receipts`}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+              <DevioMetricCard
+                label="Ledger Approved"
+                value={queue?.receiptLedger?.summary.approved ?? "—"}
+              />
+              <DevioMetricCard
+                label="Ledger Rejected"
+                value={queue?.receiptLedger?.summary.rejected ?? "—"}
+              />
+              <DevioMetricCard
+                label="Ledger Edited"
+                value={queue?.receiptLedger?.summary.regenerated ?? "—"}
+              />
+              <DevioMetricCard
+                label="Ledger Unsafe"
+                value={queue?.receiptLedger?.summary.unsafe ?? "—"}
+              />
+              <DevioMetricCard
+                label="Ledger Posted"
+                value={queue?.receiptLedger?.summary.posted ?? "—"}
+              />
+            </div>
+            <div className="mt-5 space-y-3">
+              {(queue?.receiptLedger?.items ?? []).length === 0 && (
+                <p className="text-sm text-white/40">
+                  No reply queue receipts recorded yet.
+                </p>
+              )}
+              {queue?.receiptLedger?.items.slice(0, 8).map((receipt) => (
+                <div
+                  key={receipt.id}
+                  className="rounded-2xl border border-white/10 bg-black/30 p-4"
+                >
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span
+                      className={cx(
+                        "rounded-full border px-2 py-1 font-bold uppercase tracking-[0.14em]",
+                        statusTone(receipt.action),
+                      )}
+                    >
+                      {receipt.action}
+                    </span>
+                    <span className="rounded-full bg-white/10 px-2 py-1 font-mono text-white/60">
+                      {receipt.actorLabel}
+                    </span>
+                    {receipt.hasNote && (
+                      <span className="rounded-full border border-base-blue/25 bg-base-blue/10 px-2 py-1 text-base-blue-light">
+                        note captured
+                      </span>
+                    )}
+                    {receipt.hasReplyDiff && (
+                      <span className="rounded-full border border-purple-300/25 bg-purple-400/10 px-2 py-1 text-purple-100">
+                        reply edited
+                      </span>
+                    )}
+                    <span className="font-mono text-white/30">
+                      item {shortId(receipt.queueItemId)}
+                    </span>
+                    <span className="text-white/30">
+                      {formatDate(receipt.createdAt)}
+                    </span>
+                  </div>
+                  {receipt.finalReplyPreview && (
+                    <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/65">
+                      {receipt.finalReplyPreview}
+                    </p>
+                  )}
+                </div>
+              ))}
             </div>
           </DevioPanel>
 
