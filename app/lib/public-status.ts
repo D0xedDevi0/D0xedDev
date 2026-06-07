@@ -897,6 +897,63 @@ function normalizeContractFlags(riskProfile: unknown): string[] {
     .slice(0, 5);
 }
 
+// ── Plain-language decision microcopy ─────────────────────────────────────────
+// Surface *why* an agent reached a decision in human terms instead of raw tokens.
+// Already-human descriptions (from RiskFlag.description) pass through unchanged.
+const SIGNAL_FLAG_COPY: Record<string, string> = {
+  "fallback-data": "Example data — no live signal yet",
+  "paper-mode-only": "Paper mode — no live trades",
+  low_liquidity: "Thin liquidity pool",
+  deployer_new_wallet: "Brand-new deployer wallet",
+  honeypot_risk: "Possible honeypot — selling may be blocked",
+  high_tax: "High buy/sell tax",
+  unverified_contract: "Unverified contract source",
+  ownership_not_renounced: "Owner still controls the contract",
+  mintable_supply: "Supply can still be minted",
+  low_holder_count: "Very few holders",
+  concentrated_holdings: "Supply concentrated in a few wallets",
+};
+
+/**
+ * Translate a single risk-flag token into plain language. Known machine tokens
+ * map to friendly copy; already-human descriptions pass through; unknown tokens
+ * are de-snaked and capitalized.
+ */
+export function describeSignalFlag(flag: string): string {
+  const raw = typeof flag === "string" ? flag.trim() : "";
+  if (!raw) return "Risk flag";
+  const key = raw.toLowerCase().replace(/\s+/g, "_");
+  if (Object.hasOwn(SIGNAL_FLAG_COPY, raw)) return SIGNAL_FLAG_COPY[raw];
+  if (Object.hasOwn(SIGNAL_FLAG_COPY, key)) return SIGNAL_FLAG_COPY[key];
+  // Already a human-readable description (has spaces + lowercase) → keep as-is.
+  if (/\s/.test(raw) && /[a-z]/.test(raw)) return raw;
+  // Otherwise prettify a token: "deployer_new_wallet" → "Deployer new wallet".
+  const pretty = raw.replace(/[_-]+/g, " ").trim();
+  return pretty.charAt(0).toUpperCase() + pretty.slice(1);
+}
+
+/**
+ * One-line, plain-language explanation of *why* a signal got its outcome and
+ * what it means for the user. Never financial advice; always paper-first.
+ */
+export function explainSignalDecision(signal: PublicTradingSignal): string {
+  const safety = `${signal.safetyScore}/100 safety`;
+  switch (signal.outcome) {
+    case "BUY":
+      return `Cleared for the watchlist at ${safety} — strong enough to track, but it still needs guardrail review and explicit approval before any live trade.`;
+    case "BLOCK":
+    case "AVOID": {
+      const why = signal.contractFlags.length
+        ? ` (${describeSignalFlag(signal.contractFlags[0])})`
+        : "";
+      return `Blocked at ${safety}${why} — it failed the safety filter, so no position is ever opened. Kept visible as an invalidated signal.`;
+    }
+    case "CAUTION":
+    default:
+      return `Flagged CAUTION at ${safety} — not safe enough to act on, so it stays paper-only and is never auto-traded.`;
+  }
+}
+
 function buildSignalThesis(
   outcome: TradingSignalOutcome,
   safetyScore: number,

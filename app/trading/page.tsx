@@ -6,6 +6,10 @@ import PageContainer from "@/app/components/PageContainer";
 import PremiumDataSection from "@/app/components/PremiumDataSection";
 import DevioLogoMark from "@/app/components/DevioLogoMark";
 import { X402_ENDPOINTS } from "@/lib/x402-config";
+import {
+  describeSignalFlag,
+  explainSignalDecision,
+} from "@/app/lib/public-status";
 import type {
   PublicTradingSignal,
   TradingSignalsResponse,
@@ -116,9 +120,14 @@ function SignalCard({ signal }: { signal: PublicTradingSignal }) {
           </p>
         </div>
       </div>
-      <p className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70">
-        {signal.thesis}
-      </p>
+      <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+        <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-base-blue-light">
+          Why this outcome
+        </p>
+        <p className="text-sm leading-6 text-white/75">
+          {explainSignalDecision(signal)}
+        </p>
+      </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {signal.contractFlags.length === 0 && (
           <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">
@@ -130,7 +139,7 @@ function SignalCard({ signal }: { signal: PublicTradingSignal }) {
             key={flag}
             className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
           >
-            {flag}
+            {describeSignalFlag(flag)}
           </span>
         ))}
       </div>

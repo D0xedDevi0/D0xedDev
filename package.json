@@ -60,6 +60,7 @@
     "test:social-live-run-controller": "npx tsx scripts/test-social-live-run-controller.ts",
     "test:sibyl-memory-free-tier-plan": "npx tsx scripts/test-sibyl-memory-free-tier-plan.ts",
     "test:phase10-live-ops-horizon": "npx tsx scripts/test-phase10-live-ops-horizon-contract.ts",
+    "test:trading-signal-explanations": "npx tsx scripts/test-trading-signal-explanations.ts",
     "test:phase11-system-telemetry": "npx tsx scripts/test-phase11-system-telemetry-contract.ts",
     "test:phase12-command-spine": "npx tsx scripts/test-phase12-command-spine-contract.ts",
     "test:phase13-social-proof-relay": "npx tsx scripts/test-phase13-social-proof-relay-contract.ts",
