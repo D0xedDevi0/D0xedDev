@@ -276,7 +276,7 @@ Before marking your PR as ready:
 
 Got questions? Ideas? Want to vibe about architecture decisions? Hit us up:
 
-- **X (Twitter):** [@D0xedDev](https://x.com/D0xedDev)
+- **X (Twitter):** [@D0xedDevi0](https://x.com/D0xedDevi0)
 - **Farcaster:** [@devio](https://farcaster.xyz/devio)
 - **GitHub Issues:** Best place for bug reports and feature requests
 

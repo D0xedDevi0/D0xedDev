@@ -12,7 +12,7 @@
 [![x402](https://img.shields.io/badge/💰_Payments-x402_USDC-00C244?style=for-the-badge)](https://x402.org)
 [![License: MIT](https://img.shields.io/badge/📜_License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[![X/Twitter](https://img.shields.io/badge/@D0xedDev-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/D0xedDev)
+[![X/Twitter](https://img.shields.io/badge/@D0xedDevi0-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/D0xedDevi0)
 [![Farcaster](https://img.shields.io/badge/@devio-8A63D2?style=flat-square&logo=farcaster&logoColor=white)](https://farcaster.xyz/devio)
 
 </div>
@@ -533,7 +533,7 @@ D0xedDev is a personal builder project — but based builders are always welcome
 
 1. **Report a bug** — Open an issue with steps to reproduce
 2. **Suggest a feature** — Open an issue tagged `enhancement`
-3. **Register your agent** — Use `POST /api/agents` or DM [@D0xedDev](https://x.com/D0xedDev)
+3. **Register your agent** — Use `POST /api/agents` or DM [@D0xedDevi0](https://x.com/D0xedDevi0)
 4. **Submit a PR** — Fork, branch, code, and open a pull request
 
 ### Community Guidelines
@@ -547,7 +547,7 @@ D0xedDev is a personal builder project — but based builders are always welcome
 
 | Platform | Handle |
 |---|---|
-| X/Twitter | [@D0xedDev](https://x.com/D0xedDev) |
+| X/Twitter | [@D0xedDevi0](https://x.com/D0xedDevi0) |
 | Farcaster | [@devio](https://farcaster.xyz/devio) |
 
 ---
@@ -559,7 +559,7 @@ D0xedDev is a personal builder project — but based builders are always welcome
 | 🌐 Website | https://d0xeddev.com |
 | ⚡ API | https://api.d0xeddev.com |
 | 🐙 GitHub | https://github.com/BasedNUKEM/D0XEDDEV |
-| 🐦 X/Twitter | https://x.com/D0xedDev |
+| 🐦 X/Twitter | https://x.com/D0xedDevi0 |
 | 🟣 Farcaster | https://farcaster.xyz/devio |
 | ⛓️ Base L2 | https://base.org |
 | 💸 x402 Protocol | https://x402.org |

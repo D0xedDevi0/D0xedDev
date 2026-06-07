@@ -9,4 +9,4 @@
 
 ### Social
 - Farcaster: @devio (Connected via OnchainKit)
-- X/Twitter: @D0xedDev (Zapier/API)
+- X/Twitter: @D0xedDevi0 (Zapier/API)
