@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { adminAuthErrorResponse, verifyAdminRequest } from "../../auth";
 import {
+  getReplyQueueActionPosture,
   applyReplyQueueAction,
   isReplyQueueAction,
   readReplyQueue,
@@ -19,7 +20,11 @@ export async function GET(req: NextRequest) {
   const queue = await readReplyQueue(REPLY_QUEUE_PATH);
   const items = queue.items
     .slice()
-    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt));
+    .sort((a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt))
+    .map((item) => ({
+      ...item,
+      actionPosture: getReplyQueueActionPosture(item),
+    }));
 
   return NextResponse.json({
     status: "success",

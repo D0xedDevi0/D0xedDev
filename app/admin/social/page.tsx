@@ -34,6 +34,12 @@ interface ReplyQueueItem {
   createdAt: string;
   updatedAt: string;
   source?: string;
+  reviewReason?: string;
+  actionPosture?: {
+    canPostLive: boolean;
+    label: string;
+    reasons: string[];
+  };
 }
 
 interface ReplyQueueReceipt {
@@ -446,6 +452,41 @@ function statusTone(status: ReplyQueueStatus | SignalDraftStatus) {
     default:
       return "border-base-blue/40 bg-base-blue/10 text-base-blue-light";
   }
+}
+
+function fallbackReplyActionPosture(item: ReplyQueueItem) {
+  if (
+    item.reviewReason === "media_requires_visual_analysis" ||
+    item.riskFlags.includes("media_requires_visual_analysis")
+  ) {
+    return {
+      canPostLive: false,
+      label: "Media grounding required",
+      reasons: ["media_requires_visual_analysis"],
+    };
+  }
+  if (
+    item.reviewReason === "link_analysis_required" ||
+    item.riskFlags.includes("link_analysis_required")
+  ) {
+    return {
+      canPostLive: false,
+      label: "Link analysis required",
+      reasons: ["link_analysis_required"],
+    };
+  }
+  if (item.status !== "approved") {
+    return {
+      canPostLive: false,
+      label: "Approval required",
+      reasons: ["pending_review"],
+    };
+  }
+  return {
+    canPostLive: true,
+    label: "Approved for live-post gate",
+    reasons: [],
+  };
 }
 
 function visualModeTone(mode?: string) {
@@ -1063,7 +1104,10 @@ export default function OpsDashboardPage() {
                   No reply queue items loaded yet.
                 </p>
               )}
-              {queue?.items.map((item) => (
+              {queue?.items.map((item) => {
+                const posture =
+                  item.actionPosture ?? fallbackReplyActionPosture(item);
+                return (
                 <div
                   key={item.id}
                   className="rounded-2xl border border-white/10 bg-black/30 p-4"
@@ -1139,6 +1183,33 @@ export default function OpsDashboardPage() {
                         placeholder="Optional admin note for receipt / prompt tuning"
                         className="mt-2 w-full rounded-xl border border-white/10 bg-black/45 px-3 py-2 text-xs text-white outline-none transition placeholder:text-white/25 focus:border-base-blue/50"
                       />
+                      <div className="mt-2 rounded-xl border border-white/10 bg-black/25 p-3 text-xs text-white/55">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={cx(
+                              "rounded-full border px-2 py-1 font-black uppercase tracking-[0.14em]",
+                              posture.canPostLive
+                                ? "border-emerald-400/35 bg-emerald-400/10 text-emerald-200"
+                                : "border-orange-400/35 bg-orange-400/10 text-orange-200",
+                            )}
+                          >
+                            {posture.label}
+                          </span>
+                          {posture.reasons.map((reason) => (
+                            <span
+                              key={reason}
+                              className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-white/45"
+                            >
+                              {reason}
+                            </span>
+                          ))}
+                        </div>
+                        <p className="mt-2 leading-5 text-white/40">
+                          Live posting requires approved status, clear link
+                          analysis, and media grounding before the final APPROVE
+                          EXECUTION gate.
+                        </p>
+                      </div>
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         {(
                           [
@@ -1152,7 +1223,11 @@ export default function OpsDashboardPage() {
                           <button
                             key={action}
                             onClick={() => submitQueueAction(item, action)}
-                            disabled={Boolean(actionLoading) || !queueSignature}
+                            disabled={
+                              Boolean(actionLoading) ||
+                              !queueSignature ||
+                              (action === "posted" && !posture.canPostLive)
+                            }
                             className={cx(
                               "rounded-xl px-3 py-2 text-xs font-black uppercase tracking-[0.12em] transition disabled:cursor-not-allowed disabled:opacity-50",
                               action === "approved" &&
@@ -1176,7 +1251,8 @@ export default function OpsDashboardPage() {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </DevioPanel>
 

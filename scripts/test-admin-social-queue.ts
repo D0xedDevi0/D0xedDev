@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
 import {
   applyReplyQueueAction,
   createEmptyReplyQueue,
@@ -8,6 +9,7 @@ import {
   resolveReplyQueuePath,
   summarizeReplyQueue,
   summarizeReplyQueueReviewPosture,
+  getReplyQueueActionPosture,
 } from "../app/api/admin/social/queue-model";
 
 assert.equal(
@@ -133,6 +135,34 @@ assert.deepEqual(summarizeReplyQueueReviewPosture(mixedReviewQueue), {
   humanReview: 1,
 });
 
+assert.deepEqual(getReplyQueueActionPosture(sampleQueue.items[0]), {
+  canPostLive: false,
+  label: "Approval required",
+  reasons: ["pending_review"],
+});
+assert.deepEqual(getReplyQueueActionPosture(mediaQueue.items[0]), {
+  canPostLive: false,
+  label: "Media grounding required",
+  reasons: ["media_requires_visual_analysis"],
+});
+assert.deepEqual(getReplyQueueActionPosture(mixedReviewQueue.items[1]), {
+  canPostLive: false,
+  label: "Link analysis required",
+  reasons: ["link_analysis_required"],
+});
+assert.deepEqual(
+  getReplyQueueActionPosture({
+    ...sampleQueue.items[0],
+    status: "approved",
+    riskFlags: [],
+  }),
+  {
+    canPostLive: true,
+    label: "Approved for live-post gate",
+    reasons: [],
+  },
+);
+
 const approved = applyReplyQueueAction(sampleQueue, {
   id: "rq-1",
   action: "approved",
@@ -183,5 +213,18 @@ assert.throws(
     }),
   /not found/i,
 );
+
+const queueRouteSource = readFileSync(
+  "app/api/admin/social/queue/route.ts",
+  "utf-8",
+);
+assert.match(queueRouteSource, /actionPosture: getReplyQueueActionPosture\(item\)/);
+
+const adminSocialPageSource = readFileSync("app/admin/social/page.tsx", "utf-8");
+assert.match(adminSocialPageSource, /fallbackReplyActionPosture/);
+assert.match(adminSocialPageSource, /posture\.label/);
+assert.match(adminSocialPageSource, /Live posting requires approved status/);
+assert.match(adminSocialPageSource, /action === "posted" && !posture\.canPostLive/);
+assert.doesNotMatch(adminSocialPageSource, /Post Live[\s\S]{0,120}disabled=\{Boolean\(actionLoading\) \|\| !queueSignature\}/);
 
 console.log("admin social queue model checks passed");

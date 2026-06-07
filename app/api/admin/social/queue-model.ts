@@ -140,27 +140,67 @@ export function summarizeReplyQueue(queue: ReplyQueueFile) {
 }
 
 export function summarizeReplyQueueReviewPosture(queue: ReplyQueueFile) {
-  const mediaReview = queue.items.filter(
-    (item) =>
-      item.reviewReason === "media_requires_visual_analysis" ||
-      item.riskFlags.includes("media_requires_visual_analysis"),
+  const mediaReview = queue.items.filter((item) =>
+    getReplyQueueActionPosture(item).reasons.includes(
+      "media_requires_visual_analysis",
+    ),
   ).length;
-  const linkAnalysisRequired = queue.items.filter(
-    (item) =>
-      item.reviewReason === "link_analysis_required" ||
-      item.riskFlags.includes("link_analysis_required"),
+  const linkAnalysisRequired = queue.items.filter((item) =>
+    getReplyQueueActionPosture(item).reasons.includes("link_analysis_required"),
   ).length;
-  const humanReview = queue.items.filter(
-    (item) =>
-      item.status === "pending" &&
-      !item.riskFlags.includes("media_requires_visual_analysis") &&
-      !item.riskFlags.includes("link_analysis_required"),
+  const humanReview = queue.items.filter((item) =>
+    getReplyQueueActionPosture(item).reasons.includes("pending_review"),
   ).length;
 
   return {
     mediaReview,
     linkAnalysisRequired,
     humanReview,
+  };
+}
+
+export interface ReplyQueueActionPosture {
+  canPostLive: boolean;
+  label: string;
+  reasons: string[];
+}
+
+export function getReplyQueueActionPosture(
+  item: ReplyQueueItem,
+): ReplyQueueActionPosture {
+  const requiresMediaGrounding =
+    item.reviewReason === "media_requires_visual_analysis" ||
+    item.riskFlags.includes("media_requires_visual_analysis");
+  const requiresLinkAnalysis =
+    item.reviewReason === "link_analysis_required" ||
+    item.riskFlags.includes("link_analysis_required");
+
+  if (requiresMediaGrounding) {
+    return {
+      canPostLive: false,
+      label: "Media grounding required",
+      reasons: ["media_requires_visual_analysis"],
+    };
+  }
+  if (requiresLinkAnalysis) {
+    return {
+      canPostLive: false,
+      label: "Link analysis required",
+      reasons: ["link_analysis_required"],
+    };
+  }
+  if (item.status !== "approved") {
+    return {
+      canPostLive: false,
+      label: "Approval required",
+      reasons: ["pending_review"],
+    };
+  }
+
+  return {
+    canPostLive: true,
+    label: "Approved for live-post gate",
+    reasons: [],
   };
 }
 
