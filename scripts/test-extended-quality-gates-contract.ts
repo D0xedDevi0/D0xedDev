@@ -49,6 +49,9 @@ assertScript("test:social-metrics-sync", [
   "scripts/test-social-metrics-sync-contract.ts",
   "skills/social-engine/tests/test-social-metrics-sync.ts",
 ]);
+assertScript("test:trading-engine-dry-run", [
+  "scripts/test-trading-engine-dry-run-contract.ts",
+]);
 assertScript("test:admin-social-observability", [
   "scripts/test-admin-social-observability-contract.ts",
 ]);
@@ -68,6 +71,7 @@ assertScript("quality:extended", [
   "npm run test:security-framework-rate-limiter",
   "npm run test:social-engine-ab-testing",
   "npm run test:social-metrics-sync",
+  "npm run test:trading-engine-dry-run",
   "npm run test:admin-social-observability",
   "npm run typecheck:quality",
   "npm run lint:scripts",

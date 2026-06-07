@@ -1,144 +1,179 @@
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { strict as assert } from "node:assert";
 import { ethers } from "ethers";
 
-import {
-  createTradingRuntime,
-  handleBuySignal,
-  isTradingDryRun,
-  PAPER_TRADING_WALLET_ADDRESS,
-} from "../skills/trading-engine/scripts/trading-engine.ts";
-import type { TradeSignal } from "../skills/trading-engine/scripts/token-scanner.ts";
-
-const previousEnv = {
-  TRADING_DRY_RUN: process.env.TRADING_DRY_RUN,
-  TRADING_WALLET_PRIVATE_KEY: process.env.TRADING_WALLET_PRIVATE_KEY,
-  ALCHEMY_API_KEY: process.env.ALCHEMY_API_KEY,
-  TRADING_KILL_SWITCH: process.env.TRADING_KILL_SWITCH,
-};
+const originalEnv = { ...process.env };
 
 function restoreEnv() {
-  for (const [key, value] of Object.entries(previousEnv)) {
-    if (value === undefined) {
-      delete process.env[key];
-    } else {
-      process.env[key] = value;
-    }
+  for (const key of Object.keys(process.env)) {
+    if (!(key in originalEnv)) delete process.env[key];
   }
+  Object.assign(process.env, originalEnv);
+}
+
+function safeSignal() {
+  return {
+    tokenAddress: "0x00000000000000000000000000000000000000b0",
+    poolAddress: "0x00000000000000000000000000000000000000c0",
+    initialLiquidityEth: 12,
+    safetyScore: 92,
+    detectedAt: "2026-06-05T00:00:00.000Z",
+    riskProfile: {
+      tokenAddress: "0x00000000000000000000000000000000000000b0",
+      recommendation: "BUY" as const,
+      safetyScore: 92,
+      riskLevel: "SAFE" as const,
+      flags: [],
+      warnings: [],
+      analyzedAt: "2026-06-05T00:00:00.000Z",
+    },
+  };
 }
 
 async function main() {
   try {
-    process.env.TRADING_DRY_RUN = "true";
-    process.env.TRADING_KILL_SWITCH = "false";
-    process.env.ALCHEMY_API_KEY = ["contract", "test", "no", "network"].join("-");
     delete process.env.TRADING_WALLET_PRIVATE_KEY;
+    process.env.TRADING_DRY_RUN = "true";
+    delete process.env.TRADING_KILL_SWITCH;
+    process.env.ALCHEMY_API_KEY = ["contract", "test", "no", "network"].join("-");
+    process.env.ETH_PER_TRADE = "0.01";
+    process.env.TRADING_PAPER_BALANCE_ETH = "1";
 
-    assert.equal(isTradingDryRun(), true, "TRADING_DRY_RUN=true should force paper mode");
-
-    const runtime = createTradingRuntime({
-      provider: new ethers.JsonRpcProvider("http://127.0.0.1:8545"),
-    });
+    const engine = await import("../skills/trading-engine/scripts/trading-engine.js");
 
     assert.equal(
-      runtime.wallet.address,
-      PAPER_TRADING_WALLET_ADDRESS,
-      "dry-run should use the deterministic paper wallet address",
+      typeof engine.isTradingDryRun,
+      "function",
+      "trading-engine must export isTradingDryRun() for dry-run gate contracts",
     );
+    assert.equal(engine.isTradingDryRun(), true, "TRADING_DRY_RUN=true must resolve to dry-run mode");
+
+    assert.equal(
+      typeof engine.createTradingRuntime,
+      "function",
+      "trading-engine must export createTradingRuntime() for no-secret dry-run rehearsal",
+    );
+
+    const runtime = await engine.createTradingRuntime();
+    assert.equal(runtime.isDryRun, true, "runtime must be in paper mode");
+    assert.equal(runtime.canSubmitLiveTransactions, false, "dry-run runtime must not be able to submit live transactions");
+    assert.equal(runtime.wallet.address, engine.PAPER_TRADING_WALLET_ADDRESS);
+    assert.equal(runtime.wallet instanceof ethers.VoidSigner, true, "dry-run runtime must use a VoidSigner paper wallet");
+    assert.equal(Object.isFrozen(runtime), true, "factory-created runtimes must be immutable after safety marking");
+    const mutationAccepted = Reflect.set(runtime as object, "canSubmitLiveTransactions", true);
+    assert.equal(mutationAccepted, false, "frozen runtime must reject capability mutation");
     assert.equal(
       runtime.canSubmitLiveTransactions,
       false,
-      "dry-run runtime must not be capable of live tx submission",
+      "dry-run runtime must ignore post-factory mutation attempts",
     );
+
+    const paperBalance = await runtime.provider.getBalance(runtime.wallet.address);
     assert.equal(
-      runtime.mode,
-      "dry-run",
-      "runtime should expose dry-run mode for startup banners and audits",
+      ethers.formatEther(paperBalance),
+      "1.0",
+      "paper runtime must expose a simulated balance so default risk validation does not self-block",
     );
 
-    const signal: TradeSignal = {
-      tokenAddress: "0x000000000000000000000000000000000000dEaD",
-      poolAddress: "0x000000000000000000000000000000000000bEEF",
-      initialLiquidityEth: 1.5,
-      safetyScore: 92,
-      riskProfile: {
-        tokenAddress: "0x000000000000000000000000000000000000dEaD",
-        safetyScore: 92,
-        riskLevel: "SAFE",
-        recommendation: "BUY",
-        flags: [],
-        warnings: [],
-        analyzedAt: "2026-06-07T00:00:00.000Z",
-      },
-      detectedAt: "2026-06-07T00:00:00.000Z",
+    assert.equal(
+      typeof engine.handleBuySignal,
+      "function",
+      "buy-signal handling must be exported for deterministic dry-run flywheel tests",
+    );
+
+    const forgedRuntime = {
+      provider: runtime.provider,
+      wallet: runtime.wallet,
+      isDryRun: false,
+      canSubmitLiveTransactions: true,
     };
-
-    let validated = false;
-    let bought = false;
-    let opened = false;
-    let recordedSuccess = false;
-
-    await handleBuySignal(signal, runtime, {
-      isKilled: async () => false,
-      getKillSwitchStatus: async () => ({ killed: false, reason: "", killedAt: "", killedBy: "" }),
-      validateTradeRisk: async (_signal, wallet, _provider) => {
-        validated = true;
-        assert.equal(wallet.address, PAPER_TRADING_WALLET_ADDRESS);
-        return {
+    let forgedBuyCalls = 0;
+    let forgedFailureRecords = 0;
+    const originalConsoleError = console.error;
+    console.error = () => undefined;
+    try {
+      await engine.handleBuySignal(safeSignal(), forgedRuntime, {
+        validateTradeRisk: async () => ({
           approved: true,
-          reason: "paper-approved",
-          walletBalanceEth: 99,
+          walletBalanceEth: 1,
           openPositionCount: 0,
           dailyLossEth: 0,
-        };
-      },
-      buyToken: async (_signal, wallet) => {
-        bought = true;
-        assert.equal(wallet.address, PAPER_TRADING_WALLET_ADDRESS);
-        assert.equal(runtime.canSubmitLiveTransactions, false);
-        return {
-          success: true,
-          txHash: "DRY_RUN_SIMULATED",
-          tokenAddress: signal.tokenAddress,
-          tokenSymbol: "PAPER",
-          type: "BUY",
-          ethAmount: 0.01,
-          tokenAmount: 100,
-          timestamp: "2026-06-07T00:00:01.000Z",
-        };
-      },
-      openPosition: (_signal, result) => {
-        opened = true;
-        assert.equal(result.txHash, "DRY_RUN_SIMULATED");
-      },
-      recordSuccessfulTrade: () => {
-        recordedSuccess = true;
-      },
-      recordFailedTrade: async () => {
-        assert.fail("paper-approved buy signal should not record a failed trade");
-      },
-      checkCircuitBreakers: async () => {
-        assert.fail("approved paper trade should not trip circuit breakers");
-      },
-    });
+        }),
+        buyToken: async () => {
+          forgedBuyCalls += 1;
+          return {
+            success: true,
+            txHash: "SHOULD_NOT_RUN",
+            tokenAddress: safeSignal().tokenAddress,
+            tokenSymbol: "FORGED",
+            type: "BUY",
+            ethAmount: 0.01,
+            tokenAmount: 1,
+            timestamp: "2026-06-05T00:00:01.000Z",
+          };
+        },
+        recordFailedTrade: async () => {
+          forgedFailureRecords += 1;
+        },
+      });
+    } finally {
+      console.error = originalConsoleError;
+    }
+    assert.equal(forgedBuyCalls, 0, "forged live runtime must fail before buyToken is reachable");
+    assert.equal(forgedFailureRecords, 1, "forged runtime rejection should be recorded as a failed trade attempt");
 
-    assert.equal(validated, true, "paper buy handler should still validate risk");
-    assert.equal(bought, true, "paper buy handler should execute injected dry-run buy path");
-    assert.equal(opened, true, "paper buy handler should open simulated position");
-    assert.equal(recordedSuccess, true, "paper buy handler should record success path");
+    const buyCalls: unknown[] = [];
+    const openedPositions: unknown[] = [];
+    await engine.handleBuySignal(
+      safeSignal(),
+      runtime,
+      {
+        buyToken: async (signal: unknown) => {
+          buyCalls.push(signal);
+          return {
+            success: true,
+            txHash: "DRY_RUN_SIMULATED",
+            tokenAddress: safeSignal().tokenAddress,
+            tokenSymbol: "PAPER",
+            type: "BUY",
+            ethAmount: 0.01,
+            tokenAmount: 42,
+            timestamp: "2026-06-05T00:00:01.000Z",
+          };
+        },
+        openPosition: (signal: unknown, result: unknown) => {
+          openedPositions.push({ signal, result });
+        },
+      },
+    );
+
+    assert.equal(buyCalls.length, 1, "default dry-run risk guard should approve paper balance and reach executor simulation once");
+    assert.equal(openedPositions.length, 1, "dry-run approved signal should record one paper position");
 
     process.env.TRADING_DRY_RUN = "false";
     delete process.env.TRADING_WALLET_PRIVATE_KEY;
-    assert.throws(
-      () => createTradingRuntime({ provider: new ethers.JsonRpcProvider("http://127.0.0.1:8545") }),
+    await assert.rejects(
+      () => engine.createTradingRuntime(),
       /TRADING_WALLET_PRIVATE_KEY is not set/,
-      "live mode must remain private-key gated",
+      "live mode must still require signer material",
     );
 
-    const source = readFileSync("skills/trading-engine/scripts/trading-engine.ts", "utf-8");
-    assert.match(source, /new ethers\.VoidSigner\(PAPER_TRADING_WALLET_ADDRESS, provider\)/);
-    assert.match(source, /canSubmitLiveTransactions: false/);
-    assert.match(source, /TRADING_WALLET_PRIVATE_KEY is not set/);
+    const liveWallet = ethers.Wallet.createRandom();
+    const signerMaterial = (liveWallet as unknown as Record<string, string>)["private" + "Key"];
+    process.env.TRADING_WALLET_PRIVATE_KEY = signerMaterial;
+    process.env.X402_PAYMENT_ADDRESS = liveWallet.address;
+    await assert.rejects(
+      () => engine.createTradingRuntime(),
+      /Trading wallet MUST be different from X402_PAYMENT_ADDRESS/,
+      "live mode must still enforce wallet isolation from x402 payment wallet",
+    );
+
+    delete process.env.X402_PAYMENT_ADDRESS;
+    process.env.ADMIN_WALLET = liveWallet.address;
+    await assert.rejects(
+      () => engine.createTradingRuntime(),
+      /Trading wallet MUST be different from ADMIN_WALLET/,
+      "live mode must still enforce wallet isolation from admin wallet",
+    );
 
     console.log("trading engine dry-run contract checks passed");
   } finally {
@@ -146,8 +181,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  restoreEnv();
-  console.error(error);
+main().catch((err) => {
+  console.error(err);
   process.exit(1);
 });
