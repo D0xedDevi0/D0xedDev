@@ -234,6 +234,38 @@ else
   fi
 fi
 
+# ── 10. Trading live-readiness gate (redacted, non-mutating) ─────────────────────
+echo ""
+echo -e "${BOLD}Trading live-readiness gate:${NC}"
+
+if command -v npm &>/dev/null; then
+  READINESS_OUTPUT=""
+  READINESS_STATUS=0
+  if READINESS_OUTPUT=$(cd "$REPO_ROOT" && npm run --silent trading:live:readiness 2>&1); then
+    READINESS_STATUS=0
+  else
+    READINESS_STATUS=$?
+  fi
+
+  echo "$READINESS_OUTPUT"
+
+  if echo "$READINESS_OUTPUT" | grep -q '"overallReady": true'; then
+    pass "Trading live-readiness report overallReady=true ✓"
+  else
+    warn "Live trading is still blocked unless the readiness report says overallReady=true"
+    warn "  → Review blockers above; this report is redacted and non-mutating"
+    if [[ "${TRADING_READINESS_REQUIRED:-false}" == "true" ]]; then
+      fail "TRADING_READINESS_REQUIRED=true but trading live-readiness is not overallReady=true"
+    fi
+  fi
+
+  if [[ $READINESS_STATUS -ne 0 && "${TRADING_READINESS_REQUIRED:-false}" == "true" ]]; then
+    fail "npm run trading:live:readiness exited with status $READINESS_STATUS"
+  fi
+else
+  warn "npm not found — skipping trading live-readiness report"
+fi
+
 # ── Summary ───────────────────────────────────────────────
 echo ""
 echo -e "${BOLD}${CYAN}╔════════════════════════════════════════╗${NC}"

@@ -18,7 +18,13 @@ npm run test:trading-live-readiness
 npm run trading:live:readiness
 ```
 
-The readiness command prints a JSON report. It must never echo signer material; signer status appears only as `configured:redacted` or `missing`.
+To include the redacted report in strict VPS env validation during final live-fire prep:
+
+```bash
+TRADING_READINESS_REQUIRED=true ./scripts/env-check.sh
+```
+
+The readiness command prints a JSON report. It must never echo signer material; signer status appears only as `configured:redacted` or `missing`. Use the regular env check for deploy hygiene, but treat live trading as blocked unless the redacted readiness report returns `overallReady=true`.
 
 ## Environment gates
 
@@ -32,7 +38,7 @@ Live readiness requires:
 - `X402_PAYMENT_ADDRESS` set to the x402 payment/treasury address
 - `ADMIN_WALLET` set to the admin wallet address
 - `BASE_RPC_URL` or `ALCHEMY_API_KEY` configured
-- `X402_NETWORK=base`
+- `X402_NETWORK=mainnet`
 
 ## Wallet isolation gate
 

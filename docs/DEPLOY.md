@@ -121,10 +121,10 @@ DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public
 ALCHEMY_API_KEY=your_alchemy_api_key
 BASE_RPC_URL=https://base-mainnet.g.alchemy.com/v2/YOUR_KEY
 
-# Dedicated hot wallet private keys (NEVER your main wallet!)
-TRADING_WALLET_PRIVATE_KEY=0x...
-FLYWHEEL_WALLET_PRIVATE_KEY=0x...
-ANCHOR_WALLET_PRIVATE_KEY=0x...
+# Dedicated hot wallet signer material (NEVER your main wallet; set value only in host runtime env)
+TRADING_WALLET_PRIVATE_KEY=<runtime-only-redacted>
+TRADING_DRY_RUN=true
+TRADING_KILL_SWITCH=true
 
 # ============================================================
 # COINBASE / x402
@@ -168,7 +168,16 @@ Before every deployment, run this to make sure all required vars are set:
 
 ```bash
 ./scripts/env-check.sh
+npm run trading:live:readiness
 ```
+
+For final live-trading prep, make the readiness bridge strict so deploy validation fails unless the redacted report says `overallReady=true`:
+
+```bash
+TRADING_READINESS_REQUIRED=true ./scripts/env-check.sh
+```
+
+`npm run trading:live:readiness` is non-mutating: it prints redacted blocker status for kill-switch, exact Cody+Scott approval, signer presence, wallet isolation, Base RPC/x402 env, and launch risk caps. It does **not** print signer values or submit transactions.
 
 If it exits with errors, fix the missing vars before deploying. Scott's guardrail #1: **never deploy with missing secrets.** 🔒
 

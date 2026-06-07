@@ -85,7 +85,12 @@ const ENV_GROUPS: Record<string, EnvGroup> = {
     required: ['ALCHEMY_API_KEY'],
     optional: [
       'TRADING_WALLET_PRIVATE_KEY',
+      'TRADING_WALLET_ADDRESS',
       'TRADING_DRY_RUN',
+      'TRADING_KILL_SWITCH',
+      'TRADING_LIVE_APPROVAL',
+      'TRADING_READINESS_REQUIRED',
+      'ADMIN_WALLET',
       'ETH_PER_TRADE',
       'MAX_SLIPPAGE_BPS',
       'MIN_TRADE_SAFETY_SCORE',

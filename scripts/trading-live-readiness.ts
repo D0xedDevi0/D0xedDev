@@ -138,7 +138,7 @@ export function buildTradingLiveReadinessReport(): TradingLiveReadinessReport {
     buildCheck("wallet-isolation", "Trading/payment/admin wallets isolated", walletsUnique, "wallet isolation requires TRADING_WALLET_ADDRESS, X402_PAYMENT_ADDRESS, and ADMIN_WALLET to be present and unique."),
     buildCheck("risk-limits", "Risk limits inside launch bounds", riskLimitsWithinBounds, "risk limits launch bounds: ETH_PER_TRADE <= 0.01, MAX_DAILY_LOSS_ETH <= 0.05, MAX_OPEN_POSITIONS <= 3, MIN_TRADE_SAFETY_SCORE >= 80."),
     buildCheck("base-rpc", "Base RPC configured", baseRpcConfigured, "BASE_RPC_URL or ALCHEMY_API_KEY must be configured."),
-    buildCheck("x402", "x402 payment/network configured", x402PaymentConfigured && x402Network === "base", "X402_PAYMENT_ADDRESS and X402_NETWORK=base are required."),
+    buildCheck("x402", "x402 payment/network configured", x402PaymentConfigured && x402Network === "mainnet", "X402_PAYMENT_ADDRESS and X402_NETWORK=mainnet are required."),
   ];
 
   const blockers = checks
