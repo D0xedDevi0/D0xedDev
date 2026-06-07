@@ -1,0 +1,93 @@
+/**
+ * Ask Devio chat — pure, framework-free helpers shared by the UI widget and
+ * its tests. No React / DOM / network here, so the message-shaping logic can
+ * be unit-tested in isolation and kept in lockstep with the server-side guard
+ * (app/api/devio-chat/chat-guard.ts).
+ *
+ * NOTE: this file is type-checked under the app's ES5 target, so it sticks to
+ * array operations only (no Map/Set iteration / downlevel-iteration).
+ */
+
+export type ChatRole = "user" | "assistant";
+
+export interface ChatMessage {
+  role: ChatRole;
+  content: string;
+}
+
+/** Client-side mirror of the server limits so we trim before sending. */
+export const ASK_DEVIO_LIMITS = {
+  /** Max characters accepted from a single user message (matches server). */
+  maxInputChars: 600,
+  /** Max messages kept in the rolling history sent to the API. */
+  maxMessages: 16,
+} as const;
+
+/** Trim + clamp a raw textarea value into a safe message body. */
+export function sanitizeChatInput(raw: string): string {
+  return raw.trim().slice(0, ASK_DEVIO_LIMITS.maxInputChars);
+}
+
+/** True when the input has real content worth sending. */
+export function isSendableInput(raw: string): boolean {
+  return sanitizeChatInput(raw).length > 0;
+}
+
+/**
+ * Append a message to history, returning a new bounded array. Empty content is
+ * ignored; only the most recent `maxMessages` are kept so prompt size/cost stay
+ * capped (matching the server guard).
+ */
+export function appendMessage(
+  history: ChatMessage[],
+  role: ChatRole,
+  content: string,
+): ChatMessage[] {
+  const trimmed = sanitizeChatInput(content);
+  if (!trimmed) return history.slice(-ASK_DEVIO_LIMITS.maxMessages);
+  return history
+    .concat([{ role, content: trimmed }])
+    .slice(-ASK_DEVIO_LIMITS.maxMessages);
+}
+
+/** Build the request body for `POST /api/devio-chat`. */
+export function buildChatRequestBody(messages: ChatMessage[]): {
+  messages: ChatMessage[];
+} {
+  return {
+    messages: messages
+      .map((m) => ({ ...m, content: sanitizeChatInput(m.content) }))
+      .filter((m) => m.content.length > 0)
+      .slice(-ASK_DEVIO_LIMITS.maxMessages),
+  };
+}
+
+export interface ParsedChatReply {
+  /** Assistant text to render (always non-empty). */
+  text: string;
+  /** True when the backend degraded (disabled / rate-limited / no model). */
+  degraded: boolean;
+}
+
+const FALLBACK_REPLY =
+  "Devio glitched for a sec — try that again in a moment. 🟦";
+
+/**
+ * Normalize any `/api/devio-chat` response (success, degraded, or error) into a
+ * single assistant message to display. `ok` is the fetch `Response.ok` flag, so
+ * non-2xx bodies (`{ error }` from 400/429/503) still surface as a reply.
+ */
+export function parseChatReply(ok: boolean, payload: unknown): ParsedChatReply {
+  const data = (payload ?? {}) as {
+    text?: unknown;
+    error?: unknown;
+    degraded?: unknown;
+  };
+  const text = typeof data.text === "string" ? data.text.trim() : "";
+  const error = typeof data.error === "string" ? data.error.trim() : "";
+  const degraded = data.degraded === true || !ok;
+
+  if (text) return { text, degraded };
+  if (error) return { text: error, degraded: true };
+  return { text: FALLBACK_REPLY, degraded: true };
+}

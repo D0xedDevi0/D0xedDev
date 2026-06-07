@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Preloader, { shouldShowPreloader } from "@/app/components/Preloader";
 import Devi0Shell from "@/app/components/Devi0Shell";
+import AskDevioChat from "@/app/components/AskDevioChat";
 
 /**
  * ClientShell — handles first-visit preloader check + Devi0Shell wrapping.
@@ -55,6 +56,7 @@ export default function ClientShell({
       >
         {children}
       </div>
+      <AskDevioChat />
     </Devi0Shell>
   );
 }
