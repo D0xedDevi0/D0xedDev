@@ -5,7 +5,7 @@
 
 import { ethers } from 'ethers';
 import { startScanner, TradeSignal } from './token-scanner.js';
-import { buyToken, sellToken } from './trade-executor.js';
+import { buyToken, sellToken, TradeResult } from './trade-executor.js';
 import {
   openPosition,
   closePosition,
@@ -16,6 +16,8 @@ import {
   getOpenPosition,
 } from './position-manager.js';
 import { validateTradeRisk } from './risk-guard.js';
+import type { RiskValidation } from './risk-guard.js';
+import type { KillSwitchStatus } from './kill-switch.js';
 import {
   isKilled,
   getKillSwitchStatus,
@@ -23,6 +25,34 @@ import {
   recordFailedTrade,
   recordSuccessfulTrade,
 } from './kill-switch.js';
+
+export const PAPER_TRADING_WALLET_ADDRESS = '0x000000000000000000000000000000000000dEaD';
+
+export interface TradingRuntime {
+  provider: ethers.Provider;
+  wallet: ethers.Wallet | ethers.VoidSigner;
+  mode: 'dry-run' | 'live';
+  canSubmitLiveTransactions: boolean;
+}
+
+export interface TradingRuntimeOptions {
+  provider?: ethers.Provider;
+}
+
+export interface TradingSignalDeps {
+  isKilled?: () => Promise<boolean>;
+  getKillSwitchStatus?: () => Promise<KillSwitchStatus>;
+  validateTradeRisk?: (
+    signal: TradeSignal,
+    wallet: ethers.Wallet | ethers.VoidSigner,
+    provider: ethers.Provider,
+  ) => Promise<RiskValidation>;
+  buyToken?: (signal: TradeSignal, wallet: ethers.Wallet | ethers.VoidSigner) => Promise<TradeResult>;
+  openPosition?: (signal: TradeSignal, result: TradeResult) => void;
+  recordSuccessfulTrade?: () => void;
+  recordFailedTrade?: () => Promise<void>;
+  checkCircuitBreakers?: (dailyLossEth: number, unrealizedDrawdownEth: number) => Promise<void>;
+}
 
 // ─── Kill-switch helpers ──────────────────────────────────────────────────────
 
@@ -68,33 +98,18 @@ function printBanner(walletAddress: string): void {
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-export async function startTradingEngine(): Promise<void> {
-  // 0. Env-var kill-switch — bail out immediately before touching any resources
-  if (isKillSwitchActive()) {
-    console.log(`
-╔════════════════════════════════════════════════╗
-║  🛑 TRADING KILL SWITCH ACTIVE                 ║
-║  All trading halted. Set TRADING_KILL_SWITCH   ║
-║  to 'false' and restart to resume.             ║
-╚════════════════════════════════════════════════╝`);
-    return;
-  }
+export function isTradingDryRun(): boolean {
+  return process.env.TRADING_DRY_RUN !== 'false';
+}
 
-  // 1. Setup provider and wallet
+function createBaseProvider(): ethers.Provider {
   const rpcUrl = `https://base-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY}`;
-  const provider = new ethers.JsonRpcProvider(rpcUrl);
+  return new ethers.JsonRpcProvider(rpcUrl);
+}
 
-  const privateKey = process.env.TRADING_WALLET_PRIVATE_KEY;
-  if (!privateKey) {
-    throw new Error('TRADING_WALLET_PRIVATE_KEY is not set in environment variables.');
-  }
-  const wallet = new ethers.Wallet(privateKey, provider);
-
-  // 🛡️ Wallet isolation check — trading wallet MUST be different from the payment
-  // and admin wallets to prevent cross-contamination of funds and privileges.
+function assertWalletIsolation(walletAddress: string): void {
   const normalizeAddress = (addr: string): string => addr.trim().toLowerCase();
-
-  const tradingAddress = normalizeAddress(wallet.address);
+  const tradingAddress = normalizeAddress(walletAddress);
   const paymentAddress = normalizeAddress(process.env.X402_PAYMENT_ADDRESS ?? '');
   const adminAddress = normalizeAddress(process.env.ADMIN_WALLET ?? '');
 
@@ -110,9 +125,105 @@ export async function startTradingEngine(): Promise<void> {
       'Isolate trading funds from admin operations.',
     );
   }
+}
+
+export function createTradingRuntime(options: TradingRuntimeOptions = {}): TradingRuntime {
+  const provider = options.provider ?? createBaseProvider();
+
+  if (isTradingDryRun()) {
+    return {
+      provider,
+      wallet: new ethers.VoidSigner(PAPER_TRADING_WALLET_ADDRESS, provider),
+      mode: 'dry-run',
+      canSubmitLiveTransactions: false,
+    };
+  }
+
+  const signerMaterial = process.env.TRADING_WALLET_PRIVATE_KEY;
+  if (!signerMaterial) {
+    throw new Error('TRADING_WALLET_PRIVATE_KEY is not set in environment variables.');
+  }
+
+  const wallet = new ethers.Wallet(signerMaterial, provider);
+  assertWalletIsolation(wallet.address);
+
+  return {
+    provider,
+    wallet,
+    mode: 'live',
+    canSubmitLiveTransactions: true,
+  };
+}
+
+export async function handleBuySignal(
+  signal: TradeSignal,
+  runtime: TradingRuntime,
+  deps: TradingSignalDeps = {},
+): Promise<void> {
+  const isKilledFn = deps.isKilled ?? isKilled;
+  const getKillSwitchStatusFn = deps.getKillSwitchStatus ?? getKillSwitchStatus;
+  const validateTradeRiskFn = deps.validateTradeRisk ?? validateTradeRisk;
+  const buyTokenFn = deps.buyToken ?? buyToken;
+  const openPositionFn = deps.openPosition ?? openPosition;
+  const recordSuccessfulTradeFn = deps.recordSuccessfulTrade ?? recordSuccessfulTrade;
+  const recordFailedTradeFn = deps.recordFailedTrade ?? recordFailedTrade;
+  const checkCircuitBreakersFn = deps.checkCircuitBreakers ?? checkCircuitBreakers;
+
+  try {
+    if (isKillSwitchActive()) {
+      console.log('[trading-engine] 🛑 Kill switch activated — skipping buy signal');
+      return;
+    }
+
+    const killed = await isKilledFn();
+    if (killed) {
+      const status = await getKillSwitchStatusFn();
+      console.log(`🛑 [KILL-SWITCH] Trading halted: ${status.reason} | Signal for ${signal.tokenAddress} blocked.`);
+      return;
+    }
+
+    const riskCheck = await validateTradeRiskFn(signal, runtime.wallet, runtime.provider);
+    if (!riskCheck.approved) {
+      console.log(
+        `🚧 Trade BLOCKED by risk guard: ${riskCheck.reason} | Balance: ${riskCheck.walletBalanceEth.toFixed(4)} ETH | Open positions: ${riskCheck.openPositionCount}`,
+      );
+
+      await checkCircuitBreakersFn(riskCheck.dailyLossEth, 0);
+      return;
+    }
+
+    const result = await buyTokenFn(signal, runtime.wallet);
+    if (result.success) {
+      openPositionFn(signal, result);
+      recordSuccessfulTradeFn();
+      console.log(
+        `📈 Position opened: ${result.tokenSymbol} | Tx: ${result.txHash}`,
+      );
+    } else {
+      await recordFailedTradeFn();
+    }
+  } catch (err) {
+    console.error('❌ onBuySignal handler error:', (err as Error).message);
+    await recordFailedTradeFn();
+  }
+}
+
+export async function startTradingEngine(): Promise<void> {
+  // 0. Env-var kill-switch — bail out immediately before touching any resources
+  if (isKillSwitchActive()) {
+    console.log(`
+╔════════════════════════════════════════════════╗
+║  🛑 TRADING KILL SWITCH ACTIVE                 ║
+║  All trading halted. Set TRADING_KILL_SWITCH   ║
+║  to 'false' and restart to resume.             ║
+╚════════════════════════════════════════════════╝`);
+    return;
+  }
+
+  const runtime = createTradingRuntime();
 
   // 2. Print startup banner
-  printBanner(wallet.address);
+  printBanner(runtime.wallet.address);
 
   // 3. Position monitor loop — every 60 seconds
   const monitorInterval = setInterval(async () => {
@@ -130,15 +241,15 @@ export async function startTradingEngine(): Promise<void> {
         console.log('🛑 [KILL-SWITCH] Position monitor running in sell-only mode — no new buys allowed.');
       }
 
-      await updatePositionPrices(provider);
-      const toSell = await checkExitConditions(provider);
+      await updatePositionPrices(runtime.provider);
+      const toSell = await checkExitConditions(runtime.provider);
 
       for (const tokenAddress of toSell) {
         const position = await getOpenPosition(tokenAddress);
         if (!position) continue;
 
         const exitReason = await getExitReason(tokenAddress);
-        const result = await sellToken(position, wallet);
+        const result = await sellToken(position, runtime.wallet);
 
         if (result.success) {
           closePosition(tokenAddress, result, exitReason);
@@ -156,47 +267,6 @@ export async function startTradingEngine(): Promise<void> {
 
   // 4. Start scanner with buy signal callback
   startScanner(async (signal: TradeSignal) => {
-    try {
-      // Check env-var kill-switch BEFORE any async work
-      if (isKillSwitchActive()) {
-        console.log('[trading-engine] 🛑 Kill switch activated — skipping buy signal');
-        return;
-      }
-
-      // Check kill-switch BEFORE processing any buy signal
-      const killed = await isKilled();
-      if (killed) {
-        const status = await getKillSwitchStatus();
-        console.log(`🛑 [KILL-SWITCH] Trading halted: ${status.reason} | Signal for ${signal.tokenAddress} blocked.`);
-        return;
-      }
-
-      // Validate portfolio-level risk
-      const riskCheck = await validateTradeRisk(signal, wallet, provider);
-      if (!riskCheck.approved) {
-        console.log(
-          `🚧 Trade BLOCKED by risk guard: ${riskCheck.reason} | Balance: ${riskCheck.walletBalanceEth.toFixed(4)} ETH | Open positions: ${riskCheck.openPositionCount}`,
-        );
-
-        // Check circuit breakers using current P&L data
-        await checkCircuitBreakers(riskCheck.dailyLossEth, 0);
-        return;
-      }
-
-      // Execute buy
-      const result = await buyToken(signal, wallet);
-      if (result.success) {
-        openPosition(signal, result);
-        recordSuccessfulTrade();
-        console.log(
-          `📈 Position opened: ${result.tokenSymbol} | Tx: ${result.txHash}`,
-        );
-      } else {
-        await recordFailedTrade();
-      }
-    } catch (err) {
-      console.error('❌ onBuySignal handler error:', (err as Error).message);
-      await recordFailedTrade();
-    }
+    await handleBuySignal(signal, runtime);
   });
 }

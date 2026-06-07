@@ -68,7 +68,7 @@ function buildRoute(from: string, to: string): { from: string; to: string; stabl
 /**
  * Buy a token using ETH via Aerodrome Router.
  */
-export async function buyToken(signal: TradeSignal, wallet: ethers.Wallet): Promise<TradeResult> {
+export async function buyToken(signal: TradeSignal, wallet: ethers.Wallet | ethers.VoidSigner): Promise<TradeResult> {
   const isDryRun = process.env.TRADING_DRY_RUN !== 'false';
   const ethPerTrade = process.env.ETH_PER_TRADE ?? '0.01';
   const slippageBps = parseInt(process.env.MAX_SLIPPAGE_BPS ?? '500', 10);
@@ -152,7 +152,7 @@ export async function buyToken(signal: TradeSignal, wallet: ethers.Wallet): Prom
 /**
  * Sell an open position back to ETH via Aerodrome Router.
  */
-export async function sellToken(position: OpenPosition, wallet: ethers.Wallet): Promise<TradeResult> {
+export async function sellToken(position: OpenPosition, wallet: ethers.Wallet | ethers.VoidSigner): Promise<TradeResult> {
   const isDryRun = process.env.TRADING_DRY_RUN !== 'false';
   const slippageBps = parseInt(process.env.MAX_SLIPPAGE_BPS ?? '500', 10);
 

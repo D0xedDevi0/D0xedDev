@@ -35,6 +35,7 @@
     "test:website-visual-polish": "npx tsx scripts/test-website-visual-polish-contract.ts",
     "test:x402-upstream-routing": "npx tsx scripts/test-x402-upstream-routing.ts",
     "test:x402-revenue-rpc-config": "npx tsx scripts/test-x402-revenue-rpc-config.ts",
+    "test:trading-engine-dry-run": "npx tsx scripts/test-trading-engine-dry-run-contract.ts",
     "test:homepage-hero-aura": "npx tsx scripts/test-homepage-hero-aura-contract.ts",
     "test:consistent-logo-treatment": "npx tsx scripts/test-consistent-logo-treatment-contract.ts",
     "test:awwwards-visual-system": "npx tsx scripts/test-awwwards-visual-system-contract.ts",

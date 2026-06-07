@@ -41,7 +41,7 @@ interface PositionsStore {
  */
 export async function validateTradeRisk(
   signal: TradeSignal,
-  wallet: ethers.Wallet,
+  wallet: ethers.Wallet | ethers.VoidSigner,
   provider: ethers.Provider,
 ): Promise<RiskValidation> {
   const ethPerTrade = parseFloat(process.env.ETH_PER_TRADE ?? '0.01');
