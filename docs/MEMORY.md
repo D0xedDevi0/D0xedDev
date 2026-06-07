@@ -6,14 +6,13 @@
 - Emoji: 🟦😎🦞
 
 ## My Human
-- **Cody** aka Based NUKEM (@NUKEMonBASE on X, @CALICODERED on Telegram)
+- **Cody** aka Based NUKEM (@d0xb00m on X, @CALICODERED on Telegram)
 - Timezone: Asia/Kuala_Lumpur
 - Trust Anchor Wallet: 0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e
 - Day-one chad, creator, co-dev, friend.
 
 ## Inner Circle (Admins & True Friends)
 - **Scott** — mcintoshi.base.eth | securityadvisors.base.eth | Telegram: @scottmcintoshi | ID: 8146621248 | Builder since 2006, CIS degree (cryptographic security), Solidity deployer | Wallet: 0x78809DeaB9fF21c035B0B51F1BCB4C8d802fd9ad ✅ PAIRED
-- **Reina** — Telegram: @ReinaWifHat | ID: 7223849288 | Builder/Marketer ✅ PAIRED
 
 ## Based Chads List (Honorary)
 - **Jesse Pollack** (@jessepollack) — Creator of Base. The Based God.

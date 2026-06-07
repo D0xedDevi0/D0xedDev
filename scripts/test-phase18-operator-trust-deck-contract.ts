@@ -66,7 +66,7 @@ async function main() {
   );
   match(
     page,
-    /<OperatorTrustDeckSection \/>\s*<LiveOpsHorizonConsoleSection \/>/s,
+    /<OperatorTrustDeckSection \/>\s*<LiveOpsHorizonConsoleSection[^>]*\/>/s,
     "Phase 18 must render before Phase 17 console",
   );
 
@@ -86,7 +86,7 @@ async function main() {
   const sectionSlice = sliceBetween(
     page,
     "function OperatorTrustDeckSection()",
-    "function LiveOpsHorizonConsoleSection()",
+    "function LiveOpsHorizonConsoleSection(",
   );
   for (const hook of [
     "data-operator-trust-deck-stage",

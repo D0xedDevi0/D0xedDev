@@ -36,17 +36,16 @@ async function main() {
   const ids = [...dataSlice.matchAll(/id: "([^"]+)"/g)].map(
     (match) => match[1],
   );
-  equal(ids.length, 5, "Phase 15 should render five founder signal tiles");
+  equal(ids.length, 4, "Phase 15 should render four founder signal tiles");
   equal(
     ids.join("|"),
-    "cody|devio|scott|reina|based-chads",
+    "cody|devio|scott|based-chads",
     "unexpected founder signal order",
   );
   for (const token of [
     "origin.based_nukem",
     "devio.co_creator",
     "ops.scott_admin",
-    "relay.reina_builder",
     "culture.based_chads",
   ]) {
     match(

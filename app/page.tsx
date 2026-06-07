@@ -711,9 +711,9 @@ const OPERATOR_TRUST_DECK = [
 ] as const;
 
 const LIVE_OPS_HORIZON_CONSOLE_METRICS = [
-  { id: "windows", label: "Bounded Windows", value: "12", status: "green" },
-  { id: "receipts", label: "Receipts Logged", value: "47", status: "green" },
-  { id: "agents", label: "Active Agents", value: "8", status: "green" },
+  { id: "posts", label: "Posts · 24h", fallback: "--" },
+  { id: "mentions", label: "Mentions · 24h", fallback: "--" },
+  { id: "feed", label: "Feed receipts", fallback: "--" },
 ] as const;
 
 const AGENT_REPUTATION_GRID = [
@@ -811,18 +811,8 @@ const FOUNDER_SIGNAL_GALLERY = [
     tone: "green",
   },
   {
-    id: "reina",
-    label: "04 / relay signal",
-    name: "Reina",
-    role: "Builder marketer",
-    copy: "Reina carries the community relay: signal amplification, launch energy, and public-safe momentum that keeps the story moving outward.",
-    signal: "relay.reina_builder",
-    proof: "paired builder",
-    tone: "violet",
-  },
-  {
     id: "based-chads",
-    label: "05 / culture signal",
+    label: "04 / culture signal",
     name: "Based Chads",
     role: "Community proof layer",
     copy: "The Based chads turn the hub into culture: public shoutouts, proof loops, and a Base-native feedback engine with no sensitive coordinates rendered.",
@@ -2095,7 +2085,37 @@ function OperatorTrustDeckSection() {
   );
 }
 
-function LiveOpsHorizonConsoleSection() {
+function LiveOpsHorizonConsoleSection({
+  social,
+  feed,
+}: {
+  social: SocialStatus | null;
+  feed: FeedResponse | null;
+}) {
+  const liveValues: Record<string, string> = {
+    posts:
+      typeof social?.postCount24h === "number"
+        ? String(social.postCount24h)
+        : "--",
+    mentions:
+      typeof social?.mentionCount24h === "number"
+        ? String(social.mentionCount24h)
+        : "--",
+    feed:
+      typeof feed?.posts?.length === "number"
+        ? String(feed.posts.length)
+        : "--",
+  };
+  const mode = social?.mode;
+  const pill =
+    mode === "active"
+      ? { label: "LIVE", tone: "green" as const }
+      : mode === "dry-run"
+        ? { label: "DRY-RUN", tone: "orange" as const }
+        : mode === "offline"
+          ? { label: "OFFLINE", tone: "red" as const }
+          : { label: "SYNCING", tone: "blue" as const };
+
   return (
     <CinematicSection
       eyebrow="phase 17 / live ops horizon console"
@@ -2105,14 +2125,18 @@ function LiveOpsHorizonConsoleSection() {
           <span className="text-cyan-blue">HORIZON</span>
         </>
       }
-      subtitle="A public-safe console for bounded windows: deterministic metrics, review-first posture, and no private runtime data or posting side effects."
+      subtitle="A public-safe console wired to the live social engine: real 24h post and mention counts, current engine mode, and no private runtime data or posting side effects."
       tone="cyan"
       className="live-ops-horizon-console px-6 py-[90px]"
       dataAttributes={{ "data-phase17-live-ops-horizon-console": true }}
     >
       <div className="console-header" data-console-header>
         <DevioSectionHeader eyebrow="LIVE OPS" title="Horizon Console" />
-        <DevioStatusPill active label="BOUNDED • LIVE" tone="green" />
+        <DevioStatusPill
+          active
+          label={`BOUNDED • ${pill.label}`}
+          tone={pill.tone}
+        />
       </div>
 
       <div className="console-grid" data-console-grid>
@@ -2123,7 +2147,7 @@ function LiveOpsHorizonConsoleSection() {
             data-metric-card={metric.id}
           >
             <div className="metric-value" data-metric-value>
-              {metric.value}
+              {liveValues[metric.id] ?? metric.fallback}
             </div>
             <div className="metric-label">{metric.label}</div>
           </article>
@@ -2154,8 +2178,8 @@ function AgentReputationGridSection() {
           data-agent-reputation-orbit
         >
           <div className="agent-reputation-grid__score" aria-hidden="true">
-            <span>99</span>
-            <em>REP</em>
+            <span>PROOF</span>
+            <em>FIRST</em>
           </div>
           <p>DEVIO_REPUTATION_SURFACE</p>
           <h3>Trust is rendered as receipts, not authority.</h3>
@@ -2216,7 +2240,7 @@ function FounderSignalGallerySection() {
           <span className="text-cyan-blue">GALLERY</span>
         </>
       }
-      subtitle="The command center becomes personal without leaking private ops: Cody, DEVIO, Scott, Reina, and the Based chads rendered as public-safe culture signals."
+      subtitle="The command center becomes personal without leaking private ops: Cody, DEVIO, Scott, and the Based chads rendered as public-safe culture signals."
       tone="blue"
       className="founder-signal-gallery px-6 py-[110px]"
       dataAttributes={{ "data-phase15-founder-signal-gallery": true }}
@@ -2493,14 +2517,14 @@ function CommandSpineSection() {
 function LiveOpsHorizonSection() {
   return (
     <CinematicSection
-      eyebrow="phase 10 / verified live ops proof"
+      eyebrow="phase 10 / archived 24h window · snapshot"
       title={
         <>
           <span>LIVE OPS </span>
           <span className="text-cyan-blue">PROOF HORIZON</span>
         </>
       }
-      subtitle="The 24h social window is now a public-safe product receipt: every post verified externally, metrics synced into live learning memory, and the safety doctor stayed clean."
+      subtitle="A completed, point-in-time 24h social window, kept as an archived public-safe receipt (not a live counter): every post was verified externally, metrics synced into learning memory, and the safety doctor stayed clean."
       tone="blue"
       className="live-ops-horizon px-6 py-[110px]"
       dataAttributes={{ "data-phase10-live-ops-horizon": true }}
@@ -3063,7 +3087,7 @@ export default function Home() {
       <TrustCustodyLayerSection />
       <FounderSignalGallerySection />
       <OperatorTrustDeckSection />
-      <LiveOpsHorizonConsoleSection />
+      <LiveOpsHorizonConsoleSection social={social} feed={feed} />
       <AgentReputationGridSection />
 
       {/* ── LATEST SIGNAL CARD ── */}

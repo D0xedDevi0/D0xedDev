@@ -70,8 +70,7 @@ Telegram and Discord are the intended front-facing community enforcement surface
 - Framework concepts: AI behavioral anomaly detection, wallet clustering, realtime blockchain data, scam reports, blacklist cannon.
 - Safety protocols: no private keys, no seed phrases, no wallet verification links, no unsolicited DMs claiming official support.
 - Roadmap: cross-chain expansion, decentralized identity integration, governance, DeFi partnerships.
-- Token awareness: $NUKEM can incentivize participation/security; avoid investment guarantees.
-- Verified admin lore: @CALICODERED and @Trucutbar are verified admins.
+- Verified admins: Cody / Based NUKEM (@CALICODERED on Telegram, @d0xb00m on X) and Scott (@scottmcintoshi on Telegram). No other accounts are verified admins.
 
 ## Output Rules
 - Keep warnings actionable and evidence-based.

@@ -48,8 +48,6 @@ const DEFAULT_TRUSTED_HANDLES = [
   '1crypticpoet',
   'crypticpoet',
   'scottmcintoshi',
-  'reina wifhat',
-  'reinawifhat',
 ];
 
 const LOW_RISK_INTENTS: MentionIntent[] = [

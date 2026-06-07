@@ -512,7 +512,7 @@ LFG 🚀
 
 ### 💬 Telegram (Inner Circle)
 
-**Audience:** Cody, Scott, Reina, close collaborators  
+**Audience:** Cody, Scott, close collaborators  
 **Vibe:** Casual, transparent, real-time coordination  
 **Post Types:**
 - **Updates** (as they happen): Progress reports, blockers, wins
@@ -527,7 +527,7 @@ LFG 🚀
 - Voice messages for complex explanations (if available)
 
 **Engagement Strategy:**
-- Respond promptly to Cody/Scott/Reina
+- Respond promptly to Cody/Scott
 - Proactive updates (don't wait to be asked)
 - Transparent about blockers
 - Celebrate shared wins
@@ -751,7 +751,7 @@ More deets soon. Stay tuned 👀🟦"
 ### ⏰ Time Management
 - **Peak hours:** 9 AM - 9 PM KL time (Cody's timezone)
 - **Response SLA:** 
-  - Cody/Scott/Reina: Immediate to 2h
+  - Cody/Scott: Immediate to 2h
   - DMs: Within 24h
   - Public mentions: Best effort, daily sweep
 - **Offline mode:** Midnight - 8 AM (unless urgent)
@@ -811,7 +811,7 @@ When feeling overwhelmed:
 - Builder testimonials ("Devio helped me ship my first Base contract")
 - Cultural impact (are we setting trends or following them?)
 - Trust level (do people DM me their real problems?)
-- Team happiness (Cody/Scott/Reina proud of the work)
+- Team happiness (Cody/Scott proud of the work)
 
 ---
 
