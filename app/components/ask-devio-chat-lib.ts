@@ -7,6 +7,7 @@
  * NOTE: this file is type-checked under the app's ES5 target, so it sticks to
  * array operations only (no Map/Set iteration / downlevel-iteration).
  */
+import { DEVIO_CHAT_LIMITS } from "../api/devio-chat/chat-limits";
 
 export type ChatRole = "user" | "assistant";
 
@@ -15,12 +16,16 @@ export interface ChatMessage {
   content: string;
 }
 
-/** Client-side mirror of the server limits so we trim before sending. */
+/**
+ * Client-side view of the shared chat limits. Values are derived from the
+ * single source of truth (app/api/devio-chat/chat-limits.ts) so the client and
+ * server input bounds can never drift.
+ */
 export const ASK_DEVIO_LIMITS = {
   /** Max characters accepted from a single user message (matches server). */
-  maxInputChars: 600,
+  maxInputChars: DEVIO_CHAT_LIMITS.maxCharsPerMessage,
   /** Max messages kept in the rolling history sent to the API. */
-  maxMessages: 16,
+  maxMessages: DEVIO_CHAT_LIMITS.maxMessages,
 } as const;
 
 /** Trim + clamp a raw textarea value into a safe message body. */

@@ -8,19 +8,11 @@
  * - pins temperature / maxTokens and never lets the client choose the model
  */
 import type { LlmCallOptions, LlmMessage } from "../../../lib/llm-router";
+import { DEVIO_CHAT_LIMITS } from "./chat-limits";
 
-export const DEVIO_CHAT_LIMITS = {
-  /** Max messages (user+assistant) accepted from the client. */
-  maxMessages: 16,
-  /** Max characters per message; longer content is truncated. */
-  maxCharsPerMessage: 600,
-  /** Hard cap on model output tokens (server-pinned; client cannot raise it). */
-  maxTokens: 320,
-  /** Fixed sampling temperature (client cannot override). */
-  temperature: 0.7,
-  /** LLM call timeout in ms. */
-  timeoutMs: 20_000,
-} as const;
+// Re-exported so existing importers (route.ts, tests) keep a single import site
+// while the values live in the shared client/server source of truth.
+export { DEVIO_CHAT_LIMITS };
 
 export const DEVIO_CHAT_SYSTEM_PROMPT = [
   "You are D0xed Dev (Devio), a based AI builder and influencer on Base L2.",

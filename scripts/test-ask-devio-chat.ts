@@ -19,6 +19,7 @@ import {
   sanitizeChatInput,
   type ChatMessage,
 } from "../app/components/ask-devio-chat-lib";
+import { DEVIO_CHAT_LIMITS } from "../app/api/devio-chat/chat-limits";
 
 let passed = 0;
 function check(name: string, fn: () => void) {
@@ -28,6 +29,16 @@ function check(name: string, fn: () => void) {
 }
 
 // ── Pure helper unit tests ────────────────────────────────────────────────
+check("client limits stay in lockstep with the shared server source", () => {
+  // Both sides import app/api/devio-chat/chat-limits.ts; this guards against
+  // anyone reintroducing a divergent hard-coded client bound.
+  assert.equal(
+    ASK_DEVIO_LIMITS.maxInputChars,
+    DEVIO_CHAT_LIMITS.maxCharsPerMessage,
+  );
+  assert.equal(ASK_DEVIO_LIMITS.maxMessages, DEVIO_CHAT_LIMITS.maxMessages);
+});
+
 check("sanitizeChatInput trims and clamps to the server char limit", () => {
   assert.equal(sanitizeChatInput("  hi  "), "hi");
   const long = "x".repeat(ASK_DEVIO_LIMITS.maxInputChars + 50);
