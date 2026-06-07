@@ -83,6 +83,32 @@ withEnv(
   {
     TRADING_DRY_RUN: "false",
     TRADING_KILL_SWITCH: "false",
+    TRADING_LIVE_APPROVAL: LIVE_TRADING_APPROVAL_PHRASE,
+    [signerEnvKey]: signerValue,
+    TRADING_WALLET_ADDRESS: tradingWallet,
+    X402_PAYMENT_ADDRESS: x402Wallet,
+    ADMIN_WALLET: adminWallet,
+    BASE_RPC_URL: "https://mainnet.base.org",
+    X402_NETWORK: "mainnet",
+    ETH_PER_TRADE: "0.005",
+    MAX_DAILY_LOSS_ETH: "0.02",
+    MAX_OPEN_POSITIONS: "2",
+    MIN_TRADE_SAFETY_SCORE: "85",
+  },
+  () => {
+    const report = buildTradingLiveReadinessReport();
+
+    assert.equal(report.chain.x402Network, "mainnet", "Base x402 production readiness uses X402_NETWORK=mainnet");
+    assert.equal(report.canSubmitLiveTransactions, true, "mainnet x402 env must allow readiness after all live gates pass");
+    assert.equal(report.overallReady, true);
+    assert.deepEqual(report.blockers, []);
+  },
+);
+
+withEnv(
+  {
+    TRADING_DRY_RUN: "false",
+    TRADING_KILL_SWITCH: "false",
     TRADING_LIVE_APPROVAL: "APPROVE EXECUTION",
     [signerEnvKey]: signerValue,
     TRADING_WALLET_ADDRESS: x402Wallet,

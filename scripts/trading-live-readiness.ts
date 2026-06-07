@@ -153,7 +153,7 @@ export function buildTradingLiveReadinessReport(): TradingLiveReadinessReport {
     && riskLimitsWithinBounds
     && baseRpcConfigured
     && x402PaymentConfigured
-    && x402Network === "base";
+    && x402Network === "mainnet";
 
   return {
     generatedAt: new Date().toISOString(),
