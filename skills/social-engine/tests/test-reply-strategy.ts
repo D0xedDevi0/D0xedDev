@@ -246,6 +246,38 @@ async function main(): Promise<void> {
     assert.match(context, /not relevant to D0xedDev/i);
   });
 
+  await test("crypto-culture greetings classify as praise and auto-reply", () => {
+    for (const greeting of [
+      "gm",
+      "gm based fam",
+      "gm bro this is based 🔥",
+      "wagmi fam",
+      "lfg",
+    ]) {
+      assert.equal(classifyMentionIntent(greeting).intent, "praise");
+    }
+    assert.equal(shouldAutoReplyToMention("gm based fam"), true);
+    // Off-topic praise WITHOUT a greeting still stays off_lane (unchanged).
+    assert.equal(
+      classifyMentionIntent("that pizza take is based fr").intent,
+      "off_lane",
+    );
+    // Greetings must NOT override more specific on-lane intents when an
+    // on-lane topic token is present (intent precedence is preserved).
+    assert.equal(
+      classifyMentionIntent("gm devio let's collab").intent,
+      "collab",
+    );
+    assert.equal(
+      classifyMentionIntent("gm any alpha on base?").intent,
+      "alpha_request",
+    );
+    assert.equal(
+      classifyMentionIntent("gm what do you think about x402?").intent,
+      "general_question",
+    );
+  });
+
   await test("enhanced reply context renders analyzed links and flags unanalyzed URLs", () => {
     const analyzed = buildEnhancedReplyContext(
       "thoughts on this @base agent checkout? https://example.com/base-agent",

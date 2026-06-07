@@ -76,6 +76,7 @@ const SCAM_REGEX = new RegExp(
 const LEGAL_REGEX = /\b(legal|lawyer|lawsuit|sue|attorney|compliance|sec notice|subpoena)\b/i;
 const PRAISE_REGEX =
   /\b(love|fire|bullish|great work|amazing|awesome|legend|based|huge fan|crushing it)\b/i;
+const GREETING_REGEX = /\b(gm|gn|gmgm|good morning|good night|wagmi|lfg)\b/i;
 const COLLAB_REGEX =
   /\b(collab|collaborate|partnership|partner up|work together|team up|co-build)\b/i;
 const ALPHA_REGEX = /\b(alpha|any alpha|what are you watching|conviction play|what's the play)\b/i;
@@ -288,6 +289,13 @@ export function classifyMentionIntent(mentionText: string): MentionIntentResult 
   }
 
   if (!ON_LANE_REGEX.test(text)) {
+    // Off-lane text is normally dropped, but crypto-culture greetings
+    // (gm/gn/wagmi/lfg) are still welcome community engagement. This sits
+    // BELOW the on-lane gate so greetings never override more specific
+    // on-lane intents (collab/alpha/question).
+    if (GREETING_REGEX.test(text)) {
+      return buildIntentResult('praise');
+    }
     return buildIntentResult('off_lane');
   }
 
@@ -305,6 +313,10 @@ export function classifyMentionIntent(mentionText: string): MentionIntentResult 
 
   if (QUESTION_REGEX.test(text)) {
     return buildIntentResult('general_question');
+  }
+
+  if (GREETING_REGEX.test(text)) {
+    return buildIntentResult('praise');
   }
 
   return buildIntentResult('general_comment');
