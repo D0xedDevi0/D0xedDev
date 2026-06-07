@@ -5,6 +5,14 @@
  * richer reply-generation context without touching network or filesystem state.
  */
 
+import {
+  buildHyperContext,
+  extractUrlsFromText,
+  hasUnanalyzedLinks,
+  type HyperLinkAnalysis,
+  type HyperThreadTweet,
+} from "./hyper-context.js";
+
 export type MentionIntent =
   | 'scam_risk'
   | 'legal_risk'
@@ -50,6 +58,8 @@ export interface ReplyGenerationContextDetails {
   alphaSignals?: string[];
   threadSummary?: string;
   media?: ReplyMediaContext[];
+  threadTweets?: HyperThreadTweet[];
+  linkAnalyses?: HyperLinkAnalysis[];
 }
 
 const WALLET_ADDRESS_REGEX = /0x[a-fA-F0-9]{40}/;
@@ -331,4 +341,32 @@ export function buildReplyGenerationContext(
   ];
 
   return contextLines.join('\n');
+}
+
+export function hasUnanalyzedMentionLinks(
+  mentionText: string,
+  linkAnalyses: HyperLinkAnalysis[] | undefined,
+): boolean {
+  const urls = extractUrlsFromText(mentionText);
+  if (urls.length === 0) return false;
+  if (!linkAnalyses || linkAnalyses.length === 0) return true;
+  const analyzedUrls = new Set(
+    linkAnalyses
+      .filter((analysis) => analysis.status === "analyzed")
+      .map((analysis) => analysis.url),
+  );
+  return urls.some((url) => !analyzedUrls.has(url)) || hasUnanalyzedLinks(linkAnalyses);
+}
+
+export function buildEnhancedReplyContext(
+  mentionText: string,
+  details: ReplyGenerationContextDetails = {},
+): string {
+  const baseContext = buildReplyGenerationContext(mentionText, details);
+  return buildHyperContext({
+    mentionText,
+    baseContext,
+    threadTweets: details.threadTweets,
+    linkAnalyses: details.linkAnalyses,
+  });
 }

@@ -7,8 +7,10 @@
 
 import assert from "node:assert/strict";
 import {
+  buildEnhancedReplyContext,
   buildReplyGenerationContext,
   classifyMentionIntent,
+  hasUnanalyzedMentionLinks,
   mediaNeedsVisualAnalysis,
   shouldAutoReplyToMention,
   shouldEscalateMention,
@@ -242,6 +244,42 @@ async function main(): Promise<void> {
     const context = buildReplyGenerationContext(offLaneMention);
     assert.match(context, /intent:\s*off_lane/i);
     assert.match(context, /not relevant to D0xedDev/i);
+  });
+
+  await test("enhanced reply context renders analyzed links and flags unanalyzed URLs", () => {
+    const analyzed = buildEnhancedReplyContext(
+      "thoughts on this @base agent checkout? https://example.com/base-agent",
+      {
+        linkAnalyses: [
+          {
+            url: "https://example.com/base-agent",
+            status: "analyzed",
+            title: "Base Agent Checkout",
+            description: "x402 checkout demo for agent builders",
+          },
+        ],
+        threadTweets: [
+          { id: "1", authorHandle: "base", text: "Agent payments are shipping" },
+        ],
+      },
+    );
+
+    assert.match(analyzed, /HYPER CONTEXT ENGINE/i);
+    assert.match(analyzed, /Base Agent Checkout/i);
+    assert.match(analyzed, /x402 checkout demo/i);
+    assert.match(analyzed, /@base: Agent payments are shipping/i);
+    assert.equal(
+      hasUnanalyzedMentionLinks(
+        "thoughts https://example.com/base-agent",
+        [{ url: "https://example.com/base-agent", status: "analyzed" }],
+      ),
+      false,
+    );
+
+    assert.equal(
+      hasUnanalyzedMentionLinks("thoughts https://example.com/base-agent", []),
+      true,
+    );
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

@@ -11,13 +11,15 @@ import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 import {
   searchMentions,
+  fetchConversationTweets,
   replyToTweet,
   retweet,
   Tweet,
 } from "./twitter-client.js";
 import { generateReply } from "./content-generator.js";
 import {
-  buildReplyGenerationContext,
+  buildEnhancedReplyContext,
+  hasUnanalyzedMentionLinks,
   mediaNeedsVisualAnalysis,
   shouldAutoReplyToMention,
   shouldEscalateMention,
@@ -45,6 +47,11 @@ import {
   formatTrustedCuratorSignal,
   parseHandleList,
 } from "./trusted-curator.js";
+import {
+  analyzeLinksFromText,
+  type HyperLinkAnalysis,
+  type HyperThreadTweet,
+} from "./hyper-context.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ENGAGEMENT_LOG_PATH = resolve(__dirname, "../data/engagement-log.json");
@@ -150,6 +157,31 @@ export function buildMentionMediaContext(
     durationMs: item.durationMs,
   }));
   return media.length > 0 ? media : undefined;
+}
+
+export type ConversationThreadFetcher = (
+  conversationId: string,
+) => Promise<Tweet[]>;
+
+export async function fetchThreadTweetsForMention(
+  mention: Tweet,
+  fetcher?: ConversationThreadFetcher,
+): Promise<HyperThreadTweet[]> {
+  if (!mention.conversationId || !fetcher) return [];
+  try {
+    const tweets = await fetcher(mention.conversationId);
+    return tweets.slice(-6).map((tweet) => ({
+      id: tweet.id,
+      text: tweet.text,
+      ...(tweet.authorUsername ? { authorHandle: tweet.authorUsername } : {}),
+      ...(tweet.createdAt ? { createdAt: tweet.createdAt } : {}),
+    }));
+  } catch (err) {
+    console.warn(
+      `[mention-monitor] Thread fetch failed for conversation ${mention.conversationId}: ${(err as Error).message}`,
+    );
+    return [];
+  }
 }
 
 export function buildReviewQueueItemFromMention(
@@ -361,7 +393,15 @@ async function markMentionRetryable(mentionId: string): Promise<void> {
   }
 }
 
-async function buildMentionReplyContext(mention: Tweet): Promise<string> {
+export interface MentionHyperContextOptions {
+  linkAnalyses?: HyperLinkAnalysis[];
+  threadTweets?: HyperThreadTweet[];
+}
+
+export async function buildMentionReplyContext(
+  mention: Tweet,
+  hyperContext: MentionHyperContextOptions = {},
+): Promise<string> {
   const sanitizedMentionText = sanitizeMentionText(mention.text);
   let lane;
   try {
@@ -371,7 +411,7 @@ async function buildMentionReplyContext(mention: Tweet): Promise<string> {
     lane = undefined;
   }
 
-  return buildReplyGenerationContext(sanitizedMentionText, {
+  return buildEnhancedReplyContext(sanitizedMentionText, {
     mentionId: mention.id,
     authorId: mention.authorId,
     authorHandle: mention.authorUsername,
@@ -385,6 +425,8 @@ async function buildMentionReplyContext(mention: Tweet): Promise<string> {
       (topic) => `${topic} via @${mention.authorUsername}`,
     ),
     media: buildMentionMediaContext(mention),
+    linkAnalyses: hyperContext.linkAnalyses,
+    threadTweets: hyperContext.threadTweets,
   });
 }
 
@@ -663,7 +705,35 @@ async function pollMentionsOnce(): Promise<void> {
       continue;
     }
 
-    const replyContext = `${await buildMentionReplyContext(mention)}\n\n${screenerContext}`;
+    const linkAnalyses = await analyzeLinksFromText(mention.text);
+    const threadTweets = await fetchThreadTweetsForMention(
+      mention,
+      fetchConversationTweets,
+    );
+    const replyContext = `${await buildMentionReplyContext(mention, { linkAnalyses, threadTweets })}\n\n${screenerContext}`;
+    if (hasUnanalyzedMentionLinks(mention.text, linkAnalyses)) {
+      const reviewReason = "link_analysis_required";
+      await appendMentionToReviewQueue(
+        buildReviewQueueItemFromMention(mention, {
+          reason: reviewReason,
+          context: replyContext,
+          proposedReply: "Needs link analysis before DEVIO replies publicly.",
+        }),
+      );
+      await appendEngagementLog({
+        tweetId: `escalated-${mention.id}`,
+        type: "escalated",
+        targetTweetId: mention.id,
+        timestamp: new Date().toISOString(),
+        reason: reviewReason,
+        context: replyContext,
+      });
+      console.log(
+        `[mention-monitor] Queued mention ${mention.id}; link context needs analysis before reply.`,
+      );
+      continue;
+    }
+
     const mediaContext = buildMentionMediaContext(mention);
     if (mediaNeedsVisualAnalysis(mediaContext)) {
       const reviewReason = "media_requires_visual_analysis";

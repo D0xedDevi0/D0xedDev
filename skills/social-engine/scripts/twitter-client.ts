@@ -430,6 +430,69 @@ export async function searchMentions(sinceId?: string): Promise<Tweet[]> {
   }));
 }
 
+function sortTweetsOldestFirst(tweets: Tweet[]): Tweet[] {
+  return [...tweets].sort((a, b) => {
+    if (/^\d+$/.test(a.id) && /^\d+$/.test(b.id)) {
+      return BigInt(a.id) < BigInt(b.id) ? -1 : BigInt(a.id) > BigInt(b.id) ? 1 : 0;
+    }
+    return a.id.localeCompare(b.id);
+  });
+}
+
+/**
+ * Fetch recent tweets from a conversation thread. Read-only context plumbing for
+ * mention replies; callers must still gate public writes separately.
+ */
+export async function fetchConversationTweets(
+  conversationId: string,
+  count = 10,
+): Promise<Tweet[]> {
+  if (!/^\d+$/.test(conversationId)) return [];
+  await checkRateLimit('conversation-thread');
+  const bearer = await getBearerClient();
+  const timeline = await bearer.v2.search(`conversation_id:${conversationId} -is:retweet`, {
+    max_results: Math.min(Math.max(count, 10), 100),
+    expansions: ['author_id', 'attachments.media_keys'],
+    'user.fields': ['username'],
+    'tweet.fields': [
+      'created_at',
+      'author_id',
+      'conversation_id',
+      'referenced_tweets',
+      'attachments',
+    ],
+    'media.fields': ['type', 'url', 'preview_image_url', 'alt_text', 'duration_ms'],
+  });
+
+  const usernameById = new Map(
+    (timeline.data?.includes?.users ?? [])
+      .filter((user) => user.id && user.username)
+      .map((user) => [user.id, user.username!] as const),
+  );
+  const mediaByKey = buildMediaMap(timeline.data?.includes?.media);
+
+  updateRateLimit(
+    'conversation-thread',
+    timeline.rateLimit?.remaining ?? 99,
+    (timeline.rateLimit?.reset ?? 0) * 1000,
+  );
+
+  const tweets = (timeline.data?.data ?? []).map((t: TweetV2Like) => ({
+    id: t.id,
+    text: t.text,
+    authorId: t.author_id,
+    authorUsername: t.author_id ? usernameById.get(t.author_id) : undefined,
+    createdAt: t.created_at,
+    conversationId: t.conversation_id,
+    referencedTweetIds: (t.referenced_tweets ?? [])
+      .map((ref) => ref.id)
+      .filter((id): id is string => Boolean(id)),
+    media: mapTweetMedia(t, mediaByKey),
+  }));
+
+  return sortTweetsOldestFirst(tweets);
+}
+
 /**
  * Get recent tweets from the authenticated user's timeline.
  */

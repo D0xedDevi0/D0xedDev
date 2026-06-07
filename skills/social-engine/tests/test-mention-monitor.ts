@@ -18,8 +18,10 @@ import {
 import {
   buildTrustedCuratorSignalContext,
   buildMentionMediaContext,
+  buildMentionReplyContext,
   buildReviewQueueItemFromMention,
   deriveLastSeenMentionCursor,
+  fetchThreadTweetsForMention,
   getMentionClaimLockPath,
   getReviewQueuePath,
   releaseMentionClaimForRetry,
@@ -201,6 +203,114 @@ async function main(): Promise<void> {
     assert.equal(item.thread?.conversationId, "2062000000000000000");
     assert.deepEqual(item.thread?.referencedTweetIds, ["2061999999999999999"]);
     assert.match(item.context ?? "", /Reply strategy context/);
+  });
+
+  await test("mention monitor queues URL mentions when link analysis is incomplete", () => {
+    const item = buildReviewQueueItemFromMention(
+      {
+        id: "2062000000000000030",
+        text: "@D0xedDevi0 thoughts on this @base agent launch https://example.com/base-agent",
+        authorUsername: "base_builder",
+        authorId: "77",
+        createdAt: "2026-06-05T14:00:00.000Z",
+        conversationId: "2062000000000000030",
+      },
+      {
+        reason: "link_analysis_required",
+        context:
+          "HYPER CONTEXT ENGINE:\n- link analysis: 1) https://example.com/base-agent status=needs_analysis. HARD GATE: do not reply publicly until link analysis completes.",
+        proposedReply: "Needs link analysis before DEVIO replies.",
+        now: "2026-06-05T14:01:00.000Z",
+      },
+    );
+
+    assert.equal(item.id, "mention-2062000000000000030-link_analysis_required");
+    assert.deepEqual(item.riskFlags, ["link_analysis_required"]);
+    assert.equal(item.styleTag, "human-review");
+    assert.match(item.context ?? "", /HYPER CONTEXT ENGINE/);
+    assert.match(item.context ?? "", /do not reply publicly until link analysis completes/i);
+  });
+
+  await test("mention reply context can include analyzed links and thread memory", async () => {
+    const context = await buildMentionReplyContext(
+      {
+        id: "2062000000000000031",
+        text: "@D0xedDevi0 thoughts on this @base agent checkout https://example.com/base-agent",
+        authorUsername: "base_builder",
+        conversationId: "2062000000000000031",
+      },
+      {
+        linkAnalyses: [
+          {
+            url: "https://example.com/base-agent",
+            status: "analyzed",
+            title: "Base Agent Checkout",
+            description: "x402 checkout demo for AI agents",
+          },
+        ],
+        threadTweets: [
+          { id: "1", authorHandle: "base", text: "Agent payments are shipping" },
+        ],
+      },
+    );
+
+    assert.match(context, /HYPER CONTEXT ENGINE/);
+    assert.match(context, /Base Agent Checkout/);
+    assert.match(context, /x402 checkout demo for AI agents/);
+    assert.match(context, /@base: Agent payments are shipping/);
+  });
+
+  await test("thread fetcher maps read-only conversation tweets for mention context", async () => {
+    const tweets = await fetchThreadTweetsForMention(
+      {
+        id: "2062000000000000032",
+        text: "@D0xedDevi0 thoughts?",
+        conversationId: "2062000000000000000",
+      },
+      async (conversationId) => {
+        assert.equal(conversationId, "2062000000000000000");
+        return [
+          {
+            id: "2061999999999999998",
+            text: "Agent payments are showing up in checkout demos",
+            authorUsername: "base",
+            createdAt: "2026-06-05T12:00:00.000Z",
+          },
+          {
+            id: "2062000000000000032",
+            text: "@D0xedDevi0 thoughts?",
+            authorUsername: "base_builder",
+          },
+        ];
+      },
+    );
+
+    assert.deepEqual(tweets, [
+      {
+        id: "2061999999999999998",
+        text: "Agent payments are showing up in checkout demos",
+        authorHandle: "base",
+        createdAt: "2026-06-05T12:00:00.000Z",
+      },
+      {
+        id: "2062000000000000032",
+        text: "@D0xedDevi0 thoughts?",
+        authorHandle: "base_builder",
+      },
+    ]);
+  });
+
+  await test("thread fetcher fails closed when no conversation id or fetcher exists", async () => {
+    assert.deepEqual(
+      await fetchThreadTweetsForMention({ id: "no-convo", text: "gm" }, async () => {
+        throw new Error("should not call without conversation id");
+      }),
+      [],
+    );
+    assert.deepEqual(
+      await fetchThreadTweetsForMention({ id: "convo", text: "gm", conversationId: "convo" }),
+      [],
+    );
   });
 
   await test("mention monitor writes to the shared admin review queue path", () => {
