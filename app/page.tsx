@@ -19,10 +19,16 @@ import {
   DevioSectionHeader,
   DevioStatusPill,
 } from "@/app/components/DevioPrimitives";
+import {
+  describeSignalFlag,
+  explainSignalDecision,
+} from "@/app/lib/public-status";
 import type {
+  PublicTradingSignal,
   SocialFeedResponse,
   SocialStatusResponse,
   TokenStatsResponse,
+  TradingSignalsResponse,
   TradingStatsResponse,
 } from "@/app/lib/public-status";
 
@@ -2784,6 +2790,7 @@ export default function Home() {
   const [social, setSocial] = useState<SocialStatus | null>(null);
   const [feed, setFeed] = useState<FeedResponse | null>(null);
   const [trading, setTrading] = useState<TradingStats | null>(null);
+  const [topSignal, setTopSignal] = useState<PublicTradingSignal | null>(null);
 
   useEffect(() => {
     Promise.allSettled([
@@ -2791,11 +2798,18 @@ export default function Home() {
       fetch("/api/social/status").then((r) => (r.ok ? r.json() : null)),
       fetch("/api/social/feed").then((r) => (r.ok ? r.json() : null)),
       fetch("/api/trading/stats").then((r) => (r.ok ? r.json() : null)),
-    ]).then(([tokenRes, socialRes, feedRes, tradingRes]) => {
+      fetch("/api/trading/public-signals").then((r) =>
+        r.ok ? r.json() : null,
+      ),
+    ]).then(([tokenRes, socialRes, feedRes, tradingRes, signalsRes]) => {
       if (tokenRes.status === "fulfilled") setToken(tokenRes.value);
       if (socialRes.status === "fulfilled") setSocial(socialRes.value);
       if (feedRes.status === "fulfilled") setFeed(feedRes.value);
       if (tradingRes.status === "fulfilled") setTrading(tradingRes.value);
+      if (signalsRes.status === "fulfilled") {
+        const intel = signalsRes.value as TradingSignalsResponse | null;
+        setTopSignal(intel?.data?.signals?.[0] ?? null);
+      }
     });
   }, []);
 
@@ -3125,6 +3139,44 @@ export default function Home() {
             )}
           </DevioPanel>
         </div>
+        {topSignal && (
+          <div className="mx-auto mt-5 max-w-[1280px]">
+            <DevioPanel tone="subtle" className="p-6">
+              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-white/40">
+                <span className="rounded-full bg-base-blue/15 px-2 py-1 font-black uppercase tracking-[0.14em] text-base-blue-light">
+                  {topSignal.outcome}
+                </span>
+                <span className="rounded-full bg-white/10 px-2 py-1 text-white/60">
+                  {topSignal.pair}
+                </span>
+                <span className="uppercase tracking-[0.18em]">
+                  latest scanner call · plain english
+                </span>
+              </div>
+              <p className="text-lg leading-8 text-white/80">
+                {explainSignalDecision(topSignal)}
+              </p>
+              {topSignal.contractFlags.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {topSignal.contractFlags.map((flag, i) => (
+                    <span
+                      key={`${flag}-${i}`}
+                      className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
+                    >
+                      {describeSignalFlag(flag)}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <Link
+                href="/trading"
+                className="mt-5 inline-flex text-sm font-bold text-base-blue-light hover:underline"
+              >
+                Open trading cockpit →
+              </Link>
+            </DevioPanel>
+          </div>
+        )}
       </section>
 
       {/* ── BENTO GRID FEATURES ── */}
