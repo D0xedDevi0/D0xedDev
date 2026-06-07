@@ -139,6 +139,31 @@ export function summarizeReplyQueue(queue: ReplyQueueFile) {
   };
 }
 
+export function summarizeReplyQueueReviewPosture(queue: ReplyQueueFile) {
+  const mediaReview = queue.items.filter(
+    (item) =>
+      item.reviewReason === "media_requires_visual_analysis" ||
+      item.riskFlags.includes("media_requires_visual_analysis"),
+  ).length;
+  const linkAnalysisRequired = queue.items.filter(
+    (item) =>
+      item.reviewReason === "link_analysis_required" ||
+      item.riskFlags.includes("link_analysis_required"),
+  ).length;
+  const humanReview = queue.items.filter(
+    (item) =>
+      item.status === "pending" &&
+      !item.riskFlags.includes("media_requires_visual_analysis") &&
+      !item.riskFlags.includes("link_analysis_required"),
+  ).length;
+
+  return {
+    mediaReview,
+    linkAnalysisRequired,
+    humanReview,
+  };
+}
+
 export function applyReplyQueueAction(
   queue: ReplyQueueFile,
   input: {

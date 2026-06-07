@@ -110,7 +110,14 @@ assert.equal(socialStatusWithArbitraryUpstreamMessage.message, undefined);
 const publicSocialProof = normalizePublicSocialProofResponse(
   {
     status: "ready",
-    queue: { pending: 3.8, mediaReview: 2, approved: 9, blocked: 4 },
+    queue: {
+      pending: 3.8,
+      mediaReview: 2,
+      linkAnalysisRequired: 1,
+      humanReview: 5,
+      approved: 9,
+      blocked: 4,
+    },
     visualMedia: {
       mode: "generated",
       providerCallsEnabled: true,
@@ -135,6 +142,8 @@ assert.equal(publicSocialProof.lane, "public-social-proof");
 assert.deepEqual(publicSocialProof.queue, {
   pending: 3,
   mediaReview: 2,
+  linkAnalysisRequired: 1,
+  humanReview: 5,
   approved: 9,
   blocked: 4,
   livePostingEnabled: false,
@@ -145,6 +154,10 @@ assert.equal(publicSocialProof.queue.humanApprovalRequired, true);
 assert.match(
   publicSocialProof.proofCards[0]?.detail ?? "",
   /Human approval required/,
+);
+assert.match(
+  publicSocialProof.proofCards[0]?.detail ?? "",
+  /5 human review \/ 1 link gates/,
 );
 assert.match(
   publicSocialProof.proofCards[0]?.detail ?? "",

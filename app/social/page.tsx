@@ -325,6 +325,48 @@ export default function SocialPage() {
             </div>
           </div>
 
+          <div
+            className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3"
+            data-social-proof-review-posture="true"
+          >
+            {[
+              {
+                label: "Human review",
+                value: socialProof?.queue.humanReview ?? 0,
+                detail: "Context-rich replies waiting for operator approval.",
+                hook: "human-review",
+              },
+              {
+                label: "Link gates",
+                value: socialProof?.queue.linkAnalysisRequired ?? 0,
+                detail: "External links stay blocked until provenance is checked.",
+                hook: "link-gates",
+              },
+              {
+                label: "Media grounding",
+                value: socialProof?.queue.mediaReview ?? 0,
+                detail: "GIFs, images, and videos need visual context first.",
+                hook: "media-grounding",
+              },
+            ].map((item) => (
+              <div
+                key={item.hook}
+                className="rounded-xl border border-emerald-300/10 bg-emerald-300/[0.04] p-3"
+                data-social-proof-review-chip={item.hook}
+              >
+                <div className="text-[10px] uppercase tracking-widest text-emerald-100/45">
+                  {item.label}
+                </div>
+                <div className="mt-1 text-2xl font-black text-white">
+                  {item.value}
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-white/45">
+                  {item.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {(socialProof?.proofCards ?? [
               {

@@ -9,6 +9,7 @@ import {
   readReplyQueue,
   resolveReplyQueuePath,
   summarizeReplyQueue,
+  summarizeReplyQueueReviewPosture,
 } from "@/app/api/admin/social/queue-model";
 
 function getSocialProofDataPaths() {
@@ -62,11 +63,7 @@ export async function GET() {
   const updatedAt = new Date().toISOString();
   const replyQueue = await readReplyQueue(paths.replyQueue);
   const summary = summarizeReplyQueue(replyQueue);
-  const mediaReview = replyQueue.items.filter(
-    (item) =>
-      item.reviewReason === "media_requires_visual_analysis" ||
-      item.riskFlags.includes("media_requires_visual_analysis"),
-  ).length;
+  const reviewPosture = summarizeReplyQueueReviewPosture(replyQueue);
   const visualMedia = await buildPublicVisualMediaStatus(
     paths.visualMediaAssets,
     {
@@ -82,7 +79,9 @@ export async function GET() {
       status: "ready",
       queue: {
         pending: summary.pending,
-        mediaReview,
+        mediaReview: reviewPosture.mediaReview,
+        linkAnalysisRequired: reviewPosture.linkAnalysisRequired,
+        humanReview: reviewPosture.humanReview,
         approved: summary.approved,
         blocked: summary.rejected + summary.unsafe,
       },

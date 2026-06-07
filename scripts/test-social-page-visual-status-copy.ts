@@ -34,6 +34,36 @@ async function main() {
     /assetUrl|localPath|promptHash|apiKey/i,
     "public social page must not render private visual receipt fields",
   );
+  assert.match(
+    page,
+    /data-social-proof-review-posture/i,
+    "public social page should expose an aggregate review-posture hook",
+  );
+  assert.match(
+    page,
+    /data-social-proof-review-chip/i,
+    "public social page should render aggregate review-posture chips",
+  );
+  assert.match(
+    page,
+    /socialProof\?\.queue\.humanReview/i,
+    "public social page should read human-review count from sanitized proof API",
+  );
+  assert.match(
+    page,
+    /socialProof\?\.queue\.linkAnalysisRequired/i,
+    "public social page should read link-gate count from sanitized proof API",
+  );
+  assert.match(
+    page,
+    /socialProof\?\.queue\.mediaReview/i,
+    "public social page should read media-review count from sanitized proof API",
+  );
+  assert.match(
+    page,
+    /External links stay blocked until provenance is checked/i,
+    "public social page should explain link gates without exposing raw URLs",
+  );
 
   console.log("social page visual status copy checks passed");
 }

@@ -106,6 +106,8 @@ export interface SocialFeedResponse extends PublicStatusEnvelope {
 export interface PublicSocialProofQueueSummary {
   pending: number;
   mediaReview: number;
+  linkAnalysisRequired: number;
+  humanReview: number;
   approved: number;
   blocked: number;
   livePostingEnabled: false;
@@ -464,6 +466,11 @@ function normalizePublicSocialProofQueue(
   return {
     pending: Math.max(0, Math.floor(asNumber(source.pending))),
     mediaReview: Math.max(0, Math.floor(asNumber(source.mediaReview))),
+    linkAnalysisRequired: Math.max(
+      0,
+      Math.floor(asNumber(source.linkAnalysisRequired)),
+    ),
+    humanReview: Math.max(0, Math.floor(asNumber(source.humanReview))),
     approved: Math.max(0, Math.floor(asNumber(source.approved))),
     blocked: Math.max(0, Math.floor(asNumber(source.blocked))),
     livePostingEnabled: false,
@@ -493,7 +500,7 @@ function buildPublicSocialProofCards(
       id: "human-review",
       label: "Human review queue",
       value: `${queue.pending} pending`,
-      detail: `${queue.approved} approved / ${queue.blocked} blocked. Human approval required; live posting remains disabled on public proof.`,
+      detail: `${queue.humanReview} human review / ${queue.linkAnalysisRequired} link gates / ${queue.approved} approved / ${queue.blocked} blocked. Human approval required; live posting remains disabled on public proof.`,
     },
     {
       id: "media-grounding",

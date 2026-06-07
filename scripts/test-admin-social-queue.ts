@@ -7,6 +7,7 @@ import {
   REPLY_QUEUE_RELATIVE_PATH,
   resolveReplyQueuePath,
   summarizeReplyQueue,
+  summarizeReplyQueueReviewPosture,
 } from "../app/api/admin/social/queue-model";
 
 assert.equal(
@@ -103,6 +104,34 @@ assert.deepEqual(mediaQueue.items[0].thread?.referencedTweetIds, [
   "2061999999999999999",
 ]);
 assert.match(mediaQueue.items[0].context ?? "", /Reply strategy context/);
+
+const mixedReviewQueue = normalizeReplyQueue({
+  items: [
+    mediaQueue.items[0],
+    {
+      ...mediaQueue.items[0],
+      id: "mention-2062000000000000023-link_analysis_required",
+      mentionId: "2062000000000000023",
+      riskFlags: ["link_analysis_required"],
+      reviewReason: "link_analysis_required",
+      media: [],
+    },
+    {
+      ...mediaQueue.items[0],
+      id: "mention-2062000000000000024-human_review",
+      mentionId: "2062000000000000024",
+      riskFlags: ["trusted_curator_signal"],
+      reviewReason: "trusted_curator_signal",
+      media: [],
+    },
+  ],
+  receipts: [],
+});
+assert.deepEqual(summarizeReplyQueueReviewPosture(mixedReviewQueue), {
+  mediaReview: 1,
+  linkAnalysisRequired: 1,
+  humanReview: 1,
+});
 
 const approved = applyReplyQueueAction(sampleQueue, {
   id: "rq-1",
