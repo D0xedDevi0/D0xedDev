@@ -6,8 +6,10 @@
  *              post-deploy calls (vesting, timelock role wiring) are exercised
  *              on every CI run — even though CI never touches a real network.
  *
- *              Modules needing external mainnet addresses (Uniswap pool,
- *              Flywheel router) are intentionally out of scope here.
+ *              Modules needing external mainnet addresses are exercised against
+ *              mock token/router/factory addresses (Flywheel); the Uniswap pool
+ *              is a script interaction (not an Ignition module) and is out of
+ *              scope here.
  */
 import { expect } from "chai";
 import { network } from "hardhat";
@@ -17,6 +19,7 @@ import AnchorModule from "../ignition/modules/Anchor.js";
 import BadgeModule from "../ignition/modules/Badge.js";
 import StakingModule from "../ignition/modules/Staking.js";
 import GovernanceModule from "../ignition/modules/Governance.js";
+import FlywheelModule from "../ignition/modules/Flywheel.js";
 
 type Connection = Awaited<ReturnType<typeof network.connect>>;
 
@@ -84,5 +87,28 @@ describe("Ignition deployment modules (dry-run)", function () {
     const adminRole = await timelock.DEFAULT_ADMIN_ROLE();
     expect(await timelock.hasRole(proposerRole, await governor.getAddress())).to.equal(true);
     expect(await timelock.hasRole(adminRole, deployer.address)).to.equal(false);
+  });
+
+  it("Flywheel: deploys against (mock) token / router / factory addresses", async function () {
+    const [deployer] = await ethers.getSigners();
+    const devio = await ethers.deployContract("MockERC20", ["Mock DEVIO", "DEVIO", 18]);
+    const usdc = await ethers.deployContract("MockERC20", ["Mock USDC", "USDC", 6]);
+    const router = await ethers.deployContract("MockAerodromeRouter", [await devio.getAddress()]);
+
+    const { flywheel } = await ignition.deploy(FlywheelModule, {
+      parameters: {
+        Flywheel: {
+          devioToken: await devio.getAddress(),
+          usdc: await usdc.getAddress(),
+          aerodromeRouter: await router.getAddress(),
+          // The constructor only null-checks the factory, so any non-zero address works.
+          aerodromeFactory: deployer.address,
+          burnPercentageBps: 1000n,
+        },
+      },
+    });
+
+    expect(await flywheel.devio()).to.equal(await devio.getAddress());
+    expect(await flywheel.burnPercentageBps()).to.equal(1000n);
   });
 });
