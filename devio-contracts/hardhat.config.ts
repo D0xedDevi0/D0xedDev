@@ -4,9 +4,6 @@ import dotenv from "dotenv";
 
 dotenv.config({ path: "../.env" });
 
-// NOTE: Etherscan/verify config intentionally lands in the Phase 4 (Ignition +
-// deploy) PR. It is not needed to compile or test, and a wrong key here would
-// fail Hardhat 3's config validation on every command.
 const config: HardhatUserConfig = {
   plugins: [hardhatToolboxMochaEthers],
   solidity: {
@@ -35,6 +32,13 @@ const config: HardhatUserConfig = {
       url: `https://base-sepolia.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY || ""}`,
       chainId: 84532,
       accounts: process.env.DEVIO_WALLET_KEY ? [process.env.DEVIO_WALLET_KEY] : [],
+    },
+  },
+  // Hardhat 3 verify uses the Etherscan V2 multichain API (a single key covers
+  // Base + Base Sepolia), so no customChains block is needed.
+  verify: {
+    etherscan: {
+      apiKey: process.env.BASESCAN_API_KEY || "",
     },
   },
 };
