@@ -1,12 +1,12 @@
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 
 describe('DevioStaking', function () {
   let staking;
   let mockDevio;
   let owner, agent1, agent2;
 
-  const ONE_DEVIO = hre.ethers.parseEther('1');
+  const ONE_DEVIO = parseEther('1');
   const COOLDOWN = 7 * 24 * 60 * 60; // 7 days in seconds
 
   // Helper: expect a transaction to revert
@@ -30,18 +30,18 @@ describe('DevioStaking', function () {
   }
 
   beforeEach(async function () {
-    [owner, agent1, agent2] = await hre.ethers.getSigners();
+    [owner, agent1, agent2] = await ethers.getSigners();
 
-    const MockERC20 = await hre.ethers.getContractFactory('MockERC20');
+    const MockERC20 = await ethers.getContractFactory('MockERC20');
     mockDevio = await MockERC20.deploy('Mock DEVIO', 'DEVIO', 18);
     await mockDevio.waitForDeployment();
 
-    const DevioStaking = await hre.ethers.getContractFactory('DevioStaking');
+    const DevioStaking = await ethers.getContractFactory('DevioStaking');
     staking = await DevioStaking.deploy(await mockDevio.getAddress());
     await staking.waitForDeployment();
 
     // Mint generous DEVIO to agents
-    const supply = hre.ethers.parseEther('10000000');
+    const supply = parseEther('10000000');
     await mockDevio.mint(agent1.address, supply);
     await mockDevio.mint(agent2.address, supply);
 
@@ -71,14 +71,14 @@ describe('DevioStaking', function () {
 
     it('should expose correct constant values', async function () {
       expect(await staking.COOLDOWN_PERIOD()).to.equal(BigInt(COOLDOWN));
-      expect(await staking.TIER1_THRESHOLD()).to.equal(hre.ethers.parseEther('1000'));
-      expect(await staking.TIER2_THRESHOLD()).to.equal(hre.ethers.parseEther('10000'));
-      expect(await staking.TIER3_THRESHOLD()).to.equal(hre.ethers.parseEther('100000'));
+      expect(await staking.TIER1_THRESHOLD()).to.equal(parseEther('1000'));
+      expect(await staking.TIER2_THRESHOLD()).to.equal(parseEther('10000'));
+      expect(await staking.TIER3_THRESHOLD()).to.equal(parseEther('100000'));
     });
 
     it('should revert deployment if devio address is zero', async function () {
-      const DevioStaking = await hre.ethers.getContractFactory('DevioStaking');
-      await expectRevert(DevioStaking.deploy(hre.ethers.ZeroAddress));
+      const DevioStaking = await ethers.getContractFactory('DevioStaking');
+      await expectRevert(DevioStaking.deploy(ZeroAddress));
     });
   });
 
@@ -86,7 +86,7 @@ describe('DevioStaking', function () {
 
   describe('stake', function () {
     it('should transfer DEVIO from caller to contract', async function () {
-      const amount = hre.ethers.parseEther('500');
+      const amount = parseEther('500');
       const before = await mockDevio.balanceOf(await staking.getAddress());
       await staking.connect(agent1).stake(amount);
       const after = await mockDevio.balanceOf(await staking.getAddress());
@@ -94,13 +94,13 @@ describe('DevioStaking', function () {
     });
 
     it('should update totalStaked', async function () {
-      const amount = hre.ethers.parseEther('500');
+      const amount = parseEther('500');
       await staking.connect(agent1).stake(amount);
       expect(await staking.totalStaked()).to.equal(amount);
     });
 
     it('should record staked amount in getStake', async function () {
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       await staking.connect(agent1).stake(amount);
       const [staked] = await staking.getStake(agent1.address);
       expect(staked).to.equal(amount);
@@ -113,7 +113,7 @@ describe('DevioStaking', function () {
     });
 
     it('should accumulate on repeated stakes', async function () {
-      const amount = hre.ethers.parseEther('500');
+      const amount = parseEther('500');
       await staking.connect(agent1).stake(amount);
       await staking.connect(agent1).stake(amount);
       const [staked] = await staking.getStake(agent1.address);
@@ -121,7 +121,7 @@ describe('DevioStaking', function () {
     });
 
     it('should emit Staked event', async function () {
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       const tx = await staking.connect(agent1).stake(amount);
       const events = await getEvents(tx, staking, 'Staked');
       expect(events.length).to.equal(1);
@@ -143,21 +143,21 @@ describe('DevioStaking', function () {
   // ── startUnstake ───────────────────────────────────────────────────
 
   describe('startUnstake', function () {
-    const stakeAmount = hre.ethers.parseEther('2000');
+    const stakeAmount = parseEther('2000');
 
     beforeEach(async function () {
       await staking.connect(agent1).stake(stakeAmount);
     });
 
     it('should reduce staked amount', async function () {
-      const unstakeAmount = hre.ethers.parseEther('500');
+      const unstakeAmount = parseEther('500');
       await staking.connect(agent1).startUnstake(unstakeAmount);
       const [staked] = await staking.getStake(agent1.address);
       expect(staked).to.equal(stakeAmount - unstakeAmount);
     });
 
     it('should set pendingUnstake', async function () {
-      const unstakeAmount = hre.ethers.parseEther('500');
+      const unstakeAmount = parseEther('500');
       await staking.connect(agent1).startUnstake(unstakeAmount);
       const [, , pending] = await staking.getStake(agent1.address);
       expect(pending).to.equal(unstakeAmount);
@@ -170,7 +170,7 @@ describe('DevioStaking', function () {
     });
 
     it('should emit CooldownStarted event', async function () {
-      const unstakeAmount = hre.ethers.parseEther('1000');
+      const unstakeAmount = parseEther('1000');
       const tx = await staking.connect(agent1).startUnstake(unstakeAmount);
       const events = await getEvents(tx, staking, 'CooldownStarted');
       expect(events.length).to.equal(1);
@@ -197,8 +197,8 @@ describe('DevioStaking', function () {
   // ── unstake ────────────────────────────────────────────────────────
 
   describe('unstake', function () {
-    const stakeAmount = hre.ethers.parseEther('2000');
-    const unstakeAmount = hre.ethers.parseEther('500');
+    const stakeAmount = parseEther('2000');
+    const unstakeAmount = parseEther('500');
 
     beforeEach(async function () {
       await staking.connect(agent1).stake(stakeAmount);
@@ -210,16 +210,16 @@ describe('DevioStaking', function () {
     });
 
     it('should succeed after 7-day cooldown', async function () {
-      await hre.network.provider.send('evm_increaseTime', [COOLDOWN]);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.time.increase(COOLDOWN);
+      await networkHelpers.mine();
       await staking.connect(agent1).unstake();
       const [, , pending] = await staking.getStake(agent1.address);
       expect(pending).to.equal(0n);
     });
 
     it('should transfer DEVIO back to agent after cooldown', async function () {
-      await hre.network.provider.send('evm_increaseTime', [COOLDOWN]);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.time.increase(COOLDOWN);
+      await networkHelpers.mine();
       const before = await mockDevio.balanceOf(agent1.address);
       await staking.connect(agent1).unstake();
       const after = await mockDevio.balanceOf(agent1.address);
@@ -227,8 +227,8 @@ describe('DevioStaking', function () {
     });
 
     it('should decrease totalStaked after unstake', async function () {
-      await hre.network.provider.send('evm_increaseTime', [COOLDOWN]);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.time.increase(COOLDOWN);
+      await networkHelpers.mine();
       const totalBefore = await staking.totalStaked();
       await staking.connect(agent1).unstake();
       const totalAfter = await staking.totalStaked();
@@ -236,8 +236,8 @@ describe('DevioStaking', function () {
     });
 
     it('should emit Unstaked event', async function () {
-      await hre.network.provider.send('evm_increaseTime', [COOLDOWN]);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.time.increase(COOLDOWN);
+      await networkHelpers.mine();
       const tx = await staking.connect(agent1).unstake();
       const events = await getEvents(tx, staking, 'Unstaked');
       expect(events.length).to.equal(1);
@@ -250,8 +250,8 @@ describe('DevioStaking', function () {
     });
 
     it('should revert when paused', async function () {
-      await hre.network.provider.send('evm_increaseTime', [COOLDOWN]);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.time.increase(COOLDOWN);
+      await networkHelpers.mine();
       await staking.pause();
       await expectRevert(staking.connect(agent1).unstake());
     });
@@ -262,49 +262,49 @@ describe('DevioStaking', function () {
   describe('getBoostMultiplier', function () {
     it('should return 1x for zero stake', async function () {
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('1'));
+      expect(mult).to.equal(parseEther('1'));
     });
 
     it('should return 1x for stake below 1,000 DEVIO', async function () {
-      await staking.connect(agent1).stake(hre.ethers.parseEther('999'));
+      await staking.connect(agent1).stake(parseEther('999'));
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('1'));
+      expect(mult).to.equal(parseEther('1'));
     });
 
     it('should return 1.5x for stake of exactly 1,000 DEVIO', async function () {
-      await staking.connect(agent1).stake(hre.ethers.parseEther('1000'));
+      await staking.connect(agent1).stake(parseEther('1000'));
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('1.5'));
+      expect(mult).to.equal(parseEther('1.5'));
     });
 
     it('should return 1.5x for stake between 1,000 and 9,999 DEVIO', async function () {
-      await staking.connect(agent1).stake(hre.ethers.parseEther('5000'));
+      await staking.connect(agent1).stake(parseEther('5000'));
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('1.5'));
+      expect(mult).to.equal(parseEther('1.5'));
     });
 
     it('should return 2x for stake of exactly 10,000 DEVIO', async function () {
-      await staking.connect(agent1).stake(hre.ethers.parseEther('10000'));
+      await staking.connect(agent1).stake(parseEther('10000'));
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('2'));
+      expect(mult).to.equal(parseEther('2'));
     });
 
     it('should return 2x for stake between 10,000 and 99,999 DEVIO', async function () {
-      await staking.connect(agent1).stake(hre.ethers.parseEther('50000'));
+      await staking.connect(agent1).stake(parseEther('50000'));
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('2'));
+      expect(mult).to.equal(parseEther('2'));
     });
 
     it('should return 3x for stake of exactly 100,000 DEVIO', async function () {
-      await staking.connect(agent1).stake(hre.ethers.parseEther('100000'));
+      await staking.connect(agent1).stake(parseEther('100000'));
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('3'));
+      expect(mult).to.equal(parseEther('3'));
     });
 
     it('should return 3x for stake above 100,000 DEVIO', async function () {
-      await staking.connect(agent1).stake(hre.ethers.parseEther('500000'));
+      await staking.connect(agent1).stake(parseEther('500000'));
       const mult = await staking.getBoostMultiplier(agent1.address);
-      expect(mult).to.equal(hre.ethers.parseEther('3'));
+      expect(mult).to.equal(parseEther('3'));
     });
   });
 
@@ -341,7 +341,7 @@ describe('DevioStaking', function () {
     });
 
     it('should allow owner to withdraw all DEVIO when paused', async function () {
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       await staking.connect(agent1).stake(amount);
       await staking.pause();
 

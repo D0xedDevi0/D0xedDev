@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 
 describe('DevioGovernor', function () {
   let governor;
@@ -10,20 +10,20 @@ describe('DevioGovernor', function () {
   const MIN_TIMELOCK_DELAY = 2 * 24 * 60 * 60; // 48 hours in seconds
   const VOTING_DELAY = 1;    // 1 block
   const VOTING_PERIOD = 50400; // ~7 days
-  const PROPOSAL_THRESHOLD = hre.ethers.parseEther('100000'); // 100k DEVIO
+  const PROPOSAL_THRESHOLD = parseEther('100000'); // 100k DEVIO
   const QUORUM_NUMERATOR = 4; // 4%
 
   // Helper: fast-forward N blocks
   async function mineBlocks(n) {
     for (let i = 0; i < n; i++) {
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.mine();
     }
   }
 
   // Helper: fast-forward time
   async function increaseTime(seconds) {
-    await hre.network.provider.send('evm_increaseTime', [seconds]);
-    await hre.network.provider.send('evm_mine');
+    await networkHelpers.time.increase(seconds);
+    await networkHelpers.mine();
   }
 
   // Helper: expect a transaction to revert
@@ -38,18 +38,18 @@ describe('DevioGovernor', function () {
   }
 
   beforeEach(async function () {
-    [owner, proposer, voter1, voter2, executor] = await hre.ethers.getSigners();
+    [owner, proposer, voter1, voter2, executor] = await ethers.getSigners();
 
     // Deploy a minimal ERC20Votes token for testing
-    const MockVotes = await hre.ethers.getContractFactory('MockERC20Votes');
+    const MockVotes = await ethers.getContractFactory('MockERC20Votes');
     mockToken = await MockVotes.deploy('Mock DEVIO', 'DEVIO');
     await mockToken.waitForDeployment();
 
     // Mint tokens for governance participants
-    const largeSupply = hre.ethers.parseEther('10000000'); // 10M total
-    await mockToken.mint(proposer.address, hre.ethers.parseEther('200000')); // above threshold
-    await mockToken.mint(voter1.address, hre.ethers.parseEther('4000000'));  // large voter
-    await mockToken.mint(voter2.address, hre.ethers.parseEther('2000000'));  // large voter
+    const largeSupply = parseEther('10000000'); // 10M total
+    await mockToken.mint(proposer.address, parseEther('200000')); // above threshold
+    await mockToken.mint(voter1.address, parseEther('4000000'));  // large voter
+    await mockToken.mint(voter2.address, parseEther('2000000'));  // large voter
     await mockToken.mint(owner.address, largeSupply);
 
     // Self-delegate to activate voting power
@@ -59,10 +59,10 @@ describe('DevioGovernor', function () {
     await mockToken.connect(owner).delegate(owner.address);
 
     // Mine a block so delegation checkpoints are recorded
-    await hre.network.provider.send('evm_mine');
+    await networkHelpers.mine();
 
     // Deploy Timelock
-    const DevioTimelock = await hre.ethers.getContractFactory('DevioTimelock');
+    const DevioTimelock = await ethers.getContractFactory('DevioTimelock');
     timelock = await DevioTimelock.deploy(
       MIN_TIMELOCK_DELAY,
       [],  // proposers (will be set to governor)
@@ -72,7 +72,7 @@ describe('DevioGovernor', function () {
     await timelock.waitForDeployment();
 
     // Deploy Governor
-    const DevioGovernor = await hre.ethers.getContractFactory('DevioGovernor');
+    const DevioGovernor = await ethers.getContractFactory('DevioGovernor');
     governor = await DevioGovernor.deploy(
       await mockToken.getAddress(),
       await timelock.getAddress()
@@ -87,7 +87,7 @@ describe('DevioGovernor', function () {
 
     await timelock.grantRole(PROPOSER_ROLE, await governor.getAddress());
     await timelock.grantRole(CANCELLER_ROLE, await governor.getAddress());
-    await timelock.grantRole(EXECUTOR_ROLE, hre.ethers.ZeroAddress); // allow anyone to execute
+    await timelock.grantRole(EXECUTOR_ROLE, ZeroAddress); // allow anyone to execute
     // Revoke admin role from deployer to make governance fully on-chain
     await timelock.revokeRole(DEFAULT_ADMIN_ROLE, owner.address);
   });
@@ -124,20 +124,20 @@ describe('DevioGovernor', function () {
 
   describe('Voting power', function () {
     it('should return voting power for a delegated holder', async function () {
-      const blockNum = await hre.ethers.provider.getBlockNumber();
+      const blockNum = await ethers.provider.getBlockNumber();
       const vp = await governor.getVotes(voter1.address, blockNum - 1);
-      expect(vp).to.equal(hre.ethers.parseEther('4000000'));
+      expect(vp).to.equal(parseEther('4000000'));
     });
 
     it('should return zero voting power for undelegated holder', async function () {
       // Use a fresh signer (index 7) that has not been used in beforeEach
-      const signers = await hre.ethers.getSigners();
+      const signers = await ethers.getSigners();
       const undelegated = signers[7];
-      await mockToken.mint(undelegated.address, hre.ethers.parseEther('1000'));
+      await mockToken.mint(undelegated.address, parseEther('1000'));
       // No delegation call — votes should be zero
       // Mine a block so the mint is in a past block (getPastVotes requires a past block)
-      await hre.network.provider.send('evm_mine');
-      const blockNum = await hre.ethers.provider.getBlockNumber();
+      await networkHelpers.mine();
+      const blockNum = await ethers.provider.getBlockNumber();
       const vp = await governor.getVotes(undelegated.address, blockNum - 1);
       expect(vp).to.equal(0n);
     });
@@ -147,7 +147,7 @@ describe('DevioGovernor', function () {
 
   describe('Quorum', function () {
     it('should compute quorum as 4% of total supply at given block', async function () {
-      const blockNum = await hre.ethers.provider.getBlockNumber();
+      const blockNum = await ethers.provider.getBlockNumber();
       const totalSupply = await mockToken.totalSupply();
       const expectedQuorum = (totalSupply * 4n) / 100n;
       const actualQuorum = await governor.quorum(blockNum - 1);
@@ -207,8 +207,8 @@ describe('DevioGovernor', function () {
       await governor.connect(voter2).castVote(proposalId, 0);
 
       const [againstVotes, forVotes, abstainVotes] = await governor.proposalVotes(proposalId);
-      expect(forVotes).to.equal(hre.ethers.parseEther('4000000'));
-      expect(againstVotes).to.equal(hre.ethers.parseEther('2000000'));
+      expect(forVotes).to.equal(parseEther('4000000'));
+      expect(againstVotes).to.equal(parseEther('2000000'));
       expect(abstainVotes).to.equal(0n);
     });
 
@@ -244,10 +244,10 @@ describe('DevioGovernor', function () {
 
       // Only voter2 (2M) votes For; total supply is ~16M so quorum is 4% = 640k — 2M exceeds that.
       // Instead test with a very small amount — mint a fresh signer with minimal tokens
-      const [,,,,, smallHolder] = await hre.ethers.getSigners();
-      await mockToken.mint(smallHolder.address, hre.ethers.parseEther('1000'));
+      const [,,,,, smallHolder] = await ethers.getSigners();
+      await mockToken.mint(smallHolder.address, parseEther('1000'));
       await mockToken.connect(smallHolder).delegate(smallHolder.address);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.mine();
 
       // smallHolder (1000 DEVIO) votes For; 1000 < quorum (4% of ~16M = 640k) → Defeated
       // Note: smallHolder's voting power checkpoint is after the snapshot, so their votes don't count
@@ -266,10 +266,10 @@ describe('DevioGovernor', function () {
     });
 
     it('should revert proposing below threshold', async function () {
-      const [,,,,,, belowThreshold] = await hre.ethers.getSigners();
-      await mockToken.mint(belowThreshold.address, hre.ethers.parseEther('50000'));
+      const [,,,,,, belowThreshold] = await ethers.getSigners();
+      await mockToken.mint(belowThreshold.address, parseEther('50000'));
       await mockToken.connect(belowThreshold).delegate(belowThreshold.address);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.mine();
 
       await expectRevert(
         governor.connect(belowThreshold).propose(

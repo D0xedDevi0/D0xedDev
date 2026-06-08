@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 
 describe('DevioMultisigVault', function () {
   let vault;
@@ -26,9 +26,9 @@ describe('DevioMultisigVault', function () {
   }
 
   beforeEach(async function () {
-    [owner, signer1, signer2, signer3, nonSigner] = await hre.ethers.getSigners();
+    [owner, signer1, signer2, signer3, nonSigner] = await ethers.getSigners();
 
-    const DevioMultisigVault = await hre.ethers.getContractFactory('DevioMultisigVault');
+    const DevioMultisigVault = await ethers.getContractFactory('DevioMultisigVault');
     // 2-of-3 multisig
     vault = await DevioMultisigVault.deploy(
       [owner.address, signer1.address, signer2.address],
@@ -67,28 +67,28 @@ describe('DevioMultisigVault', function () {
     });
 
     it('should revert if threshold exceeds number of signers', async function () {
-      const DevioMultisigVault = await hre.ethers.getContractFactory('DevioMultisigVault');
+      const DevioMultisigVault = await ethers.getContractFactory('DevioMultisigVault');
       await expectRevert(
         DevioMultisigVault.deploy([owner.address, signer1.address], 3)
       );
     });
 
     it('should revert if threshold is zero', async function () {
-      const DevioMultisigVault = await hre.ethers.getContractFactory('DevioMultisigVault');
+      const DevioMultisigVault = await ethers.getContractFactory('DevioMultisigVault');
       await expectRevert(
         DevioMultisigVault.deploy([owner.address], 0)
       );
     });
 
     it('should revert if a signer address is zero', async function () {
-      const DevioMultisigVault = await hre.ethers.getContractFactory('DevioMultisigVault');
+      const DevioMultisigVault = await ethers.getContractFactory('DevioMultisigVault');
       await expectRevert(
-        DevioMultisigVault.deploy([hre.ethers.ZeroAddress], 1)
+        DevioMultisigVault.deploy([ZeroAddress], 1)
       );
     });
 
     it('should revert if duplicate signers are provided', async function () {
-      const DevioMultisigVault = await hre.ethers.getContractFactory('DevioMultisigVault');
+      const DevioMultisigVault = await ethers.getContractFactory('DevioMultisigVault');
       await expectRevert(
         DevioMultisigVault.deploy([owner.address, owner.address], 1)
       );
@@ -99,14 +99,14 @@ describe('DevioMultisigVault', function () {
 
   describe('Deposit', function () {
     it('should accept ETH via receive()', async function () {
-      const amount = hre.ethers.parseEther('1');
+      const amount = parseEther('1');
       await owner.sendTransaction({ to: await vault.getAddress(), value: amount });
-      const balance = await hre.ethers.provider.getBalance(await vault.getAddress());
+      const balance = await ethers.provider.getBalance(await vault.getAddress());
       expect(balance).to.equal(amount);
     });
 
     it('should emit Deposit event', async function () {
-      const amount = hre.ethers.parseEther('1');
+      const amount = parseEther('1');
       const tx = await owner.sendTransaction({ to: await vault.getAddress(), value: amount });
       const events = await getEvents(tx, vault, 'Deposit');
       expect(events.length).to.equal(1);
@@ -232,12 +232,12 @@ describe('DevioMultisigVault', function () {
       // Fund the vault with ETH
       await owner.sendTransaction({
         to: await vault.getAddress(),
-        value: hre.ethers.parseEther('2')
+        value: parseEther('2')
       });
       // Submit and approve a 1 ETH transfer
       await vault.connect(owner).submitTransaction(
         recipient.address,
-        hre.ethers.parseEther('1'),
+        parseEther('1'),
         '0x'
       );
       await vault.connect(owner).approve(0);
@@ -245,10 +245,10 @@ describe('DevioMultisigVault', function () {
     });
 
     it('should execute a transaction with sufficient approvals', async function () {
-      const balBefore = await hre.ethers.provider.getBalance(recipient.address);
+      const balBefore = await ethers.provider.getBalance(recipient.address);
       await vault.connect(owner).execute(0);
-      const balAfter = await hre.ethers.provider.getBalance(recipient.address);
-      expect(balAfter - balBefore).to.equal(hre.ethers.parseEther('1'));
+      const balAfter = await ethers.provider.getBalance(recipient.address);
+      expect(balAfter - balBefore).to.equal(parseEther('1'));
     });
 
     it('should mark the transaction as executed', async function () {

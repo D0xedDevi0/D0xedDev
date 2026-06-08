@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 
 describe('DEVIO Token', function () {
   let devio;
@@ -26,8 +26,8 @@ describe('DEVIO Token', function () {
   }
 
   beforeEach(async function () {
-    [owner, addr1, addr2] = await hre.ethers.getSigners();
-    const DEVIO = await hre.ethers.getContractFactory('DEVIO');
+    [owner, addr1, addr2] = await ethers.getSigners();
+    const DEVIO = await ethers.getContractFactory('DEVIO');
     devio = await DEVIO.deploy(owner.address);
     await devio.waitForDeployment();
   });
@@ -59,13 +59,13 @@ describe('DEVIO Token', function () {
 
   describe('Transfers', function () {
     it('should transfer tokens between accounts', async function () {
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       await devio.transfer(addr1.address, amount);
       expect(await devio.balanceOf(addr1.address)).to.equal(amount);
     });
 
     it('should reject transfers to the zero address', async function () {
-      await expectRevert(devio.transfer(hre.ethers.ZeroAddress, hre.ethers.parseEther('100')));
+      await expectRevert(devio.transfer(ZeroAddress, parseEther('100')));
     });
   });
 
@@ -81,7 +81,7 @@ describe('DEVIO Token', function () {
 
     it('should block transfers while paused', async function () {
       await devio.pause();
-      await expectRevert(devio.transfer(addr1.address, hre.ethers.parseEther('100')));
+      await expectRevert(devio.transfer(addr1.address, parseEther('100')));
     });
 
     it('should reject pause() from non-owner', async function () {
@@ -113,7 +113,7 @@ describe('DEVIO Token', function () {
     });
 
     it('should emit VestingUpdated when a vesting schedule is created', async function () {
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       const tx = await devio.createVestingSchedule(addr1.address, amount, 3, 12);
       const events = await getEvents(tx, devio, 'VestingUpdated');
       expect(events.length).to.equal(1);
@@ -122,7 +122,7 @@ describe('DEVIO Token', function () {
     });
 
     it('should emit VestingScheduleCreated when a vesting schedule is created', async function () {
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       const tx = await devio.createVestingSchedule(addr1.address, amount, 1, 12);
       const events = await getEvents(tx, devio, 'VestingScheduleCreated');
       expect(events.length).to.equal(1);
@@ -133,28 +133,28 @@ describe('DEVIO Token', function () {
 
   describe('Vesting', function () {
     it('should create a vesting schedule and lock tokens in the contract', async function () {
-      const amount = hre.ethers.parseEther('10000');
+      const amount = parseEther('10000');
       await devio.createVestingSchedule(addr1.address, amount, 0, 12);
       expect(await devio.balanceOf(await devio.getAddress())).to.equal(amount);
     });
 
     it('should reject creating a vesting schedule for the zero address', async function () {
       await expectRevert(
-        devio.createVestingSchedule(hre.ethers.ZeroAddress, hre.ethers.parseEther('100'), 0, 12)
+        devio.createVestingSchedule(ZeroAddress, parseEther('100'), 0, 12)
       );
     });
 
     it('should reject duplicate vesting schedule for the same beneficiary', async function () {
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       await devio.createVestingSchedule(addr1.address, amount, 0, 12);
       await expectRevert(devio.createVestingSchedule(addr1.address, amount, 0, 12));
     });
 
     it('should allow releasing vested tokens after no-cliff vesting starts', async function () {
-      const amount = hre.ethers.parseEther('12000');
+      const amount = parseEther('12000');
       await devio.createVestingSchedule(addr1.address, amount, 0, 12);
-      await hre.network.provider.send('evm_increaseTime', [6 * 30 * 24 * 3600]);
-      await hre.network.provider.send('evm_mine');
+      await networkHelpers.time.increase(6 * 30 * 24 * 3600);
+      await networkHelpers.mine();
       const releasable = await devio.getReleasableAmount(addr1.address);
       expect(releasable).to.be.gt(0n);
     });
@@ -164,25 +164,25 @@ describe('DEVIO Token', function () {
 
   describe('emergencyWithdraw', function () {
     it('should reject withdrawing the DEVIO token itself', async function () {
-      await expectRevert(devio.emergencyWithdraw(await devio.getAddress(), hre.ethers.parseEther('1')));
+      await expectRevert(devio.emergencyWithdraw(await devio.getAddress(), parseEther('1')));
     });
 
     it('should reject withdrawing from a non-owner account', async function () {
-      const Mock = await hre.ethers.getContractFactory('DEVIO');
+      const Mock = await ethers.getContractFactory('DEVIO');
       const mock = await Mock.deploy(owner.address);
       await mock.waitForDeployment();
-      await mock.transfer(await devio.getAddress(), hre.ethers.parseEther('10'));
+      await mock.transfer(await devio.getAddress(), parseEther('10'));
       await expectRevert(
-        devio.connect(addr1).emergencyWithdraw(await mock.getAddress(), hre.ethers.parseEther('1'))
+        devio.connect(addr1).emergencyWithdraw(await mock.getAddress(), parseEther('1'))
       );
     });
 
     it('should allow owner to recover non-DEVIO tokens sent to the contract', async function () {
-      const Mock = await hre.ethers.getContractFactory('DEVIO');
+      const Mock = await ethers.getContractFactory('DEVIO');
       const mock = await Mock.deploy(owner.address);
       await mock.waitForDeployment();
       const contractAddr = await devio.getAddress();
-      const sendAmount = hre.ethers.parseEther('100');
+      const sendAmount = parseEther('100');
       await mock.transfer(contractAddr, sendAmount);
 
       const tx = await devio.emergencyWithdraw(await mock.getAddress(), sendAmount);
@@ -199,12 +199,12 @@ describe('DEVIO Token', function () {
   describe('Access control', function () {
     it('should reject createVestingSchedule from non-owner', async function () {
       await expectRevert(
-        devio.connect(addr1).createVestingSchedule(addr2.address, hre.ethers.parseEther('100'), 0, 12)
+        devio.connect(addr1).createVestingSchedule(addr2.address, parseEther('100'), 0, 12)
       );
     });
 
     it('should reject emergencyWithdraw from non-owner', async function () {
-      const Mock = await hre.ethers.getContractFactory('DEVIO');
+      const Mock = await ethers.getContractFactory('DEVIO');
       const mock = await Mock.deploy(owner.address);
       await mock.waitForDeployment();
       await expectRevert(devio.connect(addr1).emergencyWithdraw(await mock.getAddress(), 1n));

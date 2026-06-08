@@ -1,11 +1,11 @@
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 
 describe('HandoffAnchor', function () {
   let anchor;
   let owner, creator, assignee, thirdParty;
 
-  const makeHash = (n) => hre.ethers.keccak256(hre.ethers.toUtf8Bytes(`task-${n}`));
+  const makeHash = (n) => keccak256(toUtf8Bytes(`task-${n}`));
   const TaskStatus = { Created: 0n, Assigned: 1n, InProgress: 2n, Completed: 3n, Disputed: 4n, Cancelled: 5n };
 
   // Helper: expect a transaction to revert
@@ -29,8 +29,8 @@ describe('HandoffAnchor', function () {
   }
 
   beforeEach(async function () {
-    [owner, creator, assignee, thirdParty] = await hre.ethers.getSigners();
-    const HandoffAnchor = await hre.ethers.getContractFactory('HandoffAnchor');
+    [owner, creator, assignee, thirdParty] = await ethers.getSigners();
+    const HandoffAnchor = await ethers.getContractFactory('HandoffAnchor');
     anchor = await HandoffAnchor.deploy(owner.address);
     await anchor.waitForDeployment();
   });
@@ -76,13 +76,13 @@ describe('HandoffAnchor', function () {
 
     it('should reject a zero task hash', async function () {
       await expectRevert(
-        anchor.connect(creator).anchorTask(hre.ethers.ZeroHash, assignee.address, 0n, '')
+        anchor.connect(creator).anchorTask(ZeroHash, assignee.address, 0n, '')
       );
     });
 
     it('should reject a zero assignee address', async function () {
       await expectRevert(
-        anchor.connect(creator).anchorTask(makeHash(99), hre.ethers.ZeroAddress, 0n, '')
+        anchor.connect(creator).anchorTask(makeHash(99), ZeroAddress, 0n, '')
       );
     });
 
@@ -125,7 +125,7 @@ describe('HandoffAnchor', function () {
 
     it('should allow the assignee to complete the task after starting', async function () {
       await anchor.connect(assignee).startTask(taskHash);
-      const proof = hre.ethers.toUtf8Bytes('proof-of-work');
+      const proof = toUtf8Bytes('proof-of-work');
       const tx = await anchor.connect(assignee).completeTask(taskHash, proof);
       const events = await getEvents(tx, anchor, 'TaskCompleted');
       expect(events.length).to.equal(1);

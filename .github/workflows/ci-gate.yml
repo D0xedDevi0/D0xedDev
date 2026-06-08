@@ -39,17 +39,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # ── Node setup (shared by lint / typecheck / build / contracts-compile) ──
+      # ── Node setup (shared by lint / typecheck / build) ──
       - name: Set up Node.js
         if: >
           matrix.check == 'lint' ||
           matrix.check == 'typecheck' ||
-          matrix.check == 'build' ||
-          matrix.check == 'contracts-compile'
+          matrix.check == 'build'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
+
+      # Hardhat 3 requires Node >= 22.10, so the contracts toolchain gets its own
+      # Node 22 setup (the app jobs above stay on 20).
+      - name: Set up Node.js 22 (contracts)
+        if: matrix.check == 'contracts-compile'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13"
+          cache: "npm"
+          cache-dependency-path: devio-contracts/package-lock.json
 
       - name: Restore Next.js build cache
         if: matrix.check == 'build'

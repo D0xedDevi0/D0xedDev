@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 
 describe('DevioFlywheel', function () {
   let flywheel;
@@ -29,10 +29,10 @@ describe('DevioFlywheel', function () {
   }
 
   beforeEach(async function () {
-    [owner, addr1, addr2] = await hre.ethers.getSigners();
+    [owner, addr1, addr2] = await ethers.getSigners();
 
     // Deploy mock ERC20 tokens
-    const MockERC20 = await hre.ethers.getContractFactory('MockERC20');
+    const MockERC20 = await ethers.getContractFactory('MockERC20');
     mockDevio = await MockERC20.deploy('Mock DEVIO', 'DEVIO', 18);
     await mockDevio.waitForDeployment();
 
@@ -40,7 +40,7 @@ describe('DevioFlywheel', function () {
     await mockUsdc.waitForDeployment();
 
     // Deploy mock Aerodrome router
-    const MockAerodromeRouter = await hre.ethers.getContractFactory('MockAerodromeRouter');
+    const MockAerodromeRouter = await ethers.getContractFactory('MockAerodromeRouter');
     mockRouter = await MockAerodromeRouter.deploy(await mockDevio.getAddress());
     await mockRouter.waitForDeployment();
 
@@ -48,7 +48,7 @@ describe('DevioFlywheel', function () {
     const aerodromeFactory = addr2.address;
 
     // Deploy DevioFlywheel
-    const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+    const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
     flywheel = await DevioFlywheel.deploy(
       await mockDevio.getAddress(),
       await mockUsdc.getAddress(),
@@ -59,7 +59,7 @@ describe('DevioFlywheel', function () {
     await flywheel.waitForDeployment();
 
     // Fund the mock router with DEVIO so it can "swap"
-    const routerDevioSupply = hre.ethers.parseEther('1000000');
+    const routerDevioSupply = parseEther('1000000');
     await mockDevio.mint(await mockRouter.getAddress(), routerDevioSupply);
   });
 
@@ -93,10 +93,10 @@ describe('DevioFlywheel', function () {
     });
 
     it('should revert if devio address is zero', async function () {
-      const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+      const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
       await expectRevert(
         DevioFlywheel.deploy(
-          hre.ethers.ZeroAddress,
+          ZeroAddress,
           await mockUsdc.getAddress(),
           await mockRouter.getAddress(),
           addr2.address,
@@ -106,11 +106,11 @@ describe('DevioFlywheel', function () {
     });
 
     it('should revert if usdc address is zero', async function () {
-      const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+      const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
       await expectRevert(
         DevioFlywheel.deploy(
           await mockDevio.getAddress(),
-          hre.ethers.ZeroAddress,
+          ZeroAddress,
           await mockRouter.getAddress(),
           addr2.address,
           DEFAULT_BPS
@@ -119,12 +119,12 @@ describe('DevioFlywheel', function () {
     });
 
     it('should revert if router address is zero', async function () {
-      const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+      const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
       await expectRevert(
         DevioFlywheel.deploy(
           await mockDevio.getAddress(),
           await mockUsdc.getAddress(),
-          hre.ethers.ZeroAddress,
+          ZeroAddress,
           addr2.address,
           DEFAULT_BPS
         )
@@ -132,20 +132,20 @@ describe('DevioFlywheel', function () {
     });
 
     it('should revert if factory address is zero', async function () {
-      const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+      const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
       await expectRevert(
         DevioFlywheel.deploy(
           await mockDevio.getAddress(),
           await mockUsdc.getAddress(),
           await mockRouter.getAddress(),
-          hre.ethers.ZeroAddress,
+          ZeroAddress,
           DEFAULT_BPS
         )
       );
     });
 
     it('should revert if burnPercentageBps is 0', async function () {
-      const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+      const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
       await expectRevert(
         DevioFlywheel.deploy(
           await mockDevio.getAddress(),
@@ -158,7 +158,7 @@ describe('DevioFlywheel', function () {
     });
 
     it('should revert if burnPercentageBps exceeds MAX_BPS', async function () {
-      const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+      const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
       await expectRevert(
         DevioFlywheel.deploy(
           await mockDevio.getAddress(),

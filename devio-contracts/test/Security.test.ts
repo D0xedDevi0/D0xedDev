@@ -1,17 +1,17 @@
 /**
- * @file Security.test.js
+ * @file Security.test.ts
  * @description Cross-contract security tests: reentrancy, access control,
  *              pause/unpause, and emergency shutdown flows.
  */
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 import { expectRevert } from './helpers/setup.js';
 
 describe('Security', function () {
   let owner, attacker, addr1, addr2;
 
   beforeEach(async function () {
-    [owner, attacker, addr1, addr2] = await hre.ethers.getSigners();
+    [owner, attacker, addr1, addr2] = await ethers.getSigners();
   });
 
   // ── DevioMultisigVault ─────────────────────────────────────────────
@@ -20,7 +20,7 @@ describe('Security', function () {
     let vault;
 
     beforeEach(async function () {
-      const DevioMultisigVault = await hre.ethers.getContractFactory('DevioMultisigVault');
+      const DevioMultisigVault = await ethers.getContractFactory('DevioMultisigVault');
       vault = await DevioMultisigVault.deploy([owner.address, addr1.address], 2);
       await vault.waitForDeployment();
     });
@@ -42,8 +42,8 @@ describe('Security', function () {
     });
 
     it('should prevent double execution (reentrancy/replay protection)', async function () {
-      await owner.sendTransaction({ to: await vault.getAddress(), value: hre.ethers.parseEther('2') });
-      await vault.connect(owner).submitTransaction(addr2.address, hre.ethers.parseEther('1'), '0x');
+      await owner.sendTransaction({ to: await vault.getAddress(), value: parseEther('2') });
+      await vault.connect(owner).submitTransaction(addr2.address, parseEther('1'), '0x');
       await vault.connect(owner).approve(0);
       await vault.connect(addr1).approve(0);
       await vault.connect(owner).execute(0);
@@ -57,18 +57,18 @@ describe('Security', function () {
     let flywheel, mockDevio, mockUsdc;
 
     beforeEach(async function () {
-      const MockERC20 = await hre.ethers.getContractFactory('MockERC20');
+      const MockERC20 = await ethers.getContractFactory('MockERC20');
       mockDevio = await MockERC20.deploy('Mock DEVIO', 'DEVIO', 18);
       mockUsdc  = await MockERC20.deploy('Mock USDC',  'USDC',  6);
       await mockDevio.waitForDeployment();
       await mockUsdc.waitForDeployment();
 
-      const MockRouter = await hre.ethers.getContractFactory('MockAerodromeRouter');
+      const MockRouter = await ethers.getContractFactory('MockAerodromeRouter');
       const mockRouter = await MockRouter.deploy(await mockDevio.getAddress());
       await mockRouter.waitForDeployment();
-      await mockDevio.mint(await mockRouter.getAddress(), hre.ethers.parseEther('1000000'));
+      await mockDevio.mint(await mockRouter.getAddress(), parseEther('1000000'));
 
-      const DevioFlywheel = await hre.ethers.getContractFactory('DevioFlywheel');
+      const DevioFlywheel = await ethers.getContractFactory('DevioFlywheel');
       flywheel = await DevioFlywheel.deploy(
         await mockDevio.getAddress(),
         await mockUsdc.getAddress(),
@@ -109,7 +109,7 @@ describe('Security', function () {
     let devio;
 
     beforeEach(async function () {
-      const DEVIO = await hre.ethers.getContractFactory('DEVIO');
+      const DEVIO = await ethers.getContractFactory('DEVIO');
       devio = await DEVIO.deploy(owner.address);
       await devio.waitForDeployment();
     });
@@ -125,7 +125,7 @@ describe('Security', function () {
 
     it('should block transfers when paused', async function () {
       await devio.pause();
-      await expectRevert(devio.transfer(addr1.address, hre.ethers.parseEther('1')));
+      await expectRevert(devio.transfer(addr1.address, parseEther('1')));
     });
 
     it('should reject createVestingSchedule from non-owner', async function () {
@@ -135,7 +135,7 @@ describe('Security', function () {
     });
 
     it('should reject emergencyWithdraw from non-owner', async function () {
-      const MockERC20 = await hre.ethers.getContractFactory('MockERC20');
+      const MockERC20 = await ethers.getContractFactory('MockERC20');
       const token = await MockERC20.deploy('T', 'T', 18);
       await token.waitForDeployment();
       await expectRevert(devio.connect(attacker).emergencyWithdraw(await token.getAddress(), 1n));
@@ -148,11 +148,11 @@ describe('Security', function () {
     let staking, mockDevio;
 
     beforeEach(async function () {
-      const MockERC20 = await hre.ethers.getContractFactory('MockERC20');
+      const MockERC20 = await ethers.getContractFactory('MockERC20');
       mockDevio = await MockERC20.deploy('Mock DEVIO', 'DEVIO', 18);
       await mockDevio.waitForDeployment();
 
-      const DevioStaking = await hre.ethers.getContractFactory('DevioStaking');
+      const DevioStaking = await ethers.getContractFactory('DevioStaking');
       staking = await DevioStaking.deploy(await mockDevio.getAddress());
       await staking.waitForDeployment();
     });
@@ -168,12 +168,12 @@ describe('Security', function () {
 
     it('should block stake() when paused', async function () {
       await staking.pause();
-      await expectRevert(staking.connect(addr1).stake(hre.ethers.parseEther('100')));
+      await expectRevert(staking.connect(addr1).stake(parseEther('100')));
     });
 
     it('should block startUnstake() when paused', async function () {
       // Stake first, then pause
-      const amount = hre.ethers.parseEther('1000');
+      const amount = parseEther('1000');
       await mockDevio.mint(addr1.address, amount);
       await mockDevio.connect(addr1).approve(await staking.getAddress(), amount);
       await staking.connect(addr1).stake(amount);
@@ -193,7 +193,7 @@ describe('Security', function () {
     let anchor;
 
     beforeEach(async function () {
-      const HandoffAnchor = await hre.ethers.getContractFactory('HandoffAnchor');
+      const HandoffAnchor = await ethers.getContractFactory('HandoffAnchor');
       anchor = await HandoffAnchor.deploy(owner.address);
       await anchor.waitForDeployment();
     });
@@ -206,7 +206,7 @@ describe('Security', function () {
       await anchor.pause();
       await expectRevert(
         anchor.connect(attacker).anchorTask(
-          hre.ethers.id('task1'),
+          id('task1'),
           addr1.address,
           100n,
           'ipfs://test'
@@ -221,7 +221,7 @@ describe('Security', function () {
     let shutdown;
 
     beforeEach(async function () {
-      const DevioEmergencyShutdown = await hre.ethers.getContractFactory('DevioEmergencyShutdown');
+      const DevioEmergencyShutdown = await ethers.getContractFactory('DevioEmergencyShutdown');
       shutdown = await DevioEmergencyShutdown.deploy(addr1.address);
       await shutdown.waitForDeployment();
     });
@@ -245,16 +245,16 @@ describe('Security', function () {
     });
 
     it('should reject recoverFunds when not in shutdown', async function () {
-      await owner.sendTransaction({ to: await shutdown.getAddress(), value: hre.ethers.parseEther('1') });
+      await owner.sendTransaction({ to: await shutdown.getAddress(), value: parseEther('1') });
       await expectRevert(shutdown.recoverFunds());
     });
 
     it('should allow owner to recover funds during shutdown', async function () {
-      await owner.sendTransaction({ to: await shutdown.getAddress(), value: hre.ethers.parseEther('1') });
+      await owner.sendTransaction({ to: await shutdown.getAddress(), value: parseEther('1') });
       await shutdown.triggerShutdown();
-      const balBefore = await hre.ethers.provider.getBalance(addr1.address);
+      const balBefore = await ethers.provider.getBalance(addr1.address);
       await shutdown.recoverFunds();
-      const balAfter = await hre.ethers.provider.getBalance(addr1.address);
+      const balAfter = await ethers.provider.getBalance(addr1.address);
       expect(balAfter).to.be.gt(balBefore);
     });
   });
@@ -265,10 +265,10 @@ describe('Security', function () {
     let rm;
 
     beforeEach(async function () {
-      const DevioRiskManager = await hre.ethers.getContractFactory('DevioRiskManager');
+      const DevioRiskManager = await ethers.getContractFactory('DevioRiskManager');
       rm = await DevioRiskManager.deploy(
-        hre.ethers.parseEther('1000'),
-        hre.ethers.parseEther('100')
+        parseEther('1000'),
+        parseEther('100')
       );
       await rm.waitForDeployment();
     });
@@ -298,9 +298,9 @@ describe('Security', function () {
     let guard;
 
     beforeEach(async function () {
-      const DevioExecutionGuard = await hre.ethers.getContractFactory('DevioExecutionGuard');
+      const DevioExecutionGuard = await ethers.getContractFactory('DevioExecutionGuard');
       guard = await DevioExecutionGuard.deploy(
-        hre.ethers.parseEther('10'),
+        parseEther('10'),
         0  // no cooldown
       );
       await guard.waitForDeployment();
@@ -326,17 +326,17 @@ describe('Security', function () {
     let factory;
 
     beforeEach(async function () {
-      const MockERC20 = await hre.ethers.getContractFactory('MockERC20');
+      const MockERC20 = await ethers.getContractFactory('MockERC20');
       const lpToken = await MockERC20.deploy('LP', 'LP', 18);
       await lpToken.waitForDeployment();
-      await lpToken.mint(addr1.address, hre.ethers.parseEther('1000000'));
+      await lpToken.mint(addr1.address, parseEther('1000000'));
 
-      const MockRouter = await hre.ethers.getContractFactory('MockAerodromeRouterFull');
+      const MockRouter = await ethers.getContractFactory('MockAerodromeRouterFull');
       const mockRouter = await MockRouter.deploy(await lpToken.getAddress());
       await mockRouter.waitForDeployment();
-      await lpToken.mint(await mockRouter.getAddress(), hre.ethers.parseEther('1000000'));
+      await lpToken.mint(await mockRouter.getAddress(), parseEther('1000000'));
 
-      const DevioTokenFactory = await hre.ethers.getContractFactory('DevioTokenFactory');
+      const DevioTokenFactory = await ethers.getContractFactory('DevioTokenFactory');
       factory = await DevioTokenFactory.deploy(0n, 5, await mockRouter.getAddress(), addr2.address, 180 * 24 * 60 * 60);
       await factory.waitForDeployment();
 
@@ -347,7 +347,7 @@ describe('Security', function () {
       await expectRevert(
         factory.connect(attacker).createToken(
           'Hack', 'HCK', 1000n, 2000n,
-          { value: hre.ethers.parseEther('0.1') }
+          { value: parseEther('0.1') }
         )
       );
     });

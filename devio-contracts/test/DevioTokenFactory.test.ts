@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import hre from 'hardhat';
+import { ethers, networkHelpers, parseEther, ZeroAddress, ZeroHash, keccak256, toUtf8Bytes, id } from "./helpers/setup.js";
 
 describe('DevioTokenFactory', function () {
   let factory;
@@ -33,26 +33,26 @@ describe('DevioTokenFactory', function () {
   }
 
   beforeEach(async function () {
-    [owner, creator, addr1] = await hre.ethers.getSigners();
+    [owner, creator, addr1] = await ethers.getSigners();
 
     // Deploy a mock DevioToken (used as the output token from the mock router)
-    const MockERC20 = await hre.ethers.getContractFactory('MockERC20');
+    const MockERC20 = await ethers.getContractFactory('MockERC20');
     const mockLpToken = await MockERC20.deploy('LP Token', 'LP', 18);
     await mockLpToken.waitForDeployment();
 
     // Deploy the mock Aerodrome router with LP token as the pool/output
-    const MockRouter = await hre.ethers.getContractFactory('MockAerodromeRouterFull');
+    const MockRouter = await ethers.getContractFactory('MockAerodromeRouterFull');
     mockRouter = await MockRouter.deploy(await mockLpToken.getAddress());
     await mockRouter.waitForDeployment();
 
     // Fund the mock router with LP tokens so addLiquidityETH can return them
-    await mockLpToken.mint(await mockRouter.getAddress(), hre.ethers.parseEther('1000000'));
+    await mockLpToken.mint(await mockRouter.getAddress(), parseEther('1000000'));
 
     // Use addr1 as the WETH placeholder
     wethAddress = addr1.address;
 
     // Deploy the factory
-    const DevioTokenFactory = await hre.ethers.getContractFactory('DevioTokenFactory');
+    const DevioTokenFactory = await ethers.getContractFactory('DevioTokenFactory');
     factory = await DevioTokenFactory.deploy(
       0n,            // creationFee (free)
       MAX_PER_CREATOR,
@@ -106,14 +106,14 @@ describe('DevioTokenFactory', function () {
     const SYMBOL = 'STRM';
     const SUPPLY = 1_000_000n; // 1M tokens (in whole tokens, not wei)
     const LP_BPS = 2000n;      // 20%
-    const ETH_FOR_LP = hre.ethers.parseEther('0.1');
+    const ETH_FOR_LP = parseEther('0.1');
 
     it('should deploy a token and return its address', async function () {
       const [tokenAddress] = await factory.connect(creator).createToken.staticCall(
         NAME, SYMBOL, SUPPLY, LP_BPS,
         { value: ETH_FOR_LP }
       );
-      expect(tokenAddress).to.not.equal(hre.ethers.ZeroAddress);
+      expect(tokenAddress).to.not.equal(ZeroAddress);
     });
 
     it('should increment totalDeployed after creation', async function () {
@@ -162,7 +162,7 @@ describe('DevioTokenFactory', function () {
       const tokenEvent = (await getEvents(tx, factory, 'TokenDeployed'))[0];
       const tokenAddress = tokenEvent.args[1];
       const lpLock = await factory.getLpLock(tokenAddress);
-      expect(lpLock).to.not.equal(hre.ethers.ZeroAddress);
+      expect(lpLock).to.not.equal(ZeroAddress);
     });
 
     it('should revert when paused', async function () {
@@ -174,7 +174,7 @@ describe('DevioTokenFactory', function () {
 
     it('should revert if ETH is insufficient for fee', async function () {
       // Set fee = 1 ETH, send 0 ETH
-      await factory.setCreationFee(hre.ethers.parseEther('1'));
+      await factory.setCreationFee(parseEther('1'));
       await expectRevert(
         factory.connect(creator).createToken(NAME, SYMBOL, SUPPLY, LP_BPS, { value: 0n })
       );
@@ -241,7 +241,7 @@ describe('DevioTokenFactory', function () {
 
   describe('Admin', function () {
     it('should update creationFee and emit CreationFeeUpdated', async function () {
-      const newFee = hre.ethers.parseEther('0.1');
+      const newFee = parseEther('0.1');
       const tx = await factory.setCreationFee(newFee);
       const events = await getEvents(tx, factory, 'CreationFeeUpdated');
       expect(events.length).to.equal(1);
@@ -279,19 +279,19 @@ describe('DevioTokenFactory', function () {
 
     it('should allow owner to withdraw fees', async function () {
       // Set a creation fee and create a token
-      await factory.setCreationFee(hre.ethers.parseEther('0.01'));
-      const LP_ETH = hre.ethers.parseEther('0.1');
-      const TOTAL_ETH = hre.ethers.parseEther('0.01') + LP_ETH;
+      await factory.setCreationFee(parseEther('0.01'));
+      const LP_ETH = parseEther('0.1');
+      const TOTAL_ETH = parseEther('0.01') + LP_ETH;
       await factory.connect(creator).createToken(
         'FeeToken', 'FT', 1000n, 2000n, { value: TOTAL_ETH }
       );
       // The balance might be 0 if router refunded, but we can still call withdrawFees
-      const ownerBalBefore = await hre.ethers.provider.getBalance(owner.address);
-      const factoryBal = await hre.ethers.provider.getBalance(await factory.getAddress());
+      const ownerBalBefore = await ethers.provider.getBalance(owner.address);
+      const factoryBal = await ethers.provider.getBalance(await factory.getAddress());
       if (factoryBal > 0n) {
         await factory.withdrawFees(owner.address);
-        const ownerBalAfter = await hre.ethers.provider.getBalance(owner.address);
-        expect(ownerBalAfter).to.be.gt(ownerBalBefore - hre.ethers.parseEther('0.001')); // rough check
+        const ownerBalAfter = await ethers.provider.getBalance(owner.address);
+        expect(ownerBalAfter).to.be.gt(ownerBalBefore - parseEther('0.001')); // rough check
       }
     });
   });
@@ -305,12 +305,12 @@ describe('DevioTokenFactory', function () {
 
     it('should increment count as tokens are created', async function () {
       await factory.connect(creator).createToken(
-        'T1', 'T1', 1000n, 2000n, { value: hre.ethers.parseEther('0.1') }
+        'T1', 'T1', 1000n, 2000n, { value: parseEther('0.1') }
       );
       expect(await factory.creatorTokenCount(creator.address)).to.equal(1n);
 
       await factory.connect(creator).createToken(
-        'T2', 'T2', 1000n, 2000n, { value: hre.ethers.parseEther('0.1') }
+        'T2', 'T2', 1000n, 2000n, { value: parseEther('0.1') }
       );
       expect(await factory.creatorTokenCount(creator.address)).to.equal(2n);
     });
