@@ -1,3 +1,5 @@
+import { clamp } from "./clamp";
+
 export type CockpitDataStatus = "ready" | "degraded";
 
 export type SocialEngineMode = "active" | "dry-run" | "offline";
@@ -985,8 +987,4 @@ function ageMinutesFromIso(value: string): number | null {
 
 function stringOr(value: unknown, fallback: string): string {
   return typeof value === "string" && value.trim() ? value.trim() : fallback;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
 }

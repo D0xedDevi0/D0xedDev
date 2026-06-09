@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "fs/promises";
 import { dirname } from "path";
 import { mkdir } from "fs/promises";
+import { cleanString } from "@/app/lib/clean-string";
 import type {
   PublicTradingSignal,
   TradingSignalOutcome,
@@ -365,10 +366,6 @@ function safeId(value: string): string {
 function truncateForX(value: string): string {
   if (value.length <= MAX_X_POST_LENGTH) return value;
   return `${value.slice(0, MAX_X_POST_LENGTH - 1).trimEnd()}…`;
-}
-
-function cleanString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
 }
 
 function clampNumber(value: unknown, min: number, max: number): number {

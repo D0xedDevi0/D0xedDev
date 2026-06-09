@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { clamp } from "@/app/lib/clamp";
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 const MAX_TRANSLATE = 14;
@@ -10,10 +11,6 @@ type MagneticTarget = HTMLElement & {
     premiumIntensity?: "strong" | "soft";
   };
 };
-
-function clamp(value: number, min: number, max: number) {
-  return Math.max(min, Math.min(max, value));
-}
 
 function magneticStrength(target: MagneticTarget) {
   return target.dataset.premiumIntensity === "strong" ? 0.24 : 0.14;

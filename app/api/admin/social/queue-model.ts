@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "fs/promises";
 import { dirname, resolve } from "path";
 import { mkdir } from "fs/promises";
+import { cleanString } from "@/app/lib/clean-string";
 
 export const REPLY_QUEUE_RELATIVE_PATH =
   "skills/social-engine/data/reply-queue.json";
@@ -470,8 +471,4 @@ function formatReceiptActorLabel(actor: unknown): string {
     return `${value.slice(0, 6).toLowerCase()}…${value.slice(-4).toLowerCase()}`;
   }
   return value.replace(/[^a-zA-Z0-9_@.:-]/g, "").slice(0, 32) || "unknown";
-}
-
-function cleanString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
 }

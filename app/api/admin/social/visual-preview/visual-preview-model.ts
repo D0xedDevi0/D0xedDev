@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "fs/promises";
 import { dirname } from "path";
 import { mkdir } from "fs/promises";
+import { cleanString } from "@/app/lib/clean-string";
 
 export const DEFAULT_FAL_IMAGE_MODEL_ID = "fal-ai/flux/schnell";
 export const VISUAL_MEDIA_PROVIDER_APPROVAL = "APPROVE VISUAL GENERATION";
@@ -179,7 +180,8 @@ export function planVisualAttachment(
 export function buildFalVisualMediaRuntimeConfig(
   env: NodeJS.ProcessEnv = process.env,
 ): FalVisualMediaRuntimeConfig {
-  const modelId = cleanString(env.FAL_AI_MODEL_ID) || DEFAULT_FAL_IMAGE_MODEL_ID;
+  const modelId =
+    cleanString(env.FAL_AI_MODEL_ID) || DEFAULT_FAL_IMAGE_MODEL_ID;
   const maxImagesPerRun = parseMaxImagesPerRun(
     env.VISUAL_MEDIA_MAX_IMAGES_PER_RUN,
   );
@@ -253,7 +255,9 @@ export function buildVisualPreview(
   const env = options.env ?? process.env;
   const createdAt = (options.now ?? new Date()).toISOString();
   const normalized = normalizeVisualPreviewInput(input);
-  const runtimeConfig = buildFalVisualMediaRuntimeConfig(env as NodeJS.ProcessEnv);
+  const runtimeConfig = buildFalVisualMediaRuntimeConfig(
+    env as NodeJS.ProcessEnv,
+  );
   const gates: VisualPreviewGates = {
     visualEngineEnabled: env.VISUAL_ENGINE_ENABLED === "true",
     falApiKeyConfigured: runtimeConfig.apiKeyConfigured,
@@ -289,8 +293,10 @@ export function summarizeVisualMediaReadiness(
   gates: VisualPreviewGates,
 ): VisualMediaReadiness {
   const requiredRuntimeGates: string[] = [];
-  if (!gates.visualEngineEnabled) requiredRuntimeGates.push("VISUAL_ENGINE_ENABLED=true");
-  if (!gates.falApiKeyConfigured) requiredRuntimeGates.push("FAL_AI_API_KEY configured");
+  if (!gates.visualEngineEnabled)
+    requiredRuntimeGates.push("VISUAL_ENGINE_ENABLED=true");
+  if (!gates.falApiKeyConfigured)
+    requiredRuntimeGates.push("FAL_AI_API_KEY configured");
   if (gates.socialDryRun) requiredRuntimeGates.push("SOCIAL_DRY_RUN=false");
   if (!gates.providerCallsEnabled) {
     requiredRuntimeGates.push("VISUAL_MEDIA_PROVIDER_CALLS_ENABLED=true");
@@ -436,8 +442,4 @@ function safeId(value: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 64);
-}
-
-function cleanString(value: unknown): string {
-  return typeof value === "string" ? value.trim() : "";
 }
