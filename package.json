@@ -25,7 +25,7 @@
     "contracts:deploy:devio:testnet": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Devio.ts --network base-sepolia --parameters ignition/params/devio.base.json",
     "contracts:deploy:anchor": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Anchor.ts --network base",
     "contracts:deploy:badge": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Badge.ts --network base",
-    "contracts:deploy:pool": "cd devio-contracts && npx hardhat run ../scripts/deploy-uniswap-pool.js --network base",
+    "contracts:deploy:pool": "cd devio-contracts && npx hardhat run ../scripts/deploy-uniswap-pool.ts --network base",
     "contracts:deploy:staking": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Staking.ts --network base --parameters ignition/params/staking.base.json",
     "contracts:deploy:governance": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Governance.ts --network base --parameters ignition/params/governance.base.json",
     "contracts:deploy:flywheel": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Flywheel.ts --network base --parameters ignition/params/flywheel.base.json",

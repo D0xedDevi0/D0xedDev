@@ -91,7 +91,7 @@ jobs:
 
       - name: Run verification script
         run: |
-          npx hardhat run scripts/verify-contracts.js --network "$NETWORK"
+          DEPLOY_NETWORK="$NETWORK" npx tsx scripts/verify-contracts.ts
 
       - name: Verification status badge
         if: always()
