@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { cx } from "@/app/lib/cx";
 import {
   DevioAction,
   DevioEyebrow,
@@ -444,10 +445,6 @@ interface SocialMetrics {
       visualEngineEnabled: boolean;
     };
   };
-}
-
-function cx(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
 }
 
 function formatDate(value?: string | null) {

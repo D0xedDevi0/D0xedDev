@@ -2,10 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-
-function cx(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
-}
+import { cx } from "@/app/lib/cx";
 
 type CommandBentoCardProps = {
   label: string;

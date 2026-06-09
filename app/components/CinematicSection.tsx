@@ -1,10 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-
-function cx(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
-}
+import { cx } from "@/app/lib/cx";
 
 type CinematicSectionTone = "blue" | "cyan" | "violet" | "green" | "quiet";
 

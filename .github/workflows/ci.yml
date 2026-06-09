@@ -35,6 +35,9 @@ jobs:
       - name: Type-check
         run: npx tsc --noEmit
 
+      - name: Test cx helper
+        run: npm run test:cx
+
       - name: Verify Phase 6 page files exist
         run: |
           node --input-type=module --eval "

@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { cx } from "@/app/lib/cx";
 import PageContainer from "@/app/components/PageContainer";
 import PremiumDataSection from "@/app/components/PremiumDataSection";
 import DevioLogoMark from "@/app/components/DevioLogoMark";
@@ -53,10 +54,6 @@ const STATS_META = [
     format: (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(6)} ETH`,
   },
 ];
-
-function cx(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
-}
 
 function formatAge(signal: PublicTradingSignal) {
   if (signal.ageMinutes === null) return "age unknown";

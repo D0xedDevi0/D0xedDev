@@ -10,6 +10,7 @@
     "test:vercel-boundaries": "npx tsx scripts/test-vercel-build-boundaries.ts",
     "test:social-page-visual-status": "npx tsx scripts/test-social-page-visual-status-copy.ts",
     "test:ask-devio-chat": "npx tsx scripts/test-ask-devio-chat.ts",
+    "test:cx": "npx tsx scripts/test-cx.ts",
     "social:doctor": "npx tsx scripts/social-deploy-doctor.ts",
     "social:doctor:strict": "npx tsx scripts/social-deploy-doctor.ts --strict",
     "security:doctor": "npx tsx scripts/scott-security-doctor.ts",

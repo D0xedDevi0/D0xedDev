@@ -1,9 +1,6 @@
 import Image from "next/image";
 import { LOGO_URL } from "@/app/lib/constants";
-
-function cx(...classes: Array<string | false | null | undefined>) {
-  return classes.filter(Boolean).join(" ");
-}
+import { cx } from "@/app/lib/cx";
 
 type DevioLogoVariant = "nav" | "hero" | "page" | "compact";
 
