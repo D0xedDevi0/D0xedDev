@@ -29,7 +29,7 @@
     "contracts:deploy:staking": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Staking.ts --network base --parameters ignition/params/staking.base.json",
     "contracts:deploy:governance": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Governance.ts --network base --parameters ignition/params/governance.base.json",
     "contracts:deploy:flywheel": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/Flywheel.ts --network base --parameters ignition/params/flywheel.base.json",
-    "contracts:deploy:all": "cd devio-contracts && npx hardhat run scripts/deploy-all.js --network base",
+    "contracts:deploy:all": "cd devio-contracts && npx hardhat ignition deploy ignition/modules/DeployAll.ts --network base --parameters ignition/params/deploy-all.base.json",
     "contracts:verify": "bash scripts/verify-contracts.sh",
     "mainnet:launch": "bash scripts/deploy-mainnet.sh",
     "go-live:rehearsal": "bash scripts/go-live-rehearsal.sh",

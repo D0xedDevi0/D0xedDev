@@ -12,8 +12,9 @@ import { buildModule } from "@nomicfoundation/hardhat-ignition/modules";
  *
  * NOTE: unlike the devio/anchor/badge/staking/governance modules, this one is
  * only review-validated for mainnet use — the CI dry-run exercises it against
- * mock token/router/factory addresses (the constructor only null-checks them),
- * not the real Aerodrome contracts.
+ * mock token/router/factory addresses. The constructor null-checks every address
+ * and bounds burnPercentageBps to (0, 10000], but it doesn't require the external
+ * token/router/factory to be live contracts, so the dry-run can use mocks/EOAs.
  */
 
 // Base mainnet defaults (see scripts/deploy-flywheel.js).

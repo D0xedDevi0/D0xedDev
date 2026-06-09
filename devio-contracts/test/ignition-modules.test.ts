@@ -20,6 +20,7 @@ import BadgeModule from "../ignition/modules/Badge.js";
 import StakingModule from "../ignition/modules/Staking.js";
 import GovernanceModule from "../ignition/modules/Governance.js";
 import FlywheelModule from "../ignition/modules/Flywheel.js";
+import DeployAllModule from "../ignition/modules/DeployAll.js";
 
 type Connection = Awaited<ReturnType<typeof network.connect>>;
 
@@ -101,7 +102,8 @@ describe("Ignition deployment modules (dry-run)", function () {
           devioToken: await devio.getAddress(),
           usdc: await usdc.getAddress(),
           aerodromeRouter: await router.getAddress(),
-          // The constructor only null-checks the factory, so any non-zero address works.
+          // The constructor null-checks all addresses; the factory just needs to be
+          // non-zero (it isn't required to be a live contract), so an EOA works here.
           aerodromeFactory: deployer.address,
           burnPercentageBps: 1000n,
         },
@@ -110,5 +112,25 @@ describe("Ignition deployment modules (dry-run)", function () {
 
     expect(await flywheel.devio()).to.equal(await devio.getAddress());
     expect(await flywheel.burnPercentageBps()).to.equal(1000n);
+  });
+
+  it("DeployAll: deploys token + staking + governance in one composite run", async function () {
+    const [deployer, founder, coreDev, advisor] = await ethers.getSigners();
+    const { devio, staking, timelock, governor } = await ignition.deploy(DeployAllModule, {
+      parameters: {
+        DeployAll: {
+          founderWallet: founder.address,
+          coreDevWallet: coreDev.address,
+          advisorWallet: advisor.address,
+        },
+      },
+    });
+
+    // Staking + governance are wired to the freshly-deployed DEVIO.
+    expect(await staking.devio()).to.equal(await devio.getAddress());
+    expect(await governor.timelock()).to.equal(await timelock.getAddress());
+    // Deployer admin renounced => governance is fully on-chain.
+    const adminRole = await timelock.DEFAULT_ADMIN_ROLE();
+    expect(await timelock.hasRole(adminRole, deployer.address)).to.equal(false);
   });
 });
