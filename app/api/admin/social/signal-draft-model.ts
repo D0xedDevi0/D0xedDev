@@ -2,9 +2,10 @@ import { readFile, writeFile } from "fs/promises";
 import { dirname } from "path";
 import { mkdir } from "fs/promises";
 import { cleanString } from "@/app/lib/clean-string";
-import type {
-  PublicTradingSignal,
-  TradingSignalOutcome,
+import {
+  type PublicTradingSignal,
+  type TradingSignalOutcome,
+  isTradingSignalOutcome,
 } from "../../../lib/public-status";
 
 export type SignalDraftStatus = "pending" | "approved" | "rejected" | "unsafe";
@@ -344,15 +345,6 @@ function isSignalDraftStatus(value: unknown): value is SignalDraftStatus {
 
 function isSignalSafetyDecision(value: unknown): value is SignalSafetyDecision {
   return value === "spotlight" || value === "watchlist" || value === "block";
-}
-
-function isTradingSignalOutcome(value: unknown): value is TradingSignalOutcome {
-  return (
-    value === "BUY" ||
-    value === "CAUTION" ||
-    value === "BLOCK" ||
-    value === "AVOID"
-  );
 }
 
 function safeId(value: string): string {

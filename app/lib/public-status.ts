@@ -880,7 +880,9 @@ function normalizeSignalOutcome(
   return "CAUTION";
 }
 
-function isTradingSignalOutcome(value: string): value is TradingSignalOutcome {
+export function isTradingSignalOutcome(
+  value: unknown,
+): value is TradingSignalOutcome {
   return (
     value === "BUY" ||
     value === "CAUTION" ||
