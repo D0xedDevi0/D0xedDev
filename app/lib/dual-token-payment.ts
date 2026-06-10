@@ -7,13 +7,14 @@
  */
 
 import { BrowserProvider, Contract, parseUnits } from "ethers";
+import { USDC_BASE_ADDRESS } from "@/app/lib/constants";
 
 const ERC20_ABI = [
   "function transfer(address to, uint256 amount) public returns (bool)",
   "function decimals() view returns (uint8)",
 ];
 
-const USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"; // Base Mainnet USDC (6 decimals)
+const USDC_ADDRESS = USDC_BASE_ADDRESS; // Base Mainnet USDC (6 decimals)
 const USDC_DECIMALS = 6;
 const DEVIO_DECIMALS = 18;
 

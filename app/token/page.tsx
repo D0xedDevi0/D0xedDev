@@ -3,16 +3,17 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
+import { USDC_BASE_ADDRESS } from "@/app/lib/constants";
 
 const DEVIO_TOKEN_ADDRESS = process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS ?? null;
 const BASESCAN_TOKEN_URL = DEVIO_TOKEN_ADDRESS
   ? `https://basescan.org/token/${DEVIO_TOKEN_ADDRESS}`
   : null;
 const AERODROME_SWAP_URL = DEVIO_TOKEN_ADDRESS
-  ? `https://aerodrome.finance/swap?from=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&to=${DEVIO_TOKEN_ADDRESS}`
+  ? `https://aerodrome.finance/swap?from=${USDC_BASE_ADDRESS}&to=${DEVIO_TOKEN_ADDRESS}`
   : null;
 const UNISWAP_SWAP_URL = DEVIO_TOKEN_ADDRESS
-  ? `https://app.uniswap.org/#/swap?inputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&outputCurrency=${DEVIO_TOKEN_ADDRESS}&chain=base`
+  ? `https://app.uniswap.org/#/swap?inputCurrency=${USDC_BASE_ADDRESS}&outputCurrency=${DEVIO_TOKEN_ADDRESS}&chain=base`
   : null;
 
 interface TokenStats {

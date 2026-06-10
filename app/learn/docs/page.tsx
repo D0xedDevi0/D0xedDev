@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import { StackDiagram } from "@/app/components/EthSkillsComponents";
+import { USDC_BASE_ADDRESS } from "@/app/lib/constants";
 
 const DOC_CATEGORIES = [
   {
@@ -205,7 +206,7 @@ const QUICK_REFS = [
   { label: "Base Sepolia", value: "Chain ID: 84532", sub: "sepolia.base.org" },
   {
     label: "USDC on Base",
-    value: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    value: USDC_BASE_ADDRESS,
     sub: "6 decimals",
   },
   {

@@ -6,6 +6,7 @@ import { createConfig, http, WagmiProvider } from "wagmi";
 import { base } from "wagmi/chains";
 import { OnchainKitProvider } from "@coinbase/onchainkit";
 import { coinbaseWallet } from "wagmi/connectors";
+import { USDC_BASE_ADDRESS } from "@/app/lib/constants";
 
 // ── Context polyfill to avoid breaking old pages temporarily ──────────────
 // In the next sprint we will swap all useWallet() calls to standard Wagmi hooks.
@@ -66,7 +67,7 @@ function WalletAdapter({ children }: { children: ReactNode }) {
   const { sendTransactionAsync } = useSendTransaction();
   const { data: balanceData } = useBalance({
     address,
-    token: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", // USDC on Base
+    token: USDC_BASE_ADDRESS, // USDC on Base
     chainId: base.id,
   });
 

@@ -1,6 +1,9 @@
 export const LOGO_URL =
   "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568";
 
+/** USDC on Base mainnet (6 decimals). */
+export const USDC_BASE_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+
 export const TASK_STATUS_COLORS: Record<string, string> = {
   pending: "bg-yellow-300/14 border-yellow-200/35 text-yellow-100",
   assigned: "bg-cyan-300/12 border-cyan-300/35 text-cyan-100",
