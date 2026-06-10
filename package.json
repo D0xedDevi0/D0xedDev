@@ -12,6 +12,7 @@
     "test:ask-devio-chat": "npx tsx scripts/test-ask-devio-chat.ts",
     "test:cx": "npx tsx scripts/test-cx.ts",
     "test:lib-utils": "npx tsx scripts/test-lib-utils.ts",
+    "test:chat-health": "npx tsx scripts/test-chat-health.ts",
     "social:doctor": "npx tsx scripts/social-deploy-doctor.ts",
     "social:doctor:strict": "npx tsx scripts/social-deploy-doctor.ts --strict",
     "security:doctor": "npx tsx scripts/scott-security-doctor.ts",
