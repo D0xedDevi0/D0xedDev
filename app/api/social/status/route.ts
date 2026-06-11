@@ -5,6 +5,7 @@ import {
   buildPublicVisualMediaStatus,
   normalizePublicSocialPost,
   normalizeSocialStatusResponse,
+  summarizePublicMediaReviewQueue,
   type PublicSocialPost,
 } from "@/app/lib/public-status";
 import {
@@ -18,6 +19,7 @@ function getSocialDataPaths() {
   return {
     postedTweets: resolve(dataRoot, "posted-tweets.json"),
     replyQueue: resolve(dataRoot, "reply-queue.json"),
+    mediaInspectionQueue: resolve(dataRoot, "media-inspection-queue.json"),
     visualMediaAssets: resolve(dataRoot, "visual-media-assets.json"),
   };
 }
@@ -112,6 +114,15 @@ export async function GET() {
 
   const replyQueue = await readReplyQueue(paths.replyQueue);
   const replyQueueSummary = summarizeReplyQueue(replyQueue);
+  let mediaReviewQueue: unknown = [];
+  try {
+    mediaReviewQueue = JSON.parse(
+      await readFile(paths.mediaInspectionQueue, "utf-8"),
+    );
+  } catch {
+    mediaReviewQueue = [];
+  }
+  const mediaReview = summarizePublicMediaReviewQueue(mediaReviewQueue);
 
   const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
   const postCount24h = posts.filter((p) => {
@@ -151,6 +162,7 @@ export async function GET() {
       schedulerInterval: Number(process.env.SOCIAL_POST_INTERVAL_MINUTES ?? 60),
       twitterConnected,
       visualMedia,
+      mediaReview,
     },
     updatedAt,
     degradedReason,

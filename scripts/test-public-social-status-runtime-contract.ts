@@ -15,6 +15,7 @@ async function withRuntimeFixture(
   fixture: {
     postedTweets?: unknown;
     replyQueue?: unknown;
+    mediaInspectionQueue?: unknown;
     env?: NodeJS.ProcessEnv;
     appPlanePayload?: FetchPayload;
     appPlaneOk?: boolean;
@@ -49,6 +50,13 @@ async function withRuntimeFixture(
       await writeFile(
         resolve(dataDir, "reply-queue.json"),
         JSON.stringify(fixture.replyQueue),
+      );
+    }
+
+    if ("mediaInspectionQueue" in fixture) {
+      await writeFile(
+        resolve(dataDir, "media-inspection-queue.json"),
+        JSON.stringify(fixture.mediaInspectionQueue),
       );
     }
 
@@ -104,6 +112,41 @@ async function main() {
     {
       postedTweets: [],
       replyQueue: [],
+      mediaInspectionQueue: [
+        {
+          tweetId: "opaque-media-pending-1",
+          author: "do-not-expose-author",
+          text: "do-not-expose raw queue text or https://private.example/media",
+          media: {
+            hasMedia: true,
+            mediaType: "gif",
+            hasAltText: false,
+            hasDescription: false,
+            hasVisualDescription: false,
+            assetUrl: "https://private.example/media.gif",
+            localPath: "/opt/data/private/media.gif",
+            prompt: "do-not-expose prompt material",
+          },
+          queuedAt: "2026-06-10T15:00:00.000Z",
+          status: "pending",
+        },
+        {
+          tweetId: "opaque-media-analyzed-1",
+          author: "analyzed-author",
+          text: "analyzed private text",
+          media: { hasMedia: true, mediaType: "image" },
+          queuedAt: "2026-06-10T14:00:00.000Z",
+          status: "analyzed",
+        },
+        {
+          tweetId: "opaque-media-escalated-1",
+          author: "escalated-author",
+          text: "escalated private text",
+          media: { hasMedia: true, mediaType: "video" },
+          queuedAt: "2026-06-10T13:00:00.000Z",
+          status: "escalated",
+        },
+      ],
       env: TWITTER_ENV,
       appPlanePayload: APP_PLANE_READY_PAYLOAD,
     },
@@ -116,6 +159,21 @@ async function main() {
       assert.equal(payload.lastPost, null);
       assert.equal(payload.postCount24h, 0);
       assert.equal(payload.mentionCount24h, 0);
+      assert.deepEqual(payload.mediaReview, {
+        pending: 1,
+        analyzed: 1,
+        escalated: 1,
+        processed: 2,
+        latestQueuedAt: "2026-06-10T15:00:00.000Z",
+      });
+
+      const serialized = JSON.stringify(payload);
+      assert.equal(serialized.includes("opaque-media-pending-1"), false);
+      assert.equal(serialized.includes("do-not-expose"), false);
+      assert.equal(serialized.includes("assetUrl"), false);
+      assert.equal(serialized.includes("localPath"), false);
+      assert.equal(serialized.includes("private.example"), false);
+      assert.equal(serialized.includes("prompt material"), false);
       assert.equal(payload.message, undefined);
     },
   );

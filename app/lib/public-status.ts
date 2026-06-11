@@ -62,6 +62,15 @@ export interface SocialStatusResponse extends PublicStatusEnvelope {
   schedulerInterval: number;
   twitterConnected: boolean;
   visualMedia: PublicVisualMediaStatus;
+  mediaReview: PublicMediaReviewStatus;
+}
+
+export interface PublicMediaReviewStatus {
+  pending: number;
+  analyzed: number;
+  escalated: number;
+  processed: number;
+  latestQueuedAt: string | null;
 }
 
 export interface PublicVisualMediaStatus {
@@ -402,6 +411,65 @@ export function normalizeSocialStatusResponse(
         ? source.twitterConnected
         : false,
     visualMedia: normalizePublicVisualMediaStatus(source.visualMedia),
+    mediaReview: normalizePublicMediaReviewStatus(source.mediaReview),
+  };
+}
+
+export function normalizePublicMediaReviewStatus(
+  value: unknown,
+): PublicMediaReviewStatus {
+  const source = isObject(value) ? value : {};
+  const latestQueuedAt =
+    typeof source.latestQueuedAt === "string" && source.latestQueuedAt.trim()
+      ? source.latestQueuedAt.trim()
+      : null;
+
+  return {
+    pending: asNumber(source.pending),
+    analyzed: asNumber(source.analyzed),
+    escalated: asNumber(source.escalated),
+    processed: asNumber(source.processed),
+    latestQueuedAt,
+  };
+}
+
+export function summarizePublicMediaReviewQueue(
+  value: unknown,
+): PublicMediaReviewStatus {
+  const entries = Array.isArray(value)
+    ? value
+    : isObject(value) && Array.isArray(value.items)
+      ? value.items
+      : [];
+
+  let pending = 0;
+  let analyzed = 0;
+  let escalated = 0;
+  let latestQueuedAt: string | null = null;
+  let latestQueuedMs = Number.NEGATIVE_INFINITY;
+
+  for (const entry of entries) {
+    if (!isObject(entry)) continue;
+
+    if (entry.status === "pending") pending++;
+    if (entry.status === "analyzed") analyzed++;
+    if (entry.status === "escalated") escalated++;
+
+    if (typeof entry.queuedAt === "string") {
+      const queuedMs = Date.parse(entry.queuedAt);
+      if (Number.isFinite(queuedMs) && queuedMs > latestQueuedMs) {
+        latestQueuedMs = queuedMs;
+        latestQueuedAt = entry.queuedAt;
+      }
+    }
+  }
+
+  return {
+    pending,
+    analyzed,
+    escalated,
+    processed: analyzed + escalated,
+    latestQueuedAt,
   };
 }
 
