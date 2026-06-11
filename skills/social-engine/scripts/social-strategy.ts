@@ -12,6 +12,7 @@ export type ScheduleSlotKey =
   | 'flagship_thread'
   | 'prime_engagement'
   | 'degen_pulse'
+  | 'global_alpha_watch'
   | 'weekly_reset';
 
 export interface ScheduleInput {
@@ -132,6 +133,21 @@ const SLOT_PROFILES: Record<ScheduleSlotKey, SlotProfile> = {
     promptAddenda: [
       'Keep cadence fast, punchy, and slightly chaotic in a controlled way.',
       'Prioritize immediacy, nightlife energy, and insider-feeling language.',
+    ],
+  },
+  global_alpha_watch: {
+    audienceState: 'global_overseas_builders',
+    mood: 'scanning',
+    style: 'alpha',
+    behavior: 'curated_signal',
+    intent: 'based_chads_alpha_repost_watch',
+    tone: 'sharp global alpha scout with builder conviction',
+    authorityMode: true,
+    slotLabel: 'Global alpha watch',
+    promptAddenda: [
+      'Scan for overseas Base ecosystem alpha and Based Chads signals that US hours may miss.',
+      'Bias toward repost-worthy public alpha from Based Chads, Base, Coinbase, Base App, and trusted ecosystem builders.',
+      'Synthesize a short D0xedDev take before posting; do not tag-spam, overclaim, or give financial advice.',
     ],
   },
   weekly_reset: {
@@ -267,7 +283,11 @@ function inferSlotKey(localDay: string, localHour: number): ScheduleSlotKey {
     return 'weekly_reset';
   }
 
-  if (localHour >= 5 && localHour < 11) {
+  if (localHour >= 2 && localHour < 8) {
+    return 'global_alpha_watch';
+  }
+
+  if (localHour >= 8 && localHour < 11) {
     return 'gmbm';
   }
 

@@ -73,6 +73,37 @@ async function main(): Promise<void> {
     assert.equal(context.timezone, "America/New_York");
   });
 
+  await test("Late-night early-morning window resolves to global alpha watch", () => {
+    const context = resolveScheduleContext(new Date("2026-06-11T07:30:00Z"), {
+      timezone: "America/New_York",
+    });
+    const brief = inferScheduleBrief(context);
+    const prompt = buildSchedulePromptContext(context, brief);
+
+    assert.equal(context.localHour, 3);
+    assert.equal(context.slotKey, "global_alpha_watch");
+    assert.equal(brief.style, "alpha");
+    assert.match(brief.audienceState, /global|overseas/i);
+    assert.match(prompt, /Based Chads|repost|overseas/i);
+
+    // Validate 6am ET (within 5–7am portion of the 2am–8am window) to guard against
+    // gmbm accidentally overriding global_alpha_watch in that range.
+    const context6am = resolveScheduleContext(new Date("2026-06-11T10:30:00Z"), {
+      timezone: "America/New_York",
+    });
+    assert.equal(context6am.localHour, 6);
+    assert.equal(context6am.slotKey, "global_alpha_watch");
+  });
+
+  await test("Degen pulse still owns the 10pm-2am night slot", () => {
+    const context = resolveScheduleContext(new Date("2026-06-11T03:30:00Z"), {
+      timezone: "America/New_York",
+    });
+
+    assert.equal(context.localHour, 23);
+    assert.equal(context.slotKey, "degen_pulse");
+  });
+
   await test("Prompt context includes humanized schedule guidance", () => {
     const context = resolveScheduleContext(new Date("2026-05-11T11:00:00Z"), {
       timezone: "America/New_York",

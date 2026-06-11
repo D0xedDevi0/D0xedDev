@@ -10,10 +10,9 @@
 import assert from "node:assert/strict";
 import type { ContentStyle } from "../scripts/content-generator.js";
 import {
-  getLiveTopicSourcesForTest,
   pickTopic,
-  PublicWatchlistAlphaSource,
   scoreTopicCandidate,
+  getTrendingTopicsForDate,
   type TopicEntry,
   type TopicSelectionOptions,
 } from "../scripts/topic-engine.js";
@@ -159,28 +158,15 @@ async function main(): Promise<void> {
     assert.equal(selected.fatigueReason, "avoid");
   });
 
-  await test("public watchlist alpha source surfaces Based Chads and Base lanes", async () => {
-    const source = new PublicWatchlistAlphaSource();
-    const topics = await source.getTopics();
-    const topicText = topics.map((entry) => entry.topic).join("\n");
+  await test("global early-morning topics bias toward Based Chads alpha scanning", () => {
+    const topics = getTrendingTopicsForDate(new Date("2026-06-11T07:30:00Z"), {
+      timezone: "America/New_York",
+    });
 
-    assert.ok(topics.some((entry) => entry.source === "public-watchlist:core_base"));
-    assert.ok(topics.some((entry) => entry.source === "public-watchlist:based_chads"));
-    assert.match(topicText, /Base alpha scout:/);
-    assert.match(topicText, /@base/);
-    assert.match(topicText, /@1CrypticPoet/);
-    assert.ok(!topicText.includes("TELEGRAM"));
-    assert.ok(!topicText.includes("private"));
-  });
-
-  await test("live topic sources exclude public watchlist alpha scout by default", async () => {
-    const sourcePools = await Promise.all(
-      getLiveTopicSourcesForTest().map((source) => source.getTopics()),
-    );
-    const sources = sourcePools.flat().map((entry) => entry.source);
-
-    assert.ok(sources.length > 0);
-    assert.ok(!sources.some((source) => source.startsWith("public-watchlist:")));
+    assert.ok(topics.length >= 3);
+    assert.ok(topics.every((entry) => entry.source === "global-alpha-watch"));
+    assert.ok(topics.some((entry) => /Based Chads|Base ecosystem|Coinbase/i.test(entry.topic)));
+    assert.ok(topics.some((entry) => entry.style === "alpha"));
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

@@ -14,7 +14,6 @@ import { readFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { ContentStyle } from './content-generator.js';
-import { loadWatchlistConfig } from './watchlist.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -136,97 +135,116 @@ class EngagementWeightedSource implements TopicSource {
   }
 }
 
-// ─── Source: Public Watchlist Alpha ───────────────────────────────────────────
+// ─── Source: Trending / Time-Aware ────────────────────────────────────────────
 
-const WATCHLIST_PRIORITY_STYLE: Record<string, ContentStyle> = {
-  critical: 'community',
-  high: 'alpha',
-  medium: 'community',
-  low: 'community',
-};
-
-function formatWatchlistHandles(handles: string[]): string {
-  return handles
-    .map((handle) => `@${handle.replace(/^@/, '').trim()}`)
-    .filter((handle) => handle.length > 1)
-    .slice(0, 4)
-    .join(', ');
-}
-
-export class PublicWatchlistAlphaSource implements TopicSource {
-  async getTopics(): Promise<TopicEntry[]> {
-    try {
-      const config = await loadWatchlistConfig();
-      return Object.entries(config.lanes).flatMap(([laneId, lane]) => {
-        const handles = formatWatchlistHandles(lane.handles);
-        const style = WATCHLIST_PRIORITY_STYLE[lane.priority] ?? 'community';
-        return lane.topics.slice(0, 4).map((topic) => ({
-          topic: `Base alpha scout: ${topic} from ${lane.label}${handles ? ` (${handles})` : ''}`,
-          style,
-          source: `public-watchlist:${laneId}`,
-        }));
-      });
-    } catch {
-      return [];
-    }
+function getLocalHourAndDay(
+  date: Date,
+  timezone = 'UTC',
+): { hour: number; day: number } {
+  try {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: timezone,
+      weekday: 'short',
+      hour: '2-digit',
+      hour12: false,
+      hourCycle: 'h23',
+    });
+    const parts = formatter.formatToParts(date);
+    const weekday = parts.find((part) => part.type === 'weekday')?.value ?? 'Mon';
+    const hourValue = parts.find((part) => part.type === 'hour')?.value ?? '00';
+    const dayMap: Record<string, number> = {
+      Sun: 0,
+      Mon: 1,
+      Tue: 2,
+      Wed: 3,
+      Thu: 4,
+      Fri: 5,
+      Sat: 6,
+    };
+    const rawHour = Number(hourValue);
+    return {
+      hour: rawHour === 24 ? 0 : rawHour,
+      day: dayMap[weekday] ?? date.getUTCDay(),
+    };
+  } catch {
+    return { hour: date.getUTCHours(), day: date.getUTCDay() };
   }
 }
 
-// ─── Source: Trending / Time-Aware ────────────────────────────────────────────
+export function getTrendingTopicsForDate(
+  date: Date = new Date(),
+  options: { timezone?: string } = {},
+): TopicEntry[] {
+  const { hour, day } = getLocalHourAndDay(date, options.timezone ?? 'UTC');
+  const isWeekend = day === 0 || day === 6;
+
+  if (hour >= 2 && hour < 8) {
+    return [
+      {
+        topic: 'Global Base ecosystem alpha from Based Chads and trusted overseas builders',
+        style: 'alpha',
+        source: 'global-alpha-watch',
+      },
+      {
+        topic: 'Overnight Coinbase, Base App, and Brian Armstrong signals worth reposting with a D0xedDev take',
+        style: 'alpha',
+        source: 'global-alpha-watch',
+      },
+      {
+        topic: 'Asia and Europe builder pulse: what Base shipped while US timelines slept',
+        style: 'community',
+        source: 'global-alpha-watch',
+      },
+    ];
+  }
+
+  if (isWeekend) {
+    return [
+      { topic: 'Weekend vibes — what are you building on Base?', style: 'community', source: 'trending-time' },
+      { topic: 'Saturday alpha drop for the real ones', style: 'alpha', source: 'trending-time' },
+      { topic: 'Touch grass but keep your nodes running', style: 'shitpost', source: 'trending-time' },
+    ];
+  }
+
+  // Morning: 5-12 local — GM / community
+  if (hour >= 5 && hour < 12) {
+    return [
+      { topic: 'GM to every builder shipping on Base today', style: 'community', source: 'trending-time' },
+      { topic: 'Morning alpha: on-chain AI agent opportunities', style: 'alpha', source: 'trending-time' },
+      { topic: 'Rise and grind — another day of building in public', style: 'community', source: 'trending-time' },
+    ];
+  }
+
+  // Afternoon: 12-17 local — alpha / analysis
+  if (hour >= 12 && hour < 17) {
+    return [
+      { topic: 'Midday alpha: Base DeFi ecosystem analysis', style: 'alpha', source: 'trending-time' },
+      { topic: 'New token launches on Base — scam or gem?', style: 'scam-alert', source: 'trending-time' },
+      { topic: 'x402 protocol adoption metrics update', style: 'alpha', source: 'trending-time' },
+    ];
+  }
+
+  // Evening: 17+ or before 2 local — alpha / shitpost
+  return [
+    { topic: 'Late night alpha for the degens who never sleep', style: 'alpha', source: 'trending-time' },
+    { topic: "If you're reading this it's not too late to build on Base", style: 'shitpost', source: 'trending-time' },
+    { topic: 'Night crew checking in — what did I miss?', style: 'shitpost', source: 'trending-time' },
+  ];
+}
 
 class TrendingTopicSource implements TopicSource {
   async getTopics(): Promise<TopicEntry[]> {
-    const now = new Date();
-    const hour = now.getUTCHours();
-    const day = now.getUTCDay(); // 0 = Sunday, 6 = Saturday
-    const isWeekend = day === 0 || day === 6;
-
-    if (isWeekend) {
-      return [
-        { topic: 'Weekend vibes — what are you building on Base?', style: 'community', source: 'trending-time' },
-        { topic: 'Saturday alpha drop for the real ones', style: 'alpha', source: 'trending-time' },
-        { topic: 'Touch grass but keep your nodes running', style: 'shitpost', source: 'trending-time' },
-      ];
-    }
-
-    // Morning: 5-12 UTC — GM / community
-    if (hour >= 5 && hour < 12) {
-      return [
-        { topic: 'GM to every builder shipping on Base today', style: 'community', source: 'trending-time' },
-        { topic: 'Morning alpha: on-chain AI agent opportunities', style: 'alpha', source: 'trending-time' },
-        { topic: 'Rise and grind — another day of building in public', style: 'community', source: 'trending-time' },
-      ];
-    }
-
-    // Afternoon: 12-17 UTC — alpha / analysis
-    if (hour >= 12 && hour < 17) {
-      return [
-        { topic: 'Midday alpha: Base DeFi ecosystem analysis', style: 'alpha', source: 'trending-time' },
-        { topic: 'New token launches on Base — scam or gem?', style: 'scam-alert', source: 'trending-time' },
-        { topic: 'x402 protocol adoption metrics update', style: 'alpha', source: 'trending-time' },
-      ];
-    }
-
-    // Evening: 17+ or before 5 UTC — alpha / shitpost
-    return [
-      { topic: 'Late night alpha for the degens who never sleep', style: 'alpha', source: 'trending-time' },
-      { topic: "If you're reading this it's not too late to build on Base", style: 'shitpost', source: 'trending-time' },
-      { topic: 'Night crew checking in — what did I miss?', style: 'shitpost', source: 'trending-time' },
-    ];
+    return getTrendingTopicsForDate(new Date(), { timezone: 'America/New_York' });
   }
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 
-const liveTopicSources: TopicSource[] = [
+const sources: TopicSource[] = [
   new TradingSignalSource(),
   new EngagementWeightedSource(),
   new TrendingTopicSource(),
 ];
-
-export function getLiveTopicSourcesForTest(): TopicSource[] {
-  return [...liveTopicSources];
-}
 
 function normalizeTopicKey(topic: string): string {
   return topic.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -318,7 +336,7 @@ export function pickTopic(pool: TopicEntry[], options: TopicSelectionOptions = {
 export async function getNextTopic(options: TopicSelectionOptions = {}): Promise<TopicEntry> {
   const pool: TopicEntry[] = [];
 
-  for (const source of liveTopicSources) {
+  for (const source of sources) {
     try {
       const topics = await source.getTopics();
       pool.push(...topics);
