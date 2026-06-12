@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { selectVariant } from '../scripts/ab-testing.js';
-import { maybeSelectABVariant } from '../scripts/scheduler.js';
+import { buildGlobalAlphaSchedulerPromptContext, maybeSelectABVariant } from '../scripts/scheduler.js';
 import type { GeneratedContent } from '../scripts/content-generator.js';
 
 let passed = 0;
@@ -63,6 +63,43 @@ async function main(): Promise<void> {
     assert.equal(result.variant?.variant, 'B');
     assert.equal(result.content.text, result.variant?.text);
     assert.notEqual(result.content.text, 'Base builders shipping useful agent rails daily. 🟦');
+  });
+
+  await test('global alpha scheduler context is inert outside global_alpha_watch', async () => {
+    const context = await buildGlobalAlphaSchedulerPromptContext(
+      { slotKey: 'gmbm' },
+      [
+        {
+          tweet: {
+            id: 'candidate-1',
+            text: 'Base agents are shipping while the US sleeps',
+            authorUsername: 'base',
+          },
+        },
+      ],
+    );
+
+    assert.equal(context, '');
+  });
+
+  await test('global alpha scheduler context attaches candidate scores for global_alpha_watch', async () => {
+    const context = await buildGlobalAlphaSchedulerPromptContext(
+      { slotKey: 'global_alpha_watch' },
+      [
+        {
+          tweet: {
+            id: 'candidate-2',
+            text: 'Base App payments and x402 rails are moving global money ops onchain',
+            authorUsername: 'base',
+          },
+        },
+      ],
+    );
+
+    assert.match(context, /GLOBAL ALPHA WATCH SCANNER/);
+    assert.match(context, /@base/);
+    assert.match(context, /recommended action:/);
+    assert.match(context, /read-only candidate scoring/);
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

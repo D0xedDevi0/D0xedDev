@@ -18,7 +18,13 @@ import {
   resolveScheduleContext,
   inferScheduleBrief,
   buildSchedulePromptContext,
+  type ScheduleContext,
 } from "./social-strategy.js";
+import {
+  buildGlobalAlphaWatchPromptContext,
+  type GlobalAlphaCandidate,
+} from "./global-alpha-scanner.js";
+import { loadWatchlistConfig } from "./watchlist.js";
 import { refreshPerformanceMemory } from "./social-learning.js";
 import { syncPostedTweetMetrics } from "./social-metrics-sync.js";
 import {
@@ -299,6 +305,31 @@ export async function maybeGenerateVisualMediaForContentWithTimeout(
   return Promise.race([handoffPromise, timeoutPromise]);
 }
 
+// ─── Global alpha scanner prompt bridge ───────────────────────────────────────
+
+export async function buildGlobalAlphaSchedulerPromptContext(
+  scheduleContext: Pick<ScheduleContext, "slotKey">,
+  candidates: GlobalAlphaCandidate[] = [],
+): Promise<string> {
+  if (scheduleContext.slotKey !== "global_alpha_watch" || candidates.length === 0) {
+    return "";
+  }
+
+  try {
+    const watchlist = await loadWatchlistConfig();
+    return buildGlobalAlphaWatchPromptContext(scheduleContext, candidates, {
+      watchlist,
+      maxItems: 5,
+    });
+  } catch (err) {
+    console.warn(
+      "[scheduler] Global alpha scanner prompt unavailable:",
+      (err as Error).message,
+    );
+    return "";
+  }
+}
+
 // ─── Core post action ─────────────────────────────────────────────────────────
 
 /**
@@ -332,6 +363,9 @@ export async function runScheduledPost(): Promise<void> {
     scheduleContext,
     scheduleBrief,
   );
+  const globalAlphaScannerPromptContext = await buildGlobalAlphaSchedulerPromptContext(
+    scheduleContext,
+  );
   const recentTopics = (await loadPostedTweets())
     .slice(-12)
     .map((entry) => entry.topic)
@@ -352,6 +386,7 @@ export async function runScheduledPost(): Promise<void> {
 
   const compositePromptContext = [
     schedulePromptContext,
+    globalAlphaScannerPromptContext,
     `Learning context: ${learning.insights.promptContext}`,
     fatigueContext,
   ].filter(Boolean).join("\n\n");
