@@ -88,7 +88,7 @@
     "test:build-phase-autopilot": "npx tsx scripts/test-build-phase-autopilot-contract.ts",
     "test:build-phase-autopilot:docs": "npx tsx scripts/test-build-phase-autopilot-docs.ts",
     "build-phase:autopilot": "npx tsx scripts/build-phase-autopilot.ts",
-    "test:extended-quality-gates": "npx tsx scripts/test-extended-quality-gates-contract.ts",
+    "test:extended-quality-gates": "npx tsx scripts/test-extended-quality-gates-contract.ts && npx tsx scripts/test-social-write-approval-gates.ts",
     "typecheck:quality": "tsc --noEmit --pretty false -p tsconfig.quality.json",
     "lint:scripts": "eslint scripts --ext .ts,.js --no-ignore --quiet",
     "lint:social-engine": "eslint skills/social-engine/scripts skills/social-engine/tests --ext .ts,.js --no-ignore --quiet",

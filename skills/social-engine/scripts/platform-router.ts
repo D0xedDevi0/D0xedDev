@@ -13,6 +13,7 @@ import { postTweet } from './twitter-client.js';
 import { FarcasterAdapter } from './farcaster-adapter.js';
 import { MoltbookAdapter } from './moltbook-adapter.js';
 import { isPublishPlatform, parseEnabledPlatforms, resolveTwitterEnv } from './social-runtime.js';
+import type { LiveSocialWriteApprovalScope } from './live-write-approval.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -26,6 +27,7 @@ export interface CrossPostOptions {
   farcasterChannelId?: string;
   moltbookTags?: string[];
   visualMediaReceipt?: VisualMediaAttachmentInput;
+  approvalScope?: LiveSocialWriteApprovalScope;
 }
 
 export interface VisualMediaAttachmentInput {
@@ -61,6 +63,7 @@ export interface PlatformPostOptions {
   moltbookTags?: string[];
   visualMediaAttachment?: PlatformVisualMediaAttachment;
   mediaIds?: string[];
+  approvalScope?: LiveSocialWriteApprovalScope;
 }
 
 export interface PostResult {
@@ -140,16 +143,15 @@ export function buildPlatformAttachmentMetadata(
 export function buildPlatformPostOptions(
   options: CrossPostOptions = {},
 ): PlatformPostOptions {
+  const attachment = options.visualMediaReceipt
+    ? buildPlatformAttachmentMetadata(options.visualMediaReceipt)
+    : undefined;
+
   return {
     ...(options.farcasterChannelId ? { farcasterChannelId: options.farcasterChannelId } : {}),
     ...(options.moltbookTags ? { moltbookTags: options.moltbookTags } : {}),
-    ...(options.visualMediaReceipt
-      ? {
-          visualMediaAttachment: buildPlatformAttachmentMetadata(
-            options.visualMediaReceipt,
-          ),
-        }
-      : {}),
+    ...(options.approvalScope ? { approvalScope: options.approvalScope } : {}),
+    ...(attachment ? { visualMediaAttachment: attachment } : {}),
   };
 }
 
@@ -218,18 +220,22 @@ export class PlatformRouter {
     try {
       switch (platform) {
         case 'twitter': {
-          const result = await postTweet(adapted);
+          const result = await postTweet(adapted, {
+            approvalScope: options?.approvalScope,
+          });
           return { platform, success: true, postId: result.id };
         }
         case 'farcaster': {
           const result = await this.farcaster.postCast(adapted, {
             channelId: options?.farcasterChannelId,
+            approvalScope: options?.approvalScope,
           });
           return { platform, success: true, postId: result.hash };
         }
         case 'moltbook': {
           const result = await this.moltbook.createPost(adapted, {
             tags: options?.moltbookTags,
+            approvalScope: options?.approvalScope,
           });
           return { platform, success: true, postId: result.id };
         }

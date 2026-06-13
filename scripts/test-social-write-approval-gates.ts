@@ -2,6 +2,9 @@ import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  isLiveSocialWriteApprovedForScope,
+} from '../skills/social-engine/scripts/live-write-approval.js';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (relativePath: string) => readFileSync(join(repoRoot, relativePath), 'utf8');
@@ -103,7 +106,7 @@ assertBefore(
 
 assertBefore(
   files.farcasterAdapter,
-  "assertLiveWriteApprovedUnlessDryRun('farcaster cast'",
+  "'farcaster cast'",
   'fetch(`${this.baseUrl}/cast`',
   'Farcaster postCast',
 );
@@ -115,7 +118,7 @@ assertBefore(
 );
 assertBefore(
   files.moltbookAdapter,
-  "assertLiveWriteApprovedUnlessDryRun('moltbook post'",
+  "'moltbook post'",
   'fetch(`${this.apiUrl}/posts`',
   'Moltbook createPost',
 );
@@ -163,7 +166,69 @@ assert.ok(
 assert.ok(
   files.helper.includes('SOCIAL_LIVE_POSTING_APPROVED') &&
     files.twitterClient.includes('assertLiveWriteApprovedUnlessDryRun'),
-  'scheduled posting path must be covered by the canonical Twitter client hard live approval gate',
+  'scheduled posting path must be covered by the canonical Twitter client live approval gate',
 );
+assert.ok(
+  files.helper.includes('SOCIAL_AUTONOMOUS_ROUTINE_POSTING') &&
+    files.helper.includes("scope === 'scheduled-routine-post'") &&
+    files.helper.includes('isLiveSocialWriteApprovedForScope'),
+  'shared live-write approval helper must expose scoped autonomous routine posting approval',
+);
+assert.ok(
+  files.scheduler.includes("approvalScope: 'scheduled-routine-post'") &&
+    files.platformRouter.includes('approvalScope?:') &&
+    files.platformRouter.includes('postTweet(adapted, {') &&
+    files.platformRouter.includes('approvalScope: options?.approvalScope'),
+  'scheduler must pass scheduled-routine-post scope through PlatformRouter to canonical publish adapters',
+);
+assert.ok(
+  files.twitterClient.includes('options.approvalScope') &&
+    files.farcasterAdapter.includes('options?.approvalScope') &&
+    files.moltbookAdapter.includes('options?.approvalScope'),
+  'scheduled routine approval scope must be accepted by original post adapters only',
+);
+assert.ok(
+  files.twitterClient.includes("assertLiveWriteApprovedUnlessDryRun('reply', isDryRun())") &&
+    files.twitterClient.includes("assertLiveWriteApprovedUnlessDryRun('like', isDryRun())") &&
+    files.twitterClient.includes("assertLiveWriteApprovedUnlessDryRun('retweet', isDryRun())") &&
+    files.farcasterAdapter.includes('assertLiveWriteApprovedUnlessDryRun(`farcaster ${type}`, this.dryRun)') &&
+    files.moltbookAdapter.includes('assertLiveWriteApprovedUnlessDryRun(`moltbook ${type}`, this.dryRun)'),
+  'reply/like/retweet/engagement actions must remain on the hard live approval gate',
+);
+
+const originalLiveApproval = process.env.SOCIAL_LIVE_POSTING_APPROVED;
+const originalAutonomousRoutine = process.env.SOCIAL_AUTONOMOUS_ROUTINE_POSTING;
+try {
+  delete process.env.SOCIAL_LIVE_POSTING_APPROVED;
+  delete process.env.SOCIAL_AUTONOMOUS_ROUTINE_POSTING;
+  assert.equal(isLiveSocialWriteApprovedForScope('manual'), false);
+  assert.equal(isLiveSocialWriteApprovedForScope('scheduled-routine-post'), false);
+
+  process.env.SOCIAL_AUTONOMOUS_ROUTINE_POSTING = 'true';
+  assert.equal(
+    isLiveSocialWriteApprovedForScope('scheduled-routine-post'),
+    true,
+    'autonomous routine flag should approve scheduled routine posts',
+  );
+  assert.equal(
+    isLiveSocialWriteApprovedForScope('manual'),
+    false,
+    'autonomous routine flag must not approve manual/admin writes',
+  );
+
+  process.env.SOCIAL_LIVE_POSTING_APPROVED = 'APPROVE EXECUTION';
+  assert.equal(isLiveSocialWriteApprovedForScope('manual'), true);
+} finally {
+  if (originalLiveApproval === undefined) {
+    delete process.env.SOCIAL_LIVE_POSTING_APPROVED;
+  } else {
+    process.env.SOCIAL_LIVE_POSTING_APPROVED = originalLiveApproval;
+  }
+  if (originalAutonomousRoutine === undefined) {
+    delete process.env.SOCIAL_AUTONOMOUS_ROUTINE_POSTING;
+  } else {
+    process.env.SOCIAL_AUTONOMOUS_ROUTINE_POSTING = originalAutonomousRoutine;
+  }
+}
 
 console.log('social write approval gate checks passed');

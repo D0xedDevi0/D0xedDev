@@ -475,6 +475,7 @@ export async function runScheduledPost(): Promise<void> {
     const router = new PlatformRouter();
     const crossPostResult = await router.crossPost(selectedContent.text, {
       visualMediaReceipt: mediaHandoff?.receipt,
+      approvalScope: 'scheduled-routine-post',
     });
     // Use primary result (first successful platform, or first overall)
     const primary =

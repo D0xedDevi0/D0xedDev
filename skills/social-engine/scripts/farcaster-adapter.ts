@@ -10,7 +10,10 @@
  *   SOCIAL_DRY_RUN           — 'false' to post live (default: true)
  */
 
-import { assertLiveWriteApprovedUnlessDryRun } from './live-write-approval.js';
+import {
+  assertLiveWriteApprovedUnlessDryRun,
+  type LiveSocialWriteApprovalScope,
+} from './live-write-approval.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -44,6 +47,7 @@ export interface PostCastOptions {
   channelId?: string;
   parentHash?: string;
   embeds?: string[];
+  approvalScope?: LiveSocialWriteApprovalScope;
 }
 
 // ─── Rate limit state ─────────────────────────────────────────────────────────
@@ -127,7 +131,11 @@ export class FarcasterAdapter {
       };
     }
 
-    assertLiveWriteApprovedUnlessDryRun('farcaster cast', this.dryRun);
+    assertLiveWriteApprovedUnlessDryRun(
+      'farcaster cast',
+      this.dryRun,
+      options?.approvalScope,
+    );
 
     if (!this.apiKey) throw new Error('FARCASTER_API_KEY is not set.');
 

@@ -12,7 +12,10 @@
  */
 
 import { resolveTwitterEnv } from './social-runtime.js';
-import { assertLiveWriteApprovedUnlessDryRun } from './live-write-approval.js';
+import {
+  assertLiveWriteApprovedUnlessDryRun,
+  type LiveSocialWriteApprovalScope,
+} from './live-write-approval.js';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -284,7 +287,14 @@ async function checkRateLimit(endpoint: string): Promise<void> {
  * Post a new tweet. Returns a TweetResult.
  * In DRY_RUN mode, logs and returns a fake result without posting.
  */
-export async function postTweet(text: string): Promise<TweetResult> {
+export interface PostTweetOptions {
+  approvalScope?: LiveSocialWriteApprovalScope;
+}
+
+export async function postTweet(
+  text: string,
+  options: PostTweetOptions = {},
+): Promise<TweetResult> {
   if (text.length > 280) {
     throw new Error(`Tweet too long: ${text.length} chars (max 280)`);
   }
@@ -294,7 +304,7 @@ export async function postTweet(text: string): Promise<TweetResult> {
     return { id: `dry-${Date.now()}`, text, dryRun: true };
   }
 
-  assertLiveWriteApprovedUnlessDryRun('tweet', isDryRun());
+  assertLiveWriteApprovedUnlessDryRun('tweet', isDryRun(), options.approvalScope);
 
   await checkRateLimit('tweet');
   const client = await getClient();
