@@ -89,6 +89,7 @@
     "test:build-phase-autopilot:docs": "npx tsx scripts/test-build-phase-autopilot-docs.ts",
     "build-phase:autopilot": "npx tsx scripts/build-phase-autopilot.ts",
     "test:extended-quality-gates": "npx tsx scripts/test-extended-quality-gates-contract.ts && npx tsx scripts/test-social-write-approval-gates.ts",
+    "test:agent-mcp-tool-policy": "npx tsx scripts/test-agent-mcp-tool-policy.ts",
     "typecheck:quality": "tsc --noEmit --pretty false -p tsconfig.quality.json",
     "lint:scripts": "eslint scripts --ext .ts,.js --no-ignore --quiet",
     "lint:social-engine": "eslint skills/social-engine/scripts skills/social-engine/tests --ext .ts,.js --no-ignore --quiet",
@@ -138,7 +139,7 @@
     "postcss": "^8.5.10",
     "prettier": "^3.3.2",
     "tailwindcss": "^3.4.17",
-    "tsx": "^4.19.2",
+    "tsx": "^4.22.4",
     "typescript": "^5.7.3"
   },
   "overrides": {
