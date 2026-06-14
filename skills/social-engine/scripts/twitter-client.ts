@@ -504,8 +504,82 @@ export async function fetchConversationTweets(
 }
 
 /**
- * Get recent tweets from the authenticated user's timeline.
+ * Search recent tweets authored by a specific handle.
  */
+export async function searchRecentTweetsByHandle(
+  handle: string,
+  count = 5,
+): Promise<
+  Array<{
+    tweet: Tweet;
+    metrics?: {
+      likes?: number;
+      reposts?: number;
+      replies?: number;
+      impressions?: number;
+    };
+  }>
+> {
+  const normalizedHandle = handle.replace(/^@/, '').trim().toLowerCase();
+  const sanitizedHandle = normalizedHandle.replace(/[^a-z0-9_]/g, '');
+  if (!sanitizedHandle || sanitizedHandle !== normalizedHandle || sanitizedHandle.length > 15) {
+    return [];
+  }
+
+  await checkRateLimit('global-alpha-handle-search');
+  const bearer = await getBearerClient();
+  const timeline = await bearer.v2.search(`from:${sanitizedHandle} -is:retweet`, {
+    max_results: Math.min(Math.max(count, 10), 100),
+    expansions: ['author_id', 'attachments.media_keys'],
+    'user.fields': ['username'],
+    'tweet.fields': [
+      'created_at',
+      'author_id',
+      'conversation_id',
+      'referenced_tweets',
+      'attachments',
+      'public_metrics',
+    ],
+    'media.fields': ['type', 'url', 'preview_image_url', 'alt_text', 'duration_ms'],
+  });
+
+  const usernameById = new Map(
+    (timeline.data?.includes?.users ?? [])
+      .filter((user) => user.id && user.username)
+      .map((user) => [user.id, user.username!] as const),
+  );
+  const mediaByKey = buildMediaMap(timeline.data?.includes?.media);
+
+  updateRateLimit(
+    'global-alpha-handle-search',
+    timeline.rateLimit?.remaining ?? 99,
+    (timeline.rateLimit?.reset ?? 0) * 1000,
+  );
+
+  return (timeline.data?.data ?? []).slice(0, count).map((t: TweetV2Like) => ({
+    tweet: {
+      id: t.id,
+      text: t.text,
+      authorId: t.author_id,
+      authorUsername: t.author_id
+        ? usernameById.get(t.author_id) ?? normalizedHandle
+        : normalizedHandle,
+      createdAt: t.created_at,
+      conversationId: t.conversation_id,
+      referencedTweetIds: (t.referenced_tweets ?? [])
+        .map((ref) => ref.id)
+        .filter((id): id is string => Boolean(id)),
+      media: mapTweetMedia(t, mediaByKey),
+    },
+    metrics: {
+      likes: t.public_metrics?.like_count ?? 0,
+      reposts: t.public_metrics?.retweet_count ?? 0,
+      replies: t.public_metrics?.reply_count ?? 0,
+      impressions: t.public_metrics?.impression_count ?? 0,
+    },
+  }));
+}
+
 export async function getTimeline(count = 10): Promise<Tweet[]> {
   await checkRateLimit('timeline');
   const bearer = await getBearerClient();
