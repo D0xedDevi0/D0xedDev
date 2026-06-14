@@ -11,6 +11,8 @@ import {
   summarizeReplyQueue,
   summarizeReplyQueueReviewPosture,
   getReplyQueueActionPosture,
+  summarizeGlobalAlphaScoutQueue,
+  getGlobalAlphaQueueInsight,
 } from "../app/api/admin/social/queue-model";
 
 assert.equal(
@@ -136,6 +138,71 @@ assert.deepEqual(summarizeReplyQueueReviewPosture(mixedReviewQueue), {
   humanReview: 1,
 });
 
+const globalAlphaQueue = normalizeReplyQueue({
+  items: [
+    {
+      id: "global-alpha-2067000000000000001-quote",
+      mentionId: "2067000000000000001",
+      mentionAuthor: "QuigleyNFT",
+      mentionText: "Base agents are earning reputation receipts today.",
+      proposedReply:
+        "Draft a D0xedDev quote with builder-first Base context. Human approval required before any public post.",
+      riskFlags: [
+        "global_alpha_watch",
+        "recommended_quote",
+        "watchlist curator signal",
+      ],
+      styleTag: "global-alpha-quote",
+      confidence: 0.91,
+      status: "pending",
+      source: "global-alpha-ingestion",
+      reviewReason: "watchlist curator signal",
+      context:
+        "recommended action: quote\nreason: high-signal Base agent reputation receipt\nqueue mode: read-only recommendation pending human review only; no public X write is performed by ingestion.",
+      createdAt: "2026-06-14T02:00:00.000Z",
+      updatedAt: "2026-06-14T02:00:00.000Z",
+    },
+    {
+      id: "global-alpha-2067000000000000002-repost",
+      mentionId: "2067000000000000002",
+      mentionAuthor: "base",
+      mentionText: "Onchain builders are shipping.",
+      proposedReply:
+        "Review trusted signal before reposting. Human approval required before any public amplification.",
+      riskFlags: ["global_alpha_watch", "recommended_repost"],
+      styleTag: "global-alpha-repost",
+      confidence: 0.78,
+      status: "approved",
+      source: "global-alpha-ingestion",
+      reviewReason: "trusted source",
+      context:
+        "recommended action: repost\nreason: trusted source\nqueue mode: read-only recommendation pending human review only; no public X write is performed by ingestion.",
+      createdAt: "2026-06-14T02:01:00.000Z",
+      updatedAt: "2026-06-14T02:01:00.000Z",
+    },
+    sampleQueue.items[0],
+  ],
+  receipts: [],
+});
+
+assert.deepEqual(summarizeGlobalAlphaScoutQueue(globalAlphaQueue), {
+  total: 2,
+  pending: 1,
+  approved: 1,
+  recommendedQuote: 1,
+  recommendedRepost: 1,
+  recommendedReview: 0,
+  latestQueuedAt: "2026-06-14T02:01:00.000Z",
+  topConfidence: 0.91,
+});
+assert.deepEqual(getGlobalAlphaQueueInsight(globalAlphaQueue.items[0]), {
+  recommendedAction: "quote",
+  source: "global-alpha-ingestion",
+  confidenceLabel: "91%",
+  reason: "high-signal Base agent reputation receipt",
+});
+assert.equal(getGlobalAlphaQueueInsight(sampleQueue.items[0]), null);
+
 assert.deepEqual(getReplyQueueActionPosture(sampleQueue.items[0]), {
   canPostLive: false,
   label: "Approval required",
@@ -223,7 +290,8 @@ assert.deepEqual(ledger.items, [
     hasNote: false,
     hasReplyDiff: false,
     createdAt: "2026-05-15T12:07:00.000Z",
-    finalReplyPreview: "I am building agent-native social and x402 rails on Base.",
+    finalReplyPreview:
+      "I am building agent-native social and x402 rails on Base.",
   },
   {
     id: "rq-1-approved-1778846700000",
@@ -233,7 +301,8 @@ assert.deepEqual(ledger.items, [
     hasNote: true,
     hasReplyDiff: false,
     createdAt: "2026-05-15T12:05:00.000Z",
-    finalReplyPreview: "I am building agent-native social and x402 rails on Base.",
+    finalReplyPreview:
+      "I am building agent-native social and x402 rails on Base.",
   },
 ]);
 
@@ -251,18 +320,51 @@ const queueRouteSource = readFileSync(
   "app/api/admin/social/queue/route.ts",
   "utf-8",
 );
-assert.match(queueRouteSource, /actionPosture: getReplyQueueActionPosture\(item\)/);
-assert.match(queueRouteSource, /receiptLedger: buildReplyQueueReceiptLedger\(queue\)/);
+assert.match(
+  queueRouteSource,
+  /actionPosture: getReplyQueueActionPosture\(item\)/,
+);
+assert.match(
+  queueRouteSource,
+  /globalAlpha: getGlobalAlphaQueueInsight\(item\)/,
+);
+assert.match(
+  queueRouteSource,
+  /globalAlphaSummary: summarizeGlobalAlphaScoutQueue\(queue\)/,
+);
+assert.match(
+  queueRouteSource,
+  /receiptLedger: buildReplyQueueReceiptLedger\(queue\)/,
+);
 
-const adminSocialPageSource = readFileSync("app/admin/social/page.tsx", "utf-8");
+const adminSocialPageSource = readFileSync(
+  "app/admin/social/page.tsx",
+  "utf-8",
+);
 assert.match(adminSocialPageSource, /fallbackReplyActionPosture/);
+assert.match(adminSocialPageSource, /Global Alpha Scout Review/);
+assert.match(
+  adminSocialPageSource,
+  /queue\?\.globalAlphaSummary\?\.recommendedQuote/,
+);
+assert.match(adminSocialPageSource, /item\.globalAlpha\.recommendedAction/);
+assert.match(adminSocialPageSource, /read-only scout recommendation/);
 assert.match(adminSocialPageSource, /Reply Receipt Ledger/);
-assert.match(adminSocialPageSource, /queue\?\.receiptLedger\?\.summary\.approved/);
+assert.match(
+  adminSocialPageSource,
+  /queue\?\.receiptLedger\?\.summary\.approved/,
+);
 assert.match(adminSocialPageSource, /receipt\.actorLabel/);
 assert.match(adminSocialPageSource, /receipt\.finalReplyPreview/);
 assert.match(adminSocialPageSource, /posture\.label/);
 assert.match(adminSocialPageSource, /Live posting requires approved status/);
-assert.match(adminSocialPageSource, /action === "posted" && !posture\.canPostLive/);
-assert.doesNotMatch(adminSocialPageSource, /Post Live[\s\S]{0,120}disabled=\{Boolean\(actionLoading\) \|\| !queueSignature\}/);
+assert.match(
+  adminSocialPageSource,
+  /action === "posted" && !posture\.canPostLive/,
+);
+assert.doesNotMatch(
+  adminSocialPageSource,
+  /Post Live[\s\S]{0,120}disabled=\{Boolean\(actionLoading\) \|\| !queueSignature\}/,
+);
 
 console.log("admin social queue model checks passed");

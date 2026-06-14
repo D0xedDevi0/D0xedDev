@@ -160,6 +160,79 @@ export function summarizeReplyQueueReviewPosture(queue: ReplyQueueFile) {
   };
 }
 
+export type GlobalAlphaRecommendedAction =
+  | "quote"
+  | "repost"
+  | "review"
+  | "skip";
+
+export interface GlobalAlphaScoutSummary {
+  total: number;
+  pending: number;
+  approved: number;
+  recommendedQuote: number;
+  recommendedRepost: number;
+  recommendedReview: number;
+  latestQueuedAt?: string;
+  topConfidence: number;
+}
+
+export interface GlobalAlphaQueueInsight {
+  recommendedAction: GlobalAlphaRecommendedAction;
+  source: string;
+  confidenceLabel: string;
+  reason: string;
+}
+
+export function summarizeGlobalAlphaScoutQueue(
+  queue: ReplyQueueFile,
+): GlobalAlphaScoutSummary {
+  const alphaItems = queue.items.filter(isGlobalAlphaScoutItem);
+  const summary: GlobalAlphaScoutSummary = {
+    total: alphaItems.length,
+    pending: 0,
+    approved: 0,
+    recommendedQuote: 0,
+    recommendedRepost: 0,
+    recommendedReview: 0,
+    topConfidence: 0,
+  };
+
+  for (const item of alphaItems) {
+    if (item.status === "pending") summary.pending += 1;
+    if (item.status === "approved") summary.approved += 1;
+    const action = getGlobalAlphaRecommendedAction(item);
+    if (action === "quote") summary.recommendedQuote += 1;
+    if (action === "repost") summary.recommendedRepost += 1;
+    if (action === "review") summary.recommendedReview += 1;
+    summary.topConfidence = Math.max(summary.topConfidence, item.confidence);
+    const queuedAt = item.updatedAt || item.createdAt;
+    if (
+      queuedAt &&
+      (!summary.latestQueuedAt ||
+        Date.parse(queuedAt) > Date.parse(summary.latestQueuedAt))
+    ) {
+      summary.latestQueuedAt = queuedAt;
+    }
+  }
+
+  summary.topConfidence = Math.round(summary.topConfidence * 100) / 100;
+  return summary;
+}
+
+export function getGlobalAlphaQueueInsight(
+  item: ReplyQueueItem,
+): GlobalAlphaQueueInsight | null {
+  if (!isGlobalAlphaScoutItem(item)) return null;
+
+  return {
+    recommendedAction: getGlobalAlphaRecommendedAction(item),
+    source: item.source ?? "global-alpha-scout",
+    confidenceLabel: `${Math.round(item.confidence * 100)}%`,
+    reason: getGlobalAlphaReason(item),
+  };
+}
+
 export interface ReplyQueueActionPosture {
   canPostLive: boolean;
   label: string;
@@ -451,6 +524,49 @@ function normalizeReceipt(receipt: ReplyQueueReceipt): ReplyQueueReceipt {
       : {}),
     createdAt: receipt.createdAt,
   };
+}
+
+function isGlobalAlphaScoutItem(item: ReplyQueueItem): boolean {
+  return (
+    item.source === "global-alpha-ingestion" ||
+    item.source === "global-alpha-scout" ||
+    item.styleTag.startsWith("global-alpha-") ||
+    item.riskFlags.includes("global_alpha_watch")
+  );
+}
+
+function getGlobalAlphaRecommendedAction(
+  item: ReplyQueueItem,
+): GlobalAlphaRecommendedAction {
+  const haystack = [
+    item.styleTag,
+    item.reviewReason,
+    item.context,
+    ...item.riskFlags,
+  ]
+    .filter(Boolean)
+    .join("\n")
+    .toLowerCase();
+
+  if (/recommended[_ -]?quote|recommended action:\s*quote/.test(haystack)) {
+    return "quote";
+  }
+  if (/recommended[_ -]?repost|recommended action:\s*repost/.test(haystack)) {
+    return "repost";
+  }
+  if (/recommended[_ -]?skip|recommended action:\s*skip/.test(haystack)) {
+    return "skip";
+  }
+  return "review";
+}
+
+function getGlobalAlphaReason(item: ReplyQueueItem): string {
+  const contextReason = item.context?.match(/^reason:\s*(.+)$/im)?.[1];
+  return (
+    cleanString(contextReason).slice(0, 120) ||
+    cleanString(item.reviewReason).slice(0, 120) ||
+    "global alpha scout recommendation"
+  );
 }
 
 function isReplyQueueStatus(value: unknown): value is ReplyQueueStatus {

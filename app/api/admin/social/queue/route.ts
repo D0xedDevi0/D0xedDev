@@ -3,10 +3,12 @@ import { adminAuthErrorResponse, verifyAdminRequest } from "../../auth";
 import {
   buildReplyQueueReceiptLedger,
   getReplyQueueActionPosture,
+  getGlobalAlphaQueueInsight,
   applyReplyQueueAction,
   isReplyQueueAction,
   readReplyQueue,
   resolveReplyQueuePath,
+  summarizeGlobalAlphaScoutQueue,
   summarizeReplyQueue,
   writeReplyQueue,
 } from "../queue-model";
@@ -25,6 +27,7 @@ export async function GET(req: NextRequest) {
     .map((item) => ({
       ...item,
       actionPosture: getReplyQueueActionPosture(item),
+      globalAlpha: getGlobalAlphaQueueInsight(item),
     }));
 
   return NextResponse.json({
@@ -32,6 +35,7 @@ export async function GET(req: NextRequest) {
     data: {
       timestamp: new Date().toISOString(),
       summary: summarizeReplyQueue(queue),
+      globalAlphaSummary: summarizeGlobalAlphaScoutQueue(queue),
       items,
       receipts: queue.receipts.slice(0, 25),
       receiptLedger: buildReplyQueueReceiptLedger(queue),

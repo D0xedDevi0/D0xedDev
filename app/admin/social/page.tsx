@@ -36,11 +36,18 @@ interface ReplyQueueItem {
   updatedAt: string;
   source?: string;
   reviewReason?: string;
+  context?: string;
   actionPosture?: {
     canPostLive: boolean;
     label: string;
     reasons: string[];
   };
+  globalAlpha?: {
+    recommendedAction: "quote" | "repost" | "review" | "skip";
+    source: string;
+    confidenceLabel: string;
+    reason: string;
+  } | null;
 }
 
 interface ReplyQueueReceipt {
@@ -92,6 +99,16 @@ interface ReplyQueueData {
   items: ReplyQueueItem[];
   receipts: ReplyQueueReceipt[];
   receiptLedger?: ReplyQueueReceiptLedger;
+  globalAlphaSummary?: {
+    total: number;
+    pending: number;
+    approved: number;
+    recommendedQuote: number;
+    recommendedRepost: number;
+    recommendedReview: number;
+    latestQueuedAt?: string;
+    topConfidence: number;
+  };
 }
 
 type SignalDraftStatus = "pending" | "approved" | "rejected" | "unsafe";
@@ -1064,6 +1081,18 @@ export default function OpsDashboardPage() {
               hot
             />
             <DevioMetricCard
+              label="Global Alpha"
+              value={queue?.globalAlphaSummary?.pending ?? "—"}
+              detail={
+                queue?.globalAlphaSummary
+                  ? `${queue.globalAlphaSummary.total} scout items · top ${Math.round(
+                      queue.globalAlphaSummary.topConfidence * 100,
+                    )}%`
+                  : "read-only scout queue"
+              }
+              hot
+            />
+            <DevioMetricCard
               label="Signal Drafts"
               value={signalDrafts?.summary.pending ?? "—"}
               detail={`${signalDrafts?.summary.receipts ?? "—"} signal receipts`}
@@ -1118,6 +1147,51 @@ export default function OpsDashboardPage() {
                 label="Regenerated"
                 value={queue?.summary.regenerated ?? "—"}
               />
+              <DevioMetricCard
+                label="Global Alpha"
+                value={queue?.globalAlphaSummary?.total ?? "—"}
+              />
+            </div>
+            <div className="mt-4 rounded-2xl border border-base-blue/20 bg-base-blue/[0.06] p-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <h3 className="text-lg font-black text-white">
+                    Global Alpha Scout Review
+                  </h3>
+                  <p className="mt-1 text-sm leading-6 text-white/45">
+                    Read-only candidate lane from the global-alpha scout. Shows
+                    each read-only scout recommendation with action, confidence,
+                    and reason only; public amplification still requires human
+                    review plus the existing live-post gate.
+                  </p>
+                </div>
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-emerald-200">
+                  no public writes
+                </span>
+              </div>
+              <div className="mt-4 grid grid-cols-2 gap-3 text-xs md:grid-cols-6">
+                <div className="rounded-xl bg-black/30 p-3 text-white/55">
+                  total <span className="font-black text-white">{queue?.globalAlphaSummary?.total ?? "—"}</span>
+                </div>
+                <div className="rounded-xl bg-black/30 p-3 text-white/55">
+                  pending <span className="font-black text-white">{queue?.globalAlphaSummary?.pending ?? "—"}</span>
+                </div>
+                <div className="rounded-xl bg-black/30 p-3 text-white/55">
+                  approved <span className="font-black text-white">{queue?.globalAlphaSummary?.approved ?? "—"}</span>
+                </div>
+                <div className="rounded-xl bg-black/30 p-3 text-white/55">
+                  quote <span className="font-black text-white">{queue?.globalAlphaSummary?.recommendedQuote ?? "—"}</span>
+                </div>
+                <div className="rounded-xl bg-black/30 p-3 text-white/55">
+                  repost <span className="font-black text-white">{queue?.globalAlphaSummary?.recommendedRepost ?? "—"}</span>
+                </div>
+                <div className="rounded-xl bg-black/30 p-3 text-white/55">
+                  top <span className="font-black text-white">{queue?.globalAlphaSummary ? `${Math.round(queue.globalAlphaSummary.topConfidence * 100)}%` : "—"}</span>
+                </div>
+              </div>
+              <p className="mt-3 text-xs text-white/35">
+                Latest scout queue update: {formatDate(queue?.globalAlphaSummary?.latestQueuedAt)}
+              </p>
             </div>
             <div className="mt-5 space-y-4">
               {(queue?.items ?? []).length === 0 && (
@@ -1153,6 +1227,11 @@ export default function OpsDashboardPage() {
                         <span className="font-mono text-white/30">
                           mention {shortId(item.mentionId)}
                         </span>
+                        {item.globalAlpha && (
+                          <span className="rounded-full border border-base-blue/30 bg-base-blue/10 px-2 py-1 text-base-blue-light">
+                            global alpha · {item.globalAlpha.recommendedAction} · {item.globalAlpha.confidenceLabel}
+                          </span>
+                        )}
                         <span className="text-white/30">
                           {formatDate(item.updatedAt)}
                         </span>
@@ -1163,6 +1242,27 @@ export default function OpsDashboardPage() {
                       <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-sm leading-6 text-white/70">
                         {item.mentionText}
                       </p>
+                      {item.globalAlpha && (
+                        <div className="mt-3 rounded-xl border border-base-blue/20 bg-base-blue/[0.07] p-3 text-xs text-white/60">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full border border-base-blue/35 bg-base-blue/10 px-2 py-1 font-black uppercase tracking-[0.14em] text-base-blue-light">
+                              recommended {item.globalAlpha.recommendedAction}
+                            </span>
+                            <span className="rounded-full border border-white/10 bg-black/25 px-2 py-1 font-mono text-white/45">
+                              source {item.globalAlpha.source}
+                            </span>
+                            <span className="rounded-full border border-white/10 bg-black/25 px-2 py-1 font-mono text-white/45">
+                              confidence {item.globalAlpha.confidenceLabel}
+                            </span>
+                          </div>
+                          <p className="mt-2 leading-5 text-white/45">
+                            Reason: {item.globalAlpha.reason}. This is a
+                            read-only scout recommendation; Approve/Reject only
+                            changes review state and live posting remains behind
+                            the final APPROVE EXECUTION gate.
+                          </p>
+                        </div>
+                      )}
                       <div className="mt-3 flex flex-wrap gap-2">
                         {item.riskFlags.length === 0 && (
                           <span className="rounded-full bg-emerald-400/10 px-2 py-1 text-xs text-emerald-200">
