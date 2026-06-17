@@ -97,7 +97,8 @@
     "lint:social-engine": "eslint skills/social-engine/scripts skills/social-engine/tests --ext .ts,.js --no-ignore --quiet",
     "test:social-engine:standalone": "npx tsx skills/social-engine/tests/test-topic-engine.ts && npx tsx skills/social-engine/tests/test-global-alpha-scanner.ts && npx tsx skills/social-engine/tests/test-global-alpha-ingestion.ts && npx tsx skills/social-engine/tests/test-global-alpha-scout-runner.ts && npx tsx skills/social-engine/tests/test-reply-strategy.ts && npx tsx skills/social-engine/tests/test-mention-monitor.ts && npx tsx skills/social-engine/tests/test-x-media-context.ts && npx tsx skills/social-engine/tests/test-social-runtime.ts && npx tsx skills/social-engine/tests/test-platform-router.ts && npx tsx skills/social-engine/tests/test-social-learning.ts && npx tsx skills/social-engine/tests/test-ab-testing.ts && npx tsx skills/social-engine/tests/test-social-metrics-sync.ts",
     "quality:extended": "npm run test:extended-quality-gates && npm run test:security-framework-rate-limiter && npm run test:social-engine-ab-testing && npm run test:social-metrics-sync && npm run test:trading-engine-dry-run && npm run test:admin-social-observability && npm run typecheck:quality && npm run lint:scripts && npm run lint:social-engine && npm run test:social-engine:standalone && npm test --prefix devio-x402-server",
-    "test:phase18-operator-trust-deck": "npx tsx scripts/test-phase18-operator-trust-deck-contract.ts"
+    "test:phase18-operator-trust-deck": "npx tsx scripts/test-phase18-operator-trust-deck-contract.ts",
+    "test:mobile-helixa-signer": "npx tsx scripts/test-mobile-helixa-signer-contract.ts"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",
@@ -107,6 +108,7 @@
     "@tanstack/react-query": "^5.51.1",
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^2.0.0",
+    "@walletconnect/ethereum-provider": "^2.21.1",
     "@x402/core": "^2.3.1",
     "@x402/evm": "^2.3.1",
     "@x402/express": "^2.3.0",
