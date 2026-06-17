@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const workflow = readFileSync(join(repoRoot, '.github/workflows/deploy-vps.yml'), 'utf8');
+const sshProbeWorkflow = readFileSync(join(repoRoot, '.github/workflows/ssh-probe-deploy-path.yml'), 'utf8');
 const composeHealth = readFileSync(join(repoRoot, 'scripts/compose-health-check.sh'), 'utf8');
 const composeFile = readFileSync(join(repoRoot, 'docker-compose.yml'), 'utf8');
 const deployCompose = readFileSync(join(repoRoot, 'scripts/deploy-compose.sh'), 'utf8');
@@ -112,6 +113,33 @@ assert.ok(
     && workflow.includes('disk_available_kb')
     && workflow.includes('MIN_DOCKER_FREE_KB'),
   'deploy-vps compose mode must reclaim stale Docker cache/layers and verify image presence before compose up on small VPS disks',
+);
+
+assert.ok(
+  workflow.includes('VPS_SSH_PORT')
+    && workflow.includes('SSH_PORT="${VPS_SSH_PORT:-22}"')
+    && workflow.includes('VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"')
+    && workflow.includes('ssh-keyscan -p "$SSH_PORT"')
+    && workflow.includes('-p "$SSH_PORT"')
+    && workflow.includes('ConnectTimeout=30'),
+  'deploy-vps workflow must support optional VPS_SSH_PORT and apply the same port/timeout to keyscan plus every SSH hop',
+);
+
+assert.ok(
+  !workflow.includes('ssh -o StrictHostKeyChecking=accept-new')
+    && !workflow.includes('${SSH_OPTS} \\')
+    && countMatches(workflow, 'ssh "${SSH_OPTS[@]}"') >= 6,
+  'deploy-vps workflow must use array-based SSH_OPTS for every SSH hop, including late health checks in fresh run steps',
+);
+
+assert.ok(
+  sshProbeWorkflow.includes('VPS_SSH_PORT')
+    && sshProbeWorkflow.includes('PORT="${VPS_SSH_PORT:-22}"')
+    && sshProbeWorkflow.includes('nc -vz -w 10 "$HOST" "$PORT"')
+    && sshProbeWorkflow.includes('ssh-keyscan -p "$PORT"')
+    && sshProbeWorkflow.includes('-p "$PORT"')
+    && sshProbeWorkflow.includes('ConnectTimeout=10'),
+  'ssh-probe workflow must diagnose the configured SSH port before attempting remote deploy-path checks',
 );
 
 assert.ok(

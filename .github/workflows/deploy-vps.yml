@@ -240,7 +240,13 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || echo "⚠️ ssh-keyscan failed; falling back to StrictHostKeyChecking=accept-new"
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ || "$SSH_PORT" -lt 1 || "$SSH_PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          ssh-keyscan -p "$SSH_PORT" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || echo "⚠️ ssh-keyscan failed on port $SSH_PORT; falling back to StrictHostKeyChecking=accept-new"
           chmod 600 ~/.ssh/known_hosts
 
       - name: Execute deploy script on VPS
@@ -253,7 +259,13 @@ jobs:
           COMPOSE_FILE="${{ needs.pre-flight.outputs.compose_file }}"
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
-          SSH_OPTS="-o StrictHostKeyChecking=accept-new"
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ || "$SSH_PORT" -lt 1 || "$SSH_PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new)
 
           # Avoid shipping short-lived/private registry tokens to the VPS. The runner has
           # permission to pull the private GHCR image it just pushed, so export/import the
@@ -267,7 +279,7 @@ jobs:
             # Small VPS disks can retain stale BuildKit/container/image layers from
             # previous deploy attempts. Reclaim only Docker-managed cache before loading
             # the immutable image tarball; do not touch volumes or host runtime files.
-            ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" bash -l -s -- "$APP_IMAGE" <<'REMOTE_PRUNE'
+            ssh "${SSH_OPTS[@]}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" bash -l -s -- "$APP_IMAGE" <<'REMOTE_PRUNE'
           set -Eeuo pipefail
           APP_IMAGE="${1-}"
           MIN_DOCKER_FREE_KB="${MIN_DOCKER_FREE_KB:-1048576}"
@@ -298,17 +310,17 @@ jobs:
 
             docker save "$APP_IMAGE" \
               | gzip -1 \
-              | ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "gzip -dc | docker load >/dev/null"
+              | ssh "${SSH_OPTS[@]}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "gzip -dc | docker load >/dev/null"
 
-            ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "docker image inspect \"$APP_IMAGE\" >/dev/null"
+            ssh "${SSH_OPTS[@]}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "docker image inspect \"$APP_IMAGE\" >/dev/null"
           fi
 
           # Recovery: if deploy path lacks git metadata OR doesn't contain this commit,
           # seed from runner workspace so remote deploy can proceed without VPS GitHub auth.
-          if ! ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "test -d \"${DEPLOY_PATH}/.git\" && git -C \"${DEPLOY_PATH}\" -c safe.directory=\"${DEPLOY_PATH}\" cat-file -e \"${COMMIT_SHA}^{commit}\" 2>/dev/null"; then
+          if ! ssh "${SSH_OPTS[@]}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "test -d \"${DEPLOY_PATH}/.git\" && git -C \"${DEPLOY_PATH}\" -c safe.directory=\"${DEPLOY_PATH}\" cat-file -e \"${COMMIT_SHA}^{commit}\" 2>/dev/null"; then
             echo "⚠️ Deploy path missing target commit; seeding checkout from runner workspace"
             tar -czf - --exclude='.env' --exclude='.env.*' --exclude='secrets' --exclude='secrets/*' . \
-              | ssh ${SSH_OPTS} "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p \"${DEPLOY_PATH}\" && tar -xzf - -C \"${DEPLOY_PATH}\""
+              | ssh "${SSH_OPTS[@]}" "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" "mkdir -p \"${DEPLOY_PATH}\" && tar -xzf - -C \"${DEPLOY_PATH}\""
           fi
 
           ACTIONS_X402_PAYMENT_ADDRESS=""
@@ -387,7 +399,7 @@ jobs:
           set +e
           DEPLOY_LOG=$(
             ssh \
-              ${SSH_OPTS} \
+              "${SSH_OPTS[@]}" \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
               bash -l -s -- "${DEPLOY_PATH}" "${FLAGS}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
                 "$ACTIONS_X402_PAYMENT_ADDRESS" \
@@ -677,7 +689,13 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || echo "⚠️ ssh-keyscan failed; falling back to StrictHostKeyChecking=accept-new"
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ || "$SSH_PORT" -lt 1 || "$SSH_PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          ssh-keyscan -p "$SSH_PORT" -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || echo "⚠️ ssh-keyscan failed on port $SSH_PORT; falling back to StrictHostKeyChecking=accept-new"
           chmod 600 ~/.ssh/known_hosts
 
       - name: Run verification checks on VPS
@@ -689,12 +707,18 @@ jobs:
           COMPOSE_FILE="${{ needs.pre-flight.outputs.compose_file }}"
           COMPOSE_PROJECT_NAME="${{ needs.pre-flight.outputs.compose_project_name }}"
           OPERATOR_PLANE_HEALTH_URL="${{ secrets.OPERATOR_PLANE_HEALTH_URL }}"
-          SSH_OPTS="-o StrictHostKeyChecking=accept-new"
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ || "$SSH_PORT" -lt 1 || "$SSH_PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new)
 
           set +e
           VERIFY_JSON=$(
             ssh \
-              ${SSH_OPTS} \
+              "${SSH_OPTS[@]}" \
               "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
               bash -l -s -- "${DEPLOY_PATH}" "${COMMIT_SHA}" "${USE_COMPOSE}" "${COMPOSE_FILE}" "${COMPOSE_PROJECT_NAME}" "${OPERATOR_PLANE_HEALTH_URL}" \
               2>&1 <<'REMOTE'
@@ -828,7 +852,14 @@ jobs:
 
       - name: x402 server health spot-check
         run: |
-          ssh -o StrictHostKeyChecking=accept-new \
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ || "$SSH_PORT" -lt 1 || "$SSH_PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new)
+          ssh "${SSH_OPTS[@]}" \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "curl -sf --max-time 10 http://localhost:4020/health || (echo '❌ x402 health check failed' && exit 1)"
           echo "✅ x402 server health OK"
@@ -836,14 +867,28 @@ jobs:
       - name: ML server health spot-check
         continue-on-error: true
         run: |
-          ssh -o StrictHostKeyChecking=accept-new \
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ || "$SSH_PORT" -lt 1 || "$SSH_PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new)
+          ssh "${SSH_OPTS[@]}" \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "curl -sf --max-time 10 http://localhost:5050/health && echo '✅ ML server health OK' || echo '⚠️ ML server not responding (non-critical)'"
 
       - name: PM2 process status spot-check
         continue-on-error: true
         run: |
-          ssh -o StrictHostKeyChecking=accept-new \
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          SSH_PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$SSH_PORT" =~ ^[0-9]+$ || "$SSH_PORT" -lt 1 || "$SSH_PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          SSH_OPTS=(-p "$SSH_PORT" -o BatchMode=yes -o ConnectTimeout=30 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 -o StrictHostKeyChecking=accept-new)
+          ssh "${SSH_OPTS[@]}" \
             "${{ secrets.VPS_USER }}@${{ secrets.VPS_HOST }}" \
             "pm2 jlist 2>/dev/null | node --input-type=module --eval \"
               let raw = '';

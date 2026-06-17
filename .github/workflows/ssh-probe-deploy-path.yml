@@ -16,13 +16,34 @@ jobs:
 
       - name: Add VPS to known hosts
         run: |
+          set -euo pipefail
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts 2>/dev/null || true
+          HOST="${{ secrets.VPS_HOST }}"
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$PORT" =~ ^[0-9]+$ || "$PORT" -lt 1 || "$PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          ssh-keyscan -p "$PORT" -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
           chmod 600 ~/.ssh/known_hosts
 
       - name: Debug known_hosts and ssh-keyscan
         run: |
+          set -euo pipefail
+          HOST="${{ secrets.VPS_HOST }}"
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$PORT" =~ ^[0-9]+$ || "$PORT" -lt 1 || "$PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+
+          echo "=== configured SSH target ==="
+          echo "host=$HOST"
+          echo "port=$PORT"
+
           echo "=== ~/.ssh/known_hosts (start) ==="
           if [ -f ~/.ssh/known_hosts ]; then
             sed -n '1,200p' ~/.ssh/known_hosts || true
@@ -30,8 +51,11 @@ jobs:
             echo "(no known_hosts file)"
           fi
 
+          echo "=== TCP reachability ==="
+          nc -vz -w 10 "$HOST" "$PORT" || echo "PORT TEST FAILED"
+
           echo "=== ssh-keyscan live output ==="
-          ssh-keyscan -H "${{ secrets.VPS_HOST }}" || true
+          ssh-keyscan -p "$PORT" -H "$HOST" || true
 
       - name: Probe VPS path (with debug bypass)
         run: |
@@ -39,22 +63,38 @@ jobs:
           DEPLOY_PATH="${{ secrets.VPS_DEPLOY_PATH }}"
           USER="${{ secrets.VPS_USER }}"
           HOST="${{ secrets.VPS_HOST }}"
+          VPS_SSH_PORT="${{ secrets.VPS_SSH_PORT }}"
+          PORT="${VPS_SSH_PORT:-22}"
+          if [[ ! "$PORT" =~ ^[0-9]+$ || "$PORT" -lt 1 || "$PORT" -gt 65535 ]]; then
+            echo "❌ VPS_SSH_PORT must be a TCP port number between 1 and 65535"
+            exit 1
+          fi
+          SSH_OPTS=(-p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10)
 
           echo "== RUNNING SSH PROBE =="
+          echo "target=${USER}@${HOST} port=${PORT}"
 
-          # Try a safe, non-interactive connection first with host key checking disabled
-          echo "-- Quick connectivity test (StrictHostKeyChecking=no, BatchMode=yes)"
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 "${USER}@${HOST}" echo CONNECTED || echo 'CONNECT TEST FAILED'
+          # Try a safe, non-interactive connection first; accept-new trusts new host keys once.
+          echo "-- Quick connectivity test (StrictHostKeyChecking=accept-new, BatchMode=yes)"
+          ssh "${SSH_OPTS[@]}" "${USER}@${HOST}" echo CONNECTED || echo 'CONNECT TEST FAILED'
 
-          # safe, quoted remote command assembled here-doc style
-          ssh "${USER}@${HOST}" bash -lc "\"echo 'REMOTE: DEPLOY_PATH=\\\"$DEPLOY_PATH\\\"' ; \
-            if [ -d '$DEPLOY_PATH' ]; then \
-              echo 'REMOTE: PATH_EXISTS'; ls -la '$DEPLOY_PATH'; \
-            else \
-              echo 'REMOTE: PATH_MISSING'; \
-            fi ; \
-            if git -C '$DEPLOY_PATH' rev-parse --show-toplevel >/dev/null 2>&1; then \
-              echo 'REMOTE: GIT_PRESENT'; git -C '$DEPLOY_PATH' rev-parse --show-toplevel ; \
-            else \
-              echo 'REMOTE: GIT_ABSENT'; git -C '$DEPLOY_PATH' rev-parse --show-toplevel 2>&1 || true; \
-            fi\""
+          # Safe remote command; pass deploy path as a positional arg through stdin
+          # instead of relying on nested ssh/bash -lc quoting.
+          ssh "${SSH_OPTS[@]}" "${USER}@${HOST}" bash -s -- "$DEPLOY_PATH" <<'REMOTE'
+            set -euo pipefail
+            DEPLOY_PATH="$1"
+            echo "REMOTE: DEPLOY_PATH=\"$DEPLOY_PATH\""
+            if [ -d "$DEPLOY_PATH" ]; then
+              echo "REMOTE: PATH_EXISTS"
+              ls -la "$DEPLOY_PATH"
+            else
+              echo "REMOTE: PATH_MISSING"
+            fi
+            if git -C "$DEPLOY_PATH" rev-parse --show-toplevel >/dev/null 2>&1; then
+              echo "REMOTE: GIT_PRESENT"
+              git -C "$DEPLOY_PATH" rev-parse --show-toplevel
+            else
+              echo "REMOTE: GIT_ABSENT"
+              git -C "$DEPLOY_PATH" rev-parse --show-toplevel 2>&1 || true
+            fi
+          REMOTE
