@@ -21,6 +21,7 @@
     "test:security-doctor": "npx tsx scripts/test-scott-security-doctor.ts",
     "social:start": "npx tsx skills/social-engine/scripts/start-engine.ts",
     "social:start:dry": "SOCIAL_DRY_RUN=true npx tsx skills/social-engine/scripts/start-engine.ts",
+    "social:reply": "npx tsx skills/social-engine/scripts/one-shot-targeted-reply.ts",
     "social:global-alpha:scout": "npx tsx skills/social-engine/scripts/global-alpha-scout-runner.ts",
     "social:global-alpha:scout:dry": "npx tsx skills/social-engine/scripts/global-alpha-scout-runner.ts --dry-run",
     "nukem:telegram:start": "npx tsx skills/social-engine/scripts/start-based-nukem-telegram.ts",
