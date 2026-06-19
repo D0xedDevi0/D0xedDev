@@ -7,11 +7,13 @@
 
 import assert from "node:assert/strict";
 import {
+  DEFAULT_BASED_NUKEM_TELEGRAM_MODEL,
   canPollTwitterMentions,
   formatSocialRuntimeDiagnostics,
   getSocialRuntimeDiagnostics,
   hasTwitterApiDependency,
   parseEnabledPlatforms,
+  resolveBasedNukemTelegramModel,
   resolveTwitterEnv,
 } from "../scripts/social-runtime.js";
 
@@ -137,6 +139,33 @@ async function main(): Promise<void> {
       hasTwitterApiDependency(() => false),
       false,
     );
+  });
+
+  await test("resolveBasedNukemTelegramModel defaults to Claude Haiku and honors overrides", () => {
+    // Default — cost-efficient Haiku when nothing is set.
+    assert.equal(resolveBasedNukemTelegramModel({}), "claude-haiku-4-5");
+    assert.equal(
+      DEFAULT_BASED_NUKEM_TELEGRAM_MODEL,
+      "claude-haiku-4-5",
+    );
+    // Explicit per-bot override wins.
+    assert.equal(
+      resolveBasedNukemTelegramModel({
+        BASED_NUKEM_TELEGRAM_MODEL: "claude-opus-4-8",
+      }),
+      "claude-opus-4-8",
+    );
+    // Shared fallback applies when the per-bot var is unset.
+    assert.equal(
+      resolveBasedNukemTelegramModel({ BASED_NUKEM_MODEL: "deepseek/deepseek-chat" }),
+      "deepseek/deepseek-chat",
+    );
+    // Surfaced in diagnostics for the Telegram platform.
+    const diagnostics = getSocialRuntimeDiagnostics(
+      { SOCIAL_PLATFORMS_ENABLED: "telegram" },
+      { twitterDependencyAvailable: false },
+    );
+    assert.equal(diagnostics.telegram.model, "claude-haiku-4-5");
   });
 
   console.log(`\n  ${passed} passed, ${failed} failed\n`);

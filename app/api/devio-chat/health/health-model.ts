@@ -22,6 +22,7 @@ export interface ChatHealth {
     ollama: boolean;
     groq: boolean;
     openrouter: boolean;
+    anthropic: boolean;
     xai: boolean;
   };
   /** Number of OpenRouter keys configured (rotation pool size). */
@@ -34,7 +35,13 @@ export interface ChatHealth {
 
 type Env = Record<string, string | undefined>;
 
-const DEFAULT_PROVIDER_ORDER = ["ollama", "groq", "openrouter", "xai"];
+const DEFAULT_PROVIDER_ORDER = [
+  "ollama",
+  "groq",
+  "openrouter",
+  "anthropic",
+  "xai",
+];
 
 /** Mirror of llm-router's OpenRouter key counting (kept pure / env-injected). */
 function countOpenRouterKeys(env: Env): number {
@@ -56,12 +63,14 @@ export function buildChatHealth(env: Env): ChatHealth {
     ollama: true,
     groq: Boolean(env.GROQ_API_KEY),
     openrouter: openRouterKeyCount > 0,
+    anthropic: Boolean(env.ANTHROPIC_API_KEY),
     xai: Boolean(env.XAI_API_KEY),
   };
 
   const cloudReady =
     providersConfigured.groq ||
     providersConfigured.openrouter ||
+    providersConfigured.anthropic ||
     providersConfigured.xai;
 
   const enabled = (env.DEVIO_CHAT_ENABLED ?? "true").toLowerCase() !== "false";

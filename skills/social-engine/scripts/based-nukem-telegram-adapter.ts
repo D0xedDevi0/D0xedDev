@@ -1,6 +1,11 @@
 import { screenMentionWithBasedNukem, type BasedNukemDecision } from './based-nukem-screener.js';
 import { buildBasedNukemSystemPrompt } from './based-nukem-persona.js';
 import { assertLiveWriteApprovedUnlessDryRun } from './live-write-approval.js';
+import {
+  findSelectableModel,
+  formatModelMenu,
+  isModelConfigured,
+} from './model-registry.js';
 
 export interface TelegramBotInfo {
   id: number;
@@ -215,4 +220,75 @@ export function formatTelegramNukemAudit(entry: TelegramNukemClassification): st
 
 export function getBasedNukemTelegramPrompt(): string {
   return buildBasedNukemSystemPrompt('telegram');
+}
+
+// ─── /model slash command ───────────────────────────────────────────────────
+
+export type TelegramCommand =
+  | { kind: 'model-list' }
+  | { kind: 'model-set'; query: string };
+
+/**
+ * Parse a Telegram slash command. Returns null for anything that is not a
+ * `/model` command addressed at this bot. Handles the group-chat
+ * `/model@BotUsername` suffix and ignores `/model@OtherBot`.
+ */
+export function parseTelegramCommand(
+  text: string,
+  botUsername?: string,
+): TelegramCommand | null {
+  const trimmed = text.trim();
+  if (!trimmed.startsWith('/')) return null;
+
+  const [rawToken, ...rest] = trimmed.split(/\s+/);
+  let command = rawToken.toLowerCase();
+
+  const atIndex = command.indexOf('@');
+  if (atIndex !== -1) {
+    const target = command.slice(atIndex + 1);
+    command = command.slice(0, atIndex);
+    const expected = normalizeUsername(botUsername);
+    if (expected && target && target !== expected) return null; // for another bot
+  }
+
+  if (command !== '/model') return null;
+
+  const arg = rest.join(' ').trim();
+  return arg ? { kind: 'model-set', query: arg } : { kind: 'model-list' };
+}
+
+export interface TelegramModelCommandResult {
+  replyText: string;
+  /** Set only when a valid model was selected; persist this as the active model. */
+  selectedModel?: string;
+}
+
+/**
+ * Produce the reply for a `/model` command. Pure — the caller persists
+ * `selectedModel` and sends `replyText` (subject to the usual dry-run gate).
+ */
+export function handleTelegramModelCommand(
+  command: TelegramCommand,
+  activeModelId: string,
+  env: NodeJS.ProcessEnv = process.env,
+): TelegramModelCommandResult {
+  if (command.kind === 'model-list') {
+    return { replyText: formatModelMenu(activeModelId, env) };
+  }
+
+  const match = findSelectableModel(command.query);
+  if (!match) {
+    return {
+      replyText: `⚠️ Unknown model "${command.query}". Run /model to see the menu.`,
+    };
+  }
+
+  const note = isModelConfigured(match, env)
+    ? ''
+    : `\n⚠️ ${match.apiKeyEnv} is not set — add it on the Hermes container for this model to answer.`;
+
+  return {
+    replyText: `✅ Model set to ${match.label} (${match.id}).${note}`,
+    selectedModel: match.id,
+  };
 }

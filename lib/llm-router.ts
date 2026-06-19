@@ -19,8 +19,8 @@ export type LlmCallOptions = {
   traceId?: string;
 };
 
-// ─── Ultimate LLM Stack: Ollama (free/local) → Groq (free/cloud) → OpenRouter (cheap) → XAI (premium) ───
-type ProviderName = "ollama" | "groq" | "openrouter" | "xai";
+// ─── Ultimate LLM Stack: Ollama (free/local) → Groq (free/cloud) → OpenRouter (cheap) → Anthropic/XAI (premium) ───
+type ProviderName = "ollama" | "groq" | "openrouter" | "anthropic" | "xai";
 
 type ProviderConfig = {
   name: ProviderName;
@@ -42,6 +42,10 @@ const OPENROUTER_COST_PER_TOKEN = 0.00000014;
 const XAI_INPUT_COST_PER_TOKEN = 0.000005;
 // XAI Grok-2: ~$15 / 1M output tokens
 const XAI_OUTPUT_COST_PER_TOKEN = 0.000015;
+// Anthropic Claude Opus 4.8: $5 / 1M input tokens
+const ANTHROPIC_INPUT_COST_PER_TOKEN = 0.000005;
+// Anthropic Claude Opus 4.8: $25 / 1M output tokens
+const ANTHROPIC_OUTPUT_COST_PER_TOKEN = 0.000025;
 
 // ─── OpenRouter API key rotation ────────────────────────────────────────────
 let _openrouterKeyIndex = 0;
@@ -338,6 +342,68 @@ async function callXai(
   return { provider: "xai", model, text, raw: json };
 }
 
+// ─── Anthropic / Claude (Tier 3 — Premium quality) ─────────────────────────
+async function callAnthropic(
+  messages: LlmMessage[],
+  opts: LlmCallOptions,
+): Promise<LlmResponse> {
+  const key = process.env.ANTHROPIC_API_KEY;
+  if (!key) throw new Error("ANTHROPIC_API_KEY missing");
+
+  const model = opts.model || process.env.ANTHROPIC_MODEL || "claude-opus-4-8";
+
+  // Anthropic's Messages API takes the system prompt as a top-level field,
+  // separate from the user/assistant turns.
+  const systemPrompt = messages
+    .filter((m) => m.role === "system")
+    .map((m) => m.content)
+    .join("\n\n");
+  const turns = messages
+    .filter((m) => m.role !== "system")
+    .map((m) => ({ role: m.role, content: m.content }));
+
+  const json = await fetchJson(
+    "https://api.anthropic.com/v1/messages",
+    {
+      method: "POST",
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+      },
+      // NB: temperature is intentionally omitted — Opus 4.8 / 4.7 reject
+      // sampling params with a 400. Steer via prompting instead.
+      body: JSON.stringify({
+        model,
+        max_tokens: opts.maxTokens ?? 1024,
+        ...(systemPrompt ? { system: systemPrompt } : {}),
+        messages: turns,
+      }),
+    },
+    opts.timeoutMs,
+  );
+
+  const text = json?.content?.[0]?.text ?? "";
+  validateResponseText(text, "anthropic");
+
+  // Track approximate cost for Anthropic (Opus 4.8: $5/M input, $25/M output)
+  const inputTokens = json?.usage?.input_tokens ?? 0;
+  const outputTokens = json?.usage?.output_tokens ?? 0;
+  _totalCostUsd +=
+    inputTokens * ANTHROPIC_INPUT_COST_PER_TOKEN +
+    outputTokens * ANTHROPIC_OUTPUT_COST_PER_TOKEN;
+
+  // Post-increment budget check (guards against concurrent overshoot)
+  const budgetCap = parseBudgetLimit();
+  if (_totalCostUsd >= budgetCap) {
+    console.warn(
+      `[llm-router] Budget limit reached after Anthropic call: $${_totalCostUsd.toFixed(4)} / $${budgetCap.toFixed(2)}`,
+    );
+  }
+
+  return { provider: "anthropic", model, text, raw: json };
+}
+
 // ─── Provider dispatch map ──────────────────────────────────────────────────
 const PROVIDER_DISPATCH: Record<
   ProviderName,
@@ -346,13 +412,14 @@ const PROVIDER_DISPATCH: Record<
   ollama: callOllama,
   groq: callGroq,
   openrouter: callOpenRouter,
+  anthropic: callAnthropic,
   xai: callXai,
 };
 
 /**
- * Call LLM with full 4-tier fallback chain.
+ * Call LLM with full 5-tier fallback chain.
  *
- * Default order: ollama → groq → openrouter → xai
+ * Default order: ollama → groq → openrouter → anthropic → xai
  * Override via LLM_PROVIDER_ORDER env var (comma-separated).
  *
  * Includes:
@@ -375,7 +442,9 @@ export async function callLlmWithFallback(
 
   const orderEnv = process.env.LLM_PROVIDER_ORDER;
   const order: ProviderName[] = (
-    orderEnv ? orderEnv.split(",") : ["ollama", "groq", "openrouter", "xai"]
+    orderEnv
+      ? orderEnv.split(",")
+      : ["ollama", "groq", "openrouter", "anthropic", "xai"]
   )
     .map((s) => s.trim())
     .filter(Boolean) as ProviderName[];

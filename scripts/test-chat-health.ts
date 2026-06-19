@@ -19,7 +19,13 @@ check("no provider keys -> enabled but not ready", () => {
   assert.equal(h.providersConfigured.openrouter, false);
   assert.equal(h.openRouterKeyCount, 0);
   assert.equal(h.rateLimitPerMinute, 10);
-  assert.deepEqual(h.providerOrder, ["ollama", "groq", "openrouter", "xai"]);
+  assert.deepEqual(h.providerOrder, [
+    "ollama",
+    "groq",
+    "openrouter",
+    "anthropic",
+    "xai",
+  ]);
 });
 
 check("an OpenRouter key makes the chat ready", () => {
@@ -27,6 +33,12 @@ check("an OpenRouter key makes the chat ready", () => {
   assert.equal(h.ready, true);
   assert.equal(h.providersConfigured.openrouter, true);
   assert.equal(h.openRouterKeyCount, 1);
+});
+
+check("an Anthropic (Claude) key makes the chat ready", () => {
+  const h = buildChatHealth({ ANTHROPIC_API_KEY: "sk-ant-x" });
+  assert.equal(h.ready, true);
+  assert.equal(h.providersConfigured.anthropic, true);
 });
 
 check("OPENROUTER_API_KEYS rotation pool is counted", () => {
@@ -66,6 +78,7 @@ check("never leaks a key value into the response", () => {
       OPENROUTER_API_KEY: "sk-or-SHOULD-NOT-APPEAR",
       XAI_API_KEY: "xai-SHOULD-NOT-APPEAR",
       GROQ_API_KEY: "gsk-SHOULD-NOT-APPEAR",
+      ANTHROPIC_API_KEY: "sk-ant-SHOULD-NOT-APPEAR",
     }),
   );
   assert.ok(!json.includes("SHOULD-NOT-APPEAR"), "secret value leaked into health JSON");

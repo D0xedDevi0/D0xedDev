@@ -51,6 +51,7 @@ export interface SocialRuntimeDiagnostics {
     configured: boolean;
     dryRun: boolean;
     nukemMode: 'disabled' | 'dry-run' | 'live';
+    model: string;
   };
   discord: {
     enabled: boolean;
@@ -126,6 +127,29 @@ export function parseEnabledPlatforms(
   }
 
   return seen.size > 0 ? Array.from(seen) : ['twitter'];
+}
+
+/**
+ * Default LLM model for the Based NUKEM Telegram bot (@D0xDevbot).
+ * Claude Haiku is the cost-efficient default — Opus-tier is too pricey for
+ * always-on chat. Override per-deploy with BASED_NUKEM_TELEGRAM_MODEL.
+ */
+export const DEFAULT_BASED_NUKEM_TELEGRAM_MODEL = 'claude-haiku-4-5';
+
+/**
+ * Resolve the selectable model for the Based NUKEM Telegram bot.
+ * Operator-configurable via BASED_NUKEM_TELEGRAM_MODEL (preferred) or the
+ * shared BASED_NUKEM_MODEL fallback. The value is passed through to the LLM
+ * router (see lib/llm-router) — e.g. "claude-haiku-4-5", "claude-opus-4-8",
+ * "deepseek/deepseek-chat".
+ */
+export function resolveBasedNukemTelegramModel(
+  env: NodeJS.ProcessEnv = process.env,
+): string {
+  return (
+    firstDefined(env.BASED_NUKEM_TELEGRAM_MODEL, env.BASED_NUKEM_MODEL) ??
+    DEFAULT_BASED_NUKEM_TELEGRAM_MODEL
+  );
 }
 
 export function hasTwitterApiDependency(probe?: () => boolean): boolean {
@@ -221,6 +245,7 @@ export function getSocialRuntimeDiagnostics(
           ? 'dry-run'
           : 'live'
         : 'disabled',
+      model: resolveBasedNukemTelegramModel(env),
     },
     discord: {
       enabled: enabledPlatforms.includes('discord'),
@@ -275,7 +300,7 @@ export function formatSocialRuntimeDiagnostics(
     `[social-runtime] twitter identity: ${diagnostics.twitter.identityConfigured ? 'ready' : 'missing'}`,
     `[social-runtime] farcaster: ${diagnostics.farcaster.enabled ? (diagnostics.farcaster.configured ? (diagnostics.farcaster.dryRun ? 'enabled-dry-run' : 'enabled-live') : 'enabled-unconfigured') : 'disabled'}`,
     `[social-runtime] moltbook: ${diagnostics.moltbook.enabled ? (diagnostics.moltbook.configured ? (diagnostics.moltbook.dryRun ? 'enabled-dry-run' : 'enabled-live') : 'enabled-unconfigured') : 'disabled'}`,
-    `[social-runtime] telegram: ${diagnostics.telegram.enabled ? (diagnostics.telegram.configured ? diagnostics.telegram.nukemMode : 'enabled-unconfigured') : 'disabled'}`,
+    `[social-runtime] telegram: ${diagnostics.telegram.enabled ? (diagnostics.telegram.configured ? diagnostics.telegram.nukemMode : 'enabled-unconfigured') : 'disabled'} (model: ${diagnostics.telegram.model})`,
     `[social-runtime] discord: ${diagnostics.discord.enabled ? (diagnostics.discord.configured ? (diagnostics.discord.dryRun ? 'enabled-dry-run' : 'enabled-live') : 'enabled-unconfigured') : 'disabled'}`,
   ];
 }

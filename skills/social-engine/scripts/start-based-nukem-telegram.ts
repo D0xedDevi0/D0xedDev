@@ -1,5 +1,5 @@
 #!/usr/bin/env tsx
-import { writeFile, mkdir } from 'fs/promises';
+import { readFile, writeFile, mkdir } from 'fs/promises';
 import { resolve } from 'path';
 import { setTimeout as delay } from 'timers/promises';
 import { loadRuntimeEnv } from './env-loader.js';
@@ -7,10 +7,15 @@ import {
   classifyTelegramUpdateWithBasedNukem,
   formatTelegramNukemAudit,
   getTelegramBotInfo,
+  handleTelegramModelCommand,
+  isTelegramMessageAddressedToNukem,
+  parseAllowedChatIds,
+  parseTelegramCommand,
   resolveBasedNukemTelegramToken,
   sendTelegramMessage,
   type TelegramUpdateLike,
 } from './based-nukem-telegram-adapter.js';
+import { resolveBasedNukemTelegramModel } from './social-runtime.js';
 
 loadRuntimeEnv();
 
@@ -46,10 +51,29 @@ async function telegramApi<T>(token: string, method: string, body?: Record<strin
   return data;
 }
 
-async function saveOffset(offset: number): Promise<void> {
-  const statePath = resolve(process.cwd(), 'skills/social-engine/data/based-nukem-telegram-state.json');
-  await mkdir(resolve(process.cwd(), 'skills/social-engine/data'), { recursive: true });
-  await writeFile(statePath, JSON.stringify({ last_update_offset: offset, updated_at: new Date().toISOString() }, null, 2));
+const STATE_DIR = resolve(process.cwd(), 'skills/social-engine/data');
+const STATE_PATH = resolve(STATE_DIR, 'based-nukem-telegram-state.json');
+
+interface TelegramBotState {
+  last_update_offset?: number;
+  selected_model?: string;
+  updated_at?: string;
+}
+
+async function readState(): Promise<TelegramBotState> {
+  try {
+    return JSON.parse(await readFile(STATE_PATH, 'utf-8')) as TelegramBotState;
+  } catch {
+    return {};
+  }
+}
+
+async function saveState(state: TelegramBotState): Promise<void> {
+  await mkdir(STATE_DIR, { recursive: true });
+  await writeFile(
+    STATE_PATH,
+    JSON.stringify({ ...state, updated_at: new Date().toISOString() }, null, 2),
+  );
 }
 
 async function main(): Promise<void> {
@@ -57,11 +81,20 @@ async function main(): Promise<void> {
   if (!token) throw new Error('Missing BASED_NUKEM_TELEGRAM_BOT_TOKEN');
 
   const botInfo = await getTelegramBotInfo(token);
-  console.log(`[based-nukem-telegram] bot=@${botInfo.username || 'unknown'} id=${botInfo.id} dry_run=${envFlag('BASED_NUKEM_TELEGRAM_DRY_RUN', true)} open_mode=${envFlag('BASED_NUKEM_TELEGRAM_OPEN_MODE', false)}`);
 
+  // Active model: in-chat /model selection (persisted) overrides the env default.
+  const state = await readState();
+  let activeModel = state.selected_model || resolveBasedNukemTelegramModel();
+
+  console.log(`[based-nukem-telegram] bot=@${botInfo.username || 'unknown'} id=${botInfo.id} model=${activeModel} dry_run=${envFlag('BASED_NUKEM_TELEGRAM_DRY_RUN', true)} open_mode=${envFlag('BASED_NUKEM_TELEGRAM_OPEN_MODE', false)}`);
+
+  const openMode = envFlag('BASED_NUKEM_TELEGRAM_OPEN_MODE', false);
+  const allowedChatIds = parseAllowedChatIds();
   const pollSeconds = envInt('BASED_NUKEM_TELEGRAM_POLL_SECONDS', 8);
   const once = process.argv.includes('--once') || process.env.BASED_NUKEM_TELEGRAM_ONCE === 'true';
-  let offset = process.env.BASED_NUKEM_TELEGRAM_OFFSET ? Number.parseInt(process.env.BASED_NUKEM_TELEGRAM_OFFSET, 10) : 0;
+  let offset = process.env.BASED_NUKEM_TELEGRAM_OFFSET
+    ? Number.parseInt(process.env.BASED_NUKEM_TELEGRAM_OFFSET, 10)
+    : state.last_update_offset || 0;
   if (!Number.isFinite(offset)) offset = 0;
 
   while (true) {
@@ -74,6 +107,41 @@ async function main(): Promise<void> {
     const updates = data.result || [];
     for (const update of updates) {
       offset = Math.max(offset, update.update_id + 1);
+
+      // Handle the /model control command before persona screening.
+      const message = update.message || update.edited_message;
+      const commandText = (message?.text || message?.caption || '').trim();
+      const command = message ? parseTelegramCommand(commandText, botInfo.username) : null;
+      if (command && message) {
+        const chatId = message.chat?.id !== undefined ? String(message.chat.id) : undefined;
+        const isPrivate = message.chat?.type === 'private';
+        const allowed =
+          isPrivate ||
+          openMode ||
+          (chatId !== undefined && allowedChatIds.has(chatId)) ||
+          isTelegramMessageAddressedToNukem(message, botInfo.username, botInfo.id);
+        if (allowed && chatId) {
+          const result = handleTelegramModelCommand(command, activeModel);
+          if (result.selectedModel) {
+            activeModel = result.selectedModel;
+            await saveState({ last_update_offset: offset, selected_model: activeModel });
+          }
+          console.log(
+            `[based-nukem-telegram] model_command=${JSON.stringify({ chat_id: chatId, kind: command.kind, active_model: activeModel })}`,
+          );
+          const sent = await sendTelegramMessage({
+            token,
+            chatId,
+            text: result.replyText,
+            replyToMessageId: message.message_id,
+          });
+          if (sent.dryRun) {
+            console.log(`[based-nukem-telegram] /model reply (dry-run, not sent):\n${result.replyText}`);
+          }
+          continue;
+        }
+      }
+
       const entry = classifyTelegramUpdateWithBasedNukem(update, {
         token,
         botUsername: botInfo.username,
@@ -92,7 +160,7 @@ async function main(): Promise<void> {
       }
     }
 
-    if (offset) await saveOffset(offset);
+    if (offset) await saveState({ last_update_offset: offset, selected_model: activeModel });
     if (once) break;
     await delay(pollSeconds * 1000);
   }
