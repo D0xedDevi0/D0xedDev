@@ -10,6 +10,9 @@ export type LlmResponse = {
   raw?: unknown;
 };
 
+/** Task profile that selects a provider order tuned for the job. */
+export type LlmProfile = "default" | "social" | "alpha";
+
 export type LlmCallOptions = {
   /** optional hint, used by some providers */
   model?: string;
@@ -17,6 +20,13 @@ export type LlmCallOptions = {
   maxTokens?: number;
   timeoutMs?: number;
   traceId?: string;
+  /**
+   * Task profile → picks a provider order tuned for the job:
+   *  - "social": free/fast, non-"thinking" models first (short posts/replies)
+   *  - "alpha": GLM-5.2 deep-reasoning first (heavy analysis)
+   *  - "default" (omitted): the global LLM_PROVIDER_ORDER chain
+   */
+  profile?: LlmProfile;
 };
 
 // ─── Ultimate LLM Stack ───────────────────────────────────────────────────────
@@ -202,9 +212,10 @@ function validateResponseText(text: string, provider: string): void {
   }
 }
 
-// ─── Ollama (shared transport) ───────────────────────────────────────────────
-// Both the cloud-primary and local-net providers speak the same /api/chat API
-// (the local daemon transparently proxies `:cloud` models once signed in).
+// ─── Ollama (native /api/chat transport — local daemon) ──────────────────────
+// The local-net provider (and the cloud-primary when no OLLAMA_API_KEY is set)
+// speak Ollama's native /api/chat API. A signed-in local daemon can proxy
+// `:cloud` models through this same path.
 async function ollamaChat(
   messages: LlmMessage[],
   opts: LlmCallOptions,
@@ -232,19 +243,72 @@ async function ollamaChat(
   );
 }
 
+/**
+ * Decide how the primary Ollama provider reaches its model.
+ *
+ * With OLLAMA_API_KEY set we hit Ollama Cloud's OpenAI-compatible endpoint
+ * directly (Bearer auth — no local daemon / `ollama signin` needed). This is the
+ * robust path for cloud models like glm-5.2:cloud and also works on serverless.
+ * Without a key we use a local daemon's native /api/chat (a signed-in daemon can
+ * still proxy `:cloud` models there).
+ */
+export function resolveOllamaCloudConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): { useCloud: boolean; baseUrl: string } {
+  const apiKey = env.OLLAMA_API_KEY?.trim();
+  if (apiKey) {
+    return {
+      useCloud: true,
+      baseUrl: env.OLLAMA_CLOUD_BASE_URL || "https://ollama.com/v1",
+    };
+  }
+  return {
+    useCloud: false,
+    baseUrl: env.OLLAMA_BASE_URL || "http://localhost:11434",
+  };
+}
+
 // ─── Ollama (Tier 0 — primary brain; default GLM-5.2 via Ollama Cloud) ────────
 // `:cloud` models run on Ollama's infra (no local RAM) and are PAID — see
-// OLLAMA_COST_PER_TOKEN for budget tracking. Falls through if the daemon is not
-// signed in / reachable.
+// OLLAMA_COST_PER_TOKEN for budget tracking. When OLLAMA_API_KEY is set this
+// calls the OpenAI-compatible cloud endpoint directly; otherwise it falls
+// through to a local daemon. Falls through to the next provider on any failure.
 async function callOllama(
   messages: LlmMessage[],
   opts: LlmCallOptions,
 ): Promise<LlmResponse> {
   const model = opts.model || process.env.OLLAMA_MODEL || "glm-5.2:cloud";
-  const baseUrl = process.env.OLLAMA_BASE_URL || "http://localhost:11434";
+  const { useCloud, baseUrl } = resolveOllamaCloudConfig();
 
-  const json = await ollamaChat(messages, opts, model, baseUrl);
-  const text = json?.message?.content ?? "";
+  let json: ProviderJson | null;
+  let text: string;
+
+  if (useCloud) {
+    // Ollama Cloud — OpenAI-compatible (/v1/chat/completions), Bearer auth.
+    json = await fetchJson(
+      `${baseUrl}/chat/completions`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.OLLAMA_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: opts.temperature ?? 0.7,
+          max_tokens: opts.maxTokens,
+        }),
+      },
+      opts.timeoutMs,
+    );
+    text = json?.choices?.[0]?.message?.content ?? "";
+  } else {
+    // Local daemon (signed in via `ollama signin`) — native /api/chat, no auth.
+    json = await ollamaChat(messages, opts, model, baseUrl);
+    text = json?.message?.content ?? "";
+  }
+
   validateResponseText(text, "ollama");
 
   // Cloud models are paid; track spend only when a rate is configured.
@@ -545,12 +609,45 @@ const PROVIDER_DISPATCH: Record<
   xai: callXai,
 };
 
+// ─── Task-aware provider ordering ────────────────────────────────────────────
+const DEFAULT_CHAIN = "ollama,nous,groq,openrouter,ollama_local,anthropic,xai";
+// Social posts/replies are short — lead with free/cheap, non-"thinking" models
+// so we don't pay GLM-5.2's reasoning tax on every tweet (Nous quality sits
+// right behind as a fallback).
+const SOCIAL_CHAIN = "groq,openrouter,nous,ollama_local,ollama,anthropic,xai";
+// Alpha analysis benefits from GLM-5.2's deep reasoning, so lead with it.
+const ALPHA_CHAIN = "ollama,nous,groq,openrouter,ollama_local,anthropic,xai";
+
+/**
+ * Resolve the provider fallback order for a task profile. Each profile is
+ * overridable by its own env var; "default" preserves the historic
+ * LLM_PROVIDER_ORDER behavior so existing callers are unchanged.
+ */
+export function resolveProviderOrder(
+  profile: LlmProfile = "default",
+  env: NodeJS.ProcessEnv = process.env,
+): ProviderName[] {
+  let raw: string;
+  if (profile === "social") {
+    raw = env.LLM_PROVIDER_ORDER_SOCIAL || SOCIAL_CHAIN;
+  } else if (profile === "alpha") {
+    raw = env.LLM_PROVIDER_ORDER_ALPHA || ALPHA_CHAIN;
+  } else {
+    raw = env.LLM_PROVIDER_ORDER || DEFAULT_CHAIN;
+  }
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean) as ProviderName[];
+}
+
 /**
  * Call LLM with the full fallback chain.
  *
  * Default order: ollama(glm-5.2:cloud) → nous(Hermes-4) → groq → openrouter →
  *   ollama_local ($0 net) → anthropic (demoted) → xai (demoted)
- * Override via LLM_PROVIDER_ORDER env var (comma-separated).
+ * Override via LLM_PROVIDER_ORDER env var (comma-separated), or pass
+ * opts.profile ("social" | "alpha") for a task-tuned order.
  *
  * Includes:
  *  - Per-provider retry with exponential backoff
@@ -570,22 +667,7 @@ export async function callLlmWithFallback(
     );
   }
 
-  const orderEnv = process.env.LLM_PROVIDER_ORDER;
-  const order: ProviderName[] = (
-    orderEnv
-      ? orderEnv.split(",")
-      : [
-          "ollama",
-          "nous",
-          "groq",
-          "openrouter",
-          "ollama_local",
-          "anthropic",
-          "xai",
-        ]
-  )
-    .map((s) => s.trim())
-    .filter(Boolean) as ProviderName[];
+  const order = resolveProviderOrder(opts.profile);
 
   const providers: ProviderConfig[] = order.map((name) => ({
     name,

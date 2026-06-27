@@ -249,6 +249,7 @@ export async function generateTweet(
         { role: "user", content: userPrompt },
       ],
       {
+        profile: "social",
         temperature: options.temperature ?? 0.85,
         maxTokens: options.maxTokens ?? 150,
       },
@@ -352,6 +353,7 @@ export async function generateReply(
           { role: "user", content: prompt },
         ],
         {
+          profile: "social",
           temperature: attempt === 1 ? 0.8 : (options.retryTemperature ?? 0.65),
           maxTokens: attempt === 1 ? 160 : (options.retryMaxTokens ?? 120),
         },
@@ -443,6 +445,7 @@ RULES:
       { role: "user", content: userPrompt },
     ],
     {
+      profile: "social",
       temperature: 0.8,
       maxTokens: 600,
     },

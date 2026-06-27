@@ -69,7 +69,7 @@ Write a reply in your authentic Devio voice that:
         { role: 'system', content: SYSTEM },
         { role: 'user', content: USER },
       ],
-      { temperature: 0.9, maxTokens: 120 },
+      { profile: 'social', temperature: 0.9, maxTokens: 120 },
     );
     replyText = res.text?.trim();
     console.log(

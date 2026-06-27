@@ -125,6 +125,7 @@ export async function evaluateContentWithLlm(
         { role: "user", content: text },
       ],
       {
+        profile: "social",
         temperature: 0.1,
         maxTokens: 200,
       },
