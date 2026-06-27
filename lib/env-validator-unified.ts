@@ -61,10 +61,17 @@ const X402_SERVER_CRITICAL: EnvRule[] = [
 
 /**
  * LLM / AI — at least one LLM provider key is required for agent features.
- * The production fallback chain is: ollama → groq → openrouter → xai
- * Ollama is local and keyless; at least one cloud key is required.
+ * The production fallback chain is:
+ *   ollama(glm-5.2:cloud) → nous → groq → openrouter → ollama_local → anthropic → xai
+ * Local Ollama is keyless; at least one cloud key (Nous/Groq/OpenRouter) is required.
  */
 const LLM_WARNING: EnvRule[] = [
+  {
+    key: "NOUS_API_KEY",
+    description: "Nous Hermes-4 API key — primary cloud LLM fallback disabled",
+    validate: (v) => /^sk-nous-/.test(v),
+    hint: "Must start with sk-nous- — create a key at https://portal.nousresearch.com",
+  },
   {
     key: "OPENROUTER_API_KEY",
     description:

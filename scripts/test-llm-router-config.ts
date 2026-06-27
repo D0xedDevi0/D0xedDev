@@ -32,7 +32,7 @@ void (async () => {
     };
 
     process.env.OLLAMA_BASE_URL = "http://127.0.0.1:11434";
-    process.env.OLLAMA_MODEL = "qwen2.5-coder:1.5b";
+    process.env.OLLAMA_MODEL = "qwen2.5:7b";
     process.env.LLM_PROVIDER_ORDER = "ollama";
     process.env.LLM_TIMEOUT_MS = "120000";
     process.env.LLM_MAX_ATTEMPTS_PER_PROVIDER = "1";
@@ -44,14 +44,16 @@ void (async () => {
       );
 
       assert.equal(result.provider, "ollama");
-      assert.equal(result.model, "qwen2.5-coder:1.5b");
+      assert.equal(result.model, "qwen2.5:7b");
       assert.match(result.text.trim(), /READY/);
     } finally {
       restoreEnv(previous);
     }
   });
 
-  await test("app LLM router default Ollama model matches deployed local fallback", async () => {
+  // NOTE: the default model is now glm-5.2:cloud, which requires `ollama signin`
+  // on the host daemon. Run this on the signed-in VPS, not in keyless CI.
+  await test("app LLM router default Ollama model is the GLM cloud primary", async () => {
     const previous = {
       OLLAMA_BASE_URL: process.env.OLLAMA_BASE_URL,
       OLLAMA_MODEL: process.env.OLLAMA_MODEL,
@@ -73,7 +75,7 @@ void (async () => {
       );
 
       assert.equal(result.provider, "ollama");
-      assert.equal(result.model, "qwen2.5-coder:1.5b");
+      assert.equal(result.model, "glm-5.2:cloud");
       assert.match(result.text.trim(), /READY/);
     } finally {
       restoreEnv(previous);

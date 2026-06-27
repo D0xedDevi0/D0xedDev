@@ -19,8 +19,18 @@ export type LlmCallOptions = {
   traceId?: string;
 };
 
-// ─── Ultimate LLM Stack: Ollama (free/local) → Groq (free/cloud) → OpenRouter (cheap) → Anthropic/XAI (premium) ───
-type ProviderName = "ollama" | "groq" | "openrouter" | "anthropic" | "xai";
+// ─── Ultimate LLM Stack ───────────────────────────────────────────────────────
+// Default chain (cost-first): GLM-5.2 via Ollama Cloud → Nous Hermes-4 →
+//   Groq (free) → OpenRouter (cheap) → local Ollama ($0 net) →
+//   Anthropic (demoted) → xAI/Grok (demoted). Re-tune via LLM_PROVIDER_ORDER.
+type ProviderName =
+  | "ollama"
+  | "nous"
+  | "groq"
+  | "openrouter"
+  | "ollama_local"
+  | "anthropic"
+  | "xai";
 
 type ProviderConfig = {
   name: ProviderName;
@@ -46,6 +56,23 @@ const XAI_OUTPUT_COST_PER_TOKEN = 0.000015;
 const ANTHROPIC_INPUT_COST_PER_TOKEN = 0.000005;
 // Anthropic Claude Opus 4.8: $25 / 1M output tokens
 const ANTHROPIC_OUTPUT_COST_PER_TOKEN = 0.000025;
+
+// ─── Cost knobs for the new primary providers ────────────────────────────────
+// These default to 0 (untracked) until you set them to the provider's real
+// published rates, so the LLM_BUDGET_LIMIT_USD guard can account for spend.
+//
+// Ollama Cloud models (e.g. glm-5.2:cloud) are PAID — set OLLAMA_COST_PER_TOKEN.
+// Locally-hosted models (ollama_local) are free and never tracked.
+function ollamaCloudCostPerToken(): number {
+  return Number(process.env.OLLAMA_COST_PER_TOKEN) || 0;
+}
+// Nous Hermes-4 inference API — set per the Nous portal pricing.
+function nousInputCostPerToken(): number {
+  return Number(process.env.NOUS_INPUT_COST_PER_TOKEN) || 0;
+}
+function nousOutputCostPerToken(): number {
+  return Number(process.env.NOUS_OUTPUT_COST_PER_TOKEN) || 0;
+}
 
 // ─── OpenRouter API key rotation ────────────────────────────────────────────
 let _openrouterKeyIndex = 0;
@@ -175,15 +202,16 @@ function validateResponseText(text: string, provider: string): void {
   }
 }
 
-// ─── Ollama (Tier 0 — Free, Local) ──────────────────────────────────────────
-async function callOllama(
+// ─── Ollama (shared transport) ───────────────────────────────────────────────
+// Both the cloud-primary and local-net providers speak the same /api/chat API
+// (the local daemon transparently proxies `:cloud` models once signed in).
+async function ollamaChat(
   messages: LlmMessage[],
   opts: LlmCallOptions,
-): Promise<LlmResponse> {
-  const model = opts.model || process.env.OLLAMA_MODEL || "qwen2.5-coder:1.5b";
-  const baseUrl = process.env.OLLAMA_BASE_URL || "http://localhost:11434";
-
-  const json = await fetchJson(
+  model: string,
+  baseUrl: string,
+): Promise<ProviderJson | null> {
+  return fetchJson(
     `${baseUrl}/api/chat`,
     {
       method: "POST",
@@ -202,10 +230,58 @@ async function callOllama(
     },
     opts.timeoutMs,
   );
+}
 
+// ─── Ollama (Tier 0 — primary brain; default GLM-5.2 via Ollama Cloud) ────────
+// `:cloud` models run on Ollama's infra (no local RAM) and are PAID — see
+// OLLAMA_COST_PER_TOKEN for budget tracking. Falls through if the daemon is not
+// signed in / reachable.
+async function callOllama(
+  messages: LlmMessage[],
+  opts: LlmCallOptions,
+): Promise<LlmResponse> {
+  const model = opts.model || process.env.OLLAMA_MODEL || "glm-5.2:cloud";
+  const baseUrl = process.env.OLLAMA_BASE_URL || "http://localhost:11434";
+
+  const json = await ollamaChat(messages, opts, model, baseUrl);
   const text = json?.message?.content ?? "";
   validateResponseText(text, "ollama");
+
+  // Cloud models are paid; track spend only when a rate is configured.
+  const costPerToken = ollamaCloudCostPerToken();
+  if (costPerToken > 0) {
+    const inputTokens = json?.usage?.prompt_tokens ?? 0;
+    const outputTokens = json?.usage?.completion_tokens ?? 0;
+    _totalCostUsd += (inputTokens + outputTokens) * costPerToken;
+    const budgetCap = parseBudgetLimit();
+    if (_totalCostUsd >= budgetCap) {
+      console.warn(
+        `[llm-router] Budget limit reached after Ollama (cloud) call: $${_totalCostUsd.toFixed(4)} / $${budgetCap.toFixed(2)}`,
+      );
+    }
+  }
+
   return { provider: "ollama", model, text, raw: json };
+}
+
+// ─── Ollama Local (genuinely free $0 net) ────────────────────────────────────
+// A small locally-hosted model (e.g. qwen2.5:7b on a 16GB box). Always free, so
+// never tracked against the budget. Covers provider outages / rate-limits — not
+// budget exhaustion (the budget guard is a deliberate hard stop).
+async function callOllamaLocal(
+  messages: LlmMessage[],
+  opts: LlmCallOptions,
+): Promise<LlmResponse> {
+  const model = opts.model || process.env.OLLAMA_LOCAL_MODEL || "qwen2.5:7b";
+  const baseUrl =
+    process.env.OLLAMA_LOCAL_BASE_URL ||
+    process.env.OLLAMA_BASE_URL ||
+    "http://localhost:11434";
+
+  const json = await ollamaChat(messages, opts, model, baseUrl);
+  const text = json?.message?.content ?? "";
+  validateResponseText(text, "ollama_local");
+  return { provider: "ollama_local", model, text, raw: json };
 }
 
 // ─── Groq (Tier 1 — Free Cloud, Rate-Limited) ──────────────────────────────
@@ -404,22 +480,76 @@ async function callAnthropic(
   return { provider: "anthropic", model, text, raw: json };
 }
 
+// ─── Nous / Hermes (Nous Research inference API — OpenAI-compatible) ──────────
+async function callNous(
+  messages: LlmMessage[],
+  opts: LlmCallOptions,
+): Promise<LlmResponse> {
+  const key = process.env.NOUS_API_KEY;
+  if (!key) throw new Error("NOUS_API_KEY missing");
+
+  const baseUrl =
+    process.env.NOUS_BASE_URL || "https://inference-api.nousresearch.com/v1";
+  const model = opts.model || process.env.NOUS_MODEL || "Hermes-4-405B";
+
+  const json = await fetchJson(
+    `${baseUrl}/chat/completions`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: opts.temperature ?? 0.7,
+        max_tokens: opts.maxTokens,
+      }),
+    },
+    opts.timeoutMs,
+  );
+
+  const text = json?.choices?.[0]?.message?.content ?? "";
+  validateResponseText(text, "nous");
+
+  // Track spend only when per-token rates are configured (Nous portal pricing).
+  const inCost = nousInputCostPerToken();
+  const outCost = nousOutputCostPerToken();
+  if (inCost > 0 || outCost > 0) {
+    const inputTokens = json?.usage?.prompt_tokens ?? 0;
+    const outputTokens = json?.usage?.completion_tokens ?? 0;
+    _totalCostUsd += inputTokens * inCost + outputTokens * outCost;
+    const budgetCap = parseBudgetLimit();
+    if (_totalCostUsd >= budgetCap) {
+      console.warn(
+        `[llm-router] Budget limit reached after Nous call: $${_totalCostUsd.toFixed(4)} / $${budgetCap.toFixed(2)}`,
+      );
+    }
+  }
+
+  return { provider: "nous", model, text, raw: json };
+}
+
 // ─── Provider dispatch map ──────────────────────────────────────────────────
 const PROVIDER_DISPATCH: Record<
   ProviderName,
   (messages: LlmMessage[], opts: LlmCallOptions) => Promise<LlmResponse>
 > = {
   ollama: callOllama,
+  nous: callNous,
   groq: callGroq,
   openrouter: callOpenRouter,
+  ollama_local: callOllamaLocal,
   anthropic: callAnthropic,
   xai: callXai,
 };
 
 /**
- * Call LLM with full 5-tier fallback chain.
+ * Call LLM with the full fallback chain.
  *
- * Default order: ollama → groq → openrouter → anthropic → xai
+ * Default order: ollama(glm-5.2:cloud) → nous(Hermes-4) → groq → openrouter →
+ *   ollama_local ($0 net) → anthropic (demoted) → xai (demoted)
  * Override via LLM_PROVIDER_ORDER env var (comma-separated).
  *
  * Includes:
@@ -444,7 +574,15 @@ export async function callLlmWithFallback(
   const order: ProviderName[] = (
     orderEnv
       ? orderEnv.split(",")
-      : ["ollama", "groq", "openrouter", "anthropic", "xai"]
+      : [
+          "ollama",
+          "nous",
+          "groq",
+          "openrouter",
+          "ollama_local",
+          "anthropic",
+          "xai",
+        ]
   )
     .map((s) => s.trim())
     .filter(Boolean) as ProviderName[];

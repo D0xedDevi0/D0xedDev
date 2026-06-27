@@ -2,6 +2,24 @@ import { loadRuntimeEnv } from './env-loader.js';
 loadRuntimeEnv();
 
 import { replyToTweet } from './twitter-client.js';
+import * as llmRouterModule from '../../../lib/llm-router.js';
+import type {
+  LlmMessage,
+  LlmCallOptions,
+  LlmResponse,
+} from '../../../lib/llm-router.js';
+
+// Unwrap the router whether it is loaded as an ESM namespace or a CJS default
+// (mirrors content-generator.ts), then pull the fallback-chain entrypoint.
+type LlmRouterCompat = typeof llmRouterModule & {
+  default?: typeof llmRouterModule;
+};
+const llmRouter =
+  (llmRouterModule as LlmRouterCompat).default ?? llmRouterModule;
+const callLlmWithFallback = llmRouter.callLlmWithFallback as (
+  messages: LlmMessage[],
+  opts?: LlmCallOptions,
+) => Promise<LlmResponse>;
 
 const TARGET_TWEET_ID = '2067379593191792873';
 
@@ -42,37 +60,31 @@ Write a reply in your authentic Devio voice that:
 - Output ONLY the reply text, nothing else`;
 
 (async () => {
-  console.log('[generate-and-post-reply] Calling XAI Grok for D0xedDev reply...');
-  const res = await fetch('https://api.x.ai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Authorization': `Bearer ${process.env.XAI_API_KEY}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: process.env.XAI_MODEL || 'grok-3-latest',
-      messages: [
+  console.log('[generate-and-post-reply] Generating D0xedDev reply via LLM router...');
+
+  let replyText: string | undefined;
+  try {
+    const res = await callLlmWithFallback(
+      [
         { role: 'system', content: SYSTEM },
-        { role: 'user', content: USER }
+        { role: 'user', content: USER },
       ],
-      temperature: 0.9,
-      max_tokens: 120
-    })
-  });
-
-  const data = await res.json() as {
-    choices?: Array<{ message: { content: string } }>;
-    error?: { message: string };
-  };
-
-  if (!res.ok) {
-    console.error('[generate-and-post-reply] XAI error:', JSON.stringify(data));
+      { temperature: 0.9, maxTokens: 120 },
+    );
+    replyText = res.text?.trim();
+    console.log(
+      `[generate-and-post-reply] provider=${res.provider} model=${res.model ?? 'n/a'}`,
+    );
+  } catch (err) {
+    console.error(
+      '[generate-and-post-reply] LLM router error:',
+      err instanceof Error ? err.message : String(err),
+    );
     process.exit(1);
   }
 
-  const replyText = data.choices?.[0]?.message?.content?.trim();
   if (!replyText) {
-    console.error('[generate-and-post-reply] Empty reply from Grok');
+    console.error('[generate-and-post-reply] Empty reply from LLM router');
     process.exit(1);
   }
 

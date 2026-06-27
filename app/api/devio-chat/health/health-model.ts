@@ -20,6 +20,7 @@ export interface ChatHealth {
   /** Which providers are configured/available in this runtime (no values revealed). */
   providersConfigured: {
     ollama: boolean;
+    nous: boolean;
     groq: boolean;
     openrouter: boolean;
     anthropic: boolean;
@@ -37,8 +38,10 @@ type Env = Record<string, string | undefined>;
 
 const DEFAULT_PROVIDER_ORDER = [
   "ollama",
+  "nous",
   "groq",
   "openrouter",
+  "ollama_local",
   "anthropic",
   "xai",
 ];
@@ -61,6 +64,7 @@ export function buildChatHealth(env: Env): ChatHealth {
     // Ollama is a local fallback target; treated as "available" but not a cloud
     // provider, so it never makes `ready` true on its own.
     ollama: true,
+    nous: Boolean(env.NOUS_API_KEY),
     groq: Boolean(env.GROQ_API_KEY),
     openrouter: openRouterKeyCount > 0,
     anthropic: Boolean(env.ANTHROPIC_API_KEY),
@@ -68,6 +72,7 @@ export function buildChatHealth(env: Env): ChatHealth {
   };
 
   const cloudReady =
+    providersConfigured.nous ||
     providersConfigured.groq ||
     providersConfigured.openrouter ||
     providersConfigured.anthropic ||

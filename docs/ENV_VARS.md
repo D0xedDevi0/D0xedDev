@@ -24,10 +24,14 @@ don't cover.
 
 | Var | Purpose | Read by (runtime) | Vercel | Actions | Hermes | Rehydrate status |
 |-----|---------|-------------------|:------:|:-------:|:------:|------------------|
+| `NOUS_API_KEY` / `NOUS_BASE_URL` / `NOUS_MODEL` | **Nous Hermes-4** — second in the chain, primary cloud fallback (`lib/llm-router`) | Vercel chat route **and** Hermes engine | ✅ | – | ✅ | **new** — add to Vercel + Hermes |
+| `OLLAMA_MODEL` (`glm-5.2:cloud`) / `OLLAMA_API_KEY` / `OLLAMA_COST_PER_TOKEN` | **primary brain** — GLM-5.2 via Ollama Cloud; `ollama signin` on the host, key is daemon-side | Hermes engine (VPS daemon) | – | – | ✅ | **new** — VPS daemon signin |
+| `OLLAMA_LOCAL_MODEL` / `OLLAMA_LOCAL_BASE_URL` | local `$0` net (e.g. `qwen2.5:7b`) for outages/rate-limits | Hermes engine (VPS) | – | – | ◻︎ | optional |
 | `OPENROUTER_API_KEY` / `OPENROUTER_API_KEYS` | LLM provider for **Ask Devio chat** + social engine (`lib/llm-router`) | Vercel chat route **and** Hermes engine | ✅ | – | ✅ | present (Hermes + repo) — **confirm in Vercel** |
-| `XAI_API_KEY` | LLM fallback (`lib/llm-router`) | same as above | ✅ | – | ✅ | present |
-| `GROQ_API_KEY` | LLM tier-1 (free cloud) | same as above | ◻︎ optional | – | ◻︎ | **missing** (OpenRouter covers it) |
-| `LLM_PROVIDER_ORDER` | provider fallback order; set `openrouter,xai` on serverless to skip dead localhost-Ollama | Vercel chat route | ✅ recommended | – | – | n/a (config) |
+| `XAI_API_KEY` | LLM fallback — **demoted**, end of chain (`lib/llm-router`) | same as above | ✅ | – | ✅ | present |
+| `ANTHROPIC_API_KEY` | LLM fallback — **demoted**, premium last resort (`lib/llm-router`) | same as above | ✅ | – | ✅ | present |
+| `GROQ_API_KEY` | LLM tier — free cloud | same as above | ◻︎ optional | – | ◻︎ | **missing** (OpenRouter covers it) |
+| `LLM_PROVIDER_ORDER` | provider fallback order; set `nous,groq,openrouter` on serverless to skip dead localhost-Ollama | Vercel chat route | ✅ recommended | – | – | n/a (config) |
 | `DEVIO_CHAT_ENABLED` / `DEVIO_CHAT_RATE_LIMIT` | chat kill-switch + per-IP limit | Vercel chat route | ✅ | – | – | n/a (config) |
 | `BASESCAN_API_KEY` | contract **verification** AND the `/api/flywheel/history` route | Actions + Hermes **and** Vercel | ✅ | ✅ | ✅ | **missing everywhere** — blocks verify + flywheel route |
 | `ALCHEMY_API_KEY` / `BASE_RPC_URL` | onchain RPC for deploy/verify + app routes | Vercel + Actions + Hermes | ✅ | ✅ | ✅ | `BASE_RPC_URL` synced; check `ALCHEMY_API_KEY` |

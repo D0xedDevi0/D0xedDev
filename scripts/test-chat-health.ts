@@ -19,13 +19,22 @@ check("no provider keys -> enabled but not ready", () => {
   assert.equal(h.providersConfigured.openrouter, false);
   assert.equal(h.openRouterKeyCount, 0);
   assert.equal(h.rateLimitPerMinute, 10);
+  assert.equal(h.providersConfigured.nous, false);
   assert.deepEqual(h.providerOrder, [
     "ollama",
+    "nous",
     "groq",
     "openrouter",
+    "ollama_local",
     "anthropic",
     "xai",
   ]);
+});
+
+check("a Nous (Hermes-4) key makes the chat ready", () => {
+  const h = buildChatHealth({ NOUS_API_KEY: "sk-nous-x" });
+  assert.equal(h.ready, true);
+  assert.equal(h.providersConfigured.nous, true);
 });
 
 check("an OpenRouter key makes the chat ready", () => {
@@ -79,6 +88,7 @@ check("never leaks a key value into the response", () => {
       XAI_API_KEY: "xai-SHOULD-NOT-APPEAR",
       GROQ_API_KEY: "gsk-SHOULD-NOT-APPEAR",
       ANTHROPIC_API_KEY: "sk-ant-SHOULD-NOT-APPEAR",
+      NOUS_API_KEY: "sk-nous-SHOULD-NOT-APPEAR",
     }),
   );
   assert.ok(!json.includes("SHOULD-NOT-APPEAR"), "secret value leaked into health JSON");

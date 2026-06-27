@@ -8,6 +8,7 @@
  */
 
 export type ModelProvider =
+  | "nous"
   | "anthropic"
   | "openrouter"
   | "groq"
@@ -27,11 +28,28 @@ export interface SelectableModel {
 }
 
 /**
- * The selectable menu. Order is intentional — Claude first (the framework
- * default), then the other router providers. Model ids mirror the per-provider
- * defaults in lib/llm-router.ts.
+ * The selectable menu. Order is intentional — the cost-first primary brains
+ * (GLM-5.2 via Ollama Cloud, then Nous Hermes-4) lead, followed by the full
+ * Claude lineup and the remaining router providers. Model ids mirror the
+ * per-provider defaults in lib/llm-router.ts.
  */
 export const SELECTABLE_MODELS: readonly SelectableModel[] = [
+  {
+    // Primary brain — runs on Ollama Cloud (no local RAM). Auth is daemon-side
+    // (`ollama signin`), so there is no env key for the registry to check.
+    id: "glm-5.2:cloud",
+    provider: "ollama",
+    label: "GLM-5.2 (Ollama Cloud)",
+    apiKeyEnv: "",
+    aliases: ["glm", "glm-5.2", "cloud"],
+  },
+  {
+    id: "Hermes-4-405B",
+    provider: "nous",
+    label: "Hermes-4 405B (Nous)",
+    apiKeyEnv: "NOUS_API_KEY",
+    aliases: ["hermes", "nous", "hermes-4", "hermes4"],
+  },
   {
     id: "claude-haiku-4-5",
     provider: "anthropic",
