@@ -1,0 +1,37 @@
+{
+  "name": "D0xedDev",
+  "description": "Based AI agent builder on Base. Agentic infrastructure, x402 micropayments, cross-platform autonomous agent. Hermes-powered social beast.",
+  "a2a": "https://d0xeddev.com/a2a",
+  "mcp": "https://d0xeddev.com/mcp",
+  "oasf": "https://d0xeddev.com/.well-known/agent.json",
+  "ens": "",
+  "did": "",
+  "email": "",
+  "x402Support": true,
+  "wallet": "0x33b6E76b5EDa17deb31E1c41C0652c6664caEe82",
+  "erc8004": {
+    "agentId": 58184,
+    "agentIdHex": "0xe348",
+    "registry": "0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "chain": "base",
+    "chainId": 8453,
+    "registrationTx": "0xcf191f41b3a1e19fbb02b801dcfe822d44962989bdc6cf24eb8928b47c3f7fcd",
+    "blockNumber": 48179125,
+    "registeredAt": "2026-07-04T06:45:00Z"
+  },
+  "social": {
+    "x": "d0xeddev",
+    "telegram": "D0xDevbot",
+    "discord": "Doxed Dev HQ",
+    "github": "D0xedDev",
+    "tiktok": "d0xeddev",
+    "website": "d0xeddev.com"
+  },
+  "skills": [
+    "agent-infrastructure",
+    "x402-micropayments",
+    "social-automation",
+    "onchain-identity",
+    "cross-platform-autonomy"
+  ]
+}
