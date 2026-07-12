@@ -77,6 +77,62 @@ export function cleanGeneratedSocialText(text: string): string {
   return cleanSocialText(text);
 }
 
+const EMOJI_REGEX = new RegExp(
+  '(?:\\p{Extended_Pictographic}|\\p{Regional_Indicator}{2}|[0-9#*]\\uFE0F?\\u20E3)',
+  'u',
+);
+
+export function hasEmoji(text: string): boolean {
+  return EMOJI_REGEX.test(text);
+}
+
+function truncateWithoutSplittingUnicode(text: string, maxChars: number): string {
+  if (text.length <= maxChars) return text;
+  if (maxChars <= 0) return '';
+
+  const ellipsis = '…';
+  const codePoints = Array.from(text);
+  let output = '';
+  for (const codePoint of codePoints) {
+    if ((output + codePoint + ellipsis).length > maxChars) break;
+    output += codePoint;
+  }
+  return `${output.trimEnd()}${ellipsis}`;
+}
+
+/** Deterministically enforce one visible reaction only when the model omitted emoji. */
+export function ensureEmojiInText(
+  text: string,
+  reaction = '🟦',
+  maxChars = 280,
+): string {
+  const cleaned = cleanGeneratedSocialText(text);
+  if (hasEmoji(cleaned)) return truncateWithoutSplittingUnicode(cleaned, maxChars);
+
+  const prefix = `${reaction.trim() || '🟦'} `;
+  return `${prefix}${truncateWithoutSplittingUnicode(cleaned, maxChars - prefix.length)}`;
+}
+
+export interface FinalizeReplyOptions {
+  reaction?: string;
+  maxChars?: number;
+}
+
+/** Model creativity first; deterministic one-line, emoji, and quality guarantees last. */
+export function finalizeReplyText(
+  text: string,
+  options: FinalizeReplyOptions = {},
+): string | null {
+  const maxChars = options.maxChars ?? 220;
+  const withReaction = ensureEmojiInText(text, options.reaction ?? '🟦', maxChars);
+  const result = validateSocialTextQuality(withReaction, {
+    maxLength: maxChars,
+    minLength: 8,
+    minWords: 3,
+  });
+  return result.ok ? result.text : null;
+}
+
 export function isCompleteSocialSentence(text: string): boolean {
   return validateSocialTextQuality(text, { maxLength: 280 }).ok;
 }
@@ -360,7 +416,7 @@ export async function generateReply(
       );
 
       const cleaned = cleanGeneratedSocialText(response.text);
-      const normalized = normalizeReplyText(cleaned);
+      const normalized = finalizeReplyText(cleaned);
       if (normalized) {
         const repetition = isReplyTooRepetitive(normalized, recentReplies);
         if (!repetition.repetitive) {
@@ -402,7 +458,7 @@ export async function generateReply(
     return null;
   }
 
-  const normalizedReply = normalizeReplyText(text);
+  const normalizedReply = finalizeReplyText(text);
   if (!normalizedReply) {
     const quality = validateSocialTextQuality(text, {
       maxLength: 280,

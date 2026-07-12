@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-05-15T00:00:00.000Z",
+  "updatedAt": "2026-07-12T00:00:00.000Z",
   "description": "Public X watchlist for D0xedDev social scouting and safe engagement. No private admin-only contacts or secrets here.",
   "lanes": {
     "core_base": {
@@ -18,8 +18,8 @@
     "based_chads": {
       "label": "Based Chads & Friends",
       "priority": "medium",
-      "handles": ["1CrypticPoet", "MrsYuckyDuck"],
-      "topics": ["Base culture", "community", "builder energy"]
+      "handles": ["1CrypticPoet", "MrsYuckyDuck", "PCMedicalist"],
+      "topics": ["Base culture", "community", "builder energy", "AI agents", "security engineering"]
     },
     "owner_public": {
       "label": "Owner / Deployer Public Signals",

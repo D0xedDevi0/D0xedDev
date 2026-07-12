@@ -12,6 +12,9 @@ import assert from "node:assert/strict";
 import {
   buildTweetPromptContext,
   cleanGeneratedSocialText,
+  ensureEmojiInText,
+  finalizeReplyText,
+  hasEmoji,
   isCompleteSocialSentence,
   normalizeReplyText,
   normalizeTweetText,
@@ -159,6 +162,47 @@ async function main(): Promise<void> {
     const result = stubGenerateTweet("base l2", "community", shortText);
     assert.ok(result !== null);
     assert.equal(result.text, shortText);
+  });
+
+  await test("reply finalizer prepends the selected reaction when the model emits no emoji", () => {
+    assert.equal(
+      finalizeReplyText("I'm Devio — D0xedDev's Base-native AI builder agent. Your blue bro.", {
+        reaction: "🟦",
+        maxChars: 180,
+      }),
+      "🟦 I'm Devio — D0xedDev's Base-native AI builder agent. Your blue bro.",
+    );
+  });
+
+  await test("reply finalizer does not add a second emoji when the model already emitted one", () => {
+    const reply = "😎 I'm Devio — D0xedDev's Base-native AI builder agent. Your blue bro.";
+    assert.equal(finalizeReplyText(reply, { reaction: "🟦", maxChars: 180 }), reply);
+  });
+
+  await test("emoji detector recognizes pictographs, flags, keycaps, and variation sequences", () => {
+    for (const sample of ["🟦", "❤️", "🇺🇸", "1️⃣", "☕️"]) {
+      assert.equal(hasEmoji(sample), true, `Expected emoji detection for ${sample}`);
+    }
+    assert.equal(hasEmoji("plain builder banter"), false);
+  });
+
+  await test("emoji enforcement reserves room for the reaction without cutting a Unicode sequence", () => {
+    const result = ensureEmojiInText("a".repeat(180), "🟦", 180);
+    assert.equal(result.length <= 180, true);
+    assert.equal(result.startsWith("🟦 "), true);
+    assert.equal(result.endsWith("…"), true);
+    assert.doesNotMatch(result, /[\uD800-\uDBFF]$/);
+  });
+
+  await test("reply finalizer keeps one line and rejects content that cannot preserve quality", () => {
+    assert.equal(
+      finalizeReplyText("First complete thought.\nSecond line is discarded.", {
+        reaction: "🟦",
+        maxChars: 180,
+      }),
+      "🟦 First complete thought.",
+    );
+    assert.equal(finalizeReplyText("yo", { reaction: "🟦", maxChars: 180 }), null);
   });
 
   await test("Content safety filter returns null for blocked content", () => {

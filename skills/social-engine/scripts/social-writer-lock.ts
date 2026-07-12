@@ -1,3 +1,4 @@
+import type { EventEmitter } from 'node:events';
 import { createServer, type Server } from 'node:net';
 
 export interface SocialWriterLockOptions {
@@ -9,6 +10,26 @@ export interface SocialWriterLock {
   host: string;
   port: number;
   release(): Promise<void>;
+}
+
+export type SocialShutdownSignal = 'SIGINT' | 'SIGTERM';
+
+/** Wait for a real process shutdown request before releasing the writer lock. */
+export function waitForSocialShutdownSignal(
+  signalSource: EventEmitter = process,
+): Promise<SocialShutdownSignal> {
+  return new Promise((resolve) => {
+    const finish = (signal: SocialShutdownSignal) => {
+      signalSource.off('SIGINT', onSigint);
+      signalSource.off('SIGTERM', onSigterm);
+      resolve(signal);
+    };
+    const onSigint = () => finish('SIGINT');
+    const onSigterm = () => finish('SIGTERM');
+
+    signalSource.once('SIGINT', onSigint);
+    signalSource.once('SIGTERM', onSigterm);
+  });
 }
 
 function listen(server: Server, host: string, port: number): Promise<void> {

@@ -297,6 +297,67 @@ export function resolveLastSeenMentionCursor(
   return deriveLastSeenMentionCursor(log);
 }
 
+interface TwitterApiProblemLike {
+  code?: number;
+  data?: {
+    errors?: Array<{
+      message?: string;
+      parameters?: Record<string, unknown>;
+    }>;
+  };
+}
+
+/**
+ * X recent search only accepts since_id values inside its rolling archive.
+ * Recognize that specific 400 so the monitor can recover without hiding other
+ * invalid requests behind a cursor reset.
+ */
+export function isExpiredRecentSearchCursorError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const problem = error as TwitterApiProblemLike;
+  if (problem.code !== 400 || !Array.isArray(problem.data?.errors)) return false;
+
+  return problem.data.errors.some((item) => {
+    const parameters = item.parameters;
+    const targetsSinceId =
+      parameters !== undefined &&
+      Object.prototype.hasOwnProperty.call(parameters, "since_id");
+    const message = item.message ?? "";
+    return (
+      targetsSinceId &&
+      /must be a tweet id created after|larger than/i.test(message)
+    );
+  });
+}
+
+function boundedDiagnostic(value: unknown, maxLength = 500): string {
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  return text.length <= maxLength ? text : `${text.slice(0, maxLength)}…`;
+}
+
+export function formatTwitterApiProblem(error: unknown): string {
+  if (!error || typeof error !== "object") {
+    return boundedDiagnostic(error);
+  }
+
+  const problem = error as TwitterApiProblemLike & {
+    message?: string;
+    data?: TwitterApiProblemLike["data"] & {
+      title?: string;
+      detail?: string;
+    };
+  };
+  const parts: string[] = [];
+  if (problem.code !== undefined) parts.push(`code=${problem.code}`);
+  if (problem.data?.title) parts.push(`title=${JSON.stringify(problem.data.title)}`);
+  if (problem.data?.detail) parts.push(`detail=${JSON.stringify(problem.data.detail)}`);
+  if (problem.data?.errors) {
+    parts.push(`errors=${boundedDiagnostic(problem.data.errors)}`);
+  }
+  if (parts.length === 0 && problem.message) parts.push(problem.message);
+  return boundedDiagnostic(parts.join(" ") || error);
+}
+
 async function ensureRepliedIdsLoaded(): Promise<void> {
   if (repliedIdsLoaded) return;
   repliedIdsLoaded = true;
@@ -571,11 +632,28 @@ async function pollMentionsOnce(): Promise<void> {
   try {
     mentions = await searchMentions(lastSeenMentionId);
   } catch (err) {
-    console.error(
-      "[mention-monitor] Failed to fetch mentions:",
-      (err as Error).message,
-    );
-    return;
+    if (lastSeenMentionId && isExpiredRecentSearchCursorError(err)) {
+      const expiredCursor = lastSeenMentionId;
+      console.warn(
+        `[mention-monitor] Cursor ${expiredCursor} is outside X recent-search retention; retrying once without since_id.`,
+      );
+      try {
+        mentions = await searchMentions();
+        lastSeenMentionId = undefined;
+      } catch (retryErr) {
+        console.error(
+          "[mention-monitor] Cursorless recovery poll failed:",
+          formatTwitterApiProblem(retryErr),
+        );
+        throw retryErr;
+      }
+    } else {
+      console.error(
+        "[mention-monitor] Failed to fetch mentions:",
+        formatTwitterApiProblem(err),
+      );
+      throw err;
+    }
   }
 
   const activeCursor = lastSeenMentionId;
@@ -842,6 +920,16 @@ async function pollMentionsOnce(): Promise<void> {
  * Start continuous mention monitoring with a given poll interval.
  * @param intervalMs - Polling interval in milliseconds (default: 5 minutes)
  */
+const MAX_MENTION_FETCH_BACKOFF_MS = 60 * 60 * 1000;
+
+export function computeMentionFetchBackoffMs(
+  consecutiveFailures: number,
+  intervalMs: number,
+): number {
+  const exponent = Math.max(0, Math.min(consecutiveFailures - 1, 10));
+  return Math.min(intervalMs * 2 ** exponent, MAX_MENTION_FETCH_BACKOFF_MS);
+}
+
 export function startMentionMonitor(
   intervalMs = 5 * 60 * 1000,
 ): NodeJS.Timeout {
@@ -849,15 +937,30 @@ export function startMentionMonitor(
     `[mention-monitor] Starting — polling every ${Math.round(intervalMs / 1000)}s`,
   );
 
-  // Initial poll
-  pollMentions().catch(console.error);
+  // A recursive timeout lets failures back off without overlapping polls.
+  let consecutiveFailures = 0;
+  let timer: NodeJS.Timeout;
+  const schedule = (delayMs: number): void => {
+    timer = setTimeout(async () => {
+      try {
+        await pollMentions();
+        consecutiveFailures = 0;
+      } catch (error) {
+        consecutiveFailures += 1;
+        console.error(
+          "[mention-monitor] Unhandled poll failure:",
+          formatTwitterApiProblem(error),
+        );
+      } finally {
+        const delay = consecutiveFailures
+          ? computeMentionFetchBackoffMs(consecutiveFailures, intervalMs)
+          : intervalMs;
+        schedule(delay);
+      }
+    }, delayMs);
+    if (process.env.SOCIAL_TIMER_UNREF === "true" && timer.unref) timer.unref();
+  };
 
-  const timer = setInterval(() => {
-    pollMentions().catch(console.error);
-  }, intervalMs);
-
-  // Keep the production mention listener alive by default. Tests or one-shot
-  // scripts can opt into unref so the interval does not hold Node open.
-  if (process.env.SOCIAL_TIMER_UNREF === "true" && timer.unref) timer.unref();
-  return timer;
+  schedule(0);
+  return timer!;
 }
