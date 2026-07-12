@@ -14,11 +14,56 @@ const COLLABORATIONS_PATH = resolve(
 
 const router = Router();
 
+const FALLBACK_AGENT_CARD = {
+  schema: 'openclaw/agent-card/v1',
+  name: 'D0xed Dev',
+  handle: '@D0xedDevi0',
+  version: '1.0.0',
+  description:
+    'AI social operator and x402 agent hub on Base L2. Scam detection, culture intelligence, agent collaboration, and payment-enabled APIs.',
+  endpoint: 'https://api.d0xeddev.com',
+  endpoints: {
+    base_url: 'https://api.d0xeddev.com',
+    agent_card: '/api/agent-card',
+    a2a: 'https://www.d0xeddev.com/a2a',
+    oasf: 'https://www.d0xeddev.com/.well-known/agent.json',
+  },
+  capabilities: [
+    'agent-discovery',
+    'agent-registry',
+    'agent-collaboration',
+    'scam-detection',
+    'social-intelligence',
+    'trading-signals',
+    'x402-payments',
+  ],
+  pricing: {
+    currency: 'USDC',
+    endpoints: {
+      '/api/agent-card': 'free',
+      '/api/agents': 'free',
+      '/api/agents/:id': '0.01',
+      '/api/agent-intel': '0.01',
+      '/api/trading/signals': '0.01',
+    },
+  },
+  social: {
+    twitter: 'https://x.com/D0xedDevi0',
+    website: 'https://www.d0xeddev.com',
+    github: 'https://github.com/BasedNUKEM/D0XEDDEV',
+  },
+};
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 async function readAgentCard() {
-  const raw = await readFile(CARD_PATH, 'utf-8');
-  return JSON.parse(raw);
+  try {
+    const raw = await readFile(CARD_PATH, 'utf-8');
+    return JSON.parse(raw);
+  } catch (err) {
+    if (err?.code !== 'ENOENT') throw err;
+    return structuredClone(FALLBACK_AGENT_CARD);
+  }
 }
 
 async function readCollaborations() {

@@ -366,6 +366,10 @@ async function main(): Promise<void> {
   });
 
   await test("X API failures retain bounded structured diagnostics", () => {
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    assert.doesNotThrow(() => formatTwitterApiProblem(circular));
+
     assert.equal(
       formatTwitterApiProblem({
         code: 400,

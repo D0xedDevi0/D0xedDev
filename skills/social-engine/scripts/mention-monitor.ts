@@ -331,7 +331,12 @@ export function isExpiredRecentSearchCursorError(error: unknown): boolean {
 }
 
 function boundedDiagnostic(value: unknown, maxLength = 500): string {
-  const text = typeof value === "string" ? value : JSON.stringify(value);
+  let text: string;
+  try {
+    text = typeof value === "string" ? value : JSON.stringify(value) ?? String(value);
+  } catch {
+    text = String(value);
+  }
   return text.length <= maxLength ? text : `${text.slice(0, maxLength)}…`;
 }
 

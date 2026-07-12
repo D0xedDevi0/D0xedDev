@@ -48,6 +48,18 @@ function listen(server: Server, host: string, port: number): Promise<void> {
   });
 }
 
+export async function runWithSocialWriterLock<T>(
+  operation: () => Promise<T>,
+  options: SocialWriterLockOptions = {},
+): Promise<T> {
+  const writerLock = await acquireSocialWriterLock(options);
+  try {
+    return await operation();
+  } finally {
+    await writerLock.release();
+  }
+}
+
 export async function acquireSocialWriterLock(
   options: SocialWriterLockOptions = {},
 ): Promise<SocialWriterLock> {

@@ -27,6 +27,7 @@ loadRuntimeEnv();
 import { generateReply } from './content-generator.js';
 import { replyToTweet } from './twitter-client.js';
 import { resolveTwitterEnv } from './social-runtime.js';
+import { runWithSocialWriterLock } from './social-writer-lock.js';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -111,7 +112,9 @@ if (!targetTweetId || !/^\d+$/.test(targetTweetId)) {
     process.exit(1);
   }
 
-  const result = await replyToTweet(targetTweetId, replyText);
+  const result = await runWithSocialWriterLock(() =>
+    replyToTweet(targetTweetId, replyText),
+  );
   console.log(`[one-shot-reply] Reply posted! Tweet ID: ${result.id}`);
   console.log(`[one-shot-reply] View at: https://x.com/i/status/${result.id}`);
 })().catch((err) => {

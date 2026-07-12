@@ -2,6 +2,7 @@ import { loadRuntimeEnv } from './env-loader.js';
 loadRuntimeEnv();
 
 import { replyToTweet } from './twitter-client.js';
+import { runWithSocialWriterLock } from './social-writer-lock.js';
 import * as llmRouterModule from '../../../lib/llm-router.js';
 import type {
   LlmMessage,
@@ -97,7 +98,9 @@ Write a reply in your authentic Devio voice that:
   }
 
   console.log(`[generate-and-post-reply] Posting reply to tweet ${TARGET_TWEET_ID}...`);
-  const result = await replyToTweet(TARGET_TWEET_ID, replyText);
+  const result = await runWithSocialWriterLock(() =>
+    replyToTweet(TARGET_TWEET_ID, replyText),
+  );
 
   if (result.dryRun) {
     console.log('[generate-and-post-reply] DRY_RUN — no actual post. Set SOCIAL_DRY_RUN=false to go live.');

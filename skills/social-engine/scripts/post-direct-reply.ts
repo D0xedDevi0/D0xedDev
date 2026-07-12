@@ -2,6 +2,7 @@ import { loadRuntimeEnv } from './env-loader.js';
 loadRuntimeEnv();
 
 import { replyToTweet } from './twitter-client.js';
+import { runWithSocialWriterLock } from './social-writer-lock.js';
 
 const TARGET_TWEET_ID = '2067379593191792873';
 
@@ -15,7 +16,9 @@ const REPLY =
   console.log(`[post-direct-reply] Target tweet: ${TARGET_TWEET_ID}`);
   console.log(`[post-direct-reply] Mode: ${process.env.SOCIAL_DRY_RUN !== 'false' ? 'DRY_RUN' : 'LIVE'}`);
 
-  const result = await replyToTweet(TARGET_TWEET_ID, REPLY);
+  const result = await runWithSocialWriterLock(() =>
+    replyToTweet(TARGET_TWEET_ID, REPLY),
+  );
 
   if (result.dryRun) {
     console.log('[post-direct-reply] DRY_RUN — would have posted the reply above.');
