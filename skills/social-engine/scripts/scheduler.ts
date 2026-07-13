@@ -159,6 +159,41 @@ interface PostedTweet {
   };
 }
 
+const SCHEDULED_SLOT_KEYS = new Set<ScheduleContext["slotKey"]>([
+  "gmbm",
+  "global_alpha_watch",
+  "prime_engagement",
+  "degen_pulse",
+]);
+
+export interface ScheduledSlot {
+  slotKey: ScheduleContext["slotKey"];
+  dayKey: string;
+}
+
+export function parseScheduledSlot(value?: string): ScheduledSlot | null {
+  const match = value?.trim().match(/^([a-z_]+):(\d{4}-\d{2}-\d{2})$/);
+  if (!match || !SCHEDULED_SLOT_KEYS.has(match[1] as ScheduleContext["slotKey"])) {
+    return null;
+  }
+  return {
+    slotKey: match[1] as ScheduleContext["slotKey"],
+    dayKey: match[2],
+  };
+}
+
+export function shouldRunScheduledSlot(
+  slot: ScheduledSlot,
+  postedTweets: Array<Pick<PostedTweet, "slotKey" | "postedAt" | "dryRun">>,
+): boolean {
+  return !postedTweets.some(
+    (entry) =>
+      entry.dryRun === false &&
+      entry.slotKey === slot.slotKey &&
+      entry.postedAt.slice(0, 10) === slot.dayKey,
+  );
+}
+
 async function loadPostedTweets(): Promise<PostedTweet[]> {
   try {
     const raw = await readFile(POSTED_TWEETS_PATH, "utf-8");
@@ -348,6 +383,15 @@ export async function runScheduledPost(): Promise<void> {
     return;
   }
 
+  const scheduledSlot = parseScheduledSlot(process.env.SOCIAL_SCHEDULED_SLOT);
+  const postedTweets = await loadPostedTweets();
+  if (scheduledSlot && !shouldRunScheduledSlot(scheduledSlot, postedTweets)) {
+    console.log(
+      `[scheduler] Slot ${scheduledSlot.slotKey}:${scheduledSlot.dayKey} already posted live — skipping duplicate`,
+    );
+    return;
+  }
+
   const learning = await refreshPerformanceMemory({
     fetchLiveMetrics: async () => {
       const { getRecentTweetMetrics } = await import("./twitter-client.js");
@@ -357,7 +401,9 @@ export async function runScheduledPost(): Promise<void> {
       return syncResult.performanceEntries;
     },
   });
-  const scheduleContext = resolveScheduleContext();
+  const scheduleContext = resolveScheduleContext(
+    scheduledSlot ? { slotKey: scheduledSlot.slotKey } : undefined,
+  );
   const scheduleBrief = inferScheduleBrief(scheduleContext);
   const schedulePromptContext = buildSchedulePromptContext(
     scheduleContext,
@@ -366,7 +412,7 @@ export async function runScheduledPost(): Promise<void> {
   const globalAlphaScannerPromptContext = await buildGlobalAlphaSchedulerPromptContext(
     scheduleContext,
   );
-  const recentTopics = (await loadPostedTweets())
+  const recentTopics = postedTweets
     .slice(-12)
     .map((entry) => entry.topic)
     .filter((candidate): candidate is string => Boolean(candidate?.trim()));

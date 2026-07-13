@@ -9,6 +9,10 @@
  */
 
 import assert from "node:assert/strict";
+import {
+  parseScheduledSlot,
+  shouldRunScheduledSlot,
+} from "../scripts/scheduler.js";
 
 // ─── Assertion helpers ────────────────────────────────────────────────────────
 
@@ -145,6 +149,67 @@ function createTopicCursor(
 
 async function main(): Promise<void> {
   console.log("\n🧪  Scheduler tests\n");
+
+  await test("Scheduled slot parser accepts the six approved daily lanes", () => {
+    assert.deepEqual(parseScheduledSlot("gmbm:2026-07-14"), {
+      slotKey: "gmbm",
+      dayKey: "2026-07-14",
+    });
+    assert.deepEqual(parseScheduledSlot("global_alpha_watch:2026-07-14"), {
+      slotKey: "global_alpha_watch",
+      dayKey: "2026-07-14",
+    });
+    assert.deepEqual(parseScheduledSlot("prime_engagement:2026-07-14"), {
+      slotKey: "prime_engagement",
+      dayKey: "2026-07-14",
+    });
+    assert.deepEqual(parseScheduledSlot("degen_pulse:2026-07-14"), {
+      slotKey: "degen_pulse",
+      dayKey: "2026-07-14",
+    });
+    assert.equal(parseScheduledSlot("unknown:2026-07-14"), null);
+  });
+
+  await test("A scheduled slot runs once per UTC day and rejects repeats", () => {
+    const slot = parseScheduledSlot("prime_engagement:2026-07-14");
+    assert.ok(slot);
+    assert.equal(shouldRunScheduledSlot(slot, []), true);
+    assert.equal(
+      shouldRunScheduledSlot(slot, [
+        {
+          slotKey: "prime_engagement",
+          postedAt: "2026-07-14T15:30:00.000Z",
+          dryRun: false,
+        },
+      ]),
+      false,
+    );
+    assert.equal(
+      shouldRunScheduledSlot(slot, [
+        {
+          slotKey: "prime_engagement",
+          postedAt: "2026-07-13T15:30:00.000Z",
+          dryRun: false,
+        },
+      ]),
+      true,
+    );
+  });
+
+  await test("Dry-run receipts do not consume a live scheduled slot", () => {
+    const slot = parseScheduledSlot("gmbm:2026-07-14");
+    assert.ok(slot);
+    assert.equal(
+      shouldRunScheduledSlot(slot, [
+        {
+          slotKey: "gmbm",
+          postedAt: "2026-07-14T12:00:00.000Z",
+          dryRun: true,
+        },
+      ]),
+      true,
+    );
+  });
 
   await test("Default interval is 60 minutes", () => {
     const ms = resolveIntervalMs(undefined, undefined);
