@@ -150,20 +150,34 @@ function createTopicCursor(
 async function main(): Promise<void> {
   console.log("\n🧪  Scheduler tests\n");
 
-  await test("Scheduled slot parser accepts the six approved daily lanes", () => {
+  await test("Scheduled slot parser maps the six approved daily lanes", () => {
     assert.deepEqual(parseScheduledSlot("gmbm:2026-07-14"), {
+      slotId: "gmbm",
       slotKey: "gmbm",
       dayKey: "2026-07-14",
     });
-    assert.deepEqual(parseScheduledSlot("global_alpha_watch:2026-07-14"), {
+    assert.deepEqual(parseScheduledSlot("alpha_1:2026-07-14"), {
+      slotId: "alpha_1",
       slotKey: "global_alpha_watch",
       dayKey: "2026-07-14",
     });
-    assert.deepEqual(parseScheduledSlot("prime_engagement:2026-07-14"), {
+    assert.deepEqual(parseScheduledSlot("alpha_2:2026-07-14"), {
+      slotId: "alpha_2",
+      slotKey: "global_alpha_watch",
+      dayKey: "2026-07-14",
+    });
+    assert.deepEqual(parseScheduledSlot("project_1:2026-07-14"), {
+      slotId: "project_1",
       slotKey: "prime_engagement",
       dayKey: "2026-07-14",
     });
-    assert.deepEqual(parseScheduledSlot("degen_pulse:2026-07-14"), {
+    assert.deepEqual(parseScheduledSlot("project_2:2026-07-14"), {
+      slotId: "project_2",
+      slotKey: "prime_engagement",
+      dayKey: "2026-07-14",
+    });
+    assert.deepEqual(parseScheduledSlot("late_alpha:2026-07-14"), {
+      slotId: "late_alpha",
       slotKey: "degen_pulse",
       dayKey: "2026-07-14",
     });
@@ -171,13 +185,13 @@ async function main(): Promise<void> {
   });
 
   await test("A scheduled slot runs once per UTC day and rejects repeats", () => {
-    const slot = parseScheduledSlot("prime_engagement:2026-07-14");
+    const slot = parseScheduledSlot("project_1:2026-07-14");
     assert.ok(slot);
     assert.equal(shouldRunScheduledSlot(slot, []), true);
     assert.equal(
       shouldRunScheduledSlot(slot, [
         {
-          slotKey: "prime_engagement",
+          slotKey: "project_1",
           postedAt: "2026-07-14T15:30:00.000Z",
           dryRun: false,
         },
@@ -187,7 +201,7 @@ async function main(): Promise<void> {
     assert.equal(
       shouldRunScheduledSlot(slot, [
         {
-          slotKey: "prime_engagement",
+          slotKey: "project_1",
           postedAt: "2026-07-13T15:30:00.000Z",
           dryRun: false,
         },

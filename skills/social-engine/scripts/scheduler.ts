@@ -159,25 +159,28 @@ interface PostedTweet {
   };
 }
 
-const SCHEDULED_SLOT_KEYS = new Set<ScheduleContext["slotKey"]>([
-  "gmbm",
-  "global_alpha_watch",
-  "prime_engagement",
-  "degen_pulse",
-]);
+const SCHEDULED_SLOT_MAP: Record<string, ScheduleContext["slotKey"]> = {
+  gmbm: "gmbm",
+  alpha_1: "global_alpha_watch",
+  alpha_2: "global_alpha_watch",
+  project_1: "prime_engagement",
+  project_2: "prime_engagement",
+  late_alpha: "degen_pulse",
+};
 
 export interface ScheduledSlot {
+  slotId: string;
   slotKey: ScheduleContext["slotKey"];
   dayKey: string;
 }
 
 export function parseScheduledSlot(value?: string): ScheduledSlot | null {
-  const match = value?.trim().match(/^([a-z_]+):(\d{4}-\d{2}-\d{2})$/);
-  if (!match || !SCHEDULED_SLOT_KEYS.has(match[1] as ScheduleContext["slotKey"])) {
-    return null;
-  }
+  const match = value?.trim().match(/^([a-z0-9_]+):(\d{4}-\d{2}-\d{2})$/);
+  const slotKey = match ? SCHEDULED_SLOT_MAP[match[1]] : undefined;
+  if (!match || !slotKey) return null;
   return {
-    slotKey: match[1] as ScheduleContext["slotKey"],
+    slotId: match[1],
+    slotKey,
     dayKey: match[2],
   };
 }
@@ -189,7 +192,7 @@ export function shouldRunScheduledSlot(
   return !postedTweets.some(
     (entry) =>
       entry.dryRun === false &&
-      entry.slotKey === slot.slotKey &&
+      entry.slotKey === slot.slotId &&
       entry.postedAt.slice(0, 10) === slot.dayKey,
   );
 }
@@ -387,7 +390,7 @@ export async function runScheduledPost(): Promise<void> {
   const postedTweets = await loadPostedTweets();
   if (scheduledSlot && !shouldRunScheduledSlot(scheduledSlot, postedTweets)) {
     console.log(
-      `[scheduler] Slot ${scheduledSlot.slotKey}:${scheduledSlot.dayKey} already posted live — skipping duplicate`,
+      `[scheduler] Slot ${scheduledSlot.slotId}:${scheduledSlot.dayKey} already posted live — skipping duplicate`,
     );
     return;
   }
@@ -562,7 +565,7 @@ export async function runScheduledPost(): Promise<void> {
     source,
     postedAt: new Date().toISOString(),
     dryRun: result.dryRun,
-    slotKey: scheduleContext.slotKey,
+    slotKey: scheduledSlot?.slotId ?? scheduleContext.slotKey,
     audienceState: scheduleContext.audienceState,
     learningPromptContext: learning.insights.promptContext,
     schedulePromptContext,

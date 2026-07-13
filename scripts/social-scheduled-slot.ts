@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   const slot = parseScheduledSlot(normalizedSlot);
   if (!slot) {
     throw new Error(
-      "Expected slot argument <gmbm|global_alpha_watch|prime_engagement|degen_pulse>:YYYY-MM-DD",
+      "Expected slot <gmbm|alpha_1|alpha_2|project_1|project_2|late_alpha>[:YYYY-MM-DD]",
     );
   }
 
