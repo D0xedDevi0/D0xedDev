@@ -10,7 +10,7 @@ import {
 async function main(): Promise<void> {
   loadRuntimeEnv();
 
-  const rawSlot = process.argv[2] ?? "";
+  const rawSlot = process.argv[2] ?? process.env.SOCIAL_SCHEDULED_SLOT ?? "";
   const slot = parseScheduledSlot(rawSlot);
   if (!slot) {
     throw new Error(
