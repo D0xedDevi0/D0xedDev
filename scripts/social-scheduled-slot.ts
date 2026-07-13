@@ -11,7 +11,9 @@ async function main(): Promise<void> {
   loadRuntimeEnv();
 
   const rawSlot = process.argv[2] ?? process.env.SOCIAL_SCHEDULED_SLOT ?? "";
-  const slot = parseScheduledSlot(rawSlot);
+  const dayKey = new Date().toISOString().slice(0, 10);
+  const normalizedSlot = rawSlot.includes(":") ? rawSlot : `${rawSlot}:${dayKey}`;
+  const slot = parseScheduledSlot(normalizedSlot);
   if (!slot) {
     throw new Error(
       "Expected slot argument <gmbm|global_alpha_watch|prime_engagement|degen_pulse>:YYYY-MM-DD",
