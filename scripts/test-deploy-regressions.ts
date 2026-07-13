@@ -98,6 +98,15 @@ assert.ok(
 );
 
 assert.ok(
+  workflow.includes('is_postgres_url()')
+    && workflow.includes('Ignoring invalid DATABASE_URL GitHub secret')
+    && workflow.includes('ACTIONS_DATABASE_URL=""')
+    && workflow.includes('PRESERVED_DATABASE_URL')
+    && workflow.includes('Preserving validated VPS DATABASE_URL from the prior Actions runtime env'),
+  'deploy workflow must omit a malformed DATABASE_URL secret so a valid preserved VPS DSN can survive the env merge',
+);
+
+assert.ok(
   deployCompose.includes('fallback_key_for_required_env')
     && deployCompose.includes('fallback_key_for_required_env ADMIN_WALLET ADMIN_WALLET_ADDRESS')
     && deployCompose.includes('fallback_key_for_required_env X402_PAYMENT_ADDRESS NEXT_PUBLIC_X402_PAYMENT_ADDRESS')
