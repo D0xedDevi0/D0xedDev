@@ -23,11 +23,6 @@ export const x402PaymentMiddleware = paymentMiddleware(
       description: 'D0xedDev Trading Engine - Recent Scanner Signals',
       mimeType: 'application/json',
     },
-    'GET /api/agents/:id': {
-      accepts: [{ scheme: 'exact', price: '$0.01', network: NETWORK, payTo }],
-      description: 'D0xedDev Agent Registry - Full Agent Details',
-      mimeType: 'application/json',
-    },
     'GET /api/tasks': {
       accepts: [{ scheme: 'exact', price: '$0.02', network: NETWORK, payTo }],
       description: 'D0xedDev Multi-Agent Hub - Task List',
@@ -41,6 +36,11 @@ export const x402PaymentMiddleware = paymentMiddleware(
     'POST /api/scam-score': {
       accepts: [{ scheme: 'exact', price: '$0.01', network: NETWORK, payTo }],
       description: 'D0xedDev ML Scam Detector - Token Scam Score',
+      mimeType: 'application/json',
+    },
+    'GET /api/ml/model-stats': {
+      accepts: [{ scheme: 'exact', price: '$0.02', network: NETWORK, payTo }],
+      description: 'D0xedDev ML Model Stats - Version, Accuracy & Retrain History',
       mimeType: 'application/json',
     },
     'GET /api/collaborations': {

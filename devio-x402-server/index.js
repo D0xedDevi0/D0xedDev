@@ -109,9 +109,6 @@ app.use((req, res, next) => {
 // (x402 uses exact path matching, but we register these first to make the intent explicit)
 app.use('/api', revenueRoutes);
 app.use('/api', paymentRoutes);
-// Free agent profile endpoint — public discovery, no payment required
-// Registered before the gate so /api/agents/:id/profile always passes through.
-app.use('/api', agentRoutes);
 // Free messaging endpoints: count + inbox for wallet-authenticated owners
 app.use('/api', messageRoutes);
 // Free governance + staking stats — no payment required
@@ -179,6 +176,7 @@ app.use('/api', adminRoutes);
 app.use('/api', openclawRoutes);
 app.use('/api', socialRoutes);
 app.use('/api', marketplaceRoutes);
+app.use('/api', agentRoutes);
 // Learn hub routes — registered after x402 gate so GET /api/learn/stats is properly gated.
 // Free routes (/learn/quests, /learn/tools) are not in the x402 config and pass through automatically.
 app.use('/api', learnRoutes);

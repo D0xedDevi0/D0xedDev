@@ -172,33 +172,117 @@ export function classifyTelegramUpdateWithBasedNukem(
   };
 }
 
-export async function sendTelegramMessage(params: {
+/**
+ * Build a rich HTML reply card based on NUKEM classification.
+ * Returns null if no rich reply should be sent.
+ */
+export function buildRichReplyForClassification(
+  classification: TelegramNukemClassification,
+): string | null {
+  const { decision } = classification;
+  if (decision.action !== 'auto_reply') return null;
+
+  // High severity or risk flags → security card
+  if (decision.severity === 'high' || (decision.riskFlags && decision.riskFlags.length > 0)) {
+    return formatSecurityCard({
+      title: "NUKEM Security Check",
+      status: "Needs human review",
+      risk: decision.riskFlags?.join(", ") || "suspicious patterns detected",
+      expandable: "Never paste seed phrases. Never sign unknown transactions. Verify contracts before acting. ☢️",
+    });
+  }
+
+  // Default safe auto-reply → simple alpha-style confirmation
+  return formatAlphaCard({
+    title: "Based NUKEM",
+    signal: "Mention screened and cleared",
+    whyItMatters: ["Stay Based", "Stay safe", "NUKEM has eyes on it"],
+  });
+}
+
+export function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export interface SendTelegramMessageOptions {
   token?: string;
   chatId: string;
   text: string;
   replyToMessageId?: number;
   dryRun?: boolean;
-}): Promise<{ dryRun: boolean; ok: boolean; messageId?: number }> {
+  parseMode?: 'HTML' | 'MarkdownV2';
+  disableWebPagePreview?: boolean;
+}
+
+export async function sendTelegramMessage(params: SendTelegramMessageOptions): Promise<{ dryRun: boolean; ok: boolean; messageId?: number }> {
   const dryRun = params.dryRun ?? envFlag('BASED_NUKEM_TELEGRAM_DRY_RUN', true);
   assertLiveWriteApprovedUnlessDryRun('Based NUKEM Telegram message', dryRun);
   if (dryRun) return { dryRun: true, ok: true };
   const token = params.token || resolveBasedNukemTelegramToken();
   if (!token) throw new Error('Missing Based NUKEM Telegram token');
 
+  const payload: Record<string, unknown> = {
+    chat_id: params.chatId,
+    text: params.text,
+    reply_to_message_id: params.replyToMessageId,
+    disable_web_page_preview: params.disableWebPagePreview ?? true,
+  };
+
+  if (params.parseMode) {
+    payload.parse_mode = params.parseMode;
+  }
+
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({
-      chat_id: params.chatId,
-      text: params.text,
-      reply_to_message_id: params.replyToMessageId,
-      disable_web_page_preview: true,
-    }),
+    body: JSON.stringify(payload),
   });
   if (!res.ok) throw new Error(`Telegram sendMessage failed with HTTP ${res.status}`);
   const data = await res.json() as { ok?: boolean; result?: { message_id?: number }; description?: string };
   if (!data.ok) throw new Error(data.description || 'Telegram sendMessage failed');
   return { dryRun: false, ok: true, messageId: data.result?.message_id };
+}
+
+/**
+ * Convenience wrapper: send a rich reply using classification data.
+ * Automatically chooses rich card format when appropriate.
+ */
+export async function sendRichBasedNukemReply(params: {
+  classification: TelegramNukemClassification;
+  token?: string;
+  chatId: string;
+  replyToMessageId?: number;
+  dryRun?: boolean;
+}): Promise<{ dryRun: boolean; ok: boolean; messageId?: number; usedRichCard: boolean }> {
+  const richText = buildRichReplyForClassification(params.classification);
+
+  if (richText) {
+    const result = await sendTelegramMessage({
+      token: params.token,
+      chatId: params.chatId,
+      text: richText,
+      replyToMessageId: params.replyToMessageId,
+      dryRun: params.dryRun,
+      parseMode: 'HTML',
+    });
+    return { ...result, usedRichCard: true };
+  }
+
+  // Fallback to plain text
+  const plainText = params.classification.replyText || 'Stay Based, stay safe. NUKEM has eyes on it. ☢️🟦';
+  const result = await sendTelegramMessage({
+    token: params.token,
+    chatId: params.chatId,
+    text: plainText,
+    replyToMessageId: params.replyToMessageId,
+    dryRun: params.dryRun,
+  });
+  return { ...result, usedRichCard: false };
 }
 
 export function formatTelegramNukemAudit(entry: TelegramNukemClassification): string {
@@ -291,4 +375,82 @@ export function handleTelegramModelCommand(
     replyText: `✅ Model set to ${match.label} (${match.id}).${note}`,
     selectedModel: match.id,
   };
+}
+
+// === Rich card formatters (HTML) ===
+// ... existing formatters above ...
+
+/**
+ * Future: Rich Messages (Bot API 10.1) support
+ *
+ * When the runtime confirms support for sendRichMessage / InputRichMessage,
+ * we can add:
+ *
+ * export async function sendTelegramRichMessage(...) { ... }
+ *
+ * For now we use HTML cards via sendMessage + parse_mode=HTML as the
+ * safe, immediate upgrade path.
+ */
+export const TELEGRAM_RICH_MESSAGES_ENABLED =
+  process.env.TELEGRAM_RICH_MESSAGES_ENABLED === 'true';
+
+
+export interface AlphaCardParams {
+  title: string;
+  signal: string;
+  whyItMatters: string[];
+  expandable?: string;
+}
+
+export function formatAlphaCard(params: AlphaCardParams): string {
+  const lines = [
+    `<b>🟦 ${escapeHtml(params.title)}</b>`,
+    '',
+    `<b>Signal:</b> ${escapeHtml(params.signal)}`,
+    '',
+    '<b>Why it matters:</b>',
+    ...params.whyItMatters.map(item => `• ${escapeHtml(item)}`),
+  ];
+  if (params.expandable) {
+    lines.push('', `<blockquote expandable>${escapeHtml(params.expandable)}</blockquote>`);
+  }
+  return lines.join('\n');
+}
+
+export interface SecurityCardParams {
+  title: string;
+  status: string;
+  risk: string;
+  expandable?: string;
+}
+
+export function formatSecurityCard(params: SecurityCardParams): string {
+  const lines = [
+    `<b>☢️ ${escapeHtml(params.title)}</b>`,
+    '',
+    `<b>Status:</b> <u>${escapeHtml(params.status)}</u>`,
+    `<b>Risk:</b> ${escapeHtml(params.risk)}`,
+  ];
+  if (params.expandable) {
+    lines.push('', `<blockquote expandable>${escapeHtml(params.expandable)}</blockquote>`);
+  }
+  return lines.join('\n');
+}
+
+export interface StatusCardParams {
+  title: string;
+  items: Array<{ label: string; value: string }>;
+  footer?: string;
+}
+
+export function formatStatusCard(params: StatusCardParams): string {
+  const lines = [
+    `<b>🚀 ${escapeHtml(params.title)}</b>`,
+    '',
+    ...params.items.map(i => `<b>${escapeHtml(i.label)}:</b> ${escapeHtml(i.value)}`),
+  ];
+  if (params.footer) {
+    lines.push('', `<blockquote>${escapeHtml(params.footer)}</blockquote>`);
+  }
+  return lines.join('\n');
 }

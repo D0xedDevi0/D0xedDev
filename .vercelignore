@@ -16,6 +16,7 @@ nginx/
 downloads/
 .prisma/
 .pi/
+examples/
 
 # Hardhat / artifacts
 artifacts/

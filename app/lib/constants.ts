@@ -127,7 +127,7 @@ export const NAV_LINKS = [
   },
   {
     href: "/admin/social",
-    label: "Ops",
+    label: "Social Ops",
     group: "Ops",
     blurb: "Social engine operator",
     proof: "Operator workflow",

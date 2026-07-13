@@ -39,9 +39,16 @@ export async function proxyX402Get(
   serverPath: string,
   req: NextRequest,
 ): Promise<NextResponse> {
+  const targetUrl = new URL(`${getX402ApiBase()}${serverPath}`);
+  req.nextUrl.searchParams.forEach((value, key) => {
+    if (!targetUrl.searchParams.has(key)) {
+      targetUrl.searchParams.append(key, value);
+    }
+  });
+
   let upstreamRes: Response;
   try {
-    upstreamRes = await fetch(`${getX402ApiBase()}${serverPath}`, {
+    upstreamRes = await fetch(targetUrl, {
       headers: buildForwardHeaders(req),
       // Disable Next.js cache for payment-gated routes
       cache: "no-store",
