@@ -86,6 +86,11 @@ assert.ok(
 );
 
 assert.ok(
+  deployCompose.includes('sources=(".env" "devio-x402-server/.env" ".env.github-actions-runtime")'),
+  'fresh GitHub Actions runtime env must override preserved host env values during compose merge',
+);
+
+assert.ok(
   workflow.includes('DB-backed agent route is healthy')
     && workflow.includes('database_unavailable')
     && workflow.includes('/api/agents'),

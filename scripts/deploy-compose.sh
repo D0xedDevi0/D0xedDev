@@ -49,7 +49,9 @@ compose() {
 
 prepare_runtime_env_file() {
   local target="$1"
-  local sources=(".env" ".env.github-actions-runtime" "devio-x402-server/.env")
+  # Merge preserved host config first and the freshly generated Actions env last,
+  # so last-value-wins semantics cannot resurrect a stale DATABASE_URL.
+  local sources=(".env" "devio-x402-server/.env" ".env.github-actions-runtime")
   local found=0
   local source
 
