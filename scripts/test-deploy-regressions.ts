@@ -74,9 +74,22 @@ assert.ok(
   deployCompose.includes('prepare_runtime_env_file')
     && deployCompose.includes('devio-x402-server/.env')
     && deployCompose.includes('X402_PAYMENT_ADDRESS ADMIN_WALLET BASE_RPC_URL')
-    && deployCompose.includes('DB-backed routes will be limited')
     && deployCompose.includes('JWT_SECRET or SESSION_SECRET'),
   'deploy-compose must prepare and validate the merged runtime env before starting containers',
+);
+
+assert.ok(
+  deployCompose.includes('is_valid_postgres_url()')
+    && deployCompose.includes('DATABASE_URL must use postgres:// or postgresql://')
+    && !deployCompose.includes('DB-backed routes will be limited'),
+  'compose deploy must fail closed when DATABASE_URL is missing or is not a PostgreSQL DSN',
+);
+
+assert.ok(
+  workflow.includes('DB-backed agent route is healthy')
+    && workflow.includes('database_unavailable')
+    && workflow.includes('/api/agents'),
+  'deploy verification must reject degraded DB-backed agent responses',
 );
 
 assert.ok(

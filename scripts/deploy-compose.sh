@@ -101,6 +101,10 @@ prepare_runtime_env_file() {
     [[ "${1:-}" =~ ^https?://.+ ]]
   }
 
+  is_valid_postgres_url() {
+    [[ "${1:-}" =~ ^postgres(ql)?://[^[:space:]]+$ ]]
+  }
+
   get_env_value() {
     local lookup_key="$1"
     local line
@@ -234,8 +238,15 @@ prepare_runtime_env_file() {
     fi
   done
 
-  if ! grep -Eq '^[[:space:]]*DATABASE_URL[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$target"; then
-    echo "⚠️ Compose runtime env has no DATABASE_URL; DB-backed routes will be limited until it is configured." >&2
+  local database_url
+  database_url="$(get_env_value DATABASE_URL)"
+  if [[ -z "$database_url" ]]; then
+    echo "❌ Compose runtime env is missing required key: DATABASE_URL" >&2
+    exit 1
+  fi
+  if ! is_valid_postgres_url "$database_url"; then
+    echo "❌ DATABASE_URL must use postgres:// or postgresql://; refusing to deploy a degraded registry." >&2
+    exit 1
   fi
 
   if ! grep -Eq '^[[:space:]]*(OPENAI_API_KEY|XAI_API_KEY|OPENROUTER_API_KEY|ANTHROPIC_API_KEY|GROQ_API_KEY|GEMINI_API_KEY|OLLAMA_BASE_URL)[[:space:]]*=[[:space:]]*[^[:space:]#]+' "$target"; then
