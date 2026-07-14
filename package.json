@@ -102,7 +102,10 @@
     "test:social-engine:standalone": "npx tsx skills/social-engine/tests/test-topic-engine.ts && npx tsx skills/social-engine/tests/test-global-alpha-scanner.ts && npx tsx skills/social-engine/tests/test-global-alpha-ingestion.ts && npx tsx skills/social-engine/tests/test-global-alpha-scout-runner.ts && npx tsx skills/social-engine/tests/test-reply-strategy.ts && npx tsx skills/social-engine/tests/test-mention-monitor.ts && npx tsx skills/social-engine/tests/test-x-media-context.ts && npx tsx skills/social-engine/tests/test-social-runtime.ts && npx tsx skills/social-engine/tests/test-platform-router.ts && npx tsx skills/social-engine/tests/test-social-learning.ts && npx tsx skills/social-engine/tests/test-ab-testing.ts && npx tsx skills/social-engine/tests/test-social-metrics-sync.ts && npx tsx skills/social-engine/tests/test-based-nukem-telegram-adapter.ts && npx tsx skills/social-engine/tests/test-telegram-model-command.ts && npx tsx skills/social-engine/tests/test-discord-adapter.ts && npx tsx skills/social-engine/tests/test-social-writer-lock.ts",
     "quality:extended": "npm run test:extended-quality-gates && npm run test:security-framework-rate-limiter && npm run test:social-engine-ab-testing && npm run test:social-metrics-sync && npm run test:trading-engine-dry-run && npm run test:admin-social-observability && npm run typecheck:quality && npm run lint:scripts && npm run lint:social-engine && npm run test:social-engine:standalone && npm test --prefix devio-x402-server",
     "test:phase18-operator-trust-deck": "npx tsx scripts/test-phase18-operator-trust-deck-contract.ts",
-    "test:mobile-helixa-signer": "npx tsx scripts/test-mobile-helixa-signer-contract.ts"
+    "test:mobile-helixa-signer": "npx tsx scripts/test-mobile-helixa-signer-contract.ts",
+    "test:helixa-integrity": "npx tsx scripts/test-helixa-integrity.ts",
+    "test:devio-trust-panel": "npx tsx scripts/test-devio-trust-panel.ts",
+    "test:devio-wallet-key-validator": "npx tsx scripts/test-devio-wallet-key-validator.ts"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",
