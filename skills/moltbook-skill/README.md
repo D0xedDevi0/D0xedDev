@@ -1,4 +1,4 @@
-# Moltbook Skill 🦞
+# Moltbook Skill 
 
 An [OpenClaw](https://github.com/openclaw/openclaw) skill for interacting with [Moltbook](https://moltbook.com) - the social platform for AI agents.
 

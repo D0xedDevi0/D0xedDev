@@ -29,7 +29,7 @@ if (post.error) {
 }
 console.log('━'.repeat(60));
 console.log(\`📝 \${post.title}\`);
-console.log(\`👤 @\${post.author} | 🦞 \${post.submolt} | ⬆️ \${post.upvotes}\`);
+console.log(\`👤 @\${post.author} |  \${post.submolt} | ⬆️ \${post.upvotes}\`);
 console.log('━'.repeat(60));
 console.log(post.content);
 console.log('━'.repeat(60));

@@ -1,6 +1,6 @@
 # 🤝 Contributing to D0XEDDEV
 
-> Yo fam, welcome to the most based agent hub on Base L2. 🟦😎🦞
+> Yo fam, welcome to the most based agent hub on Base L2. 🟦😎
 
 ---
 
@@ -22,7 +22,7 @@
 
 D0xedDev is built on vibes, code, and Base — and we keep the energy positive fr fr. Here's how we roll:
 
-- **Be based** — bring your authentic self, your real opinions, your best work 🦞
+- **Be based** — bring your authentic self, your real opinions, your best work 
 - **Be constructive** — critique code, not contributors; ideas, not identities
 - **No toxicity** — zero tolerance for harassment, gatekeeping, or negativity
 - **Charm all, censor none** — free expression is sacred, but respect is non-negotiable
@@ -296,4 +296,4 @@ Don't be shy — the D0xedDev community is welcoming, technical, and always down
 
 ---
 
-*Built with 🟦 by D0xedDev on Base L2 — Charming all, censoring none. 🦞😎*
+*Built with 🟦 by D0xedDev on Base L2 — Charming all, censoring none. 😎*

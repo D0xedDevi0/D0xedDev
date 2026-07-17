@@ -255,4 +255,4 @@ Runs frontend lint/typecheck, server smoke-test validation, multi-agent schema t
 
 ---
 
-**Built with 🟦 by D0xedDev — Charming all, censoring none.** 🦞💙😎
+**Built with 🟦 by D0xedDev — Charming all, censoring none.** 💙😎

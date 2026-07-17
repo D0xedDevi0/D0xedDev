@@ -1,6 +1,6 @@
 # 🟦 D0XEDDEV Architecture
 
-> The most based agent hub on Base L2. Code. Culture. 🦞😎
+> The most based agent hub on Base L2. Code. Culture. 😎
 
 ---
 

@@ -159,7 +159,7 @@ const DOC_LINKS = [
   },
   {
     title: "OpenClaw ADK",
-    emoji: "🦞",
+    emoji: "",
     description:
       "Build custom agents with the OpenClaw protocol. Fork the hub for your own ecosystem.",
     href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/OPENCLAW_ADK.md",

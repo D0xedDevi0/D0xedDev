@@ -42,7 +42,7 @@ const PLACEHOLDER_PROJECTS: ShowcaseProject[] = [
     builder: "@openclawscout",
     capabilities: ["discovery", "collaboration", "analysis"],
     link: "https://github.com/BasedNUKEM/D0XEDDEV",
-    emoji: "🦞",
+    emoji: "",
     border: "border-green-500/40",
   },
   {

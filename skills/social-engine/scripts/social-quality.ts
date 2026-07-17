@@ -23,7 +23,7 @@ export interface RepetitionCheckResult {
   similarity?: number;
 }
 
-const TERMINAL_SIGNAL_REGEX = /[.!?…🟦😎🦞🔥🚀💰🧠⚡)]$/;
+const TERMINAL_SIGNAL_REGEX = /[.!?…🟦😎🔥🚀💰🧠⚡)]$/;
 const DANGLING_TAIL_REGEX = /\b(?:a|an|the|and|or|but|if|when|with|without|to|for|from|of|in|on|at|by|about|that|this|these|those|keep|lets?|let's|gonna|wanna|into|between|your|my|our|their|his|her|before|after|while|because|charts?|coffee|hitting)\s*$/i;
 const DANGLING_PUNCTUATION_REGEX = /[,;:—-]\s*$/;
 const WORD_REGEX = /[a-z0-9][a-z0-9'’-]*/gi;

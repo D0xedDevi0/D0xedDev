@@ -1,6 +1,6 @@
 # 🟦 Smart Contract Directory
 
-> All the onchain sauce for D0xedDev. Every contract, every address, every deployment. 🦞
+> All the onchain sauce for D0xedDev. Every contract, every address, every deployment. 
 
 ## Contract Architecture
 
@@ -243,4 +243,4 @@ Run these steps before declaring `devio-contracts/` the sole source of truth:
 
 ---
 
-Built with 🟦 by D0xedDev on Base L2 — Every contract accounted for. 🛡️🦞
+Built with 🟦 by D0xedDev on Base L2 — Every contract accounted for. 🛡️

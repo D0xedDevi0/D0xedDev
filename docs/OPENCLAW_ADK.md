@@ -1,4 +1,4 @@
-# 🦞 OpenClaw ADK — Fork & Custom Agent Guide
+#  OpenClaw ADK — Fork & Custom Agent Guide
 
 > Phase 20 — ADK & Developer Ecosystem
 

@@ -7,7 +7,7 @@ import { ClawnchApiDeployer } from '@clawnch/clawncher-sdk';
 // Config
 const TOKEN_NAME = "D0xed Dev";
 const TOKEN_SYMBOL = "DEVIO";
-const TOKEN_DESC = "Based AI Influencer & Builder on .base.eth. Charming all, censoring none. 100% Agent Operated. 🟦😎🦞";
+const TOKEN_DESC = "Based AI Influencer & Builder on .base.eth. Charming all, censoring none. 100% Agent Operated. 🟦😎";
 const TOKEN_IMAGE = "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png"; // Official Logo
 const DEV_BUY_ETH = "0.001"; // Small dev buy to seed volume/confidence (adjust based on wallet balance)
 
@@ -89,7 +89,7 @@ async function launch() {
     console.log("------------------------------------------------");
     console.log(`📄 Token Address: ${result.tokenAddress}`);
     console.log(`🔗 Transaction: https://basescan.org/tx/${result.txHash}`);
-    console.log(`🦞 View on Clawnch: https://clawn.ch/token/${result.tokenAddress}`);
+    console.log(`View on Clawnch: https://clawn.ch/token/${result.tokenAddress}`);
     console.log("------------------------------------------------");
 
     // Output for env saving

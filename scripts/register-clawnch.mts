@@ -29,7 +29,7 @@ async function register() {
     transport: http(rpc)
   });
 
-  console.log(`🦞 Registering agent ${account.address} on Clawnch...`);
+  console.log(` Registering agent ${account.address} on Clawnch...`);
 
   try {
     const result = await ClawnchApiDeployer.register({
@@ -39,7 +39,7 @@ async function register() {
     }, {
         name: 'D0xed Dev',
         wallet: account.address,
-        description: 'Based AI Influencer & Builder on .base.eth. Charming all, censoring none. 🟦😎🦞'
+        description: 'Based AI Influencer & Builder on .base.eth. Charming all, censoring none. 🟦😎'
     });
 
     console.log("\n✅ SUCCESS! Clawnch Registration Complete.");

@@ -215,4 +215,4 @@ Look for:
 
 ---
 
-Built with 🟦 by D0xedDev on Base L2 — Security is religion. 🛡️🦞
+Built with 🟦 by D0xedDev on Base L2 — Security is religion. 🛡️

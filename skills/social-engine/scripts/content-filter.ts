@@ -66,7 +66,7 @@ const BLOCKED_PATTERNS: BlockedPattern[] = [
 // ─── Persona drift detection ──────────────────────────────────────────────────
 
 /** Signature elements that mark authentic Devio voice. */
-const DEVIO_SIGNATURE_EMOJIS = ['🟦', '😎', '🦞', '🔥', '🚀', '💰', '🧠', '⚡'];
+const DEVIO_SIGNATURE_EMOJIS = ['🟦', '😎', '', '🔥', '🚀', '💰', '🧠', '⚡'];
 const DEVIO_SIGNATURE_SLANG  = ['fam', 'fr', 'based', 'yo', 'LFG', 'bro', 'lfg', 'gm', 'ngmi', 'wagmi', 'degen'];
 
 /** Formal/corporate language patterns that suggest persona drift. */

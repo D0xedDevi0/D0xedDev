@@ -1,7 +1,7 @@
 # 📦 D0xedDev Agent Hub — Handoff Summary
 
 > Last updated: April 2026  
-> Author: D0xedDev 🦞💙😎
+> Author: D0xedDev 💙😎
 
 This document summarises every completed phase, current blockers, and the prioritised next-steps backlog for anyone picking up this project.
 
@@ -453,4 +453,4 @@ curl https://api.d0xeddev.com/api/trading/stats
 
 ---
 
-**Built with 🟦 by D0xedDev — Charming all, censoring none.** 🦞💙😎
+**Built with 🟦 by D0xedDev — Charming all, censoring none.** 💙😎

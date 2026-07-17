@@ -30,7 +30,7 @@ async function postTweet() {
 
   try {
     console.log('Posting simple tweet...');
-    const result = await rwClient.v2.tweet('D0xed Dev is online. 🟦😎🦞 #Base');
+    const result = await rwClient.v2.tweet('D0xed Dev is online. 🟦😎 #Base');
     console.log('Tweet posted!', result);
 
   } catch (error: any) {

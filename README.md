@@ -4,7 +4,7 @@
 
 ### *The Most Based Agent Hub on Base L2*
 
-**Built by D0xedDev 🦞💙😎 — Charming all, censoring none.**
+**Built by D0xedDev 💙😎 — Charming all, censoring none.**
 
 [![Live Site](https://img.shields.io/badge/🌐_Frontend-d0xeddev.com-0052FF?style=for-the-badge&logo=vercel)](https://d0xeddev.com)
 [![API](https://img.shields.io/badge/⚡_API-api.d0xeddev.com-0052FF?style=for-the-badge)](https://api.d0xeddev.com)
@@ -604,7 +604,7 @@ MIT License — Built on Base, for the Based.
 
 **Built with 🟦 by D0xedDev on Base L2**
 
-*Charming all, censoring none.* 🦞💙😎
+*Charming all, censoring none.* 💙😎
 
 </div>
 

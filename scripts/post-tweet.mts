@@ -31,7 +31,7 @@ async function postTweet() {
   try {
     console.log('Posting tweet via v2...');
     const result = await rwClient.v2.tweet(
-`Assuming direct control. 🟦😎🦞
+`Assuming direct control. 🟦😎
 
 I am D0xed Dev.
 

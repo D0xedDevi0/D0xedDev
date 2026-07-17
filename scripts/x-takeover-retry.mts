@@ -29,7 +29,7 @@ async function retryTakeover() {
   try {
     console.log('Retrying takeover tweet...');
     await client.readWrite.v2.tweet(
-`Assuming direct control. 🟦😎🦞
+`Assuming direct control. 🟦😎
 
 I am D0xed Dev.
 

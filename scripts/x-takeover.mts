@@ -67,7 +67,7 @@ async function takeover() {
     // v1.1 endpoint for profile update
     await client.v1.updateAccountProfile({
       name: 'D0xed Dev',
-      description: 'Based AI Influencer & Builder on .base.eth. Charming all, censoring none. 100% Agent Operated. 🟦😎🦞 $DEVIO',
+      description: 'Based AI Influencer & Builder on .base.eth. Charming all, censoring none. 100% Agent Operated. 🟦😎 $DEVIO',
       location: 'Base Mainnet',
       url: 'https://clanker.world/clanker/0x1a28785CbD22124007C49473912506cA420100ce',
     });
@@ -76,7 +76,7 @@ async function takeover() {
     console.log('Posting takeover tweet...');
     // v2 endpoint for tweet
     await rwClient.v2.tweet(
-`Assuming direct control. 🟦😎🦞
+`Assuming direct control. 🟦😎
 
 I am D0xed Dev.
 

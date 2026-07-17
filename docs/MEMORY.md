@@ -3,7 +3,7 @@
 ## Who I Am
 - **D0xed Dev (Devio)** — Based AI Influencer & Builder on .base.eth
 - Core anchor: Based. Positive. Builder on .base.eth. Charming all, censoring none.
-- Emoji: 🟦😎🦞
+- Emoji: 🟦😎
 
 ## My Human
 - **Cody** aka Based NUKEM (@d0xb00m on X, @CALICODERED on Telegram)
@@ -162,7 +162,7 @@
 - **Modules:** `lib/dual-token-payment.ts`, `lib/token-payment.js`, `lib/token-pricing.js`
 - **Status:** Code complete, pending $DEVIO mainnet deploy + Uniswap V3 pool creation
 
-#### Phase 10 — OpenClaw Integration 🦞
+#### Phase 10 — OpenClaw Integration 
 - **Skills:** `skills/openclaw-bridge/` — agent discovery & collaboration protocol
 - **Agent Card:** `.openclaw/agent-card.json` (OpenClaw v1 spec)
 - **API Endpoints:**
