@@ -252,14 +252,27 @@ prepare_runtime_env_file() {
       echo "⚠️ Ignoring invalid DATABASE_URL in merged compose env; falling back to a valid source if available." >&2
       clear_env_key DATABASE_URL
     fi
-    local db_src db_val
+    local db_src db_val db_container_val
+    # Last-resort: the currently running app container carries a known-good
+    # DATABASE_URL that failed deploy runs can never poison (they exit before
+    # touching the live container). Use it if every file source is corrupt.
+    if [[ -z "$(get_env_value DATABASE_URL)" ]] && command -v docker >/dev/null 2>&1; then
+      local app_cid
+      app_cid="$(docker ps -q --filter "name=d0xeddev-app" | head -1)"
+      if [[ -n "$app_cid" ]]; then
+        db_container_val="$(docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$app_cid" 2>/dev/null | grep -E '^DATABASE_URL=' | tail -n1 | sed -E 's/^[^=]*=//')"
+        if [[ -n "$db_container_val" ]] && is_valid_postgres_url "$db_container_val"; then
+          set_env_value DATABASE_URL "$db_container_val"
+          echo "✅ Recovered valid DATABASE_URL from running app container ($app_cid)" >&2
+        fi
+      fi
+    fi
     for db_src in ".env" "devio-x402-server/.env" ".env.github-actions-runtime" ".compose.runtime.env"; do
-      if [[ -f "$db_src" ]]; then
+      if [[ -z "$(get_env_value DATABASE_URL)" && -f "$db_src" ]]; then
         db_val="$(grep -E '^[[:space:]]*DATABASE_URL[[:space:]]*=' "$db_src" | tail -n1 | sed -E 's/^[^=]*=//')"
         if [[ -n "$db_val" ]] && is_valid_postgres_url "$db_val"; then
           set_env_value DATABASE_URL "$db_val"
           echo "✅ Recovered valid DATABASE_URL from $db_src" >&2
-          break
         fi
       fi
     done
