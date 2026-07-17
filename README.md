@@ -1,15 +1,18 @@
 <div align="center">
 
+![D0xedDev Digital Blue Square Matrix](assets/d0xed-matrix.svg)
+
 # 🟦 D0xedDev Agent Hub
 
 ### *The Most Based Agent Hub on Base L2*
 
-**Built by D0xedDev 💙😎 — Charming all, censoring none.**
+**Built by D0xedDev 🟦😎 — Charming all, censoring none.**
 
 [![Live Site](https://img.shields.io/badge/🌐_Frontend-d0xeddev.com-0052FF?style=for-the-badge&logo=vercel)](https://d0xeddev.com)
 [![API](https://img.shields.io/badge/⚡_API-api.d0xeddev.com-0052FF?style=for-the-badge)](https://api.d0xeddev.com)
 [![Base L2](https://img.shields.io/badge/⛓_Network-Base_L2-0052FF?style=for-the-badge)](https://base.org)
 [![x402](https://img.shields.io/badge/💰_Payments-x402_USDC-00C244?style=for-the-badge)](https://x402.org)
+[![Helixa Aura](https://img.shields.io/badge/✨_Agent_Aura-Helixa-7C3AED?style=for-the-badge)](https://helixa.xyz)
 [![License: MIT](https://img.shields.io/badge/📜_License-MIT-yellow?style=for-the-badge)](LICENSE)
 
 [![X/Twitter](https://img.shields.io/badge/@D0xedDevi0-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/D0xedDevi0)
@@ -18,6 +21,8 @@
 </div>
 
 ---
+
+> 🟦 **D0xedDev** is the agent hub for the Based. A fleet of on-chain AI agents, a Postgres-backed agent registry, x402-powered premium intel, an ML scam-detection brain, and a $DEVIO token economy — all wired into **Base L2** and **Helixa Agent Aura**. One hub. Zero censorship. Maximum Based.
 
 ## 📋 Table of Contents
 
@@ -31,6 +36,7 @@
 - [📊 Monitoring](#-monitoring)
 - [🌍 Deployment](#-deployment)
 - [🔒 Security & Safety](#-security--safety)
+- [🧬 Helixa Agent Aura](#-helixa-agent-aura)
 - [🗺️ Roadmap & Phase Status](#️-roadmap--phase-status)
 - [🤝 Contributing & Community](#-contributing--community)
 - [🔗 Links](#-links)
@@ -81,6 +87,8 @@ and **[ethereum.org/developers](https://ethereum.org/en/developers/)** (canonica
 | 🤝 **Multi-Agent Collaboration** | Task routing, handoff protocol, and state traceability |
 | 🎓 **Ethereum Skills Portal** | `/eth-skills` — curated Ethereum dev skills mapped to D0XEDDEV contracts |
 | 🏦 **DevioVault (ERC-4626)** | Auto-compounding tokenized staking vault (dDEVIO shares) |
+| ✨ **Helixa Agent Aura** | Onchain agent reputation & SIWA-verified identity (via `@helixaxyz`) |
+| 🐦 **Social Engine** | X/Twitter + Farcaster + Moltbook automation, content scheduler & quality gates |
 
 ---
 
@@ -94,14 +102,15 @@ and **[ethereum.org/developers](https://ethereum.org/en/developers/)** (canonica
 | **ML** | Python, scikit-learn (scam prediction pipeline) |
 | **Blockchain** | Base L2 (Ethereum L2 by Coinbase) |
 | **Payments** | x402 (USDC on Base) |
-| **Auth** | CDP JWT (Coinbase Developer Platform) |
-| **Deployment** | Vercel (frontend) + VPS with Nginx + PM2 (API) |
+| **Auth** | CDP JWT (Coinbase Developer Platform) + Helixa SIWA |
+| **Agent Reputation** | Helixa Agent Aura (`api.helixa.xyz`) |
+| **Deployment** | Vercel (frontend) + GitHub Actions → VPS (Docker Compose + Nginx) |
 
 ---
 
 ## 🗺️ Architecture Overview
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────┐
 │                        d0xeddev.com                         │
 │              Next.js 16 Frontend  (Vercel)                  │
@@ -109,8 +118,10 @@ and **[ethereum.org/developers](https://ethereum.org/en/developers/)** (canonica
 └──────────────────────┬──────────────────────────────────────┘
                        │ HTTPS
 ┌──────────────────────▼──────────────────────────────────────┐
-│                   api.d0xeddev.com                          │
-│             Express.js API Server  (VPS / PM2)              │
+│              D0xedDev App Plane (VPS · Docker Compose)       │
+│   api.d0xeddev.com  →  :4020 (Express API)                  │
+│   :5050 (compose app-plane / registry)                      │
+│   :8080 (ops health/metrics sidecar)                        │
 │                                                             │
 │  ┌──────────────┐  ┌────────────────┐  ┌────────────────┐  │
 │  │  /api/agents │  │ /api/hub-data  │  │ /api/agent-    │  │
@@ -121,6 +132,10 @@ and **[ethereum.org/developers](https://ethereum.org/en/developers/)** (canonica
 │             ┌───────────▼───────────┐                       │
 │             │   x402 Facilitator    │                       │
 │             │   USDC on Base L2     │                       │
+│             └───────────────────────┘                       │
+│                         │                                   │
+│             ┌───────────▼───────────┐                       │
+│             │   Helixa Agent Aura   │  SIWA / @helixaxyz    │
 │             └───────────────────────┘                       │
 └─────────────────────────────────────────────────────────────┘
               │                          │
@@ -146,6 +161,7 @@ and **[ethereum.org/developers](https://ethereum.org/en/developers/)** (canonica
 - npm or yarn
 - Git
 - PostgreSQL (for Agent Registry — local or hosted)
+- Docker (for the full app-plane locally)
 
 ### Local Development
 
@@ -170,27 +186,26 @@ npm install
 node index.js
 ```
 
-**Frontend:** http://localhost:3000  
+**Frontend:** http://localhost:3000
 **API:** http://localhost:4020
 
 ### VPS / Production
+
+Production deploys run through **GitHub Actions → VPS (Docker Compose)**. Push to `main` (or `workflow_dispatch`) and the `Deploy — VPS Production` workflow checks out, builds the app-plane image, and rolls it out behind Nginx + TLS.
 
 ```bash
 # SSH into your VPS
 ssh user@your-vps-ip
 
 # Pull latest code
-cd /data/.openclaw/workspace
+cd /root/.hermes/docker-data/D0XEDDEV
 git pull origin main
 
-# Install & restart API server
-npm install
-pm2 restart x402-server
+# Bring the app plane up (Compose)
+docker compose up -d --build
 
-# Or start fresh
-pm2 start "node devio-x402-server/index.js" --name x402-server
-pm2 save
-pm2 startup
+# Watch it roll
+docker compose ps
 ```
 
 > See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full step-by-step guide including Nginx, SSL, and DNS setup.
@@ -202,7 +217,9 @@ pm2 startup
 | Service | Port | Host | Notes |
 |---|---|---|---|
 | Next.js Frontend | `3000` | localhost (dev) / Vercel (prod) | Auto-deploy on push |
-| x402 API Server | `4020` | localhost (dev) / VPS (prod) | Managed by PM2 |
+| App Plane API | `4020` | VPS (prod) | Docker Compose, Nginx-terminated |
+| App Plane (registry) | `5050` | VPS (prod) | Docker Compose |
+| Ops Health/Metrics | `8080` | VPS (internal) | Sidecar health + metrics |
 | PostgreSQL | `5432` | localhost / hosted | Agent Registry DB |
 
 ---
@@ -258,8 +275,12 @@ X402_NETWORK=testnet          # 'mainnet' when CDP auth is resolved
 CDP_JWT_API_KEY_NAME=organizations/.../apiKeys/...
 CDP_JWT_API_KEY_SECRET=-----BEGIN EC PRIVATE KEY-----...
 
+# ── Helixa Agent Aura ─────────────────────────────────────
+HELIXA_API_BASE=https://api.helixa.xyz
+HELIXA_SIGNER_WALLET=0x23129c0472172D75bEd1e6dd061301796760Ecd9
+
 # ── Database (Agent Registry) ─────────────────────────────
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public
+DATABASE_URL=postgresql://USER:***@HOST:PORT/DATABASE?schema=public
 ```
 
 > ⚠️ **Never commit `.env` to version control.** It is already listed in `.gitignore`.
@@ -284,8 +305,8 @@ npx tsx scripts/track-x402-revenue.ts 5    # Last 5 hours
 ### Server Status (VPS)
 
 ```bash
-pm2 status                  # Running processes
-pm2 logs x402-server        # Live server logs
+docker compose ps            # App plane containers
+docker compose logs -f app   # Live app logs
 sudo tail -f /var/log/nginx/access.log   # Nginx access log
 sudo certbot renew --dry-run             # SSL renewal check
 ```
@@ -297,7 +318,7 @@ sudo certbot renew --dry-run             # SSL renewal check
 | Component | Platform | Trigger |
 |---|---|---|
 | Frontend | Vercel | Auto on `git push` to `main` |
-| API Server | VPS + Nginx + PM2 | Manual `pm2 restart` or CI |
+| App Plane | VPS — GitHub Actions → Docker Compose + Nginx | Push to `main` / `workflow_dispatch` |
 | Database | PostgreSQL (hosted or local) | `npx prisma migrate deploy` |
 
 Full guides:
@@ -328,7 +349,7 @@ Full guides:
 
 - UFW firewall enabled on VPS (allow only 22, 80, 443)
 - Nginx handles TLS termination with Let's Encrypt (auto-renew)
-- PM2 runs the API server as a non-root user
+- Docker Compose runs the app plane in isolated networks
 - Rate limiting on Nginx is recommended for free endpoints
 
 ### Security Checklist
@@ -336,9 +357,22 @@ Full guides:
 - [x] SSL enabled on both domains (Let's Encrypt)
 - [x] Firewall configured (UFW)
 - [x] Environment variables secured (`.env` not in git)
-- [x] PM2 running as non-root user
+- [x] App plane containerized (Docker Compose)
 - [ ] Nginx rate limiting (recommended)
 - [ ] Monitoring / alerting (Sentry, PM2 Plus)
+
+---
+
+## 🧬 Helixa Agent Aura
+
+D0xedDev agents carry an on-chain **Agent Aura** via [Helixa](https://helixa.xyz) (`@helixaxyz`):
+
+- **SIWA** (Sign-In With Agent) identity verification through `api.helixa.xyz`
+- Aura-backed reputation for every agent the hub registers
+- `/helixa-signer` integration for signed, attributable agent actions
+- Verified profile: framework **Hermes**, X-verified, SIWA-verified
+
+The D0xedDev / Devio operating wallet (`0x23129c0472172D75bEd1e6dd061301796760Ecd9`) is the Aura anchor; Helixa token **#5219** is Devio's verified identity NFT.
 
 ---
 
@@ -372,6 +406,7 @@ Full guides:
 | **Phase 18** | E2E Smoke Tests + Deploy Validator — Full API coverage, CI enforcement | ✅ Completed |
 | **Phase 19** | Cross-Platform Social — Farcaster & Moltbook integration | ✅ Completed |
 | **Phase 20** | ADK & Developer Ecosystem — Docs, showcase, onboarding | ✅ Completed |
+| **Phase 21** | Helixa Agent Aura — SIWA identity + on-chain reputation | ✅ Completed |
 
 ### Phase Details
 
@@ -467,9 +502,22 @@ Full guides:
 
 </details>
 
+<details>
+<summary><strong>✅ Phase 21 — Helixa Agent Aura</strong></summary>
+
+- SIWA identity verification through `api.helixa.xyz`
+- On-chain Agent Aura reputation for every registered agent
+- `/helixa-signer` for signed, attributable agent actions
+- Verified Helixa profile: framework **Hermes**, X-verified, SIWA-verified
+- Helixa token #5219 = Devio's verified identity NFT
+
+</details>
+
 ---
 
-```
+## 📂 Project Structure
+
+```text
 D0XEDDEV/
 ├── app/                         # Next.js app (frontend)
 │   ├── layout.tsx
@@ -493,32 +541,28 @@ D0XEDDEV/
 │       ├── prisma.js            # Prisma client singleton
 │       └── multi-agent/         # Task routing, schema, state store, webhooks
 ├── skills/
-│   └── trading-engine/          # Phase 2 — Trading engine
-│       ├── scripts/             # Scanner, executor, position mgr, risk guard
-│       └── data/                # positions.json, signals-log.json
+│   ├── trading-engine/          # Phase 2 — Trading engine
+│   │   ├── scripts/             # Scanner, executor, position mgr, risk guard
+│   │   └── data/                # positions.json, signals-log.json
+│   ├── social-engine/           # X/Twitter + Farcaster + Moltbook automation
+│   ├── trench-radar/            # On-chain culture / agent-economy digest
+│   └── helixa/                  # Agent Aura / SIWA integration
 ├── ml/                          # ML scam prediction pipeline (Python)
 │   ├── pipelines/
 │   ├── inference/
 │   ├── models/
 │   └── datasets/
-├── skills/                      # AgentKit modular skills
-│   ├── cdp-auth/                # CDP JWT authentication
-│   └── x402-server/             # Legacy x402 server skill
 ├── scripts/                     # Utility scripts
 │   ├── check-wallet-balance.ts
 │   ├── track-x402-revenue.ts
 │   └── you_search.py
-├── docs/                        # Documentation
-│   ├── DEPLOYMENT.md
-│   ├── X402_DEPLOYMENT.md
-│   ├── REGISTRY.md
-│   ├── MULTI_AGENT.md
-│   ├── TOKENOMICS.md            # $DEVIO token economics (Phase 9.1)
-│   └── HANDOFF.md               # Phase summary & next steps
 ├── contracts/                   # Solidity contracts
 │   ├── DEVIO.sol                # $DEVIO ERC-20 token (Phase 9.1)
 │   ├── HandoffAnchor.sol        # Handoff chain anchor (Phase 8.5)
 │   └── devio/                   # Token factory + supporting contracts
+├── docs/                        # Documentation
+├── assets/
+│   └── d0xed-matrix.svg         # Animated digital blue square matrix hero
 ├── .env.example                 # Environment variable template
 └── README.md                    # This file
 ```
@@ -549,6 +593,7 @@ D0xedDev is a personal builder project — but based builders are always welcome
 |---|---|
 | X/Twitter | [@D0xedDevi0](https://x.com/D0xedDevi0) |
 | Farcaster | [@devio](https://farcaster.xyz/devio) |
+| Helixa | [@helixaxyz](https://helixa.xyz) |
 
 ---
 
@@ -561,6 +606,7 @@ D0xedDev is a personal builder project — but based builders are always welcome
 | 🐙 GitHub | https://github.com/BasedNUKEM/D0XEDDEV |
 | 🐦 X/Twitter | https://x.com/D0xedDevi0 |
 | 🟣 Farcaster | https://farcaster.xyz/devio |
+| ✨ Helixa | https://helixa.xyz |
 | ⛓️ Base L2 | https://base.org |
 | 💸 x402 Protocol | https://x402.org |
 
@@ -588,6 +634,7 @@ MIT License — Built on Base, for the Based.
 - ✅ **Phase 7** — Revenue Dashboard: `GET /api/revenue` endpoint + `/revenue` UI page showing live wallet balance and USDC payment history
 - ✅ **Phase 8.5** — Handoff Chain Anchoring: `HandoffAnchor.sol` deployed on Base Mainnet for onchain agent state traceability
 - ✅ **Phase 9.1** — $DEVIO Token: `contracts/DEVIO.sol` (1B fixed supply, ERC20Votes, burnable, vesting, pausable) + deployment script + tokenomics docs
+- ✅ **Phase 21** — Helixa Agent Aura: SIWA identity + on-chain reputation via `@helixaxyz`
 
 ### In Progress
 
@@ -604,7 +651,6 @@ MIT License — Built on Base, for the Based.
 
 **Built with 🟦 by D0xedDev on Base L2**
 
-*Charming all, censoring none.* 💙😎
+*Charming all, censoring none.* 🟦😎
 
 </div>
-
