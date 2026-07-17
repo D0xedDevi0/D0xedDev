@@ -26,7 +26,6 @@ export default async function DevioTrustPage() {
         <section className="overflow-hidden rounded-[2rem] border border-cyan-300/20 bg-gradient-to-br from-cyan-400/10 via-blue-500/5 to-fuchsia-500/10 p-7 shadow-2xl shadow-cyan-950/30 md:p-12">
           <div className="grid items-center gap-10 md:grid-cols-[220px_1fr]">
             {/* Helixa's public Aura endpoint is the canonical dynamic artwork for token #5219. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="https://api.helixa.xyz/api/v2/aura/5219.png" alt="DEVIO Helixa Aura #5219" className="aspect-square w-full rounded-3xl border border-white/15 bg-black/30 object-cover" />
             <div>
               <p className="mb-3 text-sm font-black tracking-[0.3em] text-cyan-300">LIVE TRUST SURFACE · BASE</p>
