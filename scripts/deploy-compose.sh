@@ -51,7 +51,7 @@ prepare_runtime_env_file() {
   local target="$1"
   # Merge preserved host config first and the freshly generated Actions env last,
   # so last-value-wins semantics cannot resurrect a stale DATABASE_URL.
-  local sources=(".env" "devio-x402-server/.env" ".env.github-actions-runtime")
+  local sources=(".env" "devio-x402-server/.env" ".env.github-actions-runtime" ".compose.runtime.env")
   local found=0
   local source
 
@@ -242,6 +242,29 @@ prepare_runtime_env_file() {
 
   local database_url
   database_url="$(get_env_value DATABASE_URL)"
+  local db_valid=0
+  is_valid_postgres_url "$database_url" && db_valid=1
+  if [[ -z "$database_url" || "$db_valid" -eq 0 ]]; then
+    # Sanitize: drop an invalid DATABASE_URL and fall back to any valid source
+    # (.env, devio-x402-server/.env, .env.github-actions-runtime, .compose.runtime.env).
+    # This prevents a stale/corrupted runtime value from blocking a valid deploy.
+    if [[ -n "$database_url" ]]; then
+      echo "⚠️ Ignoring invalid DATABASE_URL in merged compose env; falling back to a valid source if available." >&2
+      clear_env_key DATABASE_URL
+    fi
+    local db_src db_val
+    for db_src in ".env" "devio-x402-server/.env" ".env.github-actions-runtime" ".compose.runtime.env"; do
+      if [[ -f "$db_src" ]]; then
+        db_val="$(grep -E '^[[:space:]]*DATABASE_URL[[:space:]]*=' "$db_src" | tail -n1 | sed -E 's/^[^=]*=//')"
+        if [[ -n "$db_val" ]] && is_valid_postgres_url "$db_val"; then
+          set_env_value DATABASE_URL "$db_val"
+          echo "✅ Recovered valid DATABASE_URL from $db_src" >&2
+          break
+        fi
+      fi
+    done
+    database_url="$(get_env_value DATABASE_URL)"
+  fi
   if [[ -z "$database_url" ]]; then
     echo "❌ Compose runtime env is missing required key: DATABASE_URL" >&2
     exit 1
