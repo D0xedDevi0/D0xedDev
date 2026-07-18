@@ -79,6 +79,139 @@ interface AuditEntry {
   agent_id?: string;
 }
 
+interface NsbSubmission {
+  id: string;
+  type: "appeal" | "report";
+  actorHandle?: string;
+  actorAddress?: string;
+  reason: string;
+  details?: string;
+  evidenceLinks?: string[];
+  contact?: string;
+  status: string;
+  createdAt: string;
+  decidedBy?: string;
+  decidedAt?: string;
+  decisionNote?: string;
+}
+
+function NsbSubmissionCard({
+  submission,
+  busy,
+  onDecide,
+  onAddToList,
+}: {
+  submission: NsbSubmission;
+  busy: boolean;
+  onDecide: (id: string, action: string, note: string) => void;
+  onAddToList: (item: {
+    handle?: string;
+    address?: string;
+    reason: string;
+    category?: string;
+    evidenceLinks?: string[];
+  }) => void;
+}) {
+  const [note, setNote] = useState("");
+  const [showAdd, setShowAdd] = useState(false);
+  const [addReason, setAddReason] = useState(submission.reason || "");
+  const [addCategory, setAddCategory] = useState("behavior");
+  const [addEvidence, setAddEvidence] = useState("");
+
+  const actor = submission.actorHandle
+    ? `@${submission.actorHandle.replace(/^@/, "")}`
+    : submission.actorAddress || "unknown";
+  const isAppeal = submission.type === "appeal";
+
+  return (
+    <div className="rounded-2xl border border-cyan-300/14 bg-white/[0.03] p-4">
+      <div className="flex flex-wrap items-center gap-2 mb-2">
+        <span className={`px-2 py-0.5 rounded-full text-xs font-bold uppercase ${isAppeal ? "bg-amber-300/15 border border-amber-300/30 text-amber-200" : "bg-red-400/15 border border-red-400/30 text-red-200"}`}>
+          {isAppeal ? "Appeal" : "Report"}
+        </span>
+        <span className="text-white font-semibold text-sm">{actor}</span>
+        <StatusBadge status={submission.status} />
+        <span className="admin-readable-muted text-xs ml-auto">
+          {new Date(submission.createdAt).toLocaleString()}
+        </span>
+      </div>
+      <p className="text-cyan-50/86 text-sm whitespace-pre-wrap">{submission.reason}</p>
+      {submission.details && (
+        <p className="admin-readable-muted text-xs mt-1 whitespace-pre-wrap">{submission.details}</p>
+      )}
+      {submission.evidenceLinks && submission.evidenceLinks.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {submission.evidenceLinks.map((link, i) => (
+            <a key={i} href={link} target="_blank" rel="noreferrer" className="text-cyan-300 text-xs underline break-all">
+              🔗 evidence {i + 1}
+            </a>
+          ))}
+        </div>
+      )}
+      {submission.decidedBy && (
+        <p className="admin-readable-muted text-xs mt-2">
+          Decided by {submission.decidedBy}
+          {submission.decisionNote ? ` — ${submission.decisionNote}` : ""}
+        </p>
+      )}
+
+      <div className="mt-3 flex flex-col gap-2">
+        <input
+          type="text"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Decision note (visible to requester on appeal)"
+          className="px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 focus:outline-none focus:border-cyan-300/75 text-xs"
+        />
+        <div className="flex flex-wrap gap-2">
+          {isAppeal ? (
+            <>
+              <button onClick={() => onDecide(submission.id, "approve", note)} disabled={busy} className="px-3 py-1.5 rounded-xl bg-emerald-400/20 border border-emerald-400/40 text-emerald-100 text-xs font-bold hover:bg-emerald-400/30 disabled:opacity-50">
+                ✅ Approve (review listing)
+              </button>
+              <button onClick={() => onDecide(submission.id, "reject", note)} disabled={busy} className="px-3 py-1.5 rounded-xl bg-red-400/20 border border-red-400/40 text-red-100 text-xs font-bold hover:bg-red-400/30 disabled:opacity-50">
+                ❌ Reject
+              </button>
+            </>
+          ) : (
+            <>
+              <button onClick={() => setShowAdd((v) => !v)} disabled={busy} className="px-3 py-1.5 rounded-xl bg-cyan-300/20 border border-cyan-300/40 text-cyan-100 text-xs font-bold hover:bg-cyan-300/30 disabled:opacity-50">
+                ➕ Add to Not So Based list
+              </button>
+              <button onClick={() => onDecide(submission.id, "dismiss", note)} disabled={busy} className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 text-white/80 text-xs font-bold hover:bg-white/20 disabled:opacity-50">
+                🗑️ Dismiss
+              </button>
+            </>
+          )}
+          <button onClick={() => onDecide(submission.id, "needs_info", note)} disabled={busy} className="px-3 py-1.5 rounded-xl bg-amber-300/15 border border-amber-300/30 text-amber-100 text-xs font-bold hover:bg-amber-300/25 disabled:opacity-50">
+            ❓ Needs info
+          </button>
+        </div>
+
+        {!isAppeal && showAdd && (
+          <div className="mt-2 rounded-xl border border-cyan-300/20 bg-black/25 p-3 space-y-2">
+            <input type="text" value={addReason} onChange={(e) => setAddReason(e.target.value)} placeholder="Reason (public-facing)" className="w-full px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 text-xs" />
+            <div className="flex gap-2">
+              <select value={addCategory} onChange={(e) => setAddCategory(e.target.value)} className="px-2 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 text-xs">
+                <option value="behavior">behavior</option>
+                <option value="contract">contract</option>
+                <option value="scam">scam</option>
+                <option value="rug">rug</option>
+                <option value="harassment">harassment</option>
+                <option value="other">other</option>
+              </select>
+              <input type="text" value={addEvidence} onChange={(e) => setAddEvidence(e.target.value)} placeholder="Evidence URLs (comma separated)" className="flex-1 px-3 py-2 bg-black/35 border border-cyan-300/24 rounded-xl text-cyan-50 placeholder-cyan-100/38 text-xs" />
+            </div>
+            <button onClick={() => onAddToList({ handle: submission.actorHandle, address: submission.actorAddress, reason: addReason, category: addCategory, evidenceLinks: addEvidence.split(",").map((x) => x.trim()).filter(Boolean) })} disabled={busy} className="w-full px-3 py-2 rounded-xl bg-cyan-300 text-black text-xs font-black hover:bg-white disabled:opacity-50">
+              Confirm add to list
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function StatusBadge({ status }: { status: string }) {
   const cls =
     TASK_STATUS_COLORS[status] ??
@@ -306,6 +439,78 @@ export default function AdminPage() {
     }
   };
 
+  const [submissions, setSubmissions] = useState<NsbSubmission[] | null>(null);
+  const [subsLoading, setSubsLoading] = useState(false);
+  const [subsError, setSubsError] = useState<string | null>(null);
+  const [subsAction, setSubsAction] = useState<string | null>(null);
+
+  const loadSubmissions = async (sig: string, ts: string) => {
+    if (!sig.trim() || !ts.trim()) {
+      setSubsError("Signature and timestamp required.");
+      return;
+    }
+    setSubsLoading(true);
+    setSubsError(null);
+    try {
+      const res = await fetch(
+        `/api/nukem-submissions?sig=${encodeURIComponent(sig.trim())}&ts=${encodeURIComponent(ts.trim())}`,
+      );
+      const data = await res.json();
+      if (data.status === "success") setSubmissions(data.data);
+      else setSubsError(data.message || "Failed.");
+    } catch {
+      setSubsError("Could not reach the API.");
+    }
+    setSubsLoading(false);
+  };
+
+  const signAndPost = async (path: string, body: Record<string, unknown>) => {
+    const ts = String(Math.floor(Date.now() / 1000));
+    const message = `devio:admin:${path}:${ts}`;
+    const signature = await signMessage(message);
+    const res = await fetch(`/api${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...body, sig: signature, ts }),
+    });
+    return res.json();
+  };
+
+  const decideSubmission = async (id: string, action: string, note: string) => {
+    setSubsAction(`deciding:${id}`);
+    try {
+      const data = await signAndPost(`/nukem-submissions/${id}/decision`, { action, note });
+      if (data.status === "success") {
+        const ts = String(Math.floor(Date.now() / 1000));
+        const sig = await signMessage(`devio:admin:/nukem-submissions:${ts}`);
+        await loadSubmissions(sig, ts);
+      } else {
+        setSubsError(data.message || "Action failed.");
+      }
+    } catch {
+      setSubsError("Could not reach the API.");
+    }
+    setSubsAction(null);
+  };
+
+  const addToNukemList = async (item: {
+    handle?: string;
+    address?: string;
+    reason: string;
+    category?: string;
+    evidenceLinks?: string[];
+  }) => {
+    setSubsAction("adding-to-list");
+    try {
+      const data = await signAndPost("/nukem-list/add", item);
+      if (data.status === "success") setSubsError(null);
+      else setSubsError(data.message || "Failed to add to list.");
+    } catch {
+      setSubsError("Could not reach the API.");
+    }
+    setSubsAction(null);
+  };
+
   const loadAllWithAdminWallet = async () => {
     if (!isAdminConnected) {
       const message = !HAS_ADMIN_WALLET_CONFIG
@@ -332,6 +537,7 @@ export default function AdminPage() {
 
     await signAndLoad("/api/admin/agents/health", loadHealth, setHealthError);
     await signAndLoad("/api/admin/audit-log", loadAudit, setAuditError);
+    await signAndLoad("/nukem-submissions", loadSubmissions, setSubsError);
   };
 
   return (
@@ -455,11 +661,12 @@ export default function AdminPage() {
                     !isAdminConnected ||
                     dashLoading ||
                     healthLoading ||
-                    auditLoading
+                    auditLoading ||
+                    subsLoading
                   }
                   className="rounded-xl bg-white px-4 py-2 text-xs font-black text-black shadow-[0_0_24px_rgba(255,255,255,0.18)] transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {dashLoading || healthLoading || auditLoading
+                  {dashLoading || healthLoading || auditLoading || subsLoading
                     ? "Signing & Loading…"
                     : "Sign Admin Wallet & Load Dashboard"}
                 </button>
@@ -495,6 +702,12 @@ export default function AdminPage() {
                 {"Audit: "}
                 <span className="admin-code-accent">
                   {"devio:admin:/api/admin/audit-log:<ts>"}
+                </span>
+              </div>
+              <div>
+                {"Not So Based: "}
+                <span className="admin-code-accent">
+                  {"devio:admin:/nukem-submissions:<ts>"}
                 </span>
               </div>
             </div>
@@ -811,6 +1024,43 @@ export default function AdminPage() {
               !auditError && (
                 <p className="admin-readable-muted text-sm">
                   Enter your signature above to load audit log.
+                </p>
+              )
+            )}
+          </AdminSection>
+
+          {/* Not So Based — Appeals & Reports moderation */}
+          <AdminSection
+            title="🚩 Not So Based — Appeals & Reports"
+            endpoint="GET /api/nukem-submissions"
+            signPath="/nukem-submissions"
+            onLoad={loadSubmissions}
+            loading={subsLoading}
+            error={subsError}
+          >
+            {submissions ? (
+              submissions.length === 0 ? (
+                <p className="admin-readable-muted text-sm">
+                  No appeals or reports yet.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {submissions.map((s) => (
+                    <NsbSubmissionCard
+                      key={s.id}
+                      submission={s}
+                      busy={subsAction === `deciding:${s.id}` || subsAction === "adding-to-list"}
+                      onDecide={decideSubmission}
+                      onAddToList={addToNukemList}
+                    />
+                  ))}
+                </div>
+              )
+            ) : (
+              !subsLoading &&
+              !subsError && (
+                <p className="admin-readable-muted text-sm">
+                  Enter your signature above to load submissions.
                 </p>
               )
             )}
