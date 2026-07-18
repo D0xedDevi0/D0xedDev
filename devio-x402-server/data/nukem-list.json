@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "updatedAt": "2026-07-18T13:56:18.025Z",
+  "entries": [
+    {
+      "id": "x-handle:@mferambo",
+      "type": "x-handle",
+      "value": "@mferambo",
+      "displayName": "@mferambo",
+      "reason": "Reported as a Not So Based actor — impersonation / launching coins or code under a real builder's name to collect fees. Flagged at origin of the list.",
+      "evidence": "Seeded per @d0xb00m's Not So Based List announcement.",
+      "addedBy": "system",
+      "verified": true,
+      "addedAt": "2026-07-18T00:00:00.000Z",
+      "updatedAt": "2026-07-18T00:00:00.000Z"
+    },
+    {
+      "id": "wallet:0xabc0000000000000000000000000000000000def",
+      "type": "wallet",
+      "value": "0xAbC0000000000000000000000000000000000DeF",
+      "displayName": "Test Launder",
+      "reason": "Test",
+      "evidence": "",
+      "addedBy": "admin",
+      "verified": false,
+      "addedAt": "2026-07-18T13:56:18.025Z",
+      "updatedAt": "2026-07-18T13:56:18.025Z"
+    }
+  ]
+}

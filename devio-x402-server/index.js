@@ -36,6 +36,8 @@ import showcaseRoutes from './routes/showcase.js';
 import learnRoutes from './routes/learn.js';
 import ethSkillsRoutes from './routes/eth-skills.js';
 import sponsorshipRoutes from './routes/sponsorships.js';
+import nukemListRoutes from './routes/nukem-list.js';
+import nukemAppealRoutes from './routes/nukem-appeals.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -169,6 +171,8 @@ app.use('/api', taskRoutes);
 app.use('/api', intelRoutes);
 app.use('/api', scamRoutes);
 app.use('/api', mlRoutes);
+app.use('/api', nukemListRoutes);
+app.use('/api', nukemAppealRoutes);
 app.use('/api', adminRoutes);
 // OpenClaw routes — all three endpoints registered here.
 // GET /api/agent-card and POST /api/collaborate are free (not in x402 config);

@@ -3302,6 +3302,12 @@ export default function Home() {
             >
               MOLTBOOK
             </a>
+            <a
+              href="/not-so-based"
+              className="text-sm text-rose-200/70 no-underline transition hover:text-rose-200"
+            >
+              NOT SO BASED
+            </a>
             {FOOTER_MEDIA_LINKS.map(({ href, label }) => (
               <a
                 key={href}
