@@ -174,6 +174,34 @@ async function runIntegration() {
     },
   });
   check("json parsed", resJ.json != null && (resJ.json as any).price === 3420.5);
+
+  // bestOfN: first candidate is schema-INVALID, later ones valid → loop must
+  // keep the valid one.
+  const flakyJsonModel: ModelFn = (() => {
+    let n = 0;
+    return async () => {
+      n++;
+      if (n === 1) return { text: '```json\n{"price":"not-a-number"}\n```' };
+      return { text: '```json\n{"symbol":"ETH","price":3420.5}\n```' };
+    };
+  })();
+  const resN = await runAgenticLoop("Return ETH price as JSON", {
+    tools: TOOLS,
+    execute: executor,
+    model: flakyJsonModel,
+    maxSteps: 5,
+    jsonMode: true,
+    bestOfN: 3,
+    jsonSchema: {
+      type: "object",
+      properties: { symbol: { type: "string" }, price: { type: "number" } },
+    },
+  });
+  check("bestOfN samples ≥2 candidates", (resN.candidatesSampled ?? 0) >= 2);
+  check(
+    "bestOfN keeps schema-valid candidate",
+    (resN.json as any)?.price === 3420.5 && typeof (resN.json as any).price === "number",
+  );
 }
 
 // ─── Result ────────────────────────────────────────────────────────────────────

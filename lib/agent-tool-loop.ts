@@ -26,6 +26,7 @@ import {
   type LlmCallOptions,
   type LlmMessage,
 } from "./llm-router";
+import { bestBySchemaReward } from "./schema-rl";
 
 // ─── Tool schemas (OpenAI-function shape, serialized into <tools> XML) ────────
 export interface ToolParameter {
@@ -227,6 +228,12 @@ export interface AgentLoopOptions {
   jsonMode?: boolean;
   /** Schema object embedded into the prompt when jsonMode is true. */
   jsonSchema?: object;
+  /**
+   * Best-of-N for JSON mode (Teknium-style format RL): sample N final answers
+   * and keep the first one that validates against `jsonSchema`. Requires
+   * `jsonMode`. 0/1 disables. Defaults to 1.
+   */
+  bestOfN?: number;
   /** Base system prompt. Sensible Devio default if omitted. */
   system?: string;
   /** Forwarded to the model (provider profile, model id, temperature...). */
@@ -250,6 +257,8 @@ export interface AgentLoopResult {
   reasoning?: string;
   /** Parsed JSON, if jsonMode was enabled and parse succeeded. */
   json?: unknown;
+  /** How many JSON candidates were scored in best-of-N (0 if not used). */
+  candidatesSampled?: number;
 }
 
 /**
@@ -288,6 +297,48 @@ export async function runAgenticLoop(
   }
 
   let toolCallsExecuted = 0;
+  const bestOfN = opts.jsonMode ? Math.max(1, opts.bestOfN ?? 1) : 1;
+  const jsonSchema = opts.jsonSchema ?? {};
+
+  // Final-answer return helper: applies best-of-N JSON selection when enabled.
+  const finish = async (rawAnswer: string): Promise<AgentLoopResult> => {
+    const { reasoning, answer } = splitReasoning(rawAnswer);
+    let json: unknown | undefined;
+    let candidatesSampled = 0;
+    if (opts.jsonMode) {
+      json = extractJson(answer);
+      if (bestOfN > 1) {
+        // Teknium format-RL: sample N, keep the first schema-valid candidate.
+        const candidates = [answer];
+        for (let n = 1; n < bestOfN; n++) {
+          const r = await model(messages, {
+            ...opts.modelOpts,
+            temperature: (opts.modelOpts?.temperature ?? 0.7) + 0.1 * n,
+          });
+          candidates.push(r.text ?? "");
+        }
+        const { best } = await bestBySchemaReward(
+          candidates.map((c) => {
+            const j = extractJson(c);
+            return j == null ? "null" : JSON.stringify(j);
+          }),
+          jsonSchema as never,
+        );
+        candidatesSampled = candidates.length;
+        if (best != null && best !== "null") {
+          json = JSON.parse(best);
+        }
+      }
+    }
+    return {
+      messages,
+      finalText: answer,
+      toolCallsExecuted,
+      reasoning,
+      json,
+      candidatesSampled,
+    };
+  };
 
   for (let step = 0; step < maxSteps; step++) {
     const resp = await model(messages, opts.modelOpts);
@@ -298,15 +349,7 @@ export async function runAgenticLoop(
 
     if (calls.length === 0) {
       // No further tool calls → this is the final answer.
-      const { reasoning, answer } = splitReasoning(text);
-      const json = opts.jsonMode ? extractJson(answer) : undefined;
-      return {
-        messages,
-        finalText: answer,
-        toolCallsExecuted,
-        reasoning,
-        json,
-      };
+      return finish(text);
     }
 
     // Execute each tool call and feed results back as <tool_response> turns.
@@ -329,14 +372,7 @@ export async function runAgenticLoop(
   // Reached step cap — return the last assistant text as-is.
   const lastAssistant = [...messages].reverse().find((m) => m.role === "assistant");
   const text = lastAssistant?.content ?? "";
-  const { reasoning, answer } = splitReasoning(text);
-  return {
-    messages,
-    finalText: answer,
-    toolCallsExecuted,
-    reasoning,
-    json: opts.jsonMode ? extractJson(answer) : undefined,
-  };
+  return finish(text);
 }
 
 export { callLlmWithFallback };
