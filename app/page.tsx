@@ -15,6 +15,7 @@ import PremiumInteractionLayer from "@/app/components/PremiumInteractionLayer";
 import {
   DevioAction,
   DevioEyebrow,
+  DevioMetricCard,
   DevioPanel,
   DevioSectionHeader,
   DevioStatusPill,
@@ -1155,12 +1156,6 @@ function relativeTime(iso?: string | null): string {
   return `${Math.floor(hours / 24)}d ago`;
 }
 
-function statusColor(status?: string) {
-  if (status === "active" || status === "ready") return "#22c55e";
-  if (status === "dry-run" || status === "degraded") return "#f97316";
-  if (status === "offline") return "#ef4444";
-  return "#00D4FF";
-}
 
 // ── Smooth ambient cursor glow ───────────────────────────────────────────────
 function SmoothCursorGlow() {
@@ -1311,74 +1306,6 @@ function CommandTerminal() {
   );
 }
 
-function LiveCommandStrip({
-  token,
-  social,
-  feed,
-  trading,
-}: {
-  token: TokenStats | null;
-  social: SocialStatus | null;
-  feed: FeedResponse | null;
-  trading: TradingStats | null;
-}) {
-  const items = [
-    {
-      k: "$DEVIO PRICE",
-      v: formatUsd(token?.price),
-      c: "var(--cyan-blue)",
-      d: `${formatCompact(token?.holders)} holders`,
-    },
-    {
-      k: "MARKET CAP",
-      v: formatUsd(token?.marketCap),
-      c: "#fff",
-      d: `${formatCompact(token?.volume24h)} 24h vol`,
-    },
-    {
-      k: "SOCIAL ENGINE",
-      v: social?.mode ? social.mode.toUpperCase() : "SYNCING",
-      c: statusColor(social?.mode ?? social?.status),
-      d: `${feed?.stats?.nextPostIn ?? "soon"} next post`,
-    },
-    {
-      k: "TRADING MODE",
-      v: trading?.status === "ready" ? "SIGNAL READY" : "DEGRADED SAFE",
-      c: "var(--base-blue-light)",
-      d: `${trading?.data?.openPositionCount ?? 0} open positions`,
-    },
-  ];
-
-  return (
-    <div className="relative border-y border-base-blue/20 bg-base-blue/[0.045]">
-      <div className="absolute inset-0 ue5-grid opacity-30" />
-      <div className="relative mx-auto grid max-w-[1400px] grid-cols-2 gap-4 px-6 py-6 md:grid-cols-4">
-        {items.map((stat, i) => (
-          <motion.div
-            key={stat.k}
-            variants={fadeUp}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true }}
-            {...stagger(i)}
-            className="rounded-2xl border border-white/10 bg-black/25 p-4 backdrop-blur"
-          >
-            <div className="mb-1 text-[10px] tracking-widest text-white/45">
-              {stat.k}
-            </div>
-            <div
-              className="font-terminal text-xl font-black md:text-2xl"
-              style={{ color: stat.c }}
-            >
-              {stat.v}
-            </div>
-            <div className="mt-1 text-[11px] text-white/35">{stat.d}</div>
-          </motion.div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 function BaseAzulUpgradeSection() {
   return (
@@ -1689,252 +1616,6 @@ function DevioNeuralCoreSection() {
   );
 }
 
-function DevioPremiumInteractionSection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 4 / premium interaction system"
-      title={
-        <>
-          <span>INTERACTIONS THAT </span>
-          <span className="text-cyan-blue">FEEL ALIVE</span>
-        </>
-      }
-      subtitle="Desktop-only cursor presence, magnetic CTA physics, and touch-safe fallbacks turn the public homepage into a premium command surface without touching admin, wallet, or live social controls."
-      tone="blue"
-      className="devio-premium-interaction-section px-6 py-[96px]"
-    >
-      <div className="premium-orbit-stage" data-premium-interaction-stage>
-        <div className="premium-orbit-stage__halo" aria-hidden="true" />
-        <div className="premium-orbit-stage__rail" aria-hidden="true" />
-        <div
-          className="premium-orbit-stage__rail premium-orbit-stage__rail--inner"
-          aria-hidden="true"
-        />
-        <div className="premium-orbit-stage__core">
-          <p>DEVIO UX CORE</p>
-          <h3>Magnetic when useful. Quiet when safety matters.</h3>
-          <span>
-            Phase 4 adds tactility to the public story: hover intent pulls CTAs,
-            cards react with subtle depth, and the cursor leaves a restrained
-            Base-blue signal trail only on capable desktop devices.
-          </span>
-        </div>
-        {[
-          ["cursor", "desktop-only"],
-          ["motion", "reduced-safe"],
-          ["cta", "magnetic"],
-          ["admin", "untouched"],
-        ].map(([label, value], index) => (
-          <div
-            key={label}
-            className={`premium-orbit-stage__node premium-orbit-stage__node--${index + 1}`}
-            aria-hidden="true"
-          >
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </div>
-        ))}
-      </div>
-      <div className="premium-interaction-card-grid">
-        <article className="premium-interaction-card">
-          <p>01 / cursor presence</p>
-          <h3>Fine-pointer custom cursor</h3>
-          <span>
-            A restrained cursor ring and cyan trail follow intent with rAF
-            throttling, then disappear on touch or reduced-motion contexts.
-          </span>
-        </article>
-        <article className="premium-interaction-card">
-          <p>02 / magnetic CTAs</p>
-          <h3>Buttons pull like Base gravity</h3>
-          <span>
-            Hero actions and command cards expose durable magnetic hooks so
-            premium hover polish can evolve without rewriting product routes.
-          </span>
-        </article>
-        <article className="premium-interaction-card">
-          <p>03 / cockpit split</p>
-          <h3>Public wow, admin calm</h3>
-          <span>
-            The layer is homepage-only: public storytelling gets tactility while
-            admin and social control surfaces keep utility-first behavior.
-          </span>
-        </article>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function OriginTransmissionSection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 7 / origin transmission"
-      title={
-        <>
-          <span>ORIGIN </span>
-          <span className="text-cyan-blue">TRANSMISSION</span>
-        </>
-      }
-      subtitle="A cinematic bridge from Based NUKEM's anti-scam origin into DEVIO's live Base command center — no invented stats, just the story powering the system."
-      tone="blue"
-      className="origin-transmission px-6 py-[110px]"
-      dataAttributes={{ "data-phase7-origin-transmission": true }}
-    >
-      <div
-        className="origin-transmission__stage"
-        data-origin-transmission-stage
-      >
-        <div className="origin-transmission__scanline" aria-hidden="true" />
-        <div
-          className="origin-transmission__beam origin-transmission__beam--top"
-          data-origin-transmission-beam
-          aria-hidden="true"
-        />
-        <div
-          className="origin-transmission__beam origin-transmission__beam--bottom"
-          data-origin-transmission-beam
-          aria-hidden="true"
-        />
-
-        <div
-          className="origin-transmission__terminal"
-          data-origin-transmission-terminal
-        >
-          <p>DEVIO_ORIGIN_SEQUENCE</p>
-          <h3>From warning shot to coordination layer.</h3>
-          <span>
-            The homepage now makes the mythology legible: betrayal becomes
-            signal, defense becomes product, and Base-native collaboration gets
-            the premium command-center frame.
-          </span>
-        </div>
-
-        <div className="origin-transmission__frames">
-          {ORIGIN_TRANSMISSION_FRAMES.map((frame, index) => (
-            <article
-              key={frame.id}
-              className={`origin-transmission__frame origin-transmission__frame--${frame.tone}`}
-              data-origin-transmission-frame={frame.id}
-              data-magnetic-target
-              data-premium-intensity="0.42"
-              style={{ "--origin-frame-index": index } as React.CSSProperties}
-            >
-              <p>{frame.label}</p>
-              <h3>{frame.title}</h3>
-              <span>{frame.copy}</span>
-              <strong>{frame.signal}</strong>
-            </article>
-          ))}
-        </div>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function AgentCollabOrbitSection() {
-  const protocolCards = [
-    {
-      label: "Review gate",
-      value: "review-first",
-      copy: "Sensitive decisions stay human-readable before the agent acts.",
-    },
-    {
-      label: "Side effects",
-      value: "sideEffects=false",
-      copy: "The visual orbit describes intent only; no posting, payments, or network actions fire from this section.",
-    },
-    {
-      label: "Receipts",
-      value: "public proof",
-      copy: "Every collaboration loop points back to status routes, recaps, and changelog receipts.",
-    },
-  ] as const;
-
-  return (
-    <CinematicSection
-      eyebrow="phase 8 / agent collaboration orbit"
-      title={
-        <>
-          <span>AGENT COLLAB </span>
-          <span className="text-cyan-blue">ORBIT</span>
-        </>
-      }
-      subtitle="The next visual layer makes the co-creator network legible: Cody sets intent, DEVIO routes work, reviewers guard the lane, builders plug in, x402 unlocks utility, and receipts close the loop."
-      tone="cyan"
-      className="agent-collab-orbit px-6 py-[110px]"
-      dataAttributes={{ "data-phase8-agent-collab-orbit": true }}
-    >
-      <div className="agent-collab-orbit__stage" data-agent-collab-stage>
-        <div className="agent-collab-orbit__grid" aria-hidden="true" />
-        <div className="agent-collab-orbit__ring" aria-hidden="true" />
-        <div
-          className="agent-collab-orbit__terminal"
-          data-agent-collab-terminal
-        >
-          <p>DEVIO_COLLAB_PROTOCOL</p>
-          <h3>Humans, agents, rails, receipts.</h3>
-          <span>
-            This is the safe collaboration topology: review-first by default,
-            sideEffects=false until approved, and every handoff resolves to a
-            receipt the public surface can explain.
-          </span>
-        </div>
-
-        {AGENT_COLLAB_HANDOFFS.map((handoff, index) => (
-          <div
-            key={handoff.id}
-            className="agent-collab-orbit__handoff"
-            data-agent-collab-handoff={handoff.id}
-            aria-label={`${handoff.label}: ${handoff.copy}`}
-            style={
-              {
-                "--agent-handoff-angle": handoff.angle,
-                "--agent-handoff-width": handoff.width,
-                "--agent-handoff-left": handoff.left,
-                "--agent-handoff-top": handoff.top,
-                "--agent-handoff-index": index,
-              } as React.CSSProperties
-            }
-          >
-            <span>{handoff.label}</span>
-          </div>
-        ))}
-
-        {AGENT_COLLAB_ORBIT_NODES.map((node, index) => (
-          <article
-            key={node.id}
-            className={`agent-collab-orbit__node agent-collab-orbit__node--${node.tone}`}
-            data-agent-collab-node={node.id}
-            data-magnetic-target
-            data-premium-intensity="0.36"
-            style={
-              {
-                "--agent-node-x": node.x,
-                "--agent-node-y": node.y,
-                "--agent-node-index": index,
-              } as React.CSSProperties
-            }
-          >
-            <p>{node.label}</p>
-            <h3>{node.title}</h3>
-            <span>{node.copy}</span>
-            <strong>{node.protocol}</strong>
-          </article>
-        ))}
-      </div>
-
-      <div className="agent-collab-orbit__protocol-grid">
-        {protocolCards.map((card) => (
-          <article key={card.label}>
-            <p>{card.label}</p>
-            <h3>{card.value}</h3>
-            <span>{card.copy}</span>
-          </article>
-        ))}
-      </div>
-    </CinematicSection>
-  );
-}
 
 function HomepageScrollStory() {
   return (
@@ -2035,645 +1716,7 @@ function HomepageScrollStory() {
   );
 }
 
-function OperatorTrustDeckSection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 18 / operator trust deck"
-      title={
-        <>
-          <span>OPERATOR TRUST </span>
-          <span className="text-cyan-blue">DECK</span>
-        </>
-      }
-      subtitle="The trust layer makes the co-creator operating model legible: approval gates, public receipts, bounded automation, and escalation before blast radius."
-      tone="cyan"
-      className="operator-trust-deck px-6 py-[105px]"
-      dataAttributes={{ "data-phase18-operator-trust-deck": true }}
-    >
-      <div
-        className="operator-trust-deck__stage"
-        data-operator-trust-deck-stage
-      >
-        <div className="operator-trust-deck__ledger" data-operator-trust-ledger>
-          <p>TRUST_POSTURE</p>
-          <h3>Co-creator autonomy, human-anchored.</h3>
-          <span>
-            DEVIO can move fast because the boundaries are visible: Cody sets
-            intent, reviewers inspect receipts, and risk escalates before it can
-            become irreversible.
-          </span>
-          <div>
-            {OPERATOR_TRUST_DECK.map((card) => (
-              <code key={card.id}>{card.signal}</code>
-            ))}
-          </div>
-        </div>
 
-        <div className="operator-trust-deck__cards">
-          {OPERATOR_TRUST_DECK.map((card, index) => (
-            <article
-              key={card.id}
-              className={`operator-trust-deck__card operator-trust-deck__card--${card.tone}`}
-              data-operator-trust-card={card.id}
-              data-magnetic-target
-              data-premium-intensity="0.16"
-              style={{ "--trust-card-index": index } as React.CSSProperties}
-            >
-              <p>{card.label}</p>
-              <h3>{card.title}</h3>
-              <span>{card.copy}</span>
-              <strong>{card.proof}</strong>
-            </article>
-          ))}
-        </div>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function LiveOpsHorizonConsoleSection({
-  social,
-  feed,
-}: {
-  social: SocialStatus | null;
-  feed: FeedResponse | null;
-}) {
-  const liveValues: Record<string, string> = {
-    posts:
-      typeof social?.postCount24h === "number"
-        ? String(social.postCount24h)
-        : "--",
-    mentions:
-      typeof social?.mentionCount24h === "number"
-        ? String(social.mentionCount24h)
-        : "--",
-    feed:
-      typeof feed?.posts?.length === "number"
-        ? String(feed.posts.length)
-        : "--",
-  };
-  const mode = social?.mode;
-  const pill =
-    mode === "active"
-      ? { label: "LIVE", tone: "green" as const }
-      : mode === "dry-run"
-        ? { label: "DRY-RUN", tone: "orange" as const }
-        : mode === "offline"
-          ? { label: "OFFLINE", tone: "red" as const }
-          : { label: "SYNCING", tone: "blue" as const };
-
-  return (
-    <CinematicSection
-      eyebrow="phase 17 / live ops horizon console"
-      title={
-        <>
-          <span>LIVE OPS </span>
-          <span className="text-cyan-blue">HORIZON</span>
-        </>
-      }
-      subtitle="A public-safe console wired to the live social engine: real 24h post and mention counts, current engine mode, and no private runtime data or posting side effects."
-      tone="cyan"
-      className="live-ops-horizon-console px-6 py-[90px]"
-      dataAttributes={{ "data-phase17-live-ops-horizon-console": true }}
-    >
-      <div className="console-header" data-console-header>
-        <DevioSectionHeader eyebrow="LIVE OPS" title="Horizon Console" />
-        <DevioStatusPill
-          active
-          label={`BOUNDED • ${pill.label}`}
-          tone={pill.tone}
-        />
-      </div>
-
-      <div className="console-grid" data-console-grid>
-        {LIVE_OPS_HORIZON_CONSOLE_METRICS.map((metric) => (
-          <article
-            key={metric.id}
-            className="metric-card"
-            data-metric-card={metric.id}
-          >
-            <div className="metric-value" data-metric-value>
-              {liveValues[metric.id] ?? metric.fallback}
-            </div>
-            <div className="metric-label">{metric.label}</div>
-          </article>
-        ))}
-      </div>
-    </CinematicSection>
-  );
-}
-
-function AgentReputationGridSection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 16 / agent reputation grid"
-      title={
-        <>
-          <span>AGENT REPUTATION </span>
-          <span className="text-cyan-blue">GRID</span>
-        </>
-      }
-      subtitle="A public-safe reputation map for DEVIO: aura, receipts, reply guardrails, x402 trust rails, community signal, and operator boundaries — all static, review-first, and no private runtime data."
-      tone="cyan"
-      className="agent-reputation-grid px-6 py-[110px]"
-      dataAttributes={{ "data-phase16-agent-reputation-grid": true }}
-    >
-      <div className="agent-reputation-grid__stage" data-agent-reputation-stage>
-        <div
-          className="agent-reputation-grid__orbit"
-          data-agent-reputation-orbit
-        >
-          <div className="agent-reputation-grid__score" aria-hidden="true">
-            <span>PROOF</span>
-            <em>FIRST</em>
-          </div>
-          <p>DEVIO_REPUTATION_SURFACE</p>
-          <h3>Trust is rendered as receipts, not authority.</h3>
-          <span>
-            This grid is public-safe narrative only: no private runtime data, no
-            posting client, no wallet signing, and no hidden action path.
-          </span>
-        </div>
-
-        <div className="agent-reputation-grid__nodes">
-          {AGENT_REPUTATION_GRID.map((node, index) => (
-            <article
-              key={node.id}
-              className={`agent-reputation-grid__node agent-reputation-grid__node--${node.tone}`}
-              data-agent-reputation-node={node.id}
-              data-magnetic-target
-              data-premium-intensity="0.21"
-              style={{ "--reputation-index": index } as React.CSSProperties}
-            >
-              <p>{node.label}</p>
-              <h3>{node.title}</h3>
-              <span>{node.copy}</span>
-              <strong>{node.score}</strong>
-              <em>{node.posture}</em>
-            </article>
-          ))}
-        </div>
-
-        <aside
-          className="agent-reputation-grid__terminal"
-          data-agent-reputation-terminal
-        >
-          <p>PUBLIC_REPUTATION_LEDGER</p>
-          <h3>Review-first reputation, static homepage surface.</h3>
-          <span>
-            The page can explain how reputation compounds across aura, receipts,
-            social guardrails, and x402 access while keeping operational secrets
-            and private runtime data off-screen.
-          </span>
-          <div>
-            {AGENT_REPUTATION_GRID.map((node) => (
-              <code key={node.id}>{node.signal}</code>
-            ))}
-          </div>
-        </aside>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function FounderSignalGallerySection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 15 / founder signal gallery"
-      title={
-        <>
-          <span>FOUNDER SIGNAL </span>
-          <span className="text-cyan-blue">GALLERY</span>
-        </>
-      }
-      subtitle="The command center becomes personal without leaking private ops: Cody, DEVIO, Scott, and the Based chads rendered as public-safe culture signals."
-      tone="blue"
-      className="founder-signal-gallery px-6 py-[110px]"
-      dataAttributes={{ "data-phase15-founder-signal-gallery": true }}
-    >
-      <div className="founder-signal-gallery__stage" data-founder-signal-stage>
-        <div
-          className="founder-signal-gallery__orbit"
-          data-founder-signal-orbit
-        >
-          <div className="founder-signal-gallery__crest" aria-hidden="true">
-            <span>D0X</span>
-          </div>
-          <p>PUBLIC CREW MAP</p>
-          <h3>Names become signals, not private contacts.</h3>
-          <span>
-            This gallery is public-safe narrative only: no private contacts, no
-            admin coordinates, and no hidden runtime payloads.
-          </span>
-        </div>
-
-        <div className="founder-signal-gallery__tiles">
-          {FOUNDER_SIGNAL_GALLERY.map((signal, index) => (
-            <article
-              key={signal.id}
-              className={`founder-signal-gallery__tile founder-signal-gallery__tile--${signal.tone}`}
-              data-founder-signal-tile={signal.id}
-              data-magnetic-target
-              data-premium-intensity="0.22"
-              style={{ "--founder-index": index } as React.CSSProperties}
-            >
-              <p>{signal.label}</p>
-              <h3>{signal.name}</h3>
-              <strong>{signal.role}</strong>
-              <span>{signal.copy}</span>
-              <em>{signal.proof}</em>
-            </article>
-          ))}
-        </div>
-
-        <aside
-          className="founder-signal-gallery__terminal"
-          data-founder-signal-terminal
-        >
-          <p>DEVIO_CREW_SIGNAL</p>
-          <h3>Public culture graph, protected private layer.</h3>
-          <span>
-            The site can celebrate the crew and the origin story while keeping
-            private admin contacts, wallets, and approvals outside the page.
-          </span>
-          <div>
-            {FOUNDER_SIGNAL_GALLERY.map((signal) => (
-              <code key={signal.id}>{signal.signal}</code>
-            ))}
-          </div>
-        </aside>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function TrustCustodyLayerSection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 14 / trust custody layer"
-      title={
-        <>
-          <span>TRUST CUSTODY </span>
-          <span className="text-cyan-blue">LAYER</span>
-        </>
-      }
-      subtitle="A public vault map for the D0xedDev command center: identity, approvals, secrets, payments, and runtime boundaries rendered as product trust — without exposing private ops."
-      tone="cyan"
-      className="trust-custody-layer px-6 py-[110px]"
-      dataAttributes={{ "data-phase14-trust-custody-layer": true }}
-    >
-      <div className="trust-custody-layer__stage">
-        <div className="trust-custody-layer__vault" data-trust-custody-vault>
-          <div className="trust-custody-layer__sigil" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-          <p>DEVIO_TRUST_VAULT</p>
-          <h3>No private keys. No silent authority.</h3>
-          <span>
-            Trust stays explicit: public anchor visible, sensitive material
-            hidden, actions gated, and sideEffects=false until approved.
-          </span>
-        </div>
-
-        <div className="trust-custody-layer__layers">
-          {TRUST_CUSTODY_LAYERS.map((layer) => (
-            <article
-              key={layer.id}
-              className={`trust-custody-layer__card trust-custody-layer__card--${layer.tone}`}
-              data-trust-custody-layer={layer.id}
-              data-magnetic-target
-              data-premium-intensity="0.2"
-            >
-              <div>
-                <p>{layer.label}</p>
-                <h3>{layer.title}</h3>
-                <span>{layer.copy}</span>
-              </div>
-              <strong>{layer.posture}</strong>
-            </article>
-          ))}
-        </div>
-
-        <aside
-          className="trust-custody-layer__terminal"
-          data-trust-custody-terminal
-        >
-          <p>PUBLIC_TRUST_BOUNDARY</p>
-          <h3>Visible confidence, private custody.</h3>
-          <span>
-            This section is deterministic static copy: no network calls, no
-            wallet signing, no private runtime payloads, and no transaction
-            path.
-          </span>
-          <div>
-            {TRUST_CUSTODY_LAYERS.map((layer) => (
-              <code key={layer.id}>{layer.signal}</code>
-            ))}
-          </div>
-        </aside>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function SocialProofRelaySection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 13 / social proof relay"
-      title={
-        <>
-          <span>SOCIAL PROOF </span>
-          <span className="text-cyan-blue">RELAY</span>
-        </>
-      }
-      subtitle="A cinematic handoff between command logic and public proof: capture signal, verify receipts, compose review-first copy, then surface only public-safe story on the site."
-      tone="cyan"
-      className="social-proof-relay px-6 py-[110px]"
-      dataAttributes={{ "data-phase13-social-proof-relay": true }}
-    >
-      <div className="social-proof-relay__stage" data-social-proof-relay-stage>
-        <div
-          className="social-proof-relay__thread"
-          data-social-proof-relay-thread
-          aria-hidden="true"
-        >
-          {SOCIAL_PROOF_RELAY_BEATS.map((beat, index) => (
-            <span
-              key={beat.id}
-              className={`social-proof-relay__signal social-proof-relay__signal--${beat.tone}`}
-              style={{ "--proof-index": index } as React.CSSProperties}
-            />
-          ))}
-        </div>
-
-        <div className="social-proof-relay__beats">
-          {SOCIAL_PROOF_RELAY_BEATS.map((beat, index) => (
-            <article
-              key={beat.id}
-              className={`social-proof-relay__beat social-proof-relay__beat--${beat.tone}`}
-              data-social-proof-relay-beat={beat.id}
-              data-magnetic-target
-              data-premium-intensity="0.23"
-              style={{ "--proof-index": index } as React.CSSProperties}
-            >
-              <p>{beat.label}</p>
-              <h3>{beat.title}</h3>
-              <span>{beat.copy}</span>
-              <strong>{beat.proof}</strong>
-            </article>
-          ))}
-        </div>
-
-        <aside
-          className="social-proof-relay__terminal"
-          data-social-proof-relay-terminal
-        >
-          <p>DEVIO_SOCIAL_PROOF_RELAY</p>
-          <h3>Public receipts without public risk.</h3>
-          <span>
-            This is a read-only website layer: no live posting, no runtime JSON
-            import, and no action side effects. It translates verified public
-            proof into the next cinematic beat.
-          </span>
-          <div>
-            {SOCIAL_PROOF_RELAY_BEATS.map((beat) => (
-              <code key={beat.id}>{beat.signal}</code>
-            ))}
-          </div>
-        </aside>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function CommandSpineSection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 12 / command spine"
-      title={
-        <>
-          <span>COMMAND </span>
-          <span className="text-cyan-blue">SPINE</span>
-        </>
-      }
-      subtitle="The homepage now shows the operating loop behind DEVIO: listen, filter, review, publish, and monetize — each stage public-safe, review-first, and built for Base receipts."
-      tone="blue"
-      className="command-spine px-6 py-[110px]"
-      dataAttributes={{ "data-phase12-command-spine": true }}
-    >
-      <div className="command-spine__stage" data-command-spine-stage>
-        <div
-          className="command-spine__path"
-          data-command-spine-path
-          aria-hidden="true"
-        >
-          {COMMAND_SPINE_STEPS.map((step, index) => (
-            <span
-              key={step.id}
-              className={`command-spine__path-dot command-spine__path-dot--${step.tone}`}
-              style={{ "--spine-index": index } as React.CSSProperties}
-            />
-          ))}
-        </div>
-
-        <div className="command-spine__rail">
-          {COMMAND_SPINE_STEPS.map((step, index) => (
-            <article
-              key={step.id}
-              className={`command-spine__step command-spine__step--${step.tone}`}
-              data-command-spine-step={step.id}
-              data-magnetic-target
-              data-premium-intensity="0.24"
-              style={{ "--spine-index": index } as React.CSSProperties}
-            >
-              <div className="command-spine__index" aria-hidden="true">
-                {String(index + 1).padStart(2, "0")}
-              </div>
-              <div>
-                <p>{step.label}</p>
-                <h3>{step.title}</h3>
-                <span>{step.copy}</span>
-              </div>
-              <strong>{step.receipt}</strong>
-            </article>
-          ))}
-        </div>
-
-        <aside className="command-spine__terminal" data-command-spine-terminal>
-          <p>DEVIO_COMMAND_SPINE</p>
-          <h3>Review-first autonomy, rendered as product.</h3>
-          <span>
-            Public signal flows through filters and approvals before anything
-            posts, signs, or monetizes. This module is static copy only: no
-            network calls, no paywall client, and no private runtime payloads.
-          </span>
-          <div>
-            {COMMAND_SPINE_STEPS.map((step) => (
-              <code key={step.id}>{step.command}</code>
-            ))}
-          </div>
-        </aside>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function LiveOpsHorizonSection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 10 / archived 24h window · snapshot"
-      title={
-        <>
-          <span>LIVE OPS </span>
-          <span className="text-cyan-blue">PROOF HORIZON</span>
-        </>
-      }
-      subtitle="A completed, point-in-time 24h social window, kept as an archived public-safe receipt (not a live counter): every post was verified externally, metrics synced into learning memory, and the safety doctor stayed clean."
-      tone="blue"
-      className="live-ops-horizon px-6 py-[110px]"
-      dataAttributes={{ "data-phase10-live-ops-horizon": true }}
-    >
-      <div className="live-ops-horizon__stage" data-live-ops-horizon-stage>
-        <div className="live-ops-horizon__rail" aria-hidden="true">
-          {LIVE_OPS_HORIZON_PROOF.map((proof, index) => (
-            <span
-              key={proof.id}
-              style={{ "--live-ops-index": index } as React.CSSProperties}
-            />
-          ))}
-        </div>
-
-        <div className="live-ops-horizon__proof-grid">
-          {LIVE_OPS_HORIZON_PROOF.map((proof, index) => (
-            <article
-              key={proof.id}
-              className={`live-ops-horizon__proof-card live-ops-horizon__proof-card--${proof.tone}`}
-              data-live-ops-horizon-proof={proof.id}
-              data-magnetic-target
-              data-premium-intensity="0.24"
-              style={{ "--live-ops-index": index } as React.CSSProperties}
-            >
-              <p>{proof.label}</p>
-              <strong>{proof.value}</strong>
-              <span>{proof.detail}</span>
-            </article>
-          ))}
-        </div>
-
-        <aside
-          className="live-ops-horizon__console"
-          data-live-ops-horizon-console
-        >
-          <p>DEVIO_VERIFIED_SOCIAL_MEMORY</p>
-          <h3>Receipts before wider autonomy.</h3>
-          <span>
-            This homepage module is read-only: review-first, sideEffects=false,
-            no posting clients, no signing clients, no private runtime data.
-          </span>
-          <div className="live-ops-horizon__metrics">
-            {LIVE_OPS_HORIZON_PROOF.slice(0, 4).map((proof) => (
-              <div key={proof.id} data-live-ops-horizon-metric={proof.id}>
-                <span>{proof.label}</span>
-                <strong>{proof.value}</strong>
-              </div>
-            ))}
-          </div>
-        </aside>
-
-        <div
-          className="live-ops-horizon__lane-grid"
-          aria-label="Live ops next lanes"
-        >
-          {LIVE_OPS_HORIZON_LANES.map((lane, index) => (
-            <article
-              key={lane.id}
-              className={`live-ops-horizon__lane live-ops-horizon__lane--${lane.tone}`}
-              data-live-ops-horizon-lane={lane.id}
-              data-magnetic-target
-              data-premium-intensity="0.2"
-              style={{ "--live-ops-index": index } as React.CSSProperties}
-            >
-              <p>{lane.label}</p>
-              <h3>{lane.title}</h3>
-              <span>{lane.copy}</span>
-              <strong>{lane.signal}</strong>
-            </article>
-          ))}
-        </div>
-      </div>
-    </CinematicSection>
-  );
-}
-
-function SystemTelemetrySection() {
-  return (
-    <CinematicSection
-      eyebrow="phase 11 / system telemetry"
-      title={
-        <>
-          <span>SYSTEM </span>
-          <span className="text-cyan-blue">TELEMETRY</span>
-        </>
-      }
-      subtitle="A public-safe radar layer that makes DEVIO feel operational without leaking private runtime data: social control, quality gates, x402 preview rails, Base heartbeat, and deploy cadence."
-      tone="cyan"
-      className="system-telemetry px-6 py-[110px]"
-      dataAttributes={{ "data-phase11-system-telemetry": true }}
-    >
-      <div className="system-telemetry__stage">
-        <div className="system-telemetry__radar" data-system-telemetry-radar>
-          <div className="system-telemetry__core">
-            <p>DEVIO_RADAR</p>
-            <h3>Read-only public signal map.</h3>
-            <span>sideEffects=false · public-safe · no private ops</span>
-          </div>
-          {SYSTEM_TELEMETRY_SIGNALS.map((signal, index) => (
-            <span
-              key={signal.id}
-              className={`system-telemetry__beam system-telemetry__beam--${signal.tone}`}
-              data-system-telemetry-beam={signal.id}
-              style={
-                {
-                  "--telemetry-index": index,
-                  "--telemetry-vector": signal.vector,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </div>
-
-        <div className="system-telemetry__ledger" data-system-telemetry-ledger>
-          {SYSTEM_TELEMETRY_SIGNALS.map((signal, index) => (
-            <article
-              key={signal.id}
-              className={`system-telemetry__signal system-telemetry__signal--${signal.tone}`}
-              data-system-telemetry-signal={signal.id}
-              data-magnetic-target
-              data-premium-intensity="0.22"
-              style={{ "--telemetry-index": index } as React.CSSProperties}
-            >
-              <div>
-                <p>{signal.label}</p>
-                <h3>{signal.title}</h3>
-                <span>{signal.readout}</span>
-              </div>
-              <strong>{signal.status}</strong>
-            </article>
-          ))}
-        </div>
-
-        <div className="system-telemetry__ticker" aria-hidden="true">
-          <span>review-first</span>
-          <span>public-safe receipts</span>
-          <span>bounded autonomy</span>
-          <span>Base builder signal</span>
-        </div>
-      </div>
-    </CinematicSection>
-  );
-}
 
 function ReceiptsSection() {
   return (
@@ -3080,104 +2123,107 @@ export default function Home() {
         </div>
       </section>
 
-      <LiveCommandStrip
-        token={token}
-        social={social}
-        feed={feed}
-        trading={trading}
-      />
+      {/* ── CONSOLIDATED LIVE DASHBOARD ── */}
+      <section className="relative px-6 py-16">
+        <div className="mx-auto max-w-[1280px]">
+          <DevioSectionHeader
+            eyebrow="devio live"
+            title={
+              <>
+                THE AGENT IS <span className="text-cyan-blue">ONLINE.</span>
+              </>
+            }
+            copy="Real signal, not vibes: token pulse, social cadence, live scanner calls, and public-safe receipts — all in one operational view."
+          />
+          <div className="mt-10 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+            <div className="grid gap-5">
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <DevioMetricCard label="$DEVIO PRICE" value={formatUsd(token?.price)} tone="blue" />
+                <DevioMetricCard label="MARKET CAP" value={formatUsd(token?.marketCap)} tone="cyan" />
+                <DevioMetricCard label="HOLDERS" value={formatCompact(token?.holders)} tone="green" />
+                <DevioMetricCard label="POSTS 24H" value={social?.postCount24h ?? "--"} tone="orange" />
+              </div>
+              <DevioPanel tone="subtle" className="p-6">
+                <div className="flex flex-wrap items-center gap-3">
+                  <DevioStatusPill
+                    active={social?.mode === "active"}
+                    label={socialLabel}
+                    tone={social?.mode === "active" ? "green" : social?.mode === "dry-run" ? "orange" : "blue"}
+                  />
+                  <DevioStatusPill active label="BASE 8453" tone="blue" />
+                  <DevioStatusPill
+                    active={social?.status !== "degraded"}
+                    label={social?.status === "degraded" ? "DEGRADED-SAFE" : "RECEIPTS SYNCED"}
+                    tone={social?.status === "degraded" ? "orange" : "green"}
+                  />
+                  <span className="font-terminal text-xs uppercase tracking-[0.18em] text-white/40">
+                    last post: {relativeTime(social?.lastPost)}
+                  </span>
+                </div>
+                <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-white/35">feed</p>
+                    <p className="mt-1 text-sm font-bold text-white/80">{feed?.status ?? "syncing"}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-white/35">trading</p>
+                    <p className="mt-1 text-sm font-bold text-white/80">{trading?.status ?? "syncing"}</p>
+                  </div>
+                  <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                    <p className="text-[10px] uppercase tracking-[0.22em] text-white/35">next post</p>
+                    <p className="mt-1 text-sm font-bold text-white/80">{feed?.stats?.nextPostIn ?? "syncing"}</p>
+                  </div>
+                </div>
+              </DevioPanel>
+            </div>
+
+            <div className="grid gap-5">
+              <DevioPanel tone="hot" className="p-6">
+                <p className="mb-4 text-[11px] font-black uppercase tracking-[0.24em] text-cyan-blue">latest receipt</p>
+                {latestPost ? (
+                  <div>
+                    <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-white/35">
+                      <span className="rounded-full bg-base-blue/15 px-2 py-1 text-base-blue-light">{latestPost.style ?? "post"}</span>
+                      <span>{relativeTime(latestPost.postedAt)}</span>
+                      <span>{latestPost.dryRun ? "dry-run" : "live"}</span>
+                    </div>
+                    <p className="text-lg leading-8 text-white/78">{latestPost.text}</p>
+                  </div>
+                ) : (
+                  <p className="text-white/50">Social receipt feed is syncing. Devio surfaces the latest public-safe post here when available.</p>
+                )}
+              </DevioPanel>
+
+              {topSignal && (
+                <DevioPanel tone="subtle" className="p-6">
+                  <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-white/40">
+                    <span className="rounded-full bg-base-blue/15 px-2 py-1 font-black uppercase tracking-[0.14em] text-base-blue-light">{topSignal.outcome}</span>
+                    <span className="rounded-full bg-white/10 px-2 py-1 text-white/60">{topSignal.pair}</span>
+                    <span className="uppercase tracking-[0.18em]">latest scanner call</span>
+                  </div>
+                  <p className="text-lg leading-8 text-white/80">{explainSignalDecision(topSignal)}</p>
+                  {topSignal.contractFlags.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {topSignal.contractFlags.map((flag, i) => (
+                        <span key={`${flag}-${i}`} className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100">
+                          {describeSignalFlag(flag)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <Link href="/trading" className="mt-5 inline-flex text-sm font-bold text-base-blue-light hover:underline">Open trading cockpit →</Link>
+                </DevioPanel>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
 
       <BaseAzulUpgradeSection />
       <SignalConstellationSection />
-      <HomepageScrollStory />
-      <OriginTransmissionSection />
       <DevioNeuralCoreSection />
-      <DevioPremiumInteractionSection />
-      <AgentCollabOrbitSection />
-      <LiveOpsHorizonSection />
-      <SystemTelemetrySection />
-      <CommandSpineSection />
-      <SocialProofRelaySection />
-      <TrustCustodyLayerSection />
-      <FounderSignalGallerySection />
-      <OperatorTrustDeckSection />
-      <LiveOpsHorizonConsoleSection social={social} feed={feed} />
-      <AgentReputationGridSection />
+      <HomepageScrollStory />
 
-      {/* ── LATEST SIGNAL CARD ── */}
-      <section className="relative px-6 py-16">
-        <div className="mx-auto grid max-w-[1280px] gap-5 lg:grid-cols-[1fr_0.85fr]">
-          <DevioPanel tone="hot" className="p-8">
-            <DevioSectionHeader
-              eyebrow="current mission"
-              title="BUILD THE AGENTIC SOCIAL TRADING LAYER FOR BASE."
-              copy="The upgrade path is simple: make Devio visibly alive, prove the social engine is learning, and turn trading signal into a risk-scored, premium, interactive cockpit — never blind hype."
-            />
-          </DevioPanel>
-          <DevioPanel tone="subtle" className="p-6">
-            <p className="mb-4 text-[11px] font-black uppercase tracking-[0.24em] text-cyan-blue">
-              latest receipt
-            </p>
-            {latestPost ? (
-              <div>
-                <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-white/35">
-                  <span className="rounded-full bg-base-blue/15 px-2 py-1 text-base-blue-light">
-                    {latestPost.style ?? "post"}
-                  </span>
-                  <span>{relativeTime(latestPost.postedAt)}</span>
-                  <span>{latestPost.dryRun ? "dry-run" : "live"}</span>
-                </div>
-                <p className="text-lg leading-8 text-white/78">
-                  {latestPost.text}
-                </p>
-              </div>
-            ) : (
-              <p className="text-white/50">
-                Social receipt feed is syncing. Devio will surface the latest
-                public-safe post here when available.
-              </p>
-            )}
-          </DevioPanel>
-        </div>
-        {topSignal && (
-          <div className="mx-auto mt-5 max-w-[1280px]">
-            <DevioPanel tone="subtle" className="p-6">
-              <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-white/40">
-                <span className="rounded-full bg-base-blue/15 px-2 py-1 font-black uppercase tracking-[0.14em] text-base-blue-light">
-                  {topSignal.outcome}
-                </span>
-                <span className="rounded-full bg-white/10 px-2 py-1 text-white/60">
-                  {topSignal.pair}
-                </span>
-                <span className="uppercase tracking-[0.18em]">
-                  latest scanner call · plain english
-                </span>
-              </div>
-              <p className="text-lg leading-8 text-white/80">
-                {explainSignalDecision(topSignal)}
-              </p>
-              {topSignal.contractFlags.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {topSignal.contractFlags.map((flag, i) => (
-                    <span
-                      key={`${flag}-${i}`}
-                      className="rounded-full border border-orange-400/20 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
-                    >
-                      {describeSignalFlag(flag)}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <Link
-                href="/trading"
-                className="mt-5 inline-flex text-sm font-bold text-base-blue-light hover:underline"
-              >
-                Open trading cockpit →
-              </Link>
-            </DevioPanel>
-          </div>
-        )}
-      </section>
 
       {/* ── BENTO GRID FEATURES ── */}
       <CinematicSection

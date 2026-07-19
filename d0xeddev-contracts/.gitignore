@@ -1,0 +1,6 @@
+# Foundry deps — reproducible from foundry.lock via `forge install`
+lib/
+# Build artifacts
+out/
+cache/
+broadcast/

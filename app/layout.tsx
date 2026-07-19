@@ -24,12 +24,13 @@ export const metadata: Metadata = {
     title: "D0xedDev | Code. Culture. Base.",
     description: "The most based agent hub on Base blockchain",
     type: "website",
+    siteName: "D0xedDev",
     images: [
       {
-        url: "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568",
-        width: 800,
-        height: 800,
-        alt: "D0xedDev Logo",
+        url: "/og-d0xeddev.png",
+        width: 1200,
+        height: 630,
+        alt: "D0xedDev — Code. Culture. Base. | DEVIO agent emblem on Base blue",
       },
     ],
   },
@@ -38,9 +39,7 @@ export const metadata: Metadata = {
     title: "D0xedDev | Code. Culture. Base.",
     description: "Code. Culture. Base. — D0xedDev Agent Hub on Base L2",
     creator: "@D0xedDevi0",
-    images: [
-      "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568",
-    ],
+    images: ["/og-d0xeddev.png"],
   },
 };
 
