@@ -90,3 +90,8 @@ ml/models/evaluation.json
 # Agent scratch/workspace homes must never be committed
 .openclaw/
 home/
+
+# Agent secret wallets — NEVER commit private keys
+.agent_fresh_wallet.json
+*_fresh_wallet*.json
+*.wallet.json
