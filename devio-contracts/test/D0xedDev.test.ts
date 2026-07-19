@@ -100,7 +100,7 @@ describe("D0xedDev Identity Mint", function () {
       const tx = await c.connect(addr1).mint(2, { value: parseEther("0.02") });
       expect(await c.balanceOf(addr1.address)).to.equal(2n);
       const ev = await getEvents(tx, c, "Transfer");
-      expect(ev.length).to.equal(1); // ERC721A: one Transfer event for the run
+      expect(ev.length).to.equal(2); // ERC721A emits one Transfer per token id
     });
 
     it("enforces maxPerTx", async function () {
@@ -108,7 +108,7 @@ describe("D0xedDev Identity Mint", function () {
       await expectRevert(c.connect(addr1).mint(51));
       const tx = await c.connect(addr1).mint(50);
       expect(await c.balanceOf(addr1.address)).to.equal(50n);
-      expect((await getEvents(tx, c, "Transfer")).length).to.equal(1);
+      expect((await getEvents(tx, c, "Transfer")).length).to.equal(50);
     });
 
     it("enforces maxSupply cap", async function () {
@@ -170,6 +170,8 @@ describe("D0xedDev Identity Mint", function () {
 
     it("setBaseURI updates metadata base", async function () {
       await c.setBaseURI("https://d0xeddev.com/api/token/");
+      // tokenURI reverts for a nonexistent token in ERC721A — mint one first.
+      await c.ownerMint(owner.address, 1); // token 0
       expect(await c.tokenURI(0)).to.equal("https://d0xeddev.com/api/token/0");
     });
 
