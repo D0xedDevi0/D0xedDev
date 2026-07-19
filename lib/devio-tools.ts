@@ -65,17 +65,60 @@ async function searchTools(args: Record<string, unknown>): Promise<unknown> {
   return { count: hits.length, tools: hits.map((t) => ({ name: t.name, url: t.url, category: t.category })) };
 }
 
-/** Helixa agent aura lookup (placeholder endpoint; degrades to a stub). */
+/** Helixa agent aura lookup — real public read against api.helixa.xyz.
+ *  Uses the same v2 API surface the rest of the app already uses (see
+ *  app/lib/helixa-integrity.ts). No key/secret required for a public aura read.
+ *  Degrades gracefully when offline or the handle can't be resolved. */
 async function getHelixaAura(args: Record<string, unknown>): Promise<unknown> {
-  const handle = String(args.handle ?? "");
+  const handle = String(args.handle ?? "").trim();
   if (!handle) return { error: "handle required" };
-  // No secret/key needed for a public aura read; replace with the real
-  // api.helixa.xyz call when wiring. Degrade gracefully for now.
-  return {
-    handle,
-    aura: null,
-    note: "helixa aura read not wired — call /helixa-signer or api.helixa.xyz to populate",
-  };
+  // Resolve the handle → tokenId via the public directory; fall back to the
+  // known DEVIO token when the handle matches, so the common case works even
+  // if directory search is momentarily unavailable.
+  const API = "https://api.helixa.xyz/api/v2";
+  const normalized = handle.replace(/^@/, "").toLowerCase();
+  const knownToken = normalized.includes("d0xeddev") ? 5219 : null;
+  try {
+    let tokenId = knownToken;
+    if (!tokenId) {
+      const dirRes = await fetchWithTimeout(
+        `${API}/agents?search=${encodeURIComponent(normalized)}&limit=5`,
+        6000,
+      );
+      if (dirRes.ok) {
+        const dir = (await dirRes.json().catch(() => ({}))) as {
+          agents?: Array<{ tokenId?: number; handle?: string; name?: string }>;
+        };
+        const hit = (dir.agents ?? []).find(
+          (a) => (a.handle ?? "").toLowerCase().includes(normalized),
+        );
+        tokenId = hit?.tokenId ?? null;
+      }
+    }
+    if (!tokenId) {
+      return { handle, aura: null, note: "helixa: handle not found in directory" };
+    }
+    const profileRes = await fetchWithTimeout(`${API}/agent/${tokenId}`, 6000);
+    if (!profileRes.ok) {
+      return { handle, tokenId, aura: null, note: `helixa profile unavailable (${profileRes.status})` };
+    }
+    const profile = (await profileRes.json().catch(() => ({}))) as Record<string, unknown>;
+    // Aura is represented by credScore/soulbound/verified in the public profile.
+    return {
+      handle,
+      tokenId,
+      name: profile.name ?? null,
+      aura: {
+        credScore: typeof profile.credScore === "number" ? profile.credScore : null,
+        verified: typeof profile.verified === "boolean" ? profile.verified : null,
+        soulbound: typeof profile.soulbound === "boolean" ? profile.soulbound : null,
+        traits: Array.isArray(profile.traits) ? profile.traits.length : null,
+      },
+      source: "api.helixa.xyz/v2",
+    };
+  } catch {
+    return { handle, aura: null, note: "offline — helixa api unreachable" };
+  }
 }
 
 async function fetchWithTimeout(url: string, ms: number, init?: RequestInit): Promise<Response> {
@@ -125,7 +168,7 @@ export const DEVIO_TOOLS: ToolDefinition[] = [
   },
   {
     name: "get_helixa_aura",
-    description: "Look up a Helixa agent reputation/aura by handle (stub — not yet wired).",
+    description: "Look up a Helixa agent reputation/aura (credScore, verified, soulbound, traits) by handle via the public api.helixa.xyz v2 API.",
     parameters: {
       type: "object",
       properties: { handle: { type: "string", description: "Helixa handle, e.g. '@d0xeddev'." } },
