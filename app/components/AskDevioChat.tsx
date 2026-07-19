@@ -11,9 +11,12 @@ import {
   ASK_DEVIO_LIMITS,
   appendMessage,
   buildChatRequestBody,
+  buildAgentRequestBody,
   isSendableInput,
   parseChatReply,
+  parseAgentReply,
   type ChatMessage,
+  type DevioAgentReply,
 } from "./ask-devio-chat-lib";
 
 const GREETING: ChatMessage = {
@@ -32,6 +35,10 @@ export default function AskDevioChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  // Agent mode → routes to /api/devio-agent (Hermes tool loop). Reasoning
+  // toggle captures the model's <reasoning> trace for display.
+  const [agentMode, setAgentMode] = useState(false);
+  const [reasoningOn, setReasoningOn] = useState(false);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -53,14 +60,30 @@ export default function AskDevioChat() {
     setInput("");
     setLoading(true);
     try {
-      const res = await fetch("/api/devio-chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(buildChatRequestBody(next)),
-      });
-      const payload = await res.json().catch(() => ({}));
-      const reply = parseChatReply(res.ok, payload);
-      setMessages((prev) => appendMessage(prev, "assistant", reply.text));
+      if (agentMode) {
+        const res = await fetch("/api/devio-agent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildAgentRequestBody(next, { reasoning: reasoningOn })),
+        });
+        const payload = await res.json().catch(() => ({}));
+        const reply: DevioAgentReply = parseAgentReply(res.ok, payload);
+        let text = reply.text;
+        if (reply.toolCallsExecuted && reply.toolCallsExecuted > 0) {
+          text += ` 🔧(${reply.toolCallsExecuted})`;
+        }
+        if (reply.reasoning) text += `\n\n<reasoning>${reply.reasoning}</reasoning>`;
+        setMessages((prev) => appendMessage(prev, "assistant", text));
+      } else {
+        const res = await fetch("/api/devio-chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(buildChatRequestBody(next)),
+        });
+        const payload = await res.json().catch(() => ({}));
+        const reply = parseChatReply(res.ok, payload);
+        setMessages((prev) => appendMessage(prev, "assistant", reply.text));
+      }
     } catch {
       setMessages((prev) =>
         appendMessage(
@@ -72,7 +95,7 @@ export default function AskDevioChat() {
     } finally {
       setLoading(false);
     }
-  }, [input, loading, messages]);
+  }, [input, loading, messages, agentMode, reasoningOn]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -95,17 +118,46 @@ export default function AskDevioChat() {
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
               <span className="text-sm font-black uppercase tracking-[0.18em] text-base-blue-light">
-                Ask Devio
+                {agentMode ? "Devio · Agent" : "Ask Devio"}
               </span>
             </div>
-            <button
-              type="button"
-              aria-label="Close chat"
-              onClick={() => setOpen(false)}
-              className="rounded-lg px-2 py-1 text-lg leading-none text-white/50 transition hover:text-white"
-            >
-              ✕
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={agentMode}
+                aria-label="Toggle agent mode"
+                onClick={() => setAgentMode((v) => !v)}
+                className={`rounded-lg px-2 py-1 text-[10px] font-black uppercase tracking-[0.14em] transition ${
+                  agentMode
+                    ? "border border-base-blue bg-base-blue/25 text-white"
+                    : "border border-white/15 text-white/45 hover:text-white"
+                }`}
+              >
+                Agent
+              </button>
+              <button
+                type="button"
+                aria-pressed={reasoningOn}
+                aria-label="Toggle agent reasoning"
+                disabled={!agentMode}
+                onClick={() => setReasoningOn((v) => !v)}
+                className={`rounded-lg px-2 py-1 text-[10px] font-black uppercase tracking-[0.14em] transition disabled:opacity-30 ${
+                  reasoningOn
+                    ? "border border-base-blue bg-base-blue/25 text-white"
+                    : "border border-white/15 text-white/45 hover:text-white"
+                }`}
+              >
+                Think
+              </button>
+              <button
+                type="button"
+                aria-label="Close chat"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-2 py-1 text-lg leading-none text-white/50 transition hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
           </header>
 
           <div

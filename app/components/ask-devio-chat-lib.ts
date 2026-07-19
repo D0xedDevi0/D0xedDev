@@ -96,3 +96,39 @@ export function parseChatReply(ok: boolean, payload: unknown): ParsedChatReply {
   if (error) return { text: error, degraded: true };
   return { text: FALLBACK_REPLY, degraded: true };
 }
+
+// ─── /api/devio-agent helpers (Hermes-style agentic mode) ──────────────────────
+// Same message-shaping as the chat endpoint, plus an `agent` flag so the server
+// routes to runAgenticLoop (real Devio tools), and richer reply fields
+// (toolCallsExecuted, reasoning) surfaced in the UI.
+
+export interface DevioAgentReply extends ParsedChatReply {
+  /** Number of Hermes tool calls executed in the agent run. */
+  toolCallsExecuted?: number;
+  /** Reasoning trace (only when the user enabled agent reasoning). */
+  reasoning?: string;
+}
+
+/** Build the request body for `POST /api/devio-agent`. */
+export function buildAgentRequestBody(
+  messages: ChatMessage[],
+  opts: { reasoning?: boolean } = {},
+): { messages: ChatMessage[]; reasoning?: boolean } {
+  const base = buildChatRequestBody(messages);
+  return { ...base, reasoning: opts.reasoning === true };
+}
+
+/** Normalize an `/api/devio-agent` response into a richer assistant reply. */
+export function parseAgentReply(ok: boolean, payload: unknown): DevioAgentReply {
+  const base = parseChatReply(ok, payload);
+  const data = (payload ?? {}) as {
+    toolCallsExecuted?: unknown;
+    reasoning?: unknown;
+  };
+  return {
+    ...base,
+    toolCallsExecuted:
+      typeof data.toolCallsExecuted === "number" ? data.toolCallsExecuted : undefined,
+    reasoning: typeof data.reasoning === "string" ? data.reasoning.trim() || undefined : undefined,
+  };
+}
