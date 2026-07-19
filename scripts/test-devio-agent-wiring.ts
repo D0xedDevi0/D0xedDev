@@ -72,6 +72,39 @@ async function main() {
   };
   check("search_devio_tools reaches catalog", search.count > 0, search);
 
+  // Regression: when a server-built message list (with its own system prompt)
+  // is supplied, the loop MUST inject the tool-augmented system so the model
+  // sees the <tools> instructions.
+  let augmentedSeen = "";
+  const spyModel: ModelFn = async (messages: LlmMessage[]) => {
+    const sys = messages.find((m) => m.role === "system");
+    if (!augmentedSeen) augmentedSeen = sys?.content ?? "";
+    const last = messages[messages.length - 1];
+    if (last.role === "user" && last.content.includes("<tool_response>")) {
+      return { text: "Done." };
+    }
+    return {
+      text: '<tool_call>{"name":"get_token_price","arguments":{"symbol":"ethereum"}}</tool_call>',
+    };
+  };
+  const supplied = [
+    { role: "system" as const, content: "You are Devio (plain). Keep it short." },
+    { role: "user" as const, content: "ETH price?" },
+  ];
+  const augRes = await runAgenticLoop("", {
+    tools: DEVIO_TOOLS,
+    execute: devioToolExecutor,
+    model: spyModel,
+    maxSteps: 4,
+    messages: supplied,
+  });
+  check(
+    "supplied messages get tool-augmented system (no plain leakage)",
+    augmentedSeen.includes("<tools>") && !augmentedSeen.includes("plain"),
+    augmentedSeen.slice(0, 80),
+  );
+  check("agent still executes tool with supplied messages", augRes.toolCallsExecuted === 1);
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }

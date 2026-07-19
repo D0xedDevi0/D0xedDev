@@ -92,6 +92,20 @@ async function main() {
   );
   check("bestBySchemaReward picks the schema-valid one", best === '{"symbol":"eth","priceUsd":3}' && scores[1] === 1);
 
+  console.log("dataforge-llm (router-backed, offline-degrades)");
+  // Imported here so the offline suite still runs even if the router module is
+  // heavy; this only checks the adapters are wired and degrade without keys.
+  const { llmGenerator, llmJudge, llmDataForgeFns } = await import("../lib/dataforge-llm");
+  // Force offline path by not providing a model — adapters must not throw.
+  const gen = llmGenerator();
+  const genOut = await gen("Write a tip about x402.");
+  check("llmGenerator degrades to template offline", typeof genOut === "string" && genOut.length > 0);
+  const j = llmJudge();
+  const jt = await j({ topic: "x402", cta: "Build on Base 🟦😎" }, { id: "safety_review" } as never);
+  check("llmJudge returns a verdict offline", jt.verdict === "accept" || jt.verdict === "reject");
+  const pair = llmDataForgeFns();
+  check("llmDataForgeFns exposes generator + judge", typeof pair.generator === "function" && typeof pair.judge === "function");
+
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed > 0) process.exit(1);
 }

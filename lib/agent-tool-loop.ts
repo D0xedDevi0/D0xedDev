@@ -287,8 +287,17 @@ export async function runAgenticLoop(
 
   let messages: LlmMessage[];
   if (opts.messages && opts.messages.length > 0) {
-    // Full conversation supplied (e.g. multi-turn chat route); use as-is.
-    messages = opts.messages.map((m) => ({ ...m }));
+    // Full conversation supplied (e.g. multi-turn chat route). Inject the
+    // tool/reasoning/json-augmented system prompt: replace an existing leading
+    // system role, else prepend it — so the model always sees the <tools>
+    // instructions even when a server-built message list is passed in.
+    const augmented: LlmMessage = { role: "system", content: system };
+    const first = opts.messages[0];
+    if (first && first.role === "system") {
+      messages = [augmented, ...opts.messages.slice(1).map((m) => ({ ...m }))];
+    } else {
+      messages = [augmented, ...opts.messages.map((m) => ({ ...m }))];
+    }
   } else {
     messages = [
       { role: "system", content: system },
