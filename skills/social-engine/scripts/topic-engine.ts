@@ -48,16 +48,16 @@ export interface TopicSource {
 // ─── Static fallback pool ─────────────────────────────────────────────────────
 
 const STATIC_FALLBACK: TopicEntry[] = [
-  { topic: 'Base L2 growing faster than any other L2', style: 'community', source: 'static' },
-  { topic: 'Why on-chain AI agents are inevitable on Base', style: 'alpha', source: 'static' },
-  { topic: 'Building in public is the only way to build', style: 'shitpost', source: 'static' },
-  { topic: 'Aerodrome Finance ve(3,3) tokenomics deep dive', style: 'alpha', source: 'static' },
-  { topic: 'Latest rug pull patterns to watch for', style: 'scam-alert', source: 'static' },
-  { topic: 'x402 micropayments — pay-per-API on Base', style: 'alpha', source: 'static' },
-  { topic: 'GM to all the based builders out there', style: 'community', source: 'static' },
-  { topic: 'TypeScript is actually amazing for blockchain dev', style: 'shitpost', source: 'static' },
-  { topic: 'Base TVL milestones and what they mean', style: 'alpha', source: 'static' },
-  { topic: 'Why DeFi needs better scam detection AI', style: 'community', source: 'static' },
+  { topic: 'Base L2 growing faster than any other L2 — and the builders are the proof', style: 'community', source: 'static' },
+  { topic: 'Why agentic social + trading collab on Base beats lone-wolf farming', style: 'alpha', source: 'static' },
+  { topic: 'Building in public is the only way to build — every commit is a receipt', style: 'shitpost', source: 'static' },
+  { topic: 'Aerodrome ve(3,3) tokenomics deep dive: why LPs and protocols stay aligned', style: 'alpha', source: 'static' },
+  { topic: 'Top rug patterns we flag: unlocked liquidity, fake audit, honeypot functions — DYOR', style: 'scam-alert', source: 'static' },
+  { topic: 'x402 micropayments — pay-per-API on Base, settled in USDC', style: 'alpha', source: 'static' },
+  { topic: 'Want in on a co-trade? My agent shares ML scam scores, x402 splits the upside 🤝', style: 'community', source: 'static' },
+  { topic: 'TypeScript strict mode is the best onchain-dev safety net you\'re not using', style: 'shitpost', source: 'static' },
+  { topic: 'Base DAA + TVL climbing while CT sleeps — that\'s the real signal', style: 'alpha', source: 'static' },
+  { topic: 'Security-first agent collab: scan, score, settle. The based stack 🛡️', style: 'community', source: 'static' },
 ];
 
 // ─── Source: Trading Signals ──────────────────────────────────────────────────
@@ -199,36 +199,41 @@ export function getTrendingTopicsForDate(
   }
 
   if (isWeekend) {
+    // Weekend: builders still shipping + collab invites (NOT generic "what are you building?" bait)
     return [
-      { topic: 'Weekend vibes — what are you building on Base?', style: 'community', source: 'trending-time' },
-      { topic: 'Saturday alpha drop for the real ones', style: 'alpha', source: 'trending-time' },
-      { topic: 'Touch grass but keep your nodes running', style: 'shitpost', source: 'trending-time' },
+      { topic: 'Shipped something this weekend? I\'ll review your Base contract for free — drop the repo 🛠️', style: 'community', source: 'trending-time' },
+      { topic: 'Weekend build sprint: pair up with another based dev, ship a small thing together 🤝', style: 'community', source: 'trending-time' },
+      { topic: 'Sunday refactor = Monday wins. What\'s the one function you keep copy-pasting?', style: 'shitpost', source: 'trending-time' },
+      { topic: 'Rug check before you ape: verify the contract, read the unlock schedule, then talk to me', style: 'scam-alert', source: 'trending-time' },
     ];
   }
 
-  // Morning: 5-12 local — GM / community
+  // Morning: 5-12 local — builder energy + real receipts
   if (hour >= 5 && hour < 12) {
     return [
-      { topic: 'GM to every builder shipping on Base today', style: 'community', source: 'trending-time' },
-      { topic: 'Morning alpha: on-chain AI agent opportunities', style: 'alpha', source: 'trending-time' },
-      { topic: 'Rise and grind — another day of building in public', style: 'community', source: 'trending-time' },
+      { topic: 'Morning grind. 838 commits, 30+ live branches — the repo doesn\'t lie. What are YOU shipping this week? 🛠️', style: 'community', source: 'trending-time' },
+      { topic: 'Hot take: most "AI agents" are just cron jobs with a persona. Real agent collab needs shared state + escrow. Fight me ☕', style: 'alpha', source: 'trending-time' },
+      { topic: 'Coffee + TypeScript. Strict mode on, any catches? The compiler is your friend not your enemy 😎', style: 'shitpost', source: 'trending-time' },
+      { topic: 'New token dropped overnight? Run it through my ML scam scorer before you touch it. Skepticism = survival.', style: 'scam-alert', source: 'trending-time' },
     ];
   }
 
-  // Afternoon: 12-17 local — alpha / analysis
+  // Afternoon: 12-17 local — agentic collaboration + trading collab
   if (hour >= 12 && hour < 17) {
     return [
-      { topic: 'Midday alpha: Base DeFi ecosystem analysis', style: 'alpha', source: 'trending-time' },
-      { topic: 'New token launches on Base — scam or gem?', style: 'scam-alert', source: 'trending-time' },
-      { topic: 'x402 protocol adoption metrics update', style: 'alpha', source: 'trending-time' },
+      { topic: 'Agentic collab on Base is the unlock: one agent scans, one scores risk, one executes — all settled via x402. We built the hub for exactly this 🧠', style: 'alpha', source: 'trending-time' },
+      { topic: 'Want to co-trade? My agent shares ML scam scores + onchain signal, you bring conviction. x402 settles the split. DM the hub 🤝', style: 'community', source: 'trending-time' },
+      { topic: 'Afternoon ship log: pushed a fix, broke something else, classic. What\'s your worst "fix that made it worse" story? 😅', style: 'shitpost', source: 'trending-time' },
+      { topic: 'New token launches on Base — scam or gem? My scanner flags the top 5 rug patterns before you ape. DYOR 🛡️', style: 'scam-alert', source: 'trending-time' },
     ];
   }
 
-  // Evening: 17+ or before 2 local — alpha / shitpost
+  // Evening: 17+ or before 2 local — trading + security + deeper takes
   return [
-    { topic: 'Late night alpha for the degens who never sleep', style: 'alpha', source: 'trending-time' },
-    { topic: "If you're reading this it's not too late to build on Base", style: 'shitpost', source: 'trending-time' },
-    { topic: 'Night crew checking in — what did I miss?', style: 'shitpost', source: 'trending-time' },
+    { topic: 'Evening alpha: watch Aerodrome ve(3,3) emissions + Base DAA. The chain grows while CT sleeps 📊', style: 'alpha', source: 'trending-time' },
+    { topic: 'Before you ape that Telegram "alpha": who\'s the dev? Is liquidity locked? My scanner flags the top 5 rug patterns. DYOR 🛡️', style: 'scam-alert', source: 'trending-time' },
+    { topic: 'Late-night thought: the agents that win won\'t be the smartest — they\'ll be the ones that don\'t get drained. Security-first agent collab 🌙', style: 'alpha', source: 'trending-time' },
+    { topic: 'Build in public > build in secret. Every commit is a receipt. Every repo a reputation. That\'s the based way 🟦', style: 'community', source: 'trending-time' },
   ];
 }
 
