@@ -1,0 +1,13 @@
+name: sibyl
+version: 0.1.0
+description: >-
+  INERT TEMPLATE — Sibyl-compatible long-term memory provider scaffold for
+  Hermes. Deliberately NOT active. Mirrors the MemoryProvider ABC with no Sibyl
+  backend, no network calls, no disk writes, and no tools. Activation requires
+  explicit human review plus Phase 2/3 approval (see README.md). Until then it
+  is a structural placeholder only.
+author: D0XEDDEV
+kind: exclusive          # registered as a memory provider, not a standalone tool plugin
+pip_dependencies: []
+requires_env: []
+hooks: []
