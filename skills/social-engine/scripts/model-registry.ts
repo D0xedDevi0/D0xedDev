@@ -5,6 +5,9 @@
  * LLM router (lib/llm-router) can serve — the full Claude lineup plus one entry
  * per other provider. Each entry's `id` is passed straight through to the router
  * as the `model` option, so the ids here must match what the router accepts.
+ *
+ * Primary brain is Nous Portal (Hermes 4 family) — Hermes-4-70B for social,
+ * Hermes-4-405B for alpha analysis. See lib/llm-router.ts for the profile chain.
  */
 
 export type ModelProvider =
@@ -48,7 +51,15 @@ export const SELECTABLE_MODELS: readonly SelectableModel[] = [
     provider: "nous",
     label: "Hermes-4 405B (Nous)",
     apiKeyEnv: "NOUS_API_KEY",
-    aliases: ["hermes", "nous", "hermes-4", "hermes4"],
+    aliases: ["hermes", "nous", "hermes-4", "hermes4", "hermes-405b"],
+  },
+  {
+    // Lightweight Hermes tier — used for high-volume social posts/replies.
+    id: "Hermes-4-70B",
+    provider: "nous",
+    label: "Hermes-4 70B (Nous, social)",
+    apiKeyEnv: "NOUS_API_KEY",
+    aliases: ["hermes-70b", "hermes-social", "nous-70b"],
   },
   {
     id: "claude-haiku-4-5",
