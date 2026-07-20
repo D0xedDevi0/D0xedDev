@@ -29,10 +29,14 @@ export type LlmCallOptions = {
   profile?: LlmProfile;
 };
 
-// ─── Ultimate LLM Stack ───────────────────────────────────────────────────────
-// Default chain (cost-first): GLM-5.2 via Ollama Cloud → Nous Hermes-4 →
-//   Groq (free) → OpenRouter (cheap) → local Ollama ($0 net) →
-//   Anthropic (demoted) → xAI/Grok (demoted). Re-tune via LLM_PROVIDER_ORDER.
+// ─── Ultimate LLM Stack (Perfect Nous configuration) ────────────────────────
+// Primary brain: Nous Portal (Hermes 4 family). Two-tier model split:
+//   - social profile  → Hermes-4-70B (fast + cheap, plenty for 280-char posts)
+//   - alpha  profile  → Hermes-4-405B (frontier reasoning for heavy analysis)
+// Fallback chain (cost-first, premium demoted):
+//   nous(Hermes-4) → groq(free) → ollama_local($0 net) → openrouter(cheap) →
+//   ollama(cloud) → anthropic(demoted) → xai(demoted)
+// Re-tune via LLM_PROVIDER_ORDER / LLM_PROVIDER_ORDER_SOCIAL / _ALPHA.
 type ProviderName =
   | "ollama"
   | "nous"
@@ -554,7 +558,23 @@ async function callNous(
 
   const baseUrl =
     process.env.NOUS_BASE_URL || "https://inference-api.nousresearch.com/v1";
-  const model = opts.model || process.env.NOUS_MODEL || "Hermes-4-405B";
+  // Two-tier Hermes model: 70B for high-volume social copy, 405B for heavy
+  // alpha analysis. Explicit NOUS_MODEL_SOCIAL / NOUS_MODEL_ALPHA env wins per
+  // profile; NOUS_MODEL (if set) still wins for global overrides.
+  const profileModel =
+    opts.profile === "social"
+      ? process.env.NOUS_MODEL_SOCIAL
+      : opts.profile === "alpha"
+        ? process.env.NOUS_MODEL_ALPHA
+        : undefined;
+  const defaultModel =
+    opts.profile === "social"
+      ? NOUS_MODEL_SOCIAL_DEFAULT
+      : opts.profile === "alpha"
+        ? NOUS_MODEL_ALPHA_DEFAULT
+        : "Hermes-4-405B";
+  const model =
+    opts.model || process.env.NOUS_MODEL || profileModel || defaultModel;
 
   const json = await fetchJson(
     `${baseUrl}/chat/completions`,
@@ -610,13 +630,26 @@ const PROVIDER_DISPATCH: Record<
 };
 
 // ─── Task-aware provider ordering ────────────────────────────────────────────
-const DEFAULT_CHAIN = "ollama,nous,groq,openrouter,ollama_local,anthropic,xai";
-// Social posts/replies are short — lead with free/cheap, non-"thinking" models
-// so we don't pay GLM-5.2's reasoning tax on every tweet (Nous quality sits
-// right behind as a fallback).
-const SOCIAL_CHAIN = "groq,openrouter,nous,ollama_local,ollama,anthropic,xai";
-// Alpha analysis benefits from GLM-5.2's deep reasoning, so lead with it.
-const ALPHA_CHAIN = "ollama,nous,groq,openrouter,ollama_local,anthropic,xai";
+// Perfect Nous stack: Nous Portal (Hermes 4 family) is the primary brain for
+// every task profile, since "Hermes" == Nous Research models. The free cloud
+// tiers (Groq, local Ollama) stay in the chain purely as a resilience net if
+// the Nous key is rate-limited or down. The premium paid providers (Anthropic
+// Opus, xAI Grok) are demoted to the tail so we never pay premium rates unless
+// everything else fails. (Profile env overrides still win, so this stays
+// tunable per deployment.)
+const DEFAULT_CHAIN = "nous,groq,ollama_local,openrouter,ollama,anthropic,xai";
+// Social posts/replies are short — lead with Nous (Hermes-4-70B via
+// NOUS_MODEL_SOCIAL), fall back to free Groq / local Ollama only if Nous is
+// unavailable. Premium providers stay demoted.
+const SOCIAL_CHAIN = "nous,groq,ollama_local,openrouter,ollama,anthropic,xai";
+// Alpha analysis benefits from Hermes-4-405B (NOUS_MODEL_ALPHA) — lead with
+// Nous, free tiers behind it, premium demoted.
+const ALPHA_CHAIN = "nous,groq,ollama_local,openrouter,ollama,anthropic,xai";
+
+// Two-tier Hermes model choice: lightweight 70B for high-volume social copy,
+// frontier 405B for heavy analysis. Override via NOUS_MODEL_* env vars.
+const NOUS_MODEL_SOCIAL_DEFAULT = "Hermes-4-70B";
+const NOUS_MODEL_ALPHA_DEFAULT = "Hermes-4-405B";
 
 /**
  * Resolve the provider fallback order for a task profile. Each profile is
