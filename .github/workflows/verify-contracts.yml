@@ -43,7 +43,7 @@ on:
 jobs:
   verify:
     name: Verify on Basescan (${{ github.event.inputs.network || 'base' }})
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     permissions:
       contents: read
 

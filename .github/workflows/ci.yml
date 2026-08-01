@@ -13,7 +13,7 @@ jobs:
   # ─── Next.js frontend lint + type-check ─────────────────────────────────────
   frontend:
     name: Frontend (Next.js)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
 
@@ -416,7 +416,7 @@ jobs:
   # ─── x402 server — import smoke test ─────────────────────────────────────────
   server:
     name: x402 Server (import smoke test)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: devio-x402-server
@@ -513,7 +513,7 @@ jobs:
   # ─── Multi-agent library unit tests ─────────────────────────────────────────
   multi-agent-lib:
     name: Multi-Agent Library
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     defaults:
       run:
         working-directory: devio-x402-server
@@ -587,7 +587,7 @@ jobs:
   # ─── Trading engine script check ───────────────────────────────────────────
   trading-engine:
     name: Trading Engine (script check)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
 
@@ -647,7 +647,7 @@ jobs:
   # ─── ML model server syntax check ───────────────────────────────────────────
   ml-server:
     name: ML Server (syntax check)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
 
@@ -662,7 +662,7 @@ jobs:
   # ─── E2E smoke test script validation ───────────────────────────────────────
   e2e-smoke:
     name: E2E Smoke Test Scripts (validation)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
 

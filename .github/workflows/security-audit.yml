@@ -14,7 +14,7 @@ permissions:
 jobs:
   npm-audit:
     name: npm audit (${{ matrix.directory }})
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     strategy:
       matrix:
         directory:
@@ -45,7 +45,7 @@ jobs:
 
   pip-audit:
     name: pip audit (ml/)
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v4
 
