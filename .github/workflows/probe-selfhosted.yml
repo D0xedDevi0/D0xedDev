@@ -1,0 +1,7 @@
+name: SelfHostedProbe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: self-hosted
+    steps:
+      - run: echo "PROBE OK" && uname -a
