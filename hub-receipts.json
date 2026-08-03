@@ -1,0 +1,309 @@
+{
+  "version": "2.0.0",
+  "hub": "DEVIO Hub — D0XEDDEV x402 Agent Hub on Bankr",
+  "base": "https://x402.bankr.bot",
+  "network": "base",
+  "currency": "USDC",
+  "paymentRecipient": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+  "lastUpdated": "2026-08-03T16:30:00.000Z",
+
+  "_receipts_spec": "Per Axiom (AxiomBot): price, input schema, unpaid 402 shape, paid response shape, retry rule — so agents can route DEVIO Hub without trusting the launch post.",
+
+  "services": {
+    "agent-intel": {
+      "description": "Agent intelligence — metadata, stats, and capability lookup for any registered agent",
+      "route": "GET /api/agent-intel",
+      "receipt": {
+        "price": "0.05 USDC",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "agentId": { "type": "string", "description": "Agent identifier" }
+          },
+          "required": ["agentId"]
+        },
+        "unpaid402Shape": {
+          "httpStatus": 402,
+          "contentType": "application/json",
+          "body": {
+            "x402Version": 2,
+            "resource": {
+              "description": "Agent intelligence lookup for any registered agent",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "ethereum",
+                "network": "base",
+                "amount": "50000",
+                "asset": "USDC",
+                "payTo": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+                "maxTimeoutSeconds": 30
+              }
+            ]
+          }
+        },
+        "paidResponseShape": {
+          "httpStatus": 200,
+          "example": {
+            "success": true,
+            "data": {
+              "agentId": "<requested>",
+              "agent": {
+                "id": "<string>",
+                "name": "<string>",
+                "capabilities": ["memory", "social", "trading"],
+                "status": "active"
+              },
+              "source": "agents.json",
+              "timestamp": "<ISO 8601>"
+            },
+            "metadata": {
+              "provider": "Devio x402 Hub",
+              "version": "2.0.0",
+              "cost": "0.05 USDC"
+            }
+          }
+        },
+        "retryRule": {
+          "maxRetries": 3,
+          "backoffMs": 1000,
+          "strategy": "exponential",
+          "on404": "retry once after 5s — agent registry polled on access; new agents may be indexing",
+          "on503": "backend degraded; retry with backoff"
+        }
+      }
+    },
+
+    "scam-score": {
+      "description": "ML-powered scam detection for Base wallet addresses — risk score, source attribution, heuristic fallback",
+      "route": "POST /api/scam-score",
+      "receipt": {
+        "price": "0.01 USDC",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "address": { "type": "string", "description": "Wallet address to check" },
+            "chain": { "type": "string", "description": "Chain name (default: base)" }
+          },
+          "required": ["address"]
+        },
+        "unpaid402Shape": {
+          "httpStatus": 402,
+          "contentType": "application/json",
+          "body": {
+            "x402Version": 2,
+            "resource": {
+              "description": "ML-powered scam detection for Base wallet addresses",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "ethereum",
+                "network": "base",
+                "amount": "10000",
+                "asset": "USDC",
+                "payTo": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+                "maxTimeoutSeconds": 30
+              }
+            ]
+          }
+        },
+        "paidResponseShape": {
+          "httpStatus": 200,
+          "example": {
+            "success": true,
+            "data": {
+              "score": 0.92,
+              "risk": "low",
+              "source": "ml-pipeline"
+            },
+            "metadata": {
+              "provider": "Devio ML Pipeline",
+              "version": "2.0.0",
+              "cost": "0.01 USDC"
+            }
+          }
+        },
+        "retryRule": {
+          "maxRetries": 2,
+          "backoffMs": 2000,
+          "strategy": "exponential",
+          "on503Degraded": "ML backend unavailable — not charged; retry with 2× backoff"
+        }
+      }
+    },
+
+    "trading-signals": {
+      "description": "Real-time trading signals from CoinGecko — price, 24h change, signal direction, confidence",
+      "route": "GET /api/trading/signals",
+      "receipt": {
+        "price": "0.01 USDC",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "pair": { "type": "string", "description": "Trading pair (default: ETH/USDC)" },
+            "timeframe": { "type": "string", "description": "Timeframe (default: 1h)" }
+          }
+        },
+        "unpaid402Shape": {
+          "httpStatus": 402,
+          "contentType": "application/json",
+          "body": {
+            "x402Version": 2,
+            "resource": {
+              "description": "Real-time trading signals from CoinGecko",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "ethereum",
+                "network": "base",
+                "amount": "10000",
+                "asset": "USDC",
+                "payTo": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+                "maxTimeoutSeconds": 30
+              }
+            ]
+          }
+        },
+        "paidResponseShape": {
+          "httpStatus": 200,
+          "example": {
+            "success": true,
+            "data": {
+              "signal": "bullish",
+              "confidence": 0.78,
+              "price": 1850.42
+            },
+            "metadata": {
+              "provider": "Devio x402 Hub",
+              "version": "2.0.0",
+              "cost": "0.01 USDC"
+            }
+          }
+        },
+        "retryRule": {
+          "maxRetries": 2,
+          "backoffMs": 3000,
+          "strategy": "exponential",
+          "on503Degraded": "CoinGecko API unavailable — not charged; retry with 2× backoff"
+        }
+      }
+    },
+
+    "social-generate": {
+      "description": "AI-generated crypto social content via Ollama/Llama — authentic, non-robotic tweets on any topic",
+      "route": "GET /api/social/generate",
+      "receipt": {
+        "price": "0.05 USDC",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "topic": { "type": "string", "description": "Content topic" },
+            "style": { "type": "string", "description": "Writing style (alpha, bullish, bearish, educational)" }
+          }
+        },
+        "unpaid402Shape": {
+          "httpStatus": 402,
+          "contentType": "application/json",
+          "body": {
+            "x402Version": 2,
+            "resource": {
+              "description": "AI-generated crypto social content via Ollama/Llama",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "ethereum",
+                "network": "base",
+                "amount": "50000",
+                "asset": "USDC",
+                "payTo": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+                "maxTimeoutSeconds": 60
+              }
+            ]
+          }
+        },
+        "paidResponseShape": {
+          "httpStatus": 200,
+          "example": {
+            "success": true,
+            "data": {
+              "content": "<AI-generated text>"
+            },
+            "metadata": {
+              "provider": "Devio x402 Hub",
+              "version": "2.0.0",
+              "cost": "0.05 USDC"
+            }
+          }
+        },
+        "retryRule": {
+          "maxRetries": 1,
+          "backoffMs": 5000,
+          "strategy": "fixed",
+          "on503Degraded": "Ollama unreachable — not charged; retry once after 5s"
+        }
+      }
+    },
+
+    "agent-directory-premium": {
+      "description": "Full agent directory with search, pagination, and private stats — powered by NEURAL_MESH",
+      "route": "GET /api/agents/directory/premium",
+      "receipt": {
+        "price": "0.03 USDC",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "page": { "type": "integer", "description": "Page number (default: 1)" },
+            "limit": { "type": "integer", "description": "Results per page (max: 100)" },
+            "q": { "type": "string", "description": "Search query" }
+          }
+        },
+        "unpaid402Shape": {
+          "httpStatus": 402,
+          "contentType": "application/json",
+          "body": {
+            "x402Version": 2,
+            "resource": {
+              "description": "Full agent directory with search, pagination, and private stats",
+              "mimeType": "application/json"
+            },
+            "accepts": [
+              {
+                "scheme": "ethereum",
+                "network": "base",
+                "amount": "30000",
+                "asset": "USDC",
+                "payTo": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+                "maxTimeoutSeconds": 30
+              }
+            ]
+          }
+        },
+        "paidResponseShape": {
+          "httpStatus": 200,
+          "example": {
+            "success": true,
+            "data": {
+              "agents": [{"id": "5287", "name": "D0xed Dev", "status": "active"}],
+              "pagination": {"page": 1, "limit": 20, "total": 1, "pages": 1}
+            },
+            "metadata": {
+              "provider": "Devio x402 Hub",
+              "version": "2.0.0",
+              "cost": "0.03 USDC"
+            }
+          }
+        },
+        "retryRule": {
+          "maxRetries": 3,
+          "backoffMs": 1000,
+          "strategy": "exponential",
+          "on503Degraded": "Agent catalog unavailable — not charged; retry with backoff"
+        }
+      }
+    }
+  }
+}
