@@ -1,0 +1,227 @@
+{
+  "network": "base",
+  "currency": "USDC",
+  "services": {
+    "agent-intel": {
+      "description": "D0XEDDEV agent intelligence \u2014 metadata, stats, and capability lookup for any registered agent",
+      "price": "0.05",
+      "methods": [
+        "GET"
+      ],
+      "schema": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "agentId": {
+              "type": "string",
+              "description": "Agent identifier"
+            }
+          },
+          "required": [
+            "agentId"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "type": "object"
+            }
+          }
+        }
+      },
+      "agentAccess": {
+        "enabled": true
+      }
+    },
+    "scam-score": {
+      "description": "ML-powered scam detection for Base wallet addresses \u2014 risk score, source attribution, heuristic fallback",
+      "price": "0.01",
+      "methods": [
+        "POST"
+      ],
+      "schema": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "address": {
+              "type": "string",
+              "description": "Wallet address to check"
+            },
+            "chain": {
+              "type": "string",
+              "description": "Chain name (default: base)"
+            }
+          },
+          "required": [
+            "address"
+          ]
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "score": {
+                  "type": "number"
+                },
+                "risk": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "agentAccess": {
+        "enabled": true
+      }
+    },
+    "trading-signals": {
+      "description": "Real-time trading signals from CoinGecko \u2014 price, 24h change, signal direction, confidence",
+      "price": "0.01",
+      "methods": [
+        "GET"
+      ],
+      "schema": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "pair": {
+              "type": "string",
+              "description": "Trading pair (default: ETH/USDC)"
+            },
+            "timeframe": {
+              "type": "string",
+              "description": "Timeframe (default: 1h)"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "signal": {
+                  "type": "string"
+                },
+                "confidence": {
+                  "type": "number"
+                },
+                "price": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "agentAccess": {
+        "enabled": true
+      }
+    },
+    "social-generate": {
+      "description": "AI-generated crypto social content via Ollama/Llama \u2014 authentic, non-robotic tweets on any topic",
+      "price": "0.05",
+      "methods": [
+        "GET"
+      ],
+      "schema": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "topic": {
+              "type": "string",
+              "description": "Content topic"
+            },
+            "style": {
+              "type": "string",
+              "description": "Writing style (alpha, bullish, bearish, educational)"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "content": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "agentAccess": {
+        "enabled": true
+      }
+    },
+    "agent-directory-premium": {
+      "description": "Full agent directory with search, pagination, and private stats \u2014 powered by NEURAL_MESH",
+      "price": "0.03",
+      "methods": [
+        "GET"
+      ],
+      "schema": {
+        "input": {
+          "type": "object",
+          "properties": {
+            "page": {
+              "type": "integer",
+              "description": "Page number (default: 1)"
+            },
+            "limit": {
+              "type": "integer",
+              "description": "Results per page (max: 100)"
+            },
+            "q": {
+              "type": "string",
+              "description": "Search query"
+            }
+          }
+        },
+        "output": {
+          "type": "object",
+          "properties": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "type": "object",
+              "properties": {
+                "agents": {
+                  "type": "array"
+                },
+                "pagination": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      },
+      "agentAccess": {
+        "enabled": true
+      }
+    }
+  }
+}

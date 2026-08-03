@@ -1,0 +1,15 @@
+{
+  "webhooks": {
+    "devio-ops": {
+      "description": "Signed HTTP commands → Bankr agent executes DEVIO ops (claim fees, portfolio, price, custom). WRITE MODE: can claim fees + transfer to allowlisted wallets only.",
+      "readOnly": false,
+      "allowedRecipients": {
+        "evm": ["0x23129c0472172d75bed1e6dd061301796760ecd9"],
+        "solana": []
+      },
+      "allowedIps": [],
+      "rateLimit": { "perMinute": 10, "perDay": 1000 },
+      "maxPayloadBytes": 8192
+    }
+  }
+}
