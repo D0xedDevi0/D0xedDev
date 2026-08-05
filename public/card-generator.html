@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D0xedDev · Builder Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&family=Geist:wght@100..900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --text: #f0f0f5;
+    --text-dim: #6b6b80;
+    --accent: #0052FF;
+    --accent-bright: #3377ff;
+    --accent-glow: rgba(0,82,255,0.18);
+    --dot-green: #00d689;
+    --dot-red: #ff4d4d;
+    --dot-yellow: #f5c518;
+    --dot-purple: #8b5cf6;
+    --dot-pink: #f472b6;
+    --dot-orange: #ff6b2b;
+  }
+
+  body {
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 32px;
+    padding: 24px;
+  }
+
+  /* ── Generator Panel ── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid #1e1e2a;
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel h1 {
+    font-family: 'Doto', monospace;
+    font-weight: 700;
+    font-size: 1.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--accent-bright);
+    text-align: center;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 0.78rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--text-dim);
+  }
+
+  .input-group {
+    display: flex; align-items: center;
+    background: var(--bg); border: 1px solid #1e1e2a;
+    border-radius: 10px; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .input-group:focus-within { border-color: var(--accent); }
+  .input-group .prefix {
+    padding: 10px 0 10px 14px;
+    font-family: 'Doto', monospace; font-weight: 600;
+    font-size: 1.05rem; color: var(--text-dim);
+  }
+  .input-group input {
+    flex: 1; background: transparent; border: none;
+    color: var(--text); font-size: 1rem; padding: 10px 14px 10px 0;
+    font-family: 'Geist', sans-serif; outline: none;
+  }
+
+  .btn {
+    width: 100%; padding: 14px;
+    border: none; border-radius: 10px;
+    font-family: 'Geist', sans-serif; font-size: 1rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-generate {
+    background: var(--accent); color: #fff;
+  }
+  .btn-generate:hover { background: #0040d8; transform: translateY(-1px); }
+  .btn-download {
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--accent);
+  }
+  .btn-download:hover { background: var(--accent-glow); border-color: var(--accent-bright); }
+
+  /* ── Card Preview ── */
+  .card-wrap { position: relative; width: 100%; max-width: 800px; }
+  .card {
+    width: 100%; aspect-ratio: 1200/630;
+    background: var(--bg);
+    border: 1px solid #1e1e2a;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+  }
+
+  /* Left panel */
+  .card-left {
+    flex: 0 0 58%;
+    display: flex; flex-direction: column;
+    justify-content: center;
+    padding: 48px 40px;
+    position: relative; z-index: 2;
+  }
+  .card-brand {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 36px;
+  }
+  .card-brand .brand-square {
+    width: 22px; height: 22px; border-radius: 4px; background: var(--accent);
+  }
+  .card-brand .brand-name {
+    font-family: 'Geist', sans-serif; font-weight: 700;
+    font-size: 1.15rem; color: var(--text); letter-spacing: -0.01em;
+  }
+
+  .card-headline {
+    font-family: 'Doto', monospace;
+    font-weight: 800; font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+    text-transform: uppercase;
+    color: var(--text);
+    line-height: 1.0;
+    letter-spacing: -0.01em;
+  }
+  .card-headline .line { display: block; }
+  .card-tagline {
+    font-family: 'Doto', monospace;
+    font-weight: 500; font-size: 0.85rem;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    color: var(--accent-bright);
+    margin-top: 20px;
+  }
+
+  .card-handle-badge {
+    margin-top: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-family: 'Doto', monospace;
+    font-weight: 600; font-size: 1.05rem;
+    color: var(--text);
+  }
+  .card-handle-badge .at { color: var(--text-dim); }
+
+  /* Right panel — grid */
+  .card-right {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 6px;
+    padding: 40px 40px 40px 20px;
+    position: relative; z-index: 2;
+  }
+  .card-right .tile {
+    border-radius: 5px;
+    background: rgba(255,255,255,0.03);
+    aspect-ratio: 1;
+    transition: transform 0.2s;
+  }
+  .tile.filled { opacity: 1; }
+  .tile.blue  { background: var(--accent); }
+  .tile.green { background: var(--dot-green); }
+  .tile.red   { background: var(--dot-red); }
+  .tile.yellow{ background: var(--dot-yellow); }
+  .tile.purple{ background: var(--dot-purple); }
+  .tile.pink  { background: var(--dot-pink); }
+  .tile.orange{ background: var(--dot-orange); }
+  .tile.diamond { border-radius: 4px; transform: rotate(45deg); }
+  .tile.empty { }
+
+  /* Bottom bar */
+  .card-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+    background: var(--accent); z-index: 3;
+  }
+
+  /* Ambient glow */
+  .card::before {
+    content: "";
+    position: absolute; top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+    border-radius: 50%; z-index: 0; pointer-events: none;
+  }
+
+  /* ── Avatar overlay (configurable) ── */
+  .avatar-overlay {
+    position: absolute; right: 6%; top: 50%; transform: translateY(-50%);
+    width: 22%; aspect-ratio: 1;
+    border-radius: 50%; border: 3px solid rgba(255,255,255,0.1);
+    overflow: hidden; z-index: 4;
+    background: var(--surface);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-overlay img {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .avatar-placeholder {
+    width: 40%; height: 40%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .avatar-placeholder .glow-dot {
+    width: 40%; aspect-ratio: 1;
+    background: var(--accent-bright);
+    border-radius: 3px;
+    box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(0,82,255,0.2);
+  }
+
+  .hidden { display: none !important; }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .card { flex-direction: column; aspect-ratio: auto; min-height: 320px; }
+    .card-left { flex: auto; padding: 28px 24px 16px; }
+    .card-right { padding: 12px 24px 28px; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(3, 1fr); }
+    .card-headline { font-size: 1.4rem; }
+    .avatar-overlay { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="panel">
+  <h1>builder card ✦</h1>
+  <div class="field">
+    <label>Your X Handle</label>
+    <div class="input-group">
+      <span class="prefix">@</span>
+      <input id="handleInput" type="text" placeholder="yourhandle" value="D0xedDevi0" autocomplete="off">
+    </div>
+  </div>
+  <div class="field">
+    <label>Card Style</label>
+    <div class="input-group" style="border:none;background:transparent;display:flex;gap:8px;">
+      <button class="btn-generate" style="flex:1;font-size:0.8rem;padding:10px;border-radius:8px;" onclick="setVariant('builder')" id="btnVarBuilder">BUILDER</button>
+      <button class="btn-generate" style="flex:1;font-size:0.8rem;padding:10px;border-radius:8px;opacity:0.6;" onclick="setVariant('agent')" id="btnVarAgent">AGENT</button>
+      <button class="btn-generate" style="flex:1;font-size:0.8rem;padding:10px;border-radius:8px;opacity:0.6;" onclick="setVariant('mesh')" id="btnVarMesh">NEURAL_MESH</button>
+    </div>
+  </div>
+  <button class="btn btn-generate" onclick="generateCard()">Generate Card &darr;</button>
+  <button class="btn btn-download hidden" id="btnDownload" onclick="downloadCard()">Download as PNG</button>
+</div>
+
+<div class="card-wrap" id="cardWrap">
+  <div class="card" id="theCard">
+    <div class="card-left">
+      <div class="card-brand">
+        <div class="brand-square"></div>
+        <span class="brand-name">d0xeddev</span>
+      </div>
+      <div class="card-headline" id="cardHeadline">
+        <span class="line">BUILDER</span>
+        <span class="line">NETWORK</span>
+      </div>
+      <div class="card-tagline" id="cardTagline">BASE AGENT ECOSYSTEM</div>
+      <div class="card-handle-badge" id="cardHandle">@D0XEDDEVIO</div>
+    </div>
+    <div class="card-right" id="cardGrid"></div>
+    <div class="avatar-overlay" id="avatarOverlay">
+      <div class="avatar-placeholder"><div class="glow-dot"></div></div>
+    </div>
+    <div class="card-bar"></div>
+  </div>
+</div>
+
+<script>
+  let currentVariant = 'builder';
+
+  const variants = {
+    builder: { lines: ['BUILDER', 'NETWORK'], tagline: 'BASE AGENT ECOSYSTEM' },
+    agent:   { lines: ['AGENT', 'VERIFIED'], tagline: 'X402 RECEIPT RAILS' },
+    mesh:    { lines: ['NEURAL', 'MESH'], tagline: 'LIVE NODE' }
+  };
+
+  function setVariant(v) {
+    currentVariant = v;
+    ['builder','agent','mesh'].forEach(k => {
+      const btn = document.getElementById(`btnVar${k.charAt(0).toUpperCase()+k.slice(1)}`);
+      if (btn) btn.style.opacity = k === v ? '1' : '0.6';
+    });
+    generateCard();
+  }
+
+  function randomGrid() {
+    const colors = ['blue','green','red','yellow','purple','pink','orange'];
+    const cols = 6, rows = 8;
+    const tiles = [];
+    const total = cols * rows;
+    const filledCount = 6 + Math.floor(Math.random() * 10); // 6-15 filled
+    const filledIndices = new Set();
+    while (filledIndices.size < filledCount) filledIndices.add(Math.floor(Math.random() * total));
+
+    // Cluster the avatar area (center-right) — leave empty
+    const avatarBlocked = new Set();
+    for (let r = 2; r <= 5; r++) for (let c = 3; c <= 5; c++) avatarBlocked.add(r * cols + c);
+
+    for (let i = 0; i < total; i++) {
+      let color = '';
+      let diamond = false;
+      if (filledIndices.has(i) && !avatarBlocked.has(i)) {
+        color = colors[Math.floor(Math.random() * colors.length)];
+        diamond = Math.random() > 0.7;
+      }
+      tiles.push({ color, diamond });
+    }
+    return tiles;
+  }
+
+  let gridState = randomGrid();
+
+  function renderGrid() {
+    const container = document.getElementById('cardGrid');
+    container.innerHTML = '';
+    gridState.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'tile';
+      if (t.color) div.classList.add('filled', t.color);
+      if (t.diamond) div.classList.add('diamond');
+      container.appendChild(div);
+    });
+  }
+
+  function generateCard() {
+    gridState = randomGrid();
+    const handle = (document.getElementById('handleInput').value || 'D0xedDevi0').replace(/^@/, '').toUpperCase();
+    document.getElementById('cardHandle').textContent = '@' + handle;
+    const v = variants[currentVariant];
+    const hl = document.getElementById('cardHeadline');
+    hl.innerHTML = v.lines.map(l => `<span class="line">${l}</span>`).join('');
+    document.getElementById('cardTagline').textContent = v.tagline;
+    renderGrid();
+    document.getElementById('btnDownload').classList.remove('hidden');
+  }
+
+  function downloadCard() {
+    const card = document.getElementById('theCard');
+    html2canvas(card, { scale: 2, backgroundColor: '#0a0a0f' }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = 'd0xeddev-card.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+  }
+
+  // Load html2canvas CDN
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js';
+  document.head.appendChild(script);
+
+  // Initial render
+  renderGrid();
+</script>
+</body>
+</html>

@@ -535,7 +535,7 @@
 .cinematic-section__eyebrow {
   margin: 0 0 1rem;
   color: rgba(102, 178, 255, 0.86);
-  font-family: var(--font-mono);
+  font-family: var(--font-doto, var(--font-mono));
   font-size: 0.72rem;
   font-weight: 900;
   letter-spacing: 0.22em;
@@ -675,7 +675,7 @@
 .command-bento-card__label,
 .command-bento-card__status,
 .command-bento-card__metric {
-  font-family: var(--font-mono);
+  font-family: var(--font-doto, var(--font-mono));
   font-size: 0.66rem;
   font-weight: 900;
   letter-spacing: 0.18em;
@@ -1724,10 +1724,13 @@
   --font-display:
     "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --font-doto: "Doto", "JetBrains Mono", monospace;
   --void-black: #050505;
   --cyber-gray: #0f0f0f;
   --glass-border: rgba(255, 255, 255, 0.08);
 }
+
+.font-doto { font-family: var(--font-doto, var(--font-mono)); }
 
 body {
   color: #ffffff;
@@ -1992,7 +1995,7 @@ body {
 .agent-aura__core-kicker,
 .agent-aura__core-status,
 .agent-aura__module {
-  font-family: var(--font-mono);
+  font-family: var(--font-doto, var(--font-mono));
   text-transform: uppercase;
   letter-spacing: 0.16em;
 }
@@ -2330,7 +2333,7 @@ body {
   border-radius: 1rem;
   background: rgba(66, 255, 158, 0.08);
   color: rgba(185, 255, 224, 0.92);
-  font-family: var(--font-mono);
+  font-family: var(--font-doto, var(--font-mono));
   font-size: 0.74rem;
   font-weight: 900;
   box-shadow: 0 0 26px rgba(66, 255, 158, 0.14);
