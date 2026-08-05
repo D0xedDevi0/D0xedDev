@@ -144,7 +144,7 @@ export default function EthSkillsPage() {
       <section className="relative pt-20 pb-10 px-4 text-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-base-blue/5 via-transparent to-transparent pointer-events-none" />
         <div className="relative max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-base-blue/30 bg-base-blue/5 text-base-blue text-xs font-mono mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-base-blue/30 bg-base-blue/5 text-base-blue text-xs font-terminal mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-base-blue animate-pulse" />
             ETHEREUM SKILLS PORTAL
           </div>
@@ -251,7 +251,7 @@ export default function EthSkillsPage() {
                         </span>
                       </div>
                       <span
-                        className={`text-xs px-2 py-0.5 rounded-full border font-mono ${color.badge}`}
+                        className={`text-xs px-2 py-0.5 rounded-full border font-terminal ${color.badge}`}
                       >
                         {topic.id}
                       </span>

@@ -111,7 +111,7 @@ export default function SponsorsPage() {
                       key={state}
                       className="rounded-xl border border-white/10 bg-white/[0.02] p-4"
                     >
-                      <div className="font-mono text-xs uppercase tracking-[0.18em] text-base-blue">
+                      <div className="font-terminal text-xs uppercase tracking-[0.18em] text-base-blue">
                         {state}
                       </div>
                       <p className="mt-2 text-sm text-white/65">{meaning}</p>

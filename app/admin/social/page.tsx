@@ -1013,22 +1013,22 @@ export default function OpsDashboardPage() {
                       : "Connect Wallet"}
                 </DevioAction>
                 {metricsMessage && (
-                  <p className="max-w-md break-all font-mono text-[11px] text-white/35">
+                  <p className="max-w-md break-all font-terminal text-[11px] text-white/35">
                     {metricsMessage}
                   </p>
                 )}
                 {queueMessage && (
-                  <p className="max-w-md break-all font-mono text-[11px] text-white/25">
+                  <p className="max-w-md break-all font-terminal text-[11px] text-white/25">
                     {queueMessage}
                   </p>
                 )}
                 {signalDraftMessage && (
-                  <p className="max-w-md break-all font-mono text-[11px] text-white/25">
+                  <p className="max-w-md break-all font-terminal text-[11px] text-white/25">
                     {signalDraftMessage}
                   </p>
                 )}
                 {visualPreviewMessage && (
-                  <p className="max-w-md break-all font-mono text-[11px] text-white/25">
+                  <p className="max-w-md break-all font-terminal text-[11px] text-white/25">
                     {visualPreviewMessage}
                   </p>
                 )}
@@ -1224,7 +1224,7 @@ export default function OpsDashboardPage() {
                         <span className="text-white/35">
                           confidence {Math.round(item.confidence * 100)}%
                         </span>
-                        <span className="font-mono text-white/30">
+                        <span className="font-terminal text-white/30">
                           mention {shortId(item.mentionId)}
                         </span>
                         {item.globalAlpha && (
@@ -1248,10 +1248,10 @@ export default function OpsDashboardPage() {
                             <span className="rounded-full border border-base-blue/35 bg-base-blue/10 px-2 py-1 font-black uppercase tracking-[0.14em] text-base-blue-light">
                               recommended {item.globalAlpha.recommendedAction}
                             </span>
-                            <span className="rounded-full border border-white/10 bg-black/25 px-2 py-1 font-mono text-white/45">
+                            <span className="rounded-full border border-white/10 bg-black/25 px-2 py-1 font-terminal text-white/45">
                               source {item.globalAlpha.source}
                             </span>
-                            <span className="rounded-full border border-white/10 bg-black/25 px-2 py-1 font-mono text-white/45">
+                            <span className="rounded-full border border-white/10 bg-black/25 px-2 py-1 font-terminal text-white/45">
                               confidence {item.globalAlpha.confidenceLabel}
                             </span>
                           </div>
@@ -1319,7 +1319,7 @@ export default function OpsDashboardPage() {
                           {posture.reasons.map((reason) => (
                             <span
                               key={reason}
-                              className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-white/45"
+                              className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-1 font-terminal text-white/45"
                             >
                               {reason}
                             </span>
@@ -1437,7 +1437,7 @@ export default function OpsDashboardPage() {
                     >
                       {receipt.action}
                     </span>
-                    <span className="rounded-full bg-white/10 px-2 py-1 font-mono text-white/60">
+                    <span className="rounded-full bg-white/10 px-2 py-1 font-terminal text-white/60">
                       {receipt.actorLabel}
                     </span>
                     {receipt.hasNote && (
@@ -1450,7 +1450,7 @@ export default function OpsDashboardPage() {
                         reply edited
                       </span>
                     )}
-                    <span className="font-mono text-white/30">
+                    <span className="font-terminal text-white/30">
                       item {shortId(receipt.queueItemId)}
                     </span>
                     <span className="text-white/30">
@@ -1590,7 +1590,7 @@ export default function OpsDashboardPage() {
                         <span className="text-white/35">
                           risk {item.riskScore}/100
                         </span>
-                        <span className="font-mono text-white/30">
+                        <span className="font-terminal text-white/30">
                           signal {shortId(item.signalId)}
                         </span>
                         <span className="text-white/30">
@@ -1860,7 +1860,7 @@ export default function OpsDashboardPage() {
                   </span>
                 </div>
               </div>
-              <p className="mt-3 break-words font-mono text-xs text-white/40">
+              <p className="mt-3 break-words font-terminal text-xs text-white/40">
                 pendingTestIds:{" "}
                 {(metrics?.observability?.abTesting.pendingTestIds ?? []).join(", ") || "—"}
               </p>
@@ -1882,7 +1882,7 @@ export default function OpsDashboardPage() {
                         <span className="rounded-full border border-base-blue/35 bg-base-blue/10 px-2 py-1 font-bold uppercase tracking-[0.14em] text-base-blue-light">
                           {post.style ?? "unknown"}
                         </span>
-                        <span className="font-mono text-white/35">
+                        <span className="font-terminal text-white/35">
                           {shortId(String(post.tweetId ?? ""))}
                         </span>
                         <span className="text-white/35">
@@ -2352,7 +2352,7 @@ export default function OpsDashboardPage() {
                       <span>{formatDate(post.postedAt)}</span>
                       <span>{post.dryRun ? "dry-run" : "live"}</span>
                       {post.tweetId && (
-                        <span className="font-mono">
+                        <span className="font-terminal">
                           {shortId(post.tweetId)}
                         </span>
                       )}
@@ -2580,7 +2580,7 @@ export default function OpsDashboardPage() {
                           {plan.mode}
                         </span>
                         <span>{formatDate(plan.postedAt)}</span>
-                        <span className="font-mono">
+                        <span className="font-terminal">
                           {shortId(plan.tweetId)}
                         </span>
                       </div>
@@ -2645,7 +2645,7 @@ export default function OpsDashboardPage() {
                         {entry.type ?? "event"}
                       </span>
                       <span>{formatDate(entry.timestamp)}</span>
-                      <span className="font-mono">
+                      <span className="font-terminal">
                         target {shortId(entry.targetTweetId)}
                       </span>
                     </div>
@@ -2686,7 +2686,7 @@ export default function OpsDashboardPage() {
                         signal draft
                       </span>
                       <span>{formatDate(receipt.createdAt)}</span>
-                      <span className="font-mono">
+                      <span className="font-terminal">
                         item {shortId(receipt.draftItemId)}
                       </span>
                     </div>
@@ -2716,7 +2716,7 @@ export default function OpsDashboardPage() {
                         reply queue
                       </span>
                       <span>{formatDate(receipt.createdAt)}</span>
-                      <span className="font-mono">
+                      <span className="font-terminal">
                         item {shortId(receipt.queueItemId)}
                       </span>
                     </div>
