@@ -103,7 +103,7 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
             Crisp app routes, grouped for builder flow.
           </p>
         </div>
-        <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-100">
+        <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.22em] text-cyan-100 font-doto">
           Base
         </span>
       </div>
@@ -125,7 +125,7 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
             key={group}
             className="rounded-2xl border border-white/7 bg-black/22 p-1.5 sm:p-2"
           >
-            <p className="px-2 pb-1 pt-1 text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200/80 sm:pb-2 sm:text-[11px] sm:tracking-[0.24em]">
+            <p className="px-2 pb-1 pt-1 text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200/80 sm:pb-2 sm:text-[11px] sm:tracking-[0.24em] font-doto">
               {group}
             </p>
             <div className="space-y-1">

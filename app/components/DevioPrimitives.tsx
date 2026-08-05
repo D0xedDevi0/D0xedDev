@@ -64,7 +64,7 @@ export function DevioEyebrow({
   return (
     <div
       className={cx(
-        "inline-flex items-center gap-2 rounded-full border border-base-blue/35 bg-base-blue/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-base-blue-light",
+        "inline-flex items-center gap-2 rounded-full border border-base-blue/35 bg-base-blue/10 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-base-blue-light font-doto",
         className,
       )}
     >
@@ -90,7 +90,7 @@ export function DevioSectionHeader({
   return (
     <div className={cx(align === "center" && "text-center", className)}>
       {eyebrow && (
-        <p className="mb-3 text-[11px] font-black uppercase tracking-[0.24em] text-white/35">
+        <p className="mb-3 text-[11px] font-black uppercase tracking-[0.24em] text-white/35 font-doto">
           {eyebrow}
         </p>
       )}

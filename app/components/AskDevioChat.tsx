@@ -117,7 +117,7 @@ export default function AskDevioChat() {
           <header className="flex items-center justify-between border-b border-white/10 px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
-              <span className="text-sm font-black uppercase tracking-[0.18em] text-base-blue-light">
+              <span className="text-sm font-black uppercase tracking-[0.18em] text-base-blue-light font-doto">
                 {agentMode ? "Devio · Agent" : "Ask Devio"}
               </span>
             </div>
