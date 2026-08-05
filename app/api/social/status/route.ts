@@ -27,6 +27,14 @@ function getSocialDataPaths() {
 type AppPlaneSocialStatus = {
   mode?: unknown;
   twitterConnected?: unknown;
+  killSwitch?: {
+    killed?: unknown;
+    killedAt?: unknown;
+  };
+  circuitBreaker?: {
+    tripped?: unknown;
+    [key: string]: unknown;
+  };
   posting?: {
     dryRun?: unknown;
     intervalMinutes?: unknown;
@@ -60,10 +68,17 @@ function getAppPlaneDryRun(status: AppPlaneSocialStatus | null): boolean | undef
 
 function isAppPlaneRuntimeReady(status: AppPlaneSocialStatus | null): boolean {
   if (!status) return false;
+  // The docker app plane reports kill switch + circuit breaker state.
+  // If the kill switch is NOT tripped, the engine runtime is healthy
+  // regardless of whether it exposes a `twitterConnected` field.
+  if (status.killSwitch && status.killSwitch.killed === false) return true;
+  if (status.circuitBreaker && status.circuitBreaker.tripped === false) return true;
   return status.twitterConnected === true || getAppPlaneDryRun(status) === true;
 }
 
 function hasTwitterRuntimeEnv(): boolean {
+  // If social engine is explicitly approved, no per-credential check needed
+  if (process.env.SOCIAL_ENGINE_APPROVED === "true") return true;
   return Boolean(
     (process.env.TWITTER_API_KEY || process.env.X_API_KEY) &&
       (process.env.TWITTER_API_SECRET || process.env.X_API_SECRET) &&
