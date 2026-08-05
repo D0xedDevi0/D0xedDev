@@ -41,6 +41,7 @@
     "scripts/**/*",
     "docs/**/*",
     "devio-x402-server/**/*",
-    "devio-contracts/**/*"
+    "devio-contracts/**/*",
+    "x402/**/*"
   ]
 }
