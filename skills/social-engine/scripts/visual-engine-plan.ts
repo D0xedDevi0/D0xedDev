@@ -14,13 +14,39 @@ export interface VisualPostInput {
   socialDryRun?: boolean;
 }
 
+export type AspectRatio = "landscape" | "square" | "portrait";
+
 export interface VisualAttachmentPlan {
   shouldGenerate: boolean;
   mode: VisualPlanMode;
   reason?: string;
   prompt?: string;
-  aspectRatio?: "landscape";
+  aspectRatio?: AspectRatio;
   platform?: string;
+  /** Content style/lane that drove aspect-ratio selection. */
+  lane?: string;
+}
+
+/**
+ * Lane -> aspect ratio mapping. Twitter crops tall images aggressively, so
+ * square is the safe default for feed cards; landscape suits link/thread
+ * previews; portrait suits story-style degen drops. Falls back to square.
+ */
+const LANE_ASPECT_RATIO: Record<string, AspectRatio> = {
+  gmbm: "square",
+  gm: "square",
+  degen_pulse: "portrait",
+  degen: "portrait",
+  prime_engagement: "square",
+  prime: "square",
+  thread: "landscape",
+  announcement: "landscape",
+};
+
+export function resolveLaneAspectRatio(lane?: string): AspectRatio {
+  if (!lane) return "square";
+  const key = lane.toLowerCase().replace(/[\s_-]+/g, "_");
+  return LANE_ASPECT_RATIO[key] ?? "square";
 }
 
 const SECRET_LINE_PATTERNS = [
@@ -84,7 +110,8 @@ export function planVisualAttachment(
       mode: "dry-run",
       reason: "FAL_AI_API_KEY is not configured; returning prompt only.",
       prompt,
-      aspectRatio: "landscape",
+      aspectRatio: resolveLaneAspectRatio(input.style),
+      lane: input.style,
       platform: input.platform ?? "twitter",
     };
   }
@@ -96,7 +123,8 @@ export function planVisualAttachment(
       reason:
         "SOCIAL_DRY_RUN is true; dry-run visual generation is planned but not executed.",
       prompt,
-      aspectRatio: "landscape",
+      aspectRatio: resolveLaneAspectRatio(input.style),
+      lane: input.style,
       platform: input.platform ?? "twitter",
     };
   }
@@ -105,7 +133,8 @@ export function planVisualAttachment(
     shouldGenerate: true,
     mode: "generate",
     prompt,
-    aspectRatio: "landscape",
+    aspectRatio: resolveLaneAspectRatio(input.style),
+    lane: input.style,
     platform: input.platform ?? "twitter",
   };
 }

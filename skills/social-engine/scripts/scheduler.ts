@@ -44,6 +44,25 @@ import {
 } from "./visual-media-provider.js";
 import { selectVariant, type ContentVariant } from "./ab-testing.js";
 
+// ─── Per-process visual-media spend budget ───────────────────────────────────
+// Guards against runaway paid Fal calls: generation is hard-blocked once the
+// process has uploaded `VISUAL_MEDIA_MAX_IMAGES_PER_RUN` images. The Fal client
+// gate also refuses calls when the budget < 1, so this is defense-in-depth.
+const VISUAL_MEDIA_BUDGET = Math.max(
+  0,
+  Number(process.env.VISUAL_MEDIA_MAX_IMAGES_PER_RUN ?? "1") || 0,
+);
+let visualMediaGeneratedThisProcess = 0;
+
+export function getVisualMediaBudgetUsed(): number {
+  return visualMediaGeneratedThisProcess;
+}
+
+export function isVisualMediaBudgetExhausted(): boolean {
+  if (VISUAL_MEDIA_BUDGET < 1) return true;
+  return visualMediaGeneratedThisProcess >= VISUAL_MEDIA_BUDGET;
+}
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const POSTED_TWEETS_PATH = resolve(__dirname, "../data/posted-tweets.json");
 const VISUAL_MEDIA_ASSETS_PATH = resolve(
@@ -239,6 +258,14 @@ export async function maybeGenerateVisualMediaForContent(
     };
   }
 
+  // Hard spend-cap: never exceed VISUAL_MEDIA_MAX_IMAGES_PER_RUN paid calls.
+  if (isVisualMediaBudgetExhausted()) {
+    return {
+      status: "skipped",
+      reason: `Visual media budget exhausted (${VISUAL_MEDIA_BUDGET}/process). Skipping generation.`,
+    };
+  }
+
   const runtimeConfig = buildFalVisualMediaRuntimeConfig(process.env);
   const allowProviderCall = options.allowProviderCall ?? runtimeConfig.allowProviderCall;
   const apiKeyConfigured = options.apiKeyConfigured ?? runtimeConfig.apiKeyConfigured;
@@ -294,6 +321,11 @@ export async function maybeGenerateVisualMediaForContent(
     receipt,
     options.maxReceipts ?? 500,
   );
+
+  // Account for the spend budget only on a real generated asset.
+  if (result.status === "generated" && (result.assetUrl || result.localPath)) {
+    visualMediaGeneratedThisProcess += 1;
+  }
 
   return {
     status: result.status,

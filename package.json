@@ -110,7 +110,10 @@
     "test:mobile-helixa-signer": "npx tsx scripts/test-mobile-helixa-signer-contract.ts",
     "test:helixa-integrity": "npx tsx scripts/test-helixa-integrity.ts",
     "test:devio-trust-panel": "npx tsx scripts/test-devio-trust-panel.ts",
-    "test:devio-wallet-key-validator": "npx tsx scripts/test-devio-wallet-key-validator.ts"
+    "test:devio-wallet-key-validator": "npx tsx scripts/test-devio-wallet-key-validator.ts",
+    "bankr:deploy": "npx tsx scripts/deploy-bankr-x402.ts",
+    "bankr:launch": "npx tsx scripts/launch-devio-token.ts",
+    "bankr:claim-fees": "npx tsx scripts/claim-devio-fees.ts"
   },
   "dependencies": {
     "@clawnch/clawtomaton": "^0.9.1",
@@ -123,20 +126,21 @@
     "@walletconnect/ethereum-provider": "^2.21.1",
     "@x402/core": "^2.3.1",
     "@x402/evm": "^2.3.1",
-    "@x402/express": "^2.3.0",
+    "@x402/express": "^2.19.0",
     "clsx": "^2.1.1",
     "dotenv": "^17.3.1",
     "ethers": "^6.16.0",
     "express": "^5.2.1",
     "framer-motion": "^12.34.5",
     "ioredis": "^5.11.0",
-    "next": "^16.1.6",
+    "next": "^16.2.12",
     "ollama": "^0.6.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "tailwind-merge": "^3.5.0",
     "twitter-api-v2": "^1.29.0",
-    "viem": "^2.21.0",
+    "utilia-solana-agent": "^0.5.8",
+    "viem": "^2.55.8",
     "wagmi": "^2.14.0"
   },
   "devDependencies": {
@@ -164,6 +168,9 @@
     "form-data": "4.0.6",
     "ws": "8.21.1",
     "@openzeppelin/contracts": "3.4.2-solc-0.7",
-    "uuid": ">=9.0.1"
+    "uuid": ">=9.0.1",
+    "fast-uri": ">=3.2.0",
+    "axios": ">=1.18.0",
+    "ip-address": ">=10.3.0"
   }
 }

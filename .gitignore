@@ -95,3 +95,4 @@ home/
 .agent_fresh_wallet.json
 *_fresh_wallet*.json
 *.wallet.json
+/.hermes/mesh-bearer

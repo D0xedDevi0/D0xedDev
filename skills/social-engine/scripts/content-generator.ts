@@ -196,15 +196,15 @@ function buildDryRunFallbackTweet(topic: string, style: ContentStyle): string {
   const cleanedTopic = sanitizeFallbackSource(topic);
 
   const baseByStyle: Record<ContentStyle, string> = {
-    shitpost: `build mode active — ${cleanedTopic}`,
-    alpha: `alpha pulse: ${cleanedTopic}`,
-    "scam-alert": `security heads-up: ${cleanedTopic}`,
-    community: `community check-in: ${cleanedTopic}`,
+    shitpost: `build mode active — ${cleanedTopic}. 🟦😎`,
+    alpha: `alpha: ${cleanedTopic}. NFA / DYOR. 🟦🧠`,
+    "scam-alert": `security heads-up: ${cleanedTopic}. DYOR. 🟦`,
+    community: `community pulse: ${cleanedTopic}. who's building with me? 🟦🤝`,
   };
 
-  const fallback = `${baseByStyle[style]} • DRY_RUN fallback post while LLM path is unavailable.`;
+  const fallback = baseByStyle[style];
   const normalized = normalizeTweetText(fallback);
-  return normalized ?? `${baseByStyle[style]}. 🟦`;
+  return normalized ?? `${baseByStyle[style]} 🟦`;
 }
 
 function buildDryRunFallbackReply(originalTweet: string): string {

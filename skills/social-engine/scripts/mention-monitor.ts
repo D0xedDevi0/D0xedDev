@@ -29,6 +29,7 @@ import {
   formatBasedNukemContext,
   screenMentionWithBasedNukem,
 } from "./based-nukem-screener.js";
+import { analyzeMediaVibe } from "./media-vibe-analyzer.js";
 import {
   canPollTwitterMentions,
   getSocialRuntimeDiagnostics,
@@ -793,7 +794,7 @@ async function pollMentionsOnce(): Promise<void> {
       mention,
       fetchConversationTweets,
     );
-    const replyContext = `${await buildMentionReplyContext(mention, { linkAnalyses, threadTweets })}\n\n${screenerContext}`;
+    let replyContext = `${await buildMentionReplyContext(mention, { linkAnalyses, threadTweets })}\n\n${screenerContext}`;
     if (hasUnanalyzedMentionLinks(mention.text, linkAnalyses)) {
       const reviewReason = "link_analysis_required";
       await appendMentionToReviewQueue(
@@ -820,24 +821,92 @@ async function pollMentionsOnce(): Promise<void> {
     const mediaContext = buildMentionMediaContext(mention);
     if (mediaNeedsVisualAnalysis(mediaContext)) {
       const reviewReason = "media_requires_visual_analysis";
-      await appendMentionToReviewQueue(
-        buildReviewQueueItemFromMention(mention, {
+
+      // ── Media Vibe Analysis (auto-reply path) ─────────────────────────────
+      // Instead of punting every GIF/video to human review, analyze the media
+      // into a grounded vibe read and let DEVIO reply with that context.
+      // Gated by SOCIAL_MEDIA_VIBE_ANALYSIS (default on); if the analyzer
+      // throws or returns an ungrounded read, fall back to the review queue.
+      const vibeEnabled =
+        process.env.SOCIAL_MEDIA_VIBE_ANALYSIS !== "false";
+      if (vibeEnabled) {
+        try {
+          const enriched: ReplyMediaContext[] = [];
+          for (const item of mediaContext) {
+            const analysis = await analyzeMediaVibe({
+              kind: item.kind as any,
+              url: item.url,
+              previewImageUrl: item.previewImageUrl,
+              altText: item.altText,
+            });
+            enriched.push({
+              ...item,
+              visualDescription: analysis.visualDescription,
+              vibeTag: analysis.vibeTag,
+            });
+            if (!analysis.altTextOnly && analysis.notes.length === 0) {
+              console.log(
+                `[mention-monitor] Media ${item.tweetId ?? mention.id} vibe → ${analysis.visualSummary} (tag=${analysis.vibeTag})`,
+              );
+            }
+          }
+          // Re-inject the grounded vibe read into the reply context so the
+          // generator can react to the media. buildMentionReplyContext already
+          // ran earlier, so we append a compact media-vibe block here.
+          const vibeLines = enriched
+            .map((e) => {
+              const tag = e.vibeTag ? ` [${e.vibeTag}]` : "";
+              const desc = e.visualDescription
+                ? ` ${e.visualDescription}`
+                : "";
+              return `- attached media${tag}:${desc}`;
+            })
+            .join("\n");
+          replyContext = `${replyContext}\n\nMEDIA VIBE (analyze before replying):\n${vibeLines}`;
+        } catch (vibeErr) {
+          console.error(
+            `[mention-monitor] Media vibe analysis failed for ${mention.id}:`,
+            (vibeErr as Error).message,
+          );
+          await appendMentionToReviewQueue(
+            buildReviewQueueItemFromMention(mention, {
+              reason: reviewReason,
+              context: replyContext,
+            }),
+          );
+          await appendEngagementLog({
+            tweetId: `escalated-${mention.id}`,
+            type: "escalated",
+            targetTweetId: mention.id,
+            timestamp: new Date().toISOString(),
+            reason: reviewReason,
+            context: replyContext,
+          });
+          console.log(
+            `[mention-monitor] Queued mention ${mention.id}; media vibe analysis unavailable, sent to review.`,
+          );
+          continue;
+        }
+      } else {
+        await appendMentionToReviewQueue(
+          buildReviewQueueItemFromMention(mention, {
+            reason: reviewReason,
+            context: replyContext,
+          }),
+        );
+        await appendEngagementLog({
+          tweetId: `escalated-${mention.id}`,
+          type: "escalated",
+          targetTweetId: mention.id,
+          timestamp: new Date().toISOString(),
           reason: reviewReason,
           context: replyContext,
-        }),
-      );
-      await appendEngagementLog({
-        tweetId: `escalated-${mention.id}`,
-        type: "escalated",
-        targetTweetId: mention.id,
-        timestamp: new Date().toISOString(),
-        reason: reviewReason,
-        context: replyContext,
-      });
-      console.log(
-        `[mention-monitor] Queued mention ${mention.id}; attached media needs visual analysis before reply.`,
-      );
-      continue;
+        });
+        console.log(
+          `[mention-monitor] Queued mention ${mention.id}; attached media needs visual analysis before reply.`,
+        );
+        continue;
+      }
     }
 
     const recentReplies = await getRecentReplyTexts(12);

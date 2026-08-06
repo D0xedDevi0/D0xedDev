@@ -2,10 +2,11 @@
  * Social Engine — Topic Engine
  * Data-driven topic selection replacing static TOPIC_ROTATION.
  *
- * Blends three sources:
- *   1. TradingSignalSource  — topics derived from recent trading signals
- *   2. EngagementWeightedSource — topics weighted by past engagement metrics
- *   3. TrendingTopicSource — time-of-day + day-of-week topic heuristics
+ * Blends four sources:
+ *   1. TrenchTopicSource — Trench Radar digest converted to narrative hooks
+ *   2. TradingSignalSource  — topics derived from recent trading signals
+ *   3. EngagementWeightedSource — topics weighted by past engagement metrics
+ *   4. TrendingTopicSource — time-of-day + day-of-week topic heuristics
  *
  * Falls back to a static pool if all sources return empty.
  */
@@ -14,6 +15,7 @@ import { readFile } from 'fs/promises';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import type { ContentStyle } from './content-generator.js';
+import { trenchTopicSource } from './trench-topic-source.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -45,7 +47,7 @@ export interface TopicSource {
   getTopics(): Promise<TopicEntry[]>;
 }
 
-// ─── Static fallback pool ─────────────────────────────────────────────────────
+// ─── Static fallback pool ────────────────────────────────────────────────────
 
 const STATIC_FALLBACK: TopicEntry[] = [
   { topic: 'Base L2 growing faster than any other L2 — and the builders are the proof', style: 'community', source: 'static' },
@@ -246,6 +248,7 @@ class TrendingTopicSource implements TopicSource {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 const sources: TopicSource[] = [
+  trenchTopicSource,
   new TradingSignalSource(),
   new EngagementWeightedSource(),
   new TrendingTopicSource(),

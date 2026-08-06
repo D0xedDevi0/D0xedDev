@@ -48,7 +48,7 @@ export interface PlatformVisualMediaAttachment {
   provider: string;
   status: string;
   ready: boolean;
-  uploadEnabled: false;
+  uploadEnabled: boolean;
   assetUrl?: string;
   localPath?: string;
   platform?: string;
@@ -56,6 +56,8 @@ export interface PlatformVisualMediaAttachment {
   width?: number;
   height?: number;
   reason?: string;
+  /** Upload source for the X adapter (localPath preferred; url fallback). */
+  source?: { localPath?: string; url?: string; mediaType?: string };
 }
 
 export interface PlatformPostOptions {
@@ -112,7 +114,7 @@ export function buildPlatformAttachmentMetadata(
   const hasAsset = Boolean(receipt.assetUrl?.trim() || receipt.localPath?.trim());
   const ready = receipt.status === 'generated' && hasAsset;
   const fallbackReason = ready
-    ? 'Generated media is ready for review; platform upload remains disabled in this lane.'
+    ? 'Generated media is ready for upload + attach.'
     : receipt.reason ||
       (receipt.status === 'planned'
         ? 'Visual media is planned/dry-run only.'
@@ -123,7 +125,7 @@ export function buildPlatformAttachmentMetadata(
     provider: receipt.provider,
     status: receipt.status,
     ready,
-    uploadEnabled: false,
+    uploadEnabled: true,
     ...(receipt.assetUrl?.trim() ? { assetUrl: receipt.assetUrl.trim() } : {}),
     ...(receipt.localPath?.trim() ? { localPath: receipt.localPath.trim() } : {}),
     ...(receipt.platform?.trim() ? { platform: receipt.platform.trim() } : {}),
@@ -135,6 +137,16 @@ export function buildPlatformAttachmentMetadata(
       : {}),
     ...(typeof receipt.height === 'number' && receipt.height > 0
       ? { height: receipt.height }
+      : {}),
+    ...(ready && (receipt.localPath?.trim() || receipt.assetUrl?.trim())
+      ? {
+          source: {
+            ...(receipt.localPath?.trim()
+              ? { localPath: receipt.localPath.trim() }
+              : {}),
+            ...(receipt.assetUrl?.trim() ? { url: receipt.assetUrl.trim() } : {}),
+          },
+        }
       : {}),
     reason: fallbackReason,
   };
@@ -220,8 +232,12 @@ export class PlatformRouter {
     try {
       switch (platform) {
         case 'twitter': {
+          const attachment = options?.visualMediaAttachment;
           const result = await postTweet(adapted, {
             approvalScope: options?.approvalScope,
+            ...(attachment?.ready && attachment.uploadEnabled && attachment.source
+              ? { visualMedia: attachment.source }
+              : {}),
           });
           return { platform, success: true, postId: result.id };
         }

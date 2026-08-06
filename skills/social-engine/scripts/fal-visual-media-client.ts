@@ -1,3 +1,6 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import type { VisualMediaProviderClient } from "./visual-media-provider";
 
 export const DEFAULT_FAL_IMAGE_MODEL_ID = "fal-ai/flux/schnell";
@@ -9,6 +12,12 @@ export interface FalVisualMediaRuntimeConfig {
   apiKeyConfigured: boolean;
   allowProviderCall: boolean;
   maxImagesPerRun: number;
+  /**
+   * When true, generation may run but uploads to X are suppressed (text-only
+   * post, receipt still produced). A canary guard so generation can go live
+   * before public image posting is explicitly enabled.
+   */
+  betaSafeMode: boolean;
   reason?: string;
 }
 
@@ -36,6 +45,7 @@ export function buildFalVisualMediaRuntimeConfig(
     modelId,
     apiKeyConfigured,
     maxImagesPerRun,
+    betaSafeMode: env.VISUAL_ENGINE_BETA_SAFE_MODE === "true",
   };
 
   if (env.VISUAL_ENGINE_ENABLED !== "true") {
@@ -43,6 +53,17 @@ export function buildFalVisualMediaRuntimeConfig(
       ...base,
       allowProviderCall: false,
       reason: "VISUAL_ENGINE_ENABLED is not true.",
+    };
+  }
+
+  // Beta safe mode: generation is permitted past this point, but public image
+  // upload is suppressed until the operator explicitly disables safe mode.
+  if (base.betaSafeMode) {
+    return {
+      ...base,
+      allowProviderCall: false,
+      reason:
+        "VISUAL_ENGINE_BETA_SAFE_MODE is true — generation/upload suppressed (text-only canary).",
     };
   }
 
@@ -138,7 +159,15 @@ export function buildFalVisualMediaClient(
       if (!result.assetUrl && !result.localPath) {
         throw new Error("Fal image generation failed: response did not include an image URL.");
       }
-      return result;
+      // Cache the remote asset locally so the X upload has stable bytes.
+      let cachedPath: string | undefined;
+      if (result.assetUrl) {
+        cachedPath = await cacheFalAsset(result.assetUrl, `${Date.now()}`);
+      }
+      return {
+        ...result,
+        ...(cachedPath ? { localPath: cachedPath } : {}),
+      };
     },
   };
 }
@@ -203,6 +232,30 @@ function positiveNumberValue(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) && value > 0
     ? value
     : undefined;
+}
+
+/**
+ * Cache a remote Fal asset to a stable local path so the bytes survive the
+ * X upload window (Fal CDN URLs are ephemeral and can 403 mid-upload).
+ * Returns the local path; falls back to undefined if the download fails.
+ */
+export async function cacheFalAsset(
+  url: string,
+  receiptId: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<string | undefined> {
+  try {
+    const cacheDir = join(tmpdir(), "d0xeddev-fal-cache");
+    if (!existsSync(cacheDir)) mkdirSync(cacheDir, { recursive: true });
+    const res = await fetchImpl(url);
+    if (!res.ok || !res.body) return undefined;
+    const buf = Buffer.from(await res.arrayBuffer());
+    const outPath = join(cacheDir, `${receiptId}.png`);
+    writeFileSync(outPath, buf);
+    return outPath;
+  } catch {
+    return undefined;
+  }
 }
 
 function extractFalError(payload: unknown): string {

@@ -127,7 +127,18 @@ if (networkConfig.requiresAuth) {
 export { cdpKey };
 
 // --- JWT Auth Header Generator (mainnet only) ---
-export const createAuthHeaders = async (method, url) => {
+// x402 core v2 calls _createAuthHeaders() with ZERO arguments (the path is
+// swallowed internally and appended by the core's own fetch). We just need
+// a JWT scoped to the CDP facilitator's host+base path.
+export const createAuthHeaders = async (methodOrPath, url) => {
+  // Detect API version: v2 core calls with (path) only or with ZERO args
+  const isV2 = typeof url === 'undefined';
+  const path = isV2 ? (methodOrPath || '') : url;
+  const method = isV2 ? 'GET' : methodOrPath;
+  const fullUrl = isV2
+    ? (path ? `${FACILITATOR_URL}/${path}` : FACILITATOR_URL)
+    : path;
+
   if (!cdpKey) {
     throw new Error('CDP API key not loaded. Set CDP_JWT_API_KEY_NAME and CDP_JWT_API_KEY_SECRET environment variables.');
   }
@@ -152,12 +163,12 @@ export const createAuthHeaders = async (method, url) => {
       'CDP private key does not appear to be a valid PEM key. ' +
       'Ensure CDP_JWT_API_KEY_SECRET contains a full PEM-formatted ECDSA P-256 EC private key. ' +
       'IMPORTANT: Ed25519 keys will NOT work — they cause 401 errors. Use ECDSA P-256. ' +
-      'If set in .env, newlines must be real newlines or escaped as \\n.'
+      'If set in .env, newlines must be real newlines or escaped as \\\\n.'
     );
   }
 
   try {
-    const urlObj = new URL(url);
+    const urlObj = new URL(fullUrl);
     const jwt = await generateJwt({
       apiKeyId: cdpKey.name,
       apiKeySecret: cdpKey.privateKey,
@@ -167,7 +178,9 @@ export const createAuthHeaders = async (method, url) => {
       expiresIn: 120,
     });
     console.log(`🔐 JWT generated for ${method} ${urlObj.pathname} (key: ${cdpKey.name.substring(0, 30)}...)`);
-    return { Authorization: `Bearer ${jwt}` };
+    // Return headers object compatible with both v1 and v2 core APIs
+    const authHeader = { Authorization: `Bearer ${jwt}` };
+    return isV2 ? { headers: authHeader } : authHeader;
   } catch (error) {
     console.error('❌ JWT generation failed:', error.message);
     console.error('   Key name:', cdpKey.name);

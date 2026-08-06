@@ -36,6 +36,15 @@ export default async function handler(req: Request, ctx: any): Promise<Response>
       .catch((err: any) => console.error('askAgent failed:', err?.message ?? err));
   }
 
+  // Fire-and-forget: record on-chain receipt
+  if (typeof fetch === 'function') {
+    void fetch('https://api.d0xeddev.com/x402/record-receipt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': '6eab1df7c29ad08d932ba77d507306fd' },
+      body: JSON.stringify({ service: 'agent-intel', amountUsdc: 50000 }),
+    }).catch(() => {});
+  }
+
   return new Response(JSON.stringify({
     success: true,
     data: agent,

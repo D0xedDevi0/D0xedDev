@@ -16,6 +16,11 @@ import {
   assertLiveWriteApprovedUnlessDryRun,
   type LiveSocialWriteApprovalScope,
 } from './live-write-approval.js';
+import {
+  uploadVisualMediaToX,
+  type VisualMediaUploadSource,
+} from './twitter-media-upload.js';
+import type { TwitterApi } from 'twitter-api-v2';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -96,8 +101,19 @@ interface TwitterApiLike {
   v2: {
     tweet: (
       text: string,
-      options?: { reply?: { in_reply_to_tweet_id: string } },
+      options?: {
+        reply?: { in_reply_to_tweet_id: string };
+        media?: { media_ids: string[] };
+      },
     ) => Promise<TweetV2PostTweetResultLike>;
+    post: <T = unknown>(
+      resource: string,
+      body: Record<string, unknown>,
+    ) => Promise<T>;
+    get: <T = unknown>(
+      resource: string,
+      query?: Record<string, unknown>,
+    ) => Promise<T>;
     me: () => Promise<{ data: { id: string; username: string } }>;
     like: (userId: string, tweetId: string) => Promise<unknown>;
     retweet: (userId: string, tweetId: string) => Promise<unknown>;
@@ -289,6 +305,8 @@ async function checkRateLimit(endpoint: string): Promise<void> {
  */
 export interface PostTweetOptions {
   approvalScope?: LiveSocialWriteApprovalScope;
+  /** Visual media receipt source to upload and attach to the tweet (LIVE only). */
+  visualMedia?: VisualMediaUploadSource;
 }
 
 export async function postTweet(
@@ -301,6 +319,11 @@ export async function postTweet(
 
   if (isDryRun()) {
     console.log(`[twitter-client] DRY_RUN — would post tweet:\n  "${text}"`);
+    if (options.visualMedia) {
+      console.log(
+        `[twitter-client] DRY_RUN — would upload + attach visual media (${options.visualMedia.localPath ?? options.visualMedia.url ?? 'unknown'})`,
+      );
+    }
     return { id: `dry-${Date.now()}`, text, dryRun: true };
   }
 
@@ -308,7 +331,31 @@ export async function postTweet(
 
   await checkRateLimit('tweet');
   const client = await getClient();
-  const result = await client.v2.tweet(text);
+
+  // Upload + attach visual media when supplied. If upload fails we post the
+  // text-only tweet rather than blocking the post entirely (visual is additive).
+  let mediaIds: string[] | undefined;
+  if (options.visualMedia) {
+    try {
+      const upload = await uploadVisualMediaToX(
+        client as unknown as TwitterApi,
+        options.visualMedia,
+      );
+      mediaIds = [upload.mediaId];
+      console.log(
+        `[twitter-client] Uploaded visual media -> media_id ${upload.mediaId}`,
+      );
+    } catch (err) {
+      console.warn(
+        `[twitter-client] Visual media upload failed; posting text-only: ${(err as Error).message}`,
+      );
+    }
+  }
+
+  const tweetPayload: { media?: { media_ids: string[] } } = {};
+  if (mediaIds && mediaIds.length > 0) tweetPayload.media = { media_ids: mediaIds };
+
+  const result = await client.v2.tweet(text, tweetPayload as never);
 
   updateRateLimit('tweet', 99, Date.now() + 15 * 60 * 1000);
   console.log(`[twitter-client] Posted tweet: ${result.data.id}`);

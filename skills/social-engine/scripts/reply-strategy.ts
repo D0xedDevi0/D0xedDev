@@ -40,6 +40,7 @@ export interface ReplyMediaContext {
   tweetId?: string;
   altText?: string;
   visualDescription?: string;
+  vibeTag?: string;
   previewImageUrl?: string;
   url?: string;
   durationMs?: number;

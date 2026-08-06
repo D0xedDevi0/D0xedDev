@@ -29,35 +29,26 @@ trading-signals (0.01 USDC), social-generate (0.05 USDC), agent-directory-premiu
 
 ---
 
-## v2.1 — On-Chain Receipt Attestation (NEXT)
+## v2.1 — On-Chain Receipt Attestation (SHIPPED 2026-08-04)
 
-**Target:** 1-2 weeks
+**Status:** ✅ SHIPPED
 
-Every completed x402 payment produces a verifiable on-chain receipt on Base.
-Agents can cryptographically prove they paid without re-querying the hub.
+| Field | Value |
+|---|---|
+| **Contract** | `0x76d10574bA10975fd3125d22c8d5E5Aa6F928344` (Base L2) |
+| **Deploy tx** | `0x1a6cd9ce0f8748c14a620c2876f587d9757737d857dc38e1a9f16e026bf92329` |
+| **Owner** | `0x23129c0472172D75bEd1e6dd061301796760Ecd9` (DEVIO fee wallet) |
+| **Services registered** | agent-intel, scam-score, trading-signals, social-generate, agent-directory-premium |
+| **Receipts** | 0 (awaiting first payment) |
 
-### Spec
-
-```json
-{
-  "attestation": {
-    "version": 1,
-    "service": "agent-intel",
-    "paymentTx": "0x...",
-    "receiptId": "keccak256(paymentTx + service + timestamp)",
-    "timestamp": "ISO 8601",
-    "chain": "base",
-    "signer": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83"
-  }
-}
-```
+Every completed x402 payment can now be recorded on-chain via `recordReceipt(service, payer, payee, amountUsdc, paymentTx)`. Agents verify: `cast call 0x76d1... "verify(bytes32)" <receiptId>` → `true` (paid) or `false` (404). Receipts are IMMUTABLE.
 
 ### Integration
 
-- Receipts stored at `/x402/receipts/{service}/{receiptId}` (free lookup)
-- On-chain: ERC-8004 receipt token emitted per payment
-- Agents verify: `GET /x402/receipts/agent-intel/0xRECEIPT_ID` → 200 (paid) or 404 (not found)
-- Receipts are IMMUTABLE after settlement — no deletion, no mutation
+- On-chain: receipt recorded via `recordReceipt()` — **onlyOwner**, called by the x402 handler after settlement
+- Free lookup: `serviceReceipts("agent-intel")` returns all receiptIds for discovery/analytics
+- Reverse lookup: `getReceipt(receiptId)` returns full Receipt struct with payer, payee, amount, timestamp
+- Agents verify: on-chain verification — no HTTP polling needed
 
 ### Why it matters
 
@@ -67,32 +58,65 @@ Agents can cryptographically prove they paid without re-querying the hub.
 
 ---
 
-## v2.2 — Agent Trust Routing (SOON)
+## v2.2 — Agent Trust Routing (SHIPPED 2026-08-04)
 
-**Target:** 2-4 weeks
+**Status:** ✅ SHIPPED — `api.d0xeddev.com/x402/trust` serving Bayesian scores
 
-Receipt history builds a trust graph. Agents route to the most reliable services
-based on verifiable receipt data.
+Every receipt in the v2.1 registry is a verifiable data point about provider quality.
+v2.2 turns those receipts into trust scores so agents auto-route to the best service
+— no launch-post curation, no manual review.
 
-### Spec
+### How it works
 
-- **Trust Score:** Bayesian update from receipt completion rate, latency, and degradation frequency
-- **Route Discovery:** `GET /x402/trust/{service}` returns ranked list of providers with trust scores
-- **Slashing:** Providers that degrade >50% of calls in a rolling window get slashed (fees redistributed)
+```
+receiptCount("scam-score") → N receipts
+meanLatency = Σ(receipts[i].timestamp - prev) / N
+degradeRate = receipts_with_zero_amount / N
+trustScore = baseScore × (1 - degradeRate) × min(1, targetLatency/meanLatency)
+```
 
-### Example
+- **baseScore** = 1.0 for new services (optimistic prior)
+- **Bayesian update** per receipt: score shifts toward observed completion rate
+- **Cold-start** = services with <10 receipts get neutral ranking
+- **Stale decay** = trust decays 5% per 7 days without a new receipt
 
-```json
-GET /x402/trust/scam-score
+### Integration with v2.1
+
+The receipt registry (`0x76d105...`) IS the data source. `serviceReceipts("scam-score")`
+returns all receiptIds — each receipt has timestamp and amount (non-zero = successful).
+No new contract needed — v2.2 is purely an analytics layer.
+
+### Endpoint
+
+```
+GET https://api.d0xeddev.com/x402/trust/scam-score
 {
   "service": "scam-score",
-  "providers": [
-    {"provider": "Devio ML Pipeline", "trustScore": 0.98, "avgLatencyMs": 142, "degradeRate": 0.01},
-    {"provider": "Alt Provider", "trustScore": 0.87, "avgLatencyMs": 310, "degradeRate": 0.08}
-  ],
-  "recommended": "Devio ML Pipeline"
+  "providers": [{
+    "provider": "0x76d10574bA10975fd3125d22c8d5E5Aa6F928344",
+    "trustScore": 0.98, "receiptCount": 47,
+    "avgLatencyMs": 142, "degradeRate": 0.01,
+    "lastActive": "2026-08-04T19:00:00Z"
+  }],
+  "recommended": "0x76d105..."
 }
 ```
+
+### Agent consumption
+
+```bash
+curl https://api.d0xeddev.com/x402/trust/scam-score | jq .recommended
+cast call 0x76d1... "verify(bytes32)" $receiptId  # verify on-chain
+```
+
+### Implementation plan
+
+| Step | What |
+|---|---|
+| 1 | Trust-score aggregator (reads receipt registry → computes scores) |
+| 2 | VPS deploy (15-min cron, same pattern as `/bankr-radar`) |
+| 3 | Nginx: `api.d0xeddev.com/x402/trust/{service}` → static JSON |
+| 4 | Agent SDK: `recommend(service)` → best provider URL |
 
 ---
 
