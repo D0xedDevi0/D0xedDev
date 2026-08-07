@@ -212,7 +212,7 @@ export default function TokenPage() {
                   <div>
                     <div className="flex justify-between mb-2">
                       <span className="text-sm text-gray-400">
-                        Vesting (15% — 2yr, 30d cliff)
+                        Vesting (15% — 1yr, 30d cliff)
                       </span>
                       <span className="text-sm font-bold text-white">
                         {(DEVIO_TOTAL_SUPPLY * 0.15).toLocaleString(
@@ -229,16 +229,11 @@ export default function TokenPage() {
                     </div>
                   </div>
                   <div className="pt-4 border-t border-slate-700 text-sm text-gray-500">
-                    🟦 Bankr Doppler launch · 100B supply · 0.7% swap fee (95% creator)
+                    🟦🟩 Cross-chain Doppler launch (2026-08-07) · 100B supply · 0.7% swap fee · quoteOnlyFees · logo in IPFS
                     <br />
-                    <a
-                      href="https://dexscreener.com/base/0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-base-blue hover:underline"
-                    >
-                      View on DexScreener →
-                    </a>
+                    <a href={DEVIO_LINKS.dexScreener} target="_blank" rel="noopener noreferrer" className="text-base-blue hover:underline">Base DexScreener →</a>
+                    {" · "}
+                    <a href={DEVIO_LINKS.rhDexScreener} target="_blank" rel="noopener noreferrer" className="text-base-blue hover:underline">Robinhood DexScreener →</a>
                   </div>
                 </div>
               </div>
@@ -305,32 +300,13 @@ export default function TokenPage() {
         <div className="mt-8 bg-slate-800/60 rounded-lg p-6 border border-slate-700">
           <h2 className="text-xl font-bold text-white mb-4">💱 Buy $DEVIO</h2>
           <p className="text-gray-400 text-sm mb-4">
-            Trade $DEVIO with USDC on Base Mainnet via Aerodrome or Uniswap V3.
+            Trade $DEVIO on Base (Uniswap V4 / Aerodrome) and Robinhood Chain. Cross-chain hub.
           </p>
-          {AERODROME_SWAP_URL && UNISWAP_SWAP_URL ? (
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a
-                href={AERODROME_SWAP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 text-center py-3 px-4 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold transition glow-base text-white"
-              >
-                🚀 Buy on Aerodrome
-              </a>
-              <a
-                href={UNISWAP_SWAP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 text-center py-3 px-4 bg-pink-600/80 hover:bg-pink-600 rounded-lg font-bold transition text-white"
-              >
-                🦄 Buy on Uniswap
-              </a>
+          <div className="flex flex-col sm:flex-row gap-3 flex-wrap">
+              <a href={AERODROME_SWAP_URL} target="_blank" rel="noopener noreferrer" className="flex-1 text-center py-3 px-4 bg-base-blue hover:bg-base-blue-dark rounded-lg font-bold transition glow-base text-white">🚀 Buy on Aerodrome</a>
+              <a href={UNISWAP_SWAP_URL} target="_blank" rel="noopener noreferrer" className="flex-1 text-center py-3 px-4 bg-pink-600/80 hover:bg-pink-600 rounded-lg font-bold transition text-white">🦄 Buy on Uniswap</a>
+              <a href={DEVIO_LINKS.rhBuy} target="_blank" rel="noopener noreferrer" className="flex-1 text-center py-3 px-4 bg-green-600/80 hover:bg-green-600 rounded-lg font-bold transition text-white">🟩 Robinhood Chain</a>
             </div>
-          ) : (
-            <p className="text-yellow-400 text-sm">
-              ⚠️ Trading links unavailable — token contract not yet deployed.
-            </p>
-          )}
         </div>
       </div>
     </PageContainer>

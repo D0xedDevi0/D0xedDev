@@ -32,6 +32,7 @@ import type {
   TradingSignalsResponse,
   TradingStatsResponse,
 } from "@/app/lib/public-status";
+import { DEVIO_LINKS } from "@/app/lib/devio-registry";
 
 // ── ASSETS ───────────────────────────────────────────────────────────────────
 const BASE_LOGO_URL =
@@ -2333,7 +2334,7 @@ export default function Home() {
               X / TWITTER
             </a>
             <a
-              href="https://dexscreener.com/base/0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27"
+              href={DEVIO_LINKS.dexScreener}
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-white/60 no-underline transition hover:text-white"

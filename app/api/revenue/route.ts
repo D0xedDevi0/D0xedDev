@@ -5,7 +5,9 @@ const RPC_URL = "https://mainnet.base.org";
 
 const USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const FEE_RECIPIENT = "0x23129c0472172D75bEd1e6dd061301796760Ecd9";
-const DEVIO_ADDRESS = "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3";
+import { NEW_DEVIO_ADDRESS, DEVIO_PAIR_ADDRESS, RH_DEVIO_PAIR_ADDRESS, OLD_DEVIO_ADDRESS } from "@/app/lib/devio-registry";
+
+const DEVIO_ADDRESS = NEW_DEVIO_ADDRESS;
 const RECEIPT_REGISTRY = "0x76d10574bA10975fd3125d22c8d5E5Aa6F928344";
 
 interface RevenuePayload {
@@ -89,7 +91,7 @@ async function getDopplerFees(): Promise<RevenuePayload["dopplerFees"]> {
     let ethPrice = 0;
     try {
       const dexResp = await fetch(
-        "https://api.dexscreener.com/latest/dex/pairs/base/0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27",
+        `https://api.dexscreener.com/latest/dex/pairs/base/${DEVIO_PAIR_ADDRESS}`,
         { signal: AbortSignal.timeout(10_000) },
       );
       const dexData = await dexResp.json();
