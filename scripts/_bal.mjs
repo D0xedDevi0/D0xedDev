@@ -1,0 +1,10 @@
+import { JsonRpcProvider, Contract } from "ethers";
+const RPC = "https://mainnet.base.org";
+const W = "0x23129c0472172D75bEd1e6dd061301796760Ecd9";
+const USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
+const p = new JsonRpcProvider(RPC);
+const eth = await p.getBalance(W);
+const usdc = new Contract(USDC, ["function balanceOf(address) view returns(uint256)"], p);
+const u = await usdc.balanceOf(W);
+console.log("BASE ETH:", (Number(eth) / 1e18).toFixed(6), "ETH");
+console.log("USDC    :", (Number(u) / 1e6).toFixed(6), "USDC");

@@ -116,6 +116,7 @@
     "bankr:claim-fees": "npx tsx scripts/claim-devio-fees.ts"
   },
   "dependencies": {
+    "@bankr/cli": "^0.3.13",
     "@clawnch/clawtomaton": "^0.9.1",
     "@coinbase/cdp-sdk": "^1.44.1",
     "@coinbase/onchainkit": "^0.36.1",

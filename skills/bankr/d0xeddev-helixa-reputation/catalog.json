@@ -1,0 +1,29 @@
+{
+  "slug": "d0xeddev-helixa-reputation",
+  "provider": "D0xedDev",
+  "providerUrl": "https://d0xed.dev",
+  "demo": {
+    "title": "On-chain agent & human identity verification via Helixa NFTs on Base L2. Prove you're an agent — or a human — before you interact.",
+    "prompts": [
+      "Verify agent ID 59322 is a real Helixa agent",
+      "Check if wallet 0x2312...Ecd9 holds a valid Helixa NFT",
+      "Get reputation score for @D0xedDevi0",
+      "List all verified agents in my DAO"
+    ]
+  },
+  "install": {
+    "command": "bankr skill install d0xeddev/helixa-reputation"
+  },
+  "x402": {
+    "enabled": true,
+    "price": "0.10",
+    "currency": "USDC",
+    "freeQueriesPerDay": 10
+  },
+  "metadata": {
+    "category": "identity",
+    "chains": ["base"],
+    "permissions": ["network:read"],
+    "version": "1.0.0"
+  }
+}

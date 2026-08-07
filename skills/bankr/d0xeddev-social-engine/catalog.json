@@ -1,0 +1,29 @@
+{
+  "slug": "d0xeddev-social-engine",
+  "provider": "D0xedDev",
+  "providerUrl": "https://d0xed.dev",
+  "demo": {
+    "title": "Agentic social media management — Devio-voice posts, scheduled lanes, engagement analytics. Post like an agent with personality.",
+    "prompts": [
+      "Post a bullish Base L2 thread in Devio voice",
+      "Schedule daily GM post at 9am ET",
+      "Analyze my last 50 tweets for engagement patterns",
+      "Draft a reply to @bankrbot about our new integration"
+    ]
+  },
+  "install": {
+    "command": "bankr skill install d0xeddev/social-engine"
+  },
+  "x402": {
+    "enabled": true,
+    "price": "0.05",
+    "currency": "USDC",
+    "freeQueriesPerDay": 1
+  },
+  "metadata": {
+    "category": "social",
+    "chains": [],
+    "permissions": ["network:read", "network:write"],
+    "version": "1.0.0"
+  }
+}

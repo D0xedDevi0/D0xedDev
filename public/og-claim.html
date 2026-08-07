@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OG Migration · DEVIO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🟦</text></svg>">
+<style>
+  :root {
+    --blue: #0052FF;
+    --blue-glow: rgba(0, 82, 255, 0.25);
+    --blue-dim: rgba(0, 82, 255, 0.08);
+    --bg: #0a0a0f;
+    --bg-card: #111118;
+    --bg-input: #16161f;
+    --border: #1e1e2e;
+    --text: #e4e4ec;
+    --text-dim: #8888a0;
+    --radius: 12px;
+    --radius-lg: 20px;
+    --font: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { font-size: 16px; scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* ── Animated Background ── */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 70%);
+  }
+
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(140px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.35;
+  }
+  .bg-orb--blue {
+    width: 700px; height: 700px;
+    background: var(--blue);
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    animation: orbPulse 8s ease-in-out infinite;
+  }
+  .bg-orb--purple {
+    width: 500px; height: 500px;
+    background: #7c3aed;
+    bottom: -150px; right: -150px;
+    animation: orbPulse 10s ease-in-out infinite reverse;
+  }
+
+  @keyframes orbPulse {
+    0%, 100% { opacity: 0.25; transform: translateX(-50%) scale(1); }
+    50%      { opacity: 0.45; transform: translateX(-50%) scale(1.15); }
+  }
+
+  /* ── Layout ── */
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+  }
+  .header__logo {
+    font-size: 32px;
+    line-height: 1;
+  }
+  .header__brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .header__badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--blue);
+    border: 1px solid rgba(0, 82, 255, 0.3);
+    background: rgba(0, 82, 255, 0.06);
+    padding: 4px 10px;
+    border-radius: 100px;
+    margin-left: auto;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 8px 0 4px;
+  }
+  .hero__emoji {
+    font-size: 64px;
+    line-height: 1;
+    display: block;
+    margin-bottom: 16px;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-8px); }
+  }
+  .hero__title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin-bottom: 10px;
+    background: linear-gradient(135deg, #ffffff 0%, #a0bfff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero__sub {
+    font-size: 1.05rem;
+    color: var(--text-dim);
+    font-weight: 400;
+    line-height: 1.55;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .hero__sub strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ── Counter ── */
+  .counter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(12px);
+  }
+  .counter__number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    font-family: var(--mono);
+    color: var(--blue);
+    line-height: 1;
+    min-width: 48px;
+    text-align: center;
+  }
+  .counter__label {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+  .counter__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.6);
+    animation: dotPulse 2s ease-in-out infinite;
+  }
+  @keyframes dotPulse {
+    0%, 100% { box-shadow: 0 0 6px rgba(34, 197, 94, 0.4); }
+    50%      { box-shadow: 0 0 16px rgba(34, 197, 94, 0.8); }
+  }
+
+  /* ── Token Card ── */
+  .token-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .token-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue), #7c3aed, transparent);
+  }
+  .token-card__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .token-card__icon {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--blue), #3b82f6);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 8px 24px rgba(0, 82, 255, 0.25);
+  }
+  .token-card__name {
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.02em;
+  }
+  .token-card__symbol {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    letter-spacing: 0.04em;
+  }
+  .token-card__chain {
+    margin-left: auto;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 100px;
+    color: var(--blue);
+    background: rgba(0, 82, 255, 0.08);
+    border: 1px solid rgba(0, 82, 255, 0.2);
+  }
+  .token-card__detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .token-card__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .token-card__label {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .token-card__value {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--text);
+    background: var(--bg-input);
+    padding: 4px 10px;
+    border-radius: 6px;
+    max-width: 280px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s;
+    border: 1px solid transparent;
+  }
+  .token-card__value:hover {
+    background: var(--blue-dim);
+    border-color: rgba(0, 82, 255, 0.2);
+  }
+  .token-card__copy {
+    font-size: 0.55rem;
+    color: var(--blue);
+    opacity: 0;
+    margin-left: 6px;
+    transition: opacity 0.2s;
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+  .token-card__row:hover .token-card__copy {
+    opacity: 1;
+  }
+
+  /* ── Claim Form ── */
+  .form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .form-section__heading {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 2px;
+  }
+  .form-section__desc {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .form-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0, 82, 255, 0.3), transparent);
+  }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field__label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text);
+    text-transform: uppercase;
+  }
+  .field__input,
+  .field__textarea {
+    font-family: var(--font);
+    font-size: 0.9rem;
+    color: var(--text);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+  }
+  .field__input:focus,
+  .field__textarea:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px var(--blue-glow);
+  }
+  .field__textarea {
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+  .field__input::placeholder,
+  .field__textarea::placeholder {
+    color: #55556b;
+  }
+  .field__hint {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+  }
+
+  .btn {
+    font-family: var(--font);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 14px 28px;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn--primary {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(0, 82, 255, 0.35);
+  }
+  .btn--primary:hover {
+    background: #0043dd;
+    box-shadow: 0 6px 28px rgba(0, 82, 255, 0.45);
+    transform: translateY(-1px);
+  }
+  .btn--primary:active {
+    transform: translateY(0);
+  }
+  .btn--primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .btn--full { width: 100%; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120px);
+    background: #1a1a2e;
+    border: 1px solid var(--blue);
+    color: var(--text);
+    padding: 14px 24px;
+    border-radius: var(--radius);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    z-index: 99;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(0,82,255,0.15);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toast--show {
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast__icon { font-size: 1.2rem; }
+
+  /* ── Recent Claims Feed ── */
+  .feed {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .feed__title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+  }
+  .feed-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.2s;
+  }
+  .feed-item:hover {
+    border-color: rgba(0, 82, 255, 0.2);
+  }
+  .feed-item__avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .feed-item__body {
+    flex: 1;
+    min-width: 0;
+  }
+  .feed-item__name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .feed-item__wallet {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    font-family: var(--mono);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .feed-item__time {
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  /* ── Footer ── */
+  .footer {
+    text-align: center;
+    padding: 8px 0;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+  .footer a {
+    color: var(--blue);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .footer a:hover { text-decoration: underline; }
+
+  /* ── States ── */
+  .hidden { display: none !important; }
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--text-dim);
+    font-size: 0.88rem;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 480px) {
+    .page { padding: 24px 16px 64px; }
+    .hero__title { font-size: 1.7rem; }
+    .hero__emoji { font-size: 48px; }
+    .form-card { padding: 20px; }
+    .token-card__value { max-width: 180px; }
+    .counter__number { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-orb bg-orb--blue"></div>
+<div class="bg-orb bg-orb--purple"></div>
+
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <span class="header__logo">🟦</span>
+    <span class="header__brand">DEVIO</span>
+    <span class="header__badge">OG Migration</span>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero">
+    <span class="hero__emoji">😎</span>
+    <h1 class="hero__title">You were here before the launch.</h1>
+    <p class="hero__sub">
+      Early believers, builders, and degens — this is for you.
+      <strong>Claim your spot</strong> as an OG Devio community member.
+      No gas. No cost. Just proof you were here.
+    </p>
+  </section>
+
+  <!-- Counter -->
+  <div class="counter">
+    <span class="counter__dot"></span>
+    <span class="counter__number" id="claimCount">0</span>
+    <span class="counter__label">OGs have claimed</span>
+  </div>
+
+  <!-- Token Card -->
+  <div class="token-card">
+    <div class="token-card__header">
+      <div class="token-card__icon">🟦</div>
+      <div>
+        <div class="token-card__name">Devio Token</div>
+        <div class="token-card__symbol">$DEVIO</div>
+      </div>
+      <span class="token-card__chain">Base</span>
+    </div>
+    <div class="token-card__detail">
+      <div class="token-card__row">
+        <span class="token-card__label">Contract</span>
+        <span class="token-card__value" id="contractAddr" title="Click to copy">
+          0x6b49b8fFc0D49eC66b5Cf2a2ca83b38e497EfBA3
+        </span>
+        <span class="token-card__copy" id="copyBtn">COPY</span>
+      </div>
+      <div class="token-card__row">
+        <span class="token-card__label">Network</span>
+        <span class="token-card__value">Base L2</span>
+        <span class="token-card__copy" style="visibility:hidden">-</span>
+      </div>
+      <div class="token-card__row">
+        <span class="token-card__label">Explorer</span>
+        <a class="token-card__value" href="https://basescan.org/token/0x6b49b8fFc0D49eC66b5Cf2a2ca83b38e497EfBA3" target="_blank" rel="noopener" style="text-decoration:none;color:var(--blue)">
+          View on Basescan ↗
+        </a>
+        <span class="token-card__copy" style="visibility:hidden">-</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Claim Form -->
+  <div class="form-section">
+    <h2 class="form-section__heading">Claim Your OG Status</h2>
+    <p class="form-section__desc">Drop your wallet and X handle — it's stored locally in your browser.</p>
+
+    <div class="form-card" id="claimForm">
+      <div class="field">
+        <label class="field__label" for="wallet">Ethereum Wallet</label>
+        <input
+          class="field__input"
+          id="wallet"
+          type="text"
+          placeholder="0x… or your ENS name"
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <span class="field__hint">0x address or ENS (e.g. vitalik.eth)</span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="xHandle">X (Twitter) Handle</label>
+        <input
+          class="field__input"
+          id="xHandle"
+          type="text"
+          placeholder="@yourhandle"
+          autocomplete="off"
+        />
+        <span class="field__hint">Optional — helps us find you on X</span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="note">Why Devio?</label>
+        <textarea
+          class="field__textarea"
+          id="note"
+          placeholder="I was here because…"
+        ></textarea>
+        <span class="field__hint">Optional — a short note or memory</span>
+      </div>
+
+      <button class="btn btn--primary btn--full" id="submitBtn">
+        🟦 Claim OG Status
+      </button>
+    </div>
+  </div>
+
+  <!-- Recent Claims Feed -->
+  <div class="feed" id="feedSection">
+    <h3 class="feed__title">Recent OGs</h3>
+    <div id="feedList"></div>
+    <div class="empty-state" id="feedEmpty">No claims yet. Be the first OG. 🥇</div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    Built on <a href="https://bankr.bot" target="_blank" rel="noopener">Bankr</a>
+    &nbsp;·&nbsp;
+    Powered by <a href="https://github.com/D0xedDev/NEURAL_MESH" target="_blank" rel="noopener">NEURAL_MESH</a>
+  </footer>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast__icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Claimed!</span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'devio_og_claims';
+  const CONTRACT_ADDR = '0x6b49b8fFc0D49eC66b5Cf2a2ca83b38e497EfBA3';
+
+  /* ── DOM refs ── */
+  const $ = (sel) => document.querySelector(sel);
+  const walletInput   = $('#wallet');
+  const xHandleInput  = $('#xHandle');
+  const noteInput     = $('#note');
+  const submitBtn     = $('#submitBtn');
+  const claimCount    = $('#claimCount');
+  const feedList      = $('#feedList');
+  const feedEmpty     = $('#feedEmpty');
+  const feedSection   = $('#feedSection');
+  const toast         = $('#toast');
+  const toastIcon     = $('#toastIcon');
+  const toastMsg      = $('#toastMsg');
+  const contractEl    = $('#contractAddr');
+  const copyBtn       = $('#copyBtn');
+
+  /* ── Load claims ── */
+  function loadClaims() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveClaims(claims) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(claims));
+  }
+
+  /* ── Display ── */
+  function updateCounter() {
+    const claims = loadClaims();
+    claimCount.textContent = claims.length;
+  }
+
+  function renderFeed() {
+    const claims = loadClaims();
+    feedList.innerHTML = '';
+
+    if (claims.length === 0) {
+      feedEmpty.classList.remove('hidden');
+      feedSection.classList.remove('hidden');
+      return;
+    }
+
+    feedEmpty.classList.add('hidden');
+    feedSection.classList.remove('hidden');
+
+    // Show most recent first, max 10
+    const recent = claims.slice(-10).reverse();
+
+    recent.forEach((c) => {
+      const initials = (c.xHandle || c.wallet || '??').replace(/^@/, '').slice(0, 2).toUpperCase();
+      const walletShort = c.wallet.length > 10
+        ? c.wallet.slice(0, 6) + '…' + c.wallet.slice(-4)
+        : c.wallet;
+      const name = c.xHandle || walletShort;
+      const timeAgo = timeSince(c.timestamp);
+
+      const el = document.createElement('div');
+      el.className = 'feed-item';
+      el.innerHTML = `
+        <div class="feed-item__avatar">${escapeHtml(initials)}</div>
+        <div class="feed-item__body">
+          <div class="feed-item__name">${escapeHtml(name)}</div>
+          <div class="feed-item__wallet">${escapeHtml(walletShort)}</div>
+        </div>
+        <div class="feed-item__time">${timeAgo}</div>
+      `;
+      feedList.appendChild(el);
+    });
+  }
+
+  function refreshAll() {
+    updateCounter();
+    renderFeed();
+  }
+
+  /* ── Helpers ── */
+  function escapeHtml(s) {
+    const div = document.createElement('div');
+    div.textContent = s;
+    return div.innerHTML;
+  }
+
+  function timeSince(ts) {
+    const sec = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
+    if (sec < 60) return 'just now';
+    if (sec < 3600) return Math.floor(sec / 60) + 'm ago';
+    if (sec < 86400) return Math.floor(sec / 3600) + 'h ago';
+    return Math.floor(sec / 86400) + 'd ago';
+  }
+
+  function showToast(icon, msg) {
+    toastIcon.textContent = icon;
+    toastMsg.textContent = msg;
+    toast.classList.add('toast--show');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => toast.classList.remove('toast--show'), 2800);
+  }
+
+  /* ── Wallet validation ── */
+  function isValidAddress(addr) {
+    return /^0x[a-fA-F0-9]{40}$/.test(addr);
+  }
+
+  function isValidENS(addr) {
+    return /^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9]\.eth$/.test(addr);
+  }
+
+  function isValidXHandle(handle) {
+    if (!handle) return true; // optional
+    return /^@?[a-zA-Z0-9_]{1,15}$/.test(handle.replace(/^@/, ''));
+  }
+
+  /* ── Submit ── */
+  function handleSubmit() {
+    const wallet  = walletInput.value.trim();
+    const xHandle = xHandleInput.value.trim().replace(/^@/, '') || '';
+    const note    = noteInput.value.trim();
+
+    // Validate
+    if (!wallet) {
+      showToast('⚠️', 'Please enter your wallet address or ENS.');
+      walletInput.focus();
+      return;
+    }
+
+    if (!isValidAddress(wallet) && !isValidENS(wallet)) {
+      showToast('⚠️', 'Please enter a valid 0x address or .eth name.');
+      walletInput.focus();
+      return;
+    }
+
+    if (xHandle && !isValidXHandle(xHandle)) {
+      showToast('⚠️', 'Please enter a valid X handle.');
+      xHandleInput.focus();
+      return;
+    }
+
+    // Check duplicates
+    const claims = loadClaims();
+    const duplicate = claims.some(
+      (c) => c.wallet.toLowerCase() === wallet.toLowerCase()
+    );
+    if (duplicate) {
+      showToast('ℹ️', 'This wallet has already claimed OG status!');
+      return;
+    }
+
+    // Add claim
+    const claim = {
+      wallet:   wallet,
+      xHandle:  xHandle ? '@' + xHandle : '',
+      note:     note,
+      timestamp: new Date().toISOString(),
+      chain:    'Base',
+      contract: CONTRACT_ADDR,
+    };
+
+    claims.push(claim);
+    saveClaims(claims);
+
+    // Clear form
+    walletInput.value = '';
+    xHandleInput.value = '';
+    noteInput.value = '';
+
+    // Update UI
+    refreshAll();
+    showToast('🟦', 'OG Status claimed! Welcome to the club. 😎');
+
+    // Small animation on counter
+    claimCount.style.transform = 'scale(1.3)';
+    setTimeout(() => { claimCount.style.transition = 'transform 0.3s ease'; claimCount.style.transform = 'scale(1)'; }, 50);
+  }
+
+  /* ── Copy contract ── */
+  function copyContract() {
+    navigator.clipboard.writeText(CONTRACT_ADDR).then(() => {
+      showToast('📋', 'Contract address copied!');
+    }).catch(() => {
+      // Fallback
+      const ta = document.createElement('textarea');
+      ta.value = CONTRACT_ADDR;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋', 'Copied!');
+    });
+  }
+
+  /* ── Event listeners ── */
+  submitBtn.addEventListener('click', handleSubmit);
+
+  // Enter to submit
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+      e.preventDefault();
+      handleSubmit();
+    }
+  });
+
+  copyBtn.addEventListener('click', copyContract);
+  contractEl.addEventListener('click', copyContract);
+  contractEl.style.cursor = 'pointer';
+
+  // Animate counter number with transition
+  claimCount.style.transition = 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+
+  /* ── Init ── */
+  refreshAll();
+
+  // Add subtle entrance animation to token card
+  setTimeout(() => {
+    document.querySelector('.token-card')?.style.setProperty('opacity', '1');
+  }, 0);
+})();
+</script>
+</body>
+</html>

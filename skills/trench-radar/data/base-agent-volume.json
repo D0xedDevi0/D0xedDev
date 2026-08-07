@@ -1,0 +1,29 @@
+{
+  "fetchedAt": "2026-08-07T03:57:09.602Z",
+  "network": "base",
+  "agentPoolCount": 6,
+  "agentPoolVol24hUsd": 170048395,
+  "topAgentPools": [
+    {
+      "name": "Claude / USDC",
+      "vol24h": 124185236
+    },
+    {
+      "name": "OpenAI / USDC",
+      "vol24h": 39198444
+    },
+    {
+      "name": "VIRTUAL / WETH 0.05%",
+      "vol24h": 3332069
+    },
+    {
+      "name": "VIRTUAL / WETH 0.033%",
+      "vol24h": 2000277
+    },
+    {
+      "name": "VIRTUAL / WETH 0.7%",
+      "vol24h": 778586
+    }
+  ],
+  "scannedPools": 100
+}

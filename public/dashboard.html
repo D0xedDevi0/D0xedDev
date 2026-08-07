@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devio Community Dashboard — NEURAL_MESH Live</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #181820;
+    --border: #1e1e2a;
+    --text: #e0e0e8;
+    --text-muted: #8888a0;
+    --accent: #0052FF;
+    --accent-glow: rgba(0,82,255,0.15);
+    --accent-bright: #3377ff;
+    --green: #00c853;
+    --green-glow: rgba(0,200,83,0.15);
+    --amber: #ffab00;
+    --amber-glow: rgba(255,171,0,0.15);
+    --red: #ff3d3d;
+    --red-glow: rgba(255,61,61,0.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  /* ── Background glow orbs ── */
+  body::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 600px 400px at 20% 20%, rgba(0,82,255,0.06), transparent),
+      radial-gradient(ellipse 500px 500px at 80% 60%, rgba(0,82,255,0.04), transparent);
+  }
+
+  /* ── Layout ── */
+  .shell {
+    position: relative; z-index: 1;
+    max-width: 1100px; margin: 0 auto; padding: 32px 20px 60px;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 32px; border-bottom: 1px solid var(--border); margin-bottom: 36px;
+  }
+  header .brand { display: flex; align-items: center; gap: 12px; }
+  header .brand h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; }
+  header .brand .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 4px 12px; border-radius: 20px;
+    background: var(--accent-glow); color: var(--accent-bright);
+  }
+  header .brand .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse-dot 2s infinite; }
+  @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  header .social a {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius-sm);
+    background: var(--surface2); color: var(--text-muted);
+    text-decoration: none; font-size: 0.85rem; font-weight: 500;
+    border: 1px solid var(--border); transition: all 0.2s;
+  }
+  header .social a:hover { border-color: var(--accent); color: var(--text); background: var(--surface); }
+
+  /* ── Grid ── */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+  .grid-2 { grid-template-columns: 1fr 1fr; }
+  .span-2 { grid-column: span 2; }
+
+  /* ── Card ── */
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px; position: relative; overflow: hidden;
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+  }
+  .card-header h3 {
+    font-size: 0.85rem; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--text-muted);
+  }
+  .card-header .status-badge {
+    font-size: 0.7rem; font-weight: 600; padding: 3px 10px; border-radius: 12px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .status-badge.online  { background: var(--green-glow); color: var(--green); }
+  .status-badge.offline { background: var(--red-glow);  color: var(--red); }
+
+  /* ── DEVIO Token Card ── */
+  .token-card .token-icon {
+    width: 56px; height: 56px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #3377ff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; font-weight: 800; color: #fff;
+    margin-bottom: 16px;
+    box-shadow: 0 0 32px var(--accent-glow);
+  }
+  .token-card .token-name { font-size: 1.35rem; font-weight: 700; }
+  .token-card .token-address {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.78rem; color: var(--text-muted);
+    word-break: break-all; margin: 8px 0 12px;
+  }
+  .token-card .token-meta { display: flex; gap: 16px; flex-wrap: wrap; }
+  .token-card .token-meta .meta-item {
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .token-card .token-meta .meta-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .token-card .token-meta .meta-value { font-size: 0.95rem; font-weight: 600; }
+  .fee-split {
+    margin-top: 14px; padding: 12px; border-radius: var(--radius-sm);
+    background: var(--surface2); display: flex; align-items: center; gap: 12px;
+  }
+  .fee-split .bar {
+    flex: 1; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden;
+    display: flex;
+  }
+  .fee-split .bar .seg-builders { background: var(--accent); width: 95%; }
+  .fee-split .bar .seg-treasury { background: rgba(255,255,255,0.15); width: 5%; }
+  .fee-split .label { font-size: 0.75rem; white-space: nowrap; color: var(--text-muted); }
+
+  /* ── Mesh Stats ── */
+  .mesh-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  .mesh-stat {
+    background: var(--surface2); border-radius: var(--radius-sm); padding: 14px;
+    text-align: center;
+  }
+  .mesh-stat .value { font-size: 1.6rem; font-weight: 700; color: var(--accent-bright); }
+  .mesh-stat .label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+  .mesh-stat.error .value { color: var(--red); }
+
+  .mesh-recall { margin-top: 8px; }
+  .mesh-recall .recall-form { display: flex; gap: 8px; }
+  .mesh-recall input {
+    flex: 1; padding: 10px 14px; border-radius: var(--radius-sm);
+    background: var(--surface2); border: 1px solid var(--border); color: var(--text);
+    font-size: 0.85rem; outline: none; transition: border-color 0.2s;
+  }
+  .mesh-recall input:focus { border-color: var(--accent); }
+  .mesh-recall button {
+    padding: 10px 18px; border-radius: var(--radius-sm);
+    background: var(--accent); border: none; color: #fff;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: background 0.2s;
+  }
+  .mesh-recall button:hover { background: var(--accent-bright); }
+  .mesh-recall button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .recall-results {
+    margin-top: 12px; max-height: 200px; overflow-y: auto;
+  }
+  .recall-result {
+    padding: 10px 12px; margin-bottom: 6px; border-radius: var(--radius-sm);
+    background: var(--surface2); font-size: 0.82rem;
+  }
+  .recall-result .result-type {
+    font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--accent-bright); margin-bottom: 3px;
+  }
+  .recall-error { color: var(--red); font-size: 0.8rem; padding: 8px; }
+
+  /* ── Bankr Stats ── */
+  .bankr-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .bankr-stat {
+    background: var(--surface2); border-radius: var(--radius-sm); padding: 16px;
+    text-align: center;
+  }
+  .bankr-stat .value { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+  .bankr-stat .label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+
+  /* ── Phase Tracker ── */
+  .phase-list { display: flex; flex-direction: column; gap: 16px; }
+  .phase-item { display: flex; align-items: center; gap: 14px; }
+  .phase-indicator {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 700; flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .phase-indicator.done    { background: var(--green-glow); color: var(--green); }
+  .phase-indicator.active  { background: var(--amber-glow); color: var(--amber); animation: pulse-phase 1.8s infinite; }
+  .phase-indicator.pending { background: transparent; border: 2px solid var(--border); color: var(--text-muted); }
+  @keyframes pulse-phase { 0%,100%{box-shadow: 0 0 0 0 var(--amber-glow)} 50%{box-shadow: 0 0 0 8px transparent} }
+  .phase-body { flex: 1; }
+  .phase-body .phase-title { font-size: 0.9rem; font-weight: 600; }
+  .phase-body .phase-desc  { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+  .phase-body .phase-bar {
+    margin-top: 8px; height: 6px; border-radius: 3px; background: var(--border); overflow: hidden;
+  }
+  .phase-body .phase-bar .fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+  .phase-body .phase-bar .fill.done    { background: var(--green); width: 100%; }
+  .phase-body .phase-bar .fill.active  { background: var(--amber); width: 60%; }
+  .phase-body .phase-bar .fill.pending { background: transparent; width: 0%; }
+
+  /* ── Error state ── */
+  .error-banner {
+    padding: 12px 16px; border-radius: var(--radius-sm);
+    background: var(--red-glow); color: var(--red);
+    font-size: 0.82rem; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .error-banner .icon { font-size: 1.1rem; }
+
+  /* ── Refresh indicator ── */
+  .last-refresh { font-size: 0.7rem; color: var(--text-muted); text-align: right; margin-top: 8px; }
+
+  /* ── Revenue Tracking ── */
+  .revenue-pricing-table {
+    width: 100%; border-collapse: collapse; font-size: 0.82rem;
+  }
+  .revenue-pricing-table th {
+    text-align: left; padding: 8px 12px; font-size: 0.68rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .revenue-pricing-table td {
+    padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle;
+  }
+  .revenue-pricing-table tr:last-child td { border-bottom: none; }
+  .revenue-pricing-table .endpoint-name {
+    font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace; font-size: 0.8rem; font-weight: 600;
+  }
+  .revenue-pricing-table .endpoint-price {
+    color: var(--accent-bright); font-weight: 600;
+  }
+  .deploy-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 0.65rem; font-weight: 600; padding: 2px 8px; border-radius: 10px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .deploy-badge.deployed { background: var(--green-glow); color: var(--green); }
+  .deploy-badge.pending  { background: var(--amber-glow); color: var(--amber); }
+  .deploy-badge.offline  { background: var(--red-glow);  color: var(--red); }
+  .deploy-badge .badge-dot { width: 5px; height: 5px; border-radius: 50%; }
+  .deploy-badge.deployed .badge-dot { background: var(--green); }
+  .deploy-badge.pending  .badge-dot { background: var(--amber); animation: pulse-dot 2s infinite; }
+  .deploy-badge.offline  .badge-dot { background: var(--red); }
+
+  .revenue-projection-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px;
+  }
+  .revenue-projection {
+    background: var(--surface2); border-radius: var(--radius-sm); padding: 12px; text-align: center;
+  }
+  .revenue-projection .proj-tier {
+    font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .revenue-projection .proj-daily  { font-size: 0.72rem; color: var(--text-muted); }
+  .revenue-projection .proj-monthly {
+    font-size: 1.1rem; font-weight: 700; color: var(--accent-bright); margin-top: 2px;
+  }
+
+  .revenue-summary { display: flex; gap: 14px; margin-top: 16px; }
+  .revenue-summary .rev-total {
+    flex: 1; background: var(--surface2); border-radius: var(--radius-sm); padding: 14px; text-align: center;
+  }
+  .revenue-summary .rev-total .rev-value { font-size: 1.4rem; font-weight: 700; color: var(--green); }
+  .revenue-summary .rev-total .rev-label {
+    font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .grid-2, .grid { grid-template-columns: 1fr; }
+    .span-2 { grid-column: span 1; }
+    header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .mesh-stats-grid, .bankr-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <div class="brand">
+      <h1>Devio Community Dashboard</h1>
+      <span class="pill"><span class="dot"></span>Live</span>
+    </div>
+    <div class="social">
+      <a href="https://x.com/D0xedDevi0" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        @D0xedDevi0
+      </a>
+    </div>
+  </header>
+
+  <!-- ═══ GRID ═══ -->
+  <div class="grid grid-2">
+
+    <!-- DEVIO Token Card -->
+    <div class="card token-card">
+      <div class="token-icon">D</div>
+      <div class="token-name">DEVIO Token</div>
+      <div class="token-address" title="0x6b49b8fFc0D49eC66b5Cf2a2ca83b38e497EfBA3">
+        0x6b49b8fFc0D49eC66b5Cf2a2ca83b38e497EfBA3
+      </div>
+      <div class="token-meta">
+        <div class="meta-item">
+          <span class="meta-label">Chain</span>
+          <span class="meta-value" style="color:var(--accent-bright)">Base L2</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Standard</span>
+          <span class="meta-value">ERC-20</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Trading</span>
+          <span class="meta-value">Live</span>
+        </div>
+      </div>
+      <div class="fee-split">
+        <span class="label">Fee Split</span>
+        <div class="bar">
+          <div class="seg-builders" title="Builders 95%"></div>
+          <div class="seg-treasury" title="Treasury 5%"></div>
+        </div>
+        <span class="label" style="color:var(--accent-bright)">95/5</span>
+      </div>
+      <div style="margin-top:12px;font-size:0.72rem;color:var(--text-muted);">
+        Builders earn 95% of trading fees. Treasury receives 5% for protocol development.
+      </div>
+    </div>
+
+    <!-- NEURAL_MESH Live Stats -->
+    <div class="card" id="mesh-card">
+      <div class="card-header">
+        <h3>NEURAL_MESH</h3>
+        <span class="status-badge" id="mesh-status">—</span>
+      </div>
+
+      <div id="mesh-error" style="display:none;">
+        <div class="error-banner">
+          <span class="icon">⚠</span>
+          <span id="mesh-error-msg">Unable to reach NEURAL_MESH</span>
+        </div>
+      </div>
+
+      <div class="mesh-stats-grid" id="mesh-stats">
+        <div class="mesh-stat">
+          <div class="value" id="mesh-nodes">—</div>
+          <div class="label">Total Nodes</div>
+        </div>
+        <div class="mesh-stat">
+          <div class="value" id="mesh-version">—</div>
+          <div class="label">Version</div>
+        </div>
+        <div class="mesh-stat">
+          <div class="value" id="mesh-uptime">—</div>
+          <div class="label">Status</div>
+        </div>
+      </div>
+      <div class="last-refresh" id="mesh-refresh">Last refresh: —</div>
+
+      <!-- Recall search -->
+      <div class="mesh-recall">
+        <div class="recall-form">
+          <input type="text" id="recall-query" placeholder="Search NEURAL_MESH memory..." onkeydown="if(event.key==='Enter')doRecall()">
+          <button id="recall-btn" onclick="doRecall()">Search</button>
+        </div>
+        <div class="recall-results" id="recall-results"></div>
+      </div>
+    </div>
+
+    <!-- Bankr Stats -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Bankr · 0xDeployer</h3>
+        <span class="status-badge online">Live</span>
+      </div>
+      <div class="bankr-stats">
+        <div class="bankr-stat">
+          <div class="value">$612K</div>
+          <div class="label">Paid to Builders</div>
+        </div>
+        <div class="bankr-stat">
+          <div class="value">$50M</div>
+          <div class="label">Total Volume</div>
+        </div>
+        <div class="bankr-stat">
+          <div class="value">11,265</div>
+          <div class="label">Coins Launched</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;font-size:0.72rem;color:var(--text-muted);text-align:center;">
+        Stats from 0xDeployer — Bankr's permissionless token launcher on Base
+      </div>
+    </div>
+
+    <!-- Revenue Tracking -->
+    <div class="card span-2" id="revenue-card">
+      <div class="card-header">
+        <h3>💰 Revenue · x402 Endpoints</h3>
+        <span class="status-badge" id="revenue-status">—</span>
+      </div>
+
+      <!-- Pricing Table -->
+      <table class="revenue-pricing-table">
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Price / Call</th>
+            <th>Est. Daily</th>
+            <th>Est. Monthly</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="revenue-tbody">
+          <tr>
+            <td class="endpoint-name">agent-intel</td>
+            <td class="endpoint-price">0.05 USDC</td>
+            <td id="rev-agent-intel-daily">—</td>
+            <td id="rev-agent-intel-monthly">—</td>
+            <td><span class="deploy-badge pending" id="deploy-agent-intel"><span class="badge-dot"></span>Pending</span></td>
+          </tr>
+          <tr>
+            <td class="endpoint-name">scam-score</td>
+            <td class="endpoint-price">0.01 USDC</td>
+            <td id="rev-scam-score-daily">—</td>
+            <td id="rev-scam-score-monthly">—</td>
+            <td><span class="deploy-badge pending" id="deploy-scam-score"><span class="badge-dot"></span>Pending</span></td>
+          </tr>
+          <tr>
+            <td class="endpoint-name">trading-signals</td>
+            <td class="endpoint-price">0.01 USDC</td>
+            <td id="rev-trading-signals-daily">—</td>
+            <td id="rev-trading-signals-monthly">—</td>
+            <td><span class="deploy-badge pending" id="deploy-trading-signals"><span class="badge-dot"></span>Pending</span></td>
+          </tr>
+          <tr>
+            <td class="endpoint-name">social-generate</td>
+            <td class="endpoint-price">0.05 USDC</td>
+            <td id="rev-social-generate-daily">—</td>
+            <td id="rev-social-generate-monthly">—</td>
+            <td><span class="deploy-badge pending" id="deploy-social-generate"><span class="badge-dot"></span>Pending</span></td>
+          </tr>
+          <tr>
+            <td class="endpoint-name">agent-directory-premium</td>
+            <td class="endpoint-price">0.03 USDC</td>
+            <td id="rev-agent-directory-premium-daily">—</td>
+            <td id="rev-agent-directory-premium-monthly">—</td>
+            <td><span class="deploy-badge pending" id="deploy-agent-directory-premium"><span class="badge-dot"></span>Pending</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Revenue Projections -->
+      <div class="revenue-projection-grid">
+        <div class="revenue-projection">
+          <div class="proj-tier">10 reqs/day</div>
+          <div class="proj-daily">0.15 USDC/day</div>
+          <div class="proj-monthly">4.50 USDC/mo</div>
+        </div>
+        <div class="revenue-projection">
+          <div class="proj-tier">100 reqs/day</div>
+          <div class="proj-daily">1.50 USDC/day</div>
+          <div class="proj-monthly">45.00 USDC/mo</div>
+        </div>
+        <div class="revenue-projection" style="border:1px solid var(--accent);">
+          <div class="proj-tier">1,000 reqs/day</div>
+          <div class="proj-daily">15.00 USDC/day</div>
+          <div class="proj-monthly">450.00 USDC/mo</div>
+        </div>
+      </div>
+
+      <!-- Fee Split -->
+      <div class="fee-split" style="margin-top:16px;">
+        <span class="label">Fee Split</span>
+        <div class="bar">
+          <div class="seg-builders" title="Creator 95%"></div>
+          <div class="seg-treasury" title="Platform 5%"></div>
+        </div>
+        <span class="label" style="color:var(--accent-bright)">95% Creator / 5% Platform</span>
+      </div>
+
+      <!-- Live Revenue Summary -->
+      <div class="revenue-summary">
+        <div class="rev-total">
+          <div class="rev-value" id="rev-total-daily">—</div>
+          <div class="rev-label">Today (est.)</div>
+        </div>
+        <div class="rev-total">
+          <div class="rev-value" id="rev-total-monthly">—</div>
+          <div class="rev-label">Projected /mo</div>
+        </div>
+        <div class="rev-total">
+          <div class="rev-value" id="rev-creator-share">—</div>
+          <div class="rev-label">Creator (95%)</div>
+        </div>
+      </div>
+
+      <div class="last-refresh" id="revenue-refresh">Last refresh: —</div>
+    </div>
+
+    <!-- Phase Tracker -->
+    <div class="card">
+      <div class="card-header">
+        <h3>Devio Roadmap</h3>
+        <span class="status-badge" style="background:var(--amber-glow);color:var(--amber);">In Progress</span>
+      </div>
+      <div class="phase-list">
+
+        <!-- Phase 1 -->
+        <div class="phase-item">
+          <div class="phase-indicator done">✓</div>
+          <div class="phase-body">
+            <div class="phase-title">Phase 1 · Foundation</div>
+            <div class="phase-desc">Security cleanup, Bankr API validation, NEURAL_MESH MCP scaffold, honest x402 handlers</div>
+            <div class="phase-bar"><div class="fill done"></div></div>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="phase-item">
+          <div class="phase-indicator active">2</div>
+          <div class="phase-body">
+            <div class="phase-title">Phase 2 · Community</div>
+            <div class="phase-desc">Dashboard (live), OG migration page, shared community mesh, DREAM cycle cron</div>
+            <div class="phase-bar"><div class="fill active"></div></div>
+          </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="phase-item">
+          <div class="phase-indicator pending">3</div>
+          <div class="phase-body">
+            <div class="phase-title">Phase 3 · Monetization</div>
+            <div class="phase-desc">4 Bankr skills live, x402 revenue tracking, fee claiming cron, staking rewards</div>
+            <div class="phase-bar"><div class="fill pending"></div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /grid -->
+
+</div><!-- /shell -->
+
+<script>
+  /* ─── NEURAL_MESH live poll ─── */
+  const MCP_BASE = 'http://localhost:4021';
+  const POLL_INTERVAL = 30000; // 30 seconds
+
+  async function fetchMeshHealth() {
+    const statusEl = document.getElementById('mesh-status');
+    const errorEl  = document.getElementById('mesh-error');
+    const errorMsg = document.getElementById('mesh-error-msg');
+    const nodesEl  = document.getElementById('mesh-nodes');
+    const verEl    = document.getElementById('mesh-version');
+    const uptimeEl = document.getElementById('mesh-uptime');
+    const refreshEl= document.getElementById('mesh-refresh');
+    const meshCard = document.getElementById('mesh-card');
+
+    try {
+      const resp = await fetch(`${MCP_BASE}/health`, { signal: AbortSignal.timeout(5000) });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+
+      // Success state
+      errorEl.style.display = 'none';
+      statusEl.textContent = 'Online';
+      statusEl.className = 'status-badge online';
+      nodesEl.textContent  = data.nodes ?? data.node_count ?? '—';
+      nodesEl.parentElement.classList.remove('error');
+      verEl.textContent    = data.version ?? '—';
+      uptimeEl.textContent = 'Healthy';
+
+      refreshEl.textContent = `Last refresh: ${new Date().toLocaleTimeString()}`;
+    } catch (e) {
+      // Error state
+      errorEl.style.display = 'block';
+      errorMsg.textContent  = `NEURAL_MESH unreachable · ${e.message}`;
+      statusEl.textContent  = 'Offline';
+      statusEl.className    = 'status-badge offline';
+      nodesEl.textContent   = '—';
+      verEl.textContent     = '—';
+      uptimeEl.textContent  = 'Down';
+      nodesEl.parentElement.classList.add('error');
+      refreshEl.textContent = `Last attempt: ${new Date().toLocaleTimeString()} · retrying...`;
+    }
+  }
+
+  /* ─── Recall search ─── */
+  async function doRecall() {
+    const query   = document.getElementById('recall-query').value.trim();
+    const results = document.getElementById('recall-results');
+    const btn     = document.getElementById('recall-btn');
+
+    if (!query) return;
+
+    btn.disabled = true;
+    btn.textContent = 'Searching…';
+    results.innerHTML = '';
+
+    try {
+      const resp = await fetch(`${MCP_BASE}/mesh/recall`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, limit: 8 }),
+        signal: AbortSignal.timeout(8000),
+      });
+
+      if (!resp.ok) {
+        results.innerHTML = `<div class="recall-error">Server error: HTTP ${resp.status}</div>`;
+        return;
+      }
+
+      const data = await resp.json();
+      const items = data.results || [];
+
+      if (items.length === 0) {
+        results.innerHTML = `<div style="color:var(--text-muted);font-size:0.82rem;padding:8px;">No results for "${escapeHtml(query)}"</div>`;
+        return;
+      }
+
+      results.innerHTML = items.map(r => `
+        <div class="recall-result">
+          <div class="result-type">${escapeHtml(r.type || 'memory')} · trust: ${r.trust != null ? r.trust : '—'}</div>
+          <div>${escapeHtml(r.content || '[no content]')}</div>
+        </div>
+      `).join('');
+
+    } catch (e) {
+      results.innerHTML = `<div class="recall-error">MCP server unreachable · ${escapeHtml(e.message)}</div>`;
+      document.getElementById('mesh-error').style.display = 'block';
+      document.getElementById('mesh-error-msg').textContent = `Recall failed: ${e.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Search';
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  /* ─── Revenue Tracking ─── */
+  const ENDPOINT_PRICES = {
+    'agent-intel':              0.05,
+    'scam-score':               0.01,
+    'trading-signals':          0.01,
+    'social-generate':          0.05,
+    'agent-directory-premium':  0.03,
+  };
+
+  async function fetchRevenueData() {
+    const statusEl     = document.getElementById('revenue-status');
+    const refreshEl    = document.getElementById('revenue-refresh');
+    const totalDaily   = document.getElementById('rev-total-daily');
+    const totalMonthly = document.getElementById('rev-total-monthly');
+    const creatorShare = document.getElementById('rev-creator-share');
+
+    // Poll NEURAL_MESH for x402 endpoint statuses
+    try {
+      const resp = await fetch(`${MCP_BASE}/health`, { signal: AbortSignal.timeout(5000) });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const data = await resp.json();
+
+      // Try to get per-endpoint status from NEURAL_MESH response
+      const endpoints = data.endpoints || data.x402_endpoints || {};
+
+      for (const [name, price] of Object.entries(ENDPOINT_PRICES)) {
+        const badgeEl   = document.getElementById(`deploy-${name}`);
+        const dailyEl   = document.getElementById(`rev-${name}-daily`);
+        const monthlyEl = document.getElementById(`rev-${name}-monthly`);
+
+        if (!badgeEl) continue;
+
+        const epStatus = endpoints[name];
+        let reqsPerDay = 0;
+
+        if (epStatus && epStatus.status === 'deployed') {
+          badgeEl.className = 'deploy-badge deployed';
+          badgeEl.innerHTML = '<span class="badge-dot"></span>Deployed';
+          // Use reported request count if available
+          reqsPerDay = epStatus.requests_today || epStatus.daily_requests || 0;
+        } else if (epStatus && epStatus.status === 'pending') {
+          badgeEl.className = 'deploy-badge pending';
+          badgeEl.innerHTML = '<span class="badge-dot"></span>Pending';
+        } else {
+          badgeEl.className = 'deploy-badge pending';
+          badgeEl.innerHTML = '<span class="badge-dot"></span>Pending';
+        }
+
+        const dailyRev   = reqsPerDay * price;
+        const monthlyRev = dailyRev * 30;
+
+        dailyEl.textContent   = reqsPerDay > 0 ? `${dailyRev.toFixed(2)} USDC` : '—';
+        monthlyEl.textContent = reqsPerDay > 0 ? `${monthlyRev.toFixed(2)} USDC` : '—';
+      }
+
+      // Update totals from actual reported request counts
+      let sumDaily = 0;
+      for (const [name, price] of Object.entries(ENDPOINT_PRICES)) {
+        const ep = endpoints[name];
+        if (ep && ep.requests_today) sumDaily += ep.requests_today * price;
+      }
+      const sumMonthly = sumDaily * 30;
+
+      totalDaily.textContent   = sumDaily > 0 ? `${sumDaily.toFixed(2)} USDC` : '—';
+      totalMonthly.textContent = sumMonthly > 0 ? `${sumMonthly.toFixed(2)} USDC` : '—';
+      creatorShare.textContent = sumMonthly > 0 ? `${(sumMonthly * 0.95).toFixed(2)} USDC` : '—';
+
+      statusEl.textContent = 'Online';
+      statusEl.className   = 'status-badge online';
+      refreshEl.textContent = `Last refresh: ${new Date().toLocaleTimeString()}`;
+    } catch (e) {
+      statusEl.textContent = 'Offline';
+      statusEl.className   = 'status-badge offline';
+      refreshEl.textContent = `Last attempt: ${new Date().toLocaleTimeString()} · retrying...`;
+    }
+  }
+
+  /* ─── Init ─── */
+  fetchMeshHealth();
+  setInterval(fetchMeshHealth, POLL_INTERVAL);
+  fetchRevenueData();
+  setInterval(fetchRevenueData, POLL_INTERVAL);
+</script>
+
+</body>
+</html>

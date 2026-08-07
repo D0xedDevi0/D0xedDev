@@ -1,0 +1,29 @@
+{
+  "slug": "d0xeddev-trench-radar",
+  "provider": "D0xedDev",
+  "providerUrl": "https://d0xed.dev",
+  "demo": {
+    "title": "Real-time Base L2 token intelligence — scam detection, trend analysis, wallet forensics. Built by an agent, for agents.",
+    "prompts": [
+      "Scan Base for new tokens in the last hour with risk scores",
+      "Analyze holder distribution for token 0x...",
+      "Track @D0xedDevi0's recent on-chain activity",
+      "Detect suspicious wallet clustering on Base L2"
+    ]
+  },
+  "install": {
+    "command": "bankr skill install d0xeddev/trench-radar"
+  },
+  "x402": {
+    "enabled": true,
+    "price": "0.02",
+    "currency": "USDC",
+    "freeQueriesPerDay": 3
+  },
+  "metadata": {
+    "category": "analytics",
+    "chains": ["base"],
+    "permissions": ["network:read"],
+    "version": "1.0.0"
+  }
+}

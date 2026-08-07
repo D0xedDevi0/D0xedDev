@@ -3,68 +3,37 @@
 import { useState, useEffect, useCallback } from "react";
 import PageContainer from "@/app/components/PageContainer";
 import StatCard from "@/app/components/StatCard";
+import { DEVIO_LINKS } from "@/app/lib/devio-registry";
 
-interface RevenueTransfer {
-  amount: number;
-  endpoint: string;
-  blockNumber: number;
-  txHash: string;
-}
-
-interface RevenueData {
+interface RevenuePayload {
+  status: "success" | "error";
   timestamp: string;
   wallet: string;
-  network: string;
-  balance: {
-    eth: string;
-    usdc: string;
-  };
-  revenue: {
-    windowBlocks: number;
-    windowHours: number;
-    total: number;
-    transferCount: number;
-  };
-  recentTransfers: RevenueTransfer[];
+  chain: string;
+  ethBalance: string;
+  ethBalanceUsd: number;
+  usdcBalance: string;
+  usdcBalanceUsd: number;
+  dopplerFees: {
+    devioClaimable: string;
+    devioUsd: number;
+    wethClaimable: string;
+    wethUsd: number;
+    share: string;
+  } | null;
+  x402Receipts: number;
+  recentTransfers: Array<{
+    amount: number;
+    endpoint: string;
+    blockNumber: number;
+    txHash: string;
+  }>;
+  estimatedTotalRevenueUsd: number;
+  message?: string;
 }
 
-const STATS_META = [
-  {
-    key: "usdc",
-    label: "USDC Balance",
-    emoji: "💵",
-    border: "border-green-500/30",
-    text: "text-green-400",
-    format: (v: string) => `${parseFloat(v).toFixed(4)} USDC`,
-  },
-  {
-    key: "eth",
-    label: "ETH Balance",
-    emoji: "⚡",
-    border: "border-purple-500/30",
-    text: "text-purple-400",
-    format: (v: string) => `${parseFloat(v).toFixed(6)} ETH`,
-  },
-  {
-    key: "total",
-    label: "Revenue (~5.5h)",
-    emoji: "💰",
-    border: "border-base-blue/30",
-    text: "text-base-blue",
-    format: (v: number) => `${v.toFixed(4)} USDC`,
-  },
-  {
-    key: "transferCount",
-    label: "Payments Received",
-    emoji: "📬",
-    border: "border-yellow-500/30",
-    text: "text-yellow-400",
-    format: (v: number) => v.toString(),
-  },
-];
-
 export default function RevenuePage() {
-  const [data, setData] = useState<RevenueData | null>(null);
+  const [data, setData] = useState<RevenuePayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -72,54 +41,46 @@ export default function RevenuePage() {
     setError(null);
     return fetch("/api/revenue")
       .then((r) => r.json())
-      .then((d) => {
+      .then((d: RevenuePayload) => {
         if (d.status === "success") {
-          setData(d.data);
+          setData(d);
         } else {
-          setError(d.message || "Failed to load revenue data.");
+          setError((d as any).message || "Failed to load revenue data.");
         }
       })
       .catch(() =>
-        setError("Could not reach the API. Is the x402 server running?"),
+        setError("Could not reach the API. Check your connection."),
       );
   }, []);
 
   useEffect(() => {
     fetchRevenue().finally(() => setLoading(false));
-    // Refresh every 60 seconds
     const interval = setInterval(() => fetchRevenue(), 60_000);
     return () => clearInterval(interval);
   }, [fetchRevenue]);
 
-  const getStatValue = (key: string): string | number => {
-    if (!data) return key === "eth" || key === "usdc" ? "0" : 0;
-    if (key === "eth") return data.balance.eth;
-    if (key === "usdc") return data.balance.usdc;
-    if (key === "total") return data.revenue.total;
-    if (key === "transferCount") return data.revenue.transferCount;
-    return 0;
-  };
+  const fmtUsd = (v: number) => `$${v.toFixed(2)}`;
 
   return (
     <PageContainer activePage="revenue">
       {/* Header */}
-      <section className="pt-32 pb-12 px-4">
+      <section className="pt-32 pb-8 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="inline-flex items-center space-x-2 px-4 py-2 bg-base-blue/10 border border-base-blue/30 rounded-full mb-6">
             <span className="text-base-blue text-sm font-semibold">
-              💰 x402 REVENUE DASHBOARD
+              🟦 DEVIO REVENUE DASHBOARD
             </span>
           </div>
           <h2 className="text-4xl font-bold mb-4">
             Revenue{" "}
-            <span className="bg-gradient-base bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-base-blue to-cyan-400 bg-clip-text text-transparent">
               Dashboard
             </span>
           </h2>
           <p className="text-gray-400 text-lg max-w-2xl">
-            Live wallet balance and USDC payment history for x402-gated
-            endpoints. Data sourced directly from Base Mainnet via Alchemy.
-            Refreshes every 60 seconds.
+            Live on-chain revenue — x402 payments, Doppler swap fees, and
+            treasury balances. Auto-refreshes every 60 seconds from Base
+            Mainnet.
           </p>
           {data && (
             <p className="text-gray-600 text-xs mt-3">
@@ -130,56 +91,140 @@ export default function RevenuePage() {
                 rel="noopener noreferrer"
                 className="text-base-blue hover:underline font-mono"
               >
-                {data.wallet}
+                {data.wallet.slice(0, 6)}…{data.wallet.slice(-4)}
               </a>{" "}
-              · {data.network}
+              · {data.chain}
             </p>
           )}
         </div>
       </section>
 
-      {/* Stats Cards */}
-      <section className="pb-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          {error ? (
+      {/* Error banner */}
+      {error && (
+        <section className="pb-8 px-4">
+          <div className="max-w-7xl mx-auto">
             <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-6 text-red-400 text-sm">
               ⚠️ {error}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {STATS_META.map(({ key, label, emoji, border, text, format }) => (
-                <StatCard
-                  key={key}
-                  label={label}
-                  emoji={emoji}
-                  borderColor={border}
-                  textColor={text}
-                  value={
-                    loading
-                      ? "…"
-                      : (format as (v: string | number) => string)(
-                          getStatValue(key),
-                        )
-                  }
-                />
-              ))}
-            </div>
-          )}
+          </div>
+        </section>
+      )}
+
+      {/* Stats Cards */}
+      <section className="pb-8 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <StatCard
+              label="Total Revenue (Est.)"
+              emoji="💰"
+              borderColor="border-emerald-500/30"
+              textColor="text-emerald-400"
+              value={loading ? "…" : fmtUsd(data?.estimatedTotalRevenueUsd ?? 0)}
+            />
+            <StatCard
+              label="USDC Balance"
+              emoji="💵"
+              borderColor="border-green-500/30"
+              textColor="text-green-400"
+              value={
+                loading
+                  ? "…"
+                  : `${parseFloat(data?.usdcBalance ?? "0").toFixed(4)} USDC`
+              }
+            />
+            <StatCard
+              label="ETH Balance"
+              emoji="⚡"
+              borderColor="border-purple-500/30"
+              textColor="text-purple-400"
+              value={
+                loading
+                  ? "…"
+                  : `${parseFloat(data?.ethBalance ?? "0").toFixed(6)} ETH`
+              }
+            />
+            <StatCard
+              label="x402 Receipts"
+              emoji="📬"
+              borderColor="border-yellow-500/30"
+              textColor="text-yellow-400"
+              value={loading ? "…" : `${data?.x402Receipts ?? 0}`}
+            />
+          </div>
           {data && (
             <p className="text-gray-600 text-xs text-right mt-2">
-              Scanning last {data.revenue.windowBlocks.toLocaleString()} blocks
-              (~{data.revenue.windowHours}h) · updated{" "}
-              {new Date(data.timestamp).toLocaleTimeString()}
+              Updated {new Date(data.timestamp).toLocaleTimeString()}
             </p>
           )}
         </div>
       </section>
 
-      {/* Recent Transactions */}
-      <section className="pb-20 px-4">
+      {/* Doppler Fees Card */}
+      {data?.dopplerFees && (
+        <section className="pb-8 px-4">
+          <div className="max-w-7xl mx-auto">
+            <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
+              <h3 className="text-xl font-bold mb-6">
+                🟦 Doppler Pool Fees ({data.dopplerFees.share})
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-slate-900/60 border border-slate-700 rounded-xl p-5">
+                  <p className="text-gray-500 text-xs uppercase tracking-wide mb-2">
+                    Claimable DEVIO
+                  </p>
+                  <p className="text-2xl font-bold text-white">
+                    {parseFloat(data.dopplerFees.devioClaimable).toLocaleString(
+                      "en-US",
+                      { maximumFractionDigits: 0 },
+                    )}
+                  </p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    ~{fmtUsd(data.dopplerFees.devioUsd)}
+                  </p>
+                </div>
+                <div className="bg-slate-900/60 border border-slate-700 rounded-xl p-5">
+                  <p className="text-gray-500 text-xs uppercase tracking-wide mb-2">
+                    Claimable WETH
+                  </p>
+                  <p className="text-2xl font-bold text-purple-400">
+                    {parseFloat(data.dopplerFees.wethClaimable).toFixed(8)}
+                  </p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    ~{fmtUsd(data.dopplerFees.wethUsd)}
+                  </p>
+                </div>
+                <div className="bg-slate-900/60 border border-slate-700 rounded-xl p-5">
+                  <p className="text-gray-500 text-xs uppercase tracking-wide mb-2">
+                    Fee Share
+                  </p>
+                  <p className="text-2xl font-bold text-emerald-400">
+                    {data.dopplerFees.share}
+                  </p>
+                  <p className="text-gray-500 text-sm mt-1">
+                    0.7% swap fee · 95% creator
+                  </p>
+                </div>
+              </div>
+              <a
+                href={DEVIO_LINKS.dexScreener}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block mt-6 text-sm text-base-blue hover:underline"
+              >
+                View on DexScreener →
+              </a>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Recent x402 Payments */}
+      <section className="pb-12 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
-            <h3 className="text-xl font-bold mb-6">📋 Recent USDC Payments</h3>
+            <h3 className="text-xl font-bold mb-6">
+              📋 Recent x402 Payments
+            </h3>
 
             {loading && (
               <div className="text-gray-500 text-center py-12">
@@ -187,35 +232,35 @@ export default function RevenuePage() {
               </div>
             )}
 
-            {!loading && error && (
-              <div className="text-gray-500 text-center py-12">
-                Unable to load transactions. Configure{" "}
-                <code className="text-base-blue">ALCHEMY_API_KEY</code> to
-                enable live data.
-              </div>
-            )}
-
             {!loading &&
-              !error &&
-              data &&
-              data.recentTransfers.length === 0 && (
-                <div className="text-gray-500 text-center py-12">
-                  No USDC payments received in the last ~
-                  {data.revenue.windowHours} hours.
-                </div>
-              )}
-
-            {!loading && !error && data && data.recentTransfers.length > 0 && (
+            data &&
+            (data.recentTransfers.length === 0 ? (
+              <div className="text-center py-12">
+                <p className="text-gray-500 text-lg">
+                  No x402 payments received yet.
+                </p>
+                <p className="text-gray-600 text-sm mt-2">
+                  Payments appear here after the first caller hits a paid
+                  endpoint.
+                </p>
+                <a
+                  href={DEVIO_LINKS.bankrProfile}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block mt-4 text-base-blue hover:underline text-sm"
+                >
+                  View our x402 endpoints on Bankr →
+                </a>
+              </div>
+            ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="text-gray-500 text-xs uppercase tracking-wide border-b border-base-blue/10">
                       <th className="text-left py-3 pr-4">Amount</th>
-                      <th className="text-left py-3 pr-4">
-                        Estimated Endpoint
-                      </th>
+                      <th className="text-left py-3 pr-4">Endpoint</th>
                       <th className="text-left py-3 pr-4">Block</th>
-                      <th className="text-left py-3">Tx Hash</th>
+                      <th className="text-left py-3">Tx</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-base-blue/5">
@@ -240,7 +285,8 @@ export default function RevenuePage() {
                             rel="noopener noreferrer"
                             className="text-base-blue hover:underline font-mono text-xs"
                           >
-                            {tx.txHash.slice(0, 10)}…{tx.txHash.slice(-6)}
+                            {tx.txHash.slice(0, 8)}…
+                            {tx.txHash.slice(-6)}
                           </a>
                         </td>
                       </tr>
@@ -248,7 +294,7 @@ export default function RevenuePage() {
                   </tbody>
                 </table>
               </div>
-            )}
+            ))}
           </div>
         </div>
       </section>
@@ -257,33 +303,53 @@ export default function RevenuePage() {
       <section className="pb-20 px-4">
         <div className="max-w-7xl mx-auto">
           <div className="bg-black/50 border border-base-blue/20 rounded-2xl p-8">
-            <h3 className="text-xl font-bold mb-6">💳 x402 Endpoint Pricing</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+            <h3 className="text-xl font-bold mb-6">
+              💳 x402 Paid Endpoints (5 Live)
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
               {[
-                { endpoint: "GET /api/hub-data", price: "0.01 USDC" },
-                { endpoint: "GET /api/agent-intel", price: "0.05 USDC" },
-                { endpoint: "GET /api/agents/:id", price: "0.01 USDC" },
-                { endpoint: "GET /api/trading/positions", price: "0.02 USDC" },
-                { endpoint: "GET /api/trading/signals", price: "0.01 USDC" },
-                { endpoint: "GET /api/tasks", price: "0.02 USDC" },
-                { endpoint: "GET /api/tasks/:id", price: "0.01 USDC" },
-                { endpoint: "POST /api/scam-score", price: "0.01 USDC" },
-              ].map(({ endpoint, price }) => (
-                <div
+                {
+                  endpoint: "Scam Score API",
+                  price: "0.01 USDC",
+                  url: "/scam-score",
+                },
+                {
+                  endpoint: "Trading Signals API",
+                  price: "0.01 USDC",
+                  url: "/trading",
+                },
+                {
+                  endpoint: "Agent Intel API",
+                  price: "0.05 USDC",
+                  url: "/intel",
+                },
+                {
+                  endpoint: "Social Generate API",
+                  price: "0.01 USDC",
+                  url: "/social",
+                },
+                {
+                  endpoint: "Agent Directory (Premium)",
+                  price: "0.05 USDC",
+                  url: "/agents",
+                },
+              ].map(({ endpoint, price, url }) => (
+                <a
                   key={endpoint}
-                  className="flex justify-between items-center border-b border-base-blue/10 pb-3"
+                  href={url}
+                  className="flex justify-between items-center border border-base-blue/10 rounded-lg px-4 py-3 hover:bg-base-blue/5 transition group"
                 >
-                  <span className="text-gray-500 font-mono text-xs">
+                  <span className="text-gray-300 text-xs group-hover:text-white">
                     {endpoint}
                   </span>
                   <span className="text-base-blue font-bold text-xs ml-2">
                     {price}
                   </span>
-                </div>
+                </a>
               ))}
             </div>
             <p className="text-gray-600 text-xs mt-4">
-              All payments are settled on-chain in USDC via the{" "}
+              All payments settled on-chain via{" "}
               <a
                 href="https://x402.org"
                 target="_blank"
@@ -292,7 +358,15 @@ export default function RevenuePage() {
               >
                 x402 protocol
               </a>{" "}
-              on Base {data?.network ?? "Mainnet"}.
+              on Base · Receipts verified at{" "}
+              <a
+                href="https://basescan.org/address/0x76d10574bA10975fd3125d22c8d5E5Aa6F928344"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-base-blue hover:underline font-mono text-xs"
+              >
+                0x76d1…8344
+              </a>
             </p>
           </div>
         </div>

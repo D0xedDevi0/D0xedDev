@@ -1,0 +1,29 @@
+{
+  "slug": "d0xeddev-neural-mesh",
+  "provider": "D0xedDev",
+  "providerUrl": "https://d0xed.dev",
+  "demo": {
+    "title": "Multi-agent orchestration & codebase intelligence — route tasks across agents, query knowledge graphs, settle via x402.",
+    "prompts": [
+      "Find all functions with O(n^2) complexity in my repo",
+      "Trace data flow from API endpoint to database",
+      "Route this task to the best agent for Solidity review",
+      "Generate architecture diagram for my codebase"
+    ]
+  },
+  "install": {
+    "command": "bankr skill install d0xeddev/neural-mesh"
+  },
+  "x402": {
+    "enabled": true,
+    "price": "0.03",
+    "currency": "USDC",
+    "freeQueriesPerDay": 5
+  },
+  "metadata": {
+    "category": "development",
+    "chains": [],
+    "permissions": ["network:read", "filesystem:read"],
+    "version": "1.0.0"
+  }
+}

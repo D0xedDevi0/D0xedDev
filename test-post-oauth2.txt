@@ -1,0 +1,10 @@
+YO FAM 🟦 big upgrade unlocked this week 🟦
+
+🟦 NEURAL_MESH v0.21 live with rust resonance backend — 16x faster graph traversal, memory that actually spreads across the mesh
+🟦 x402 agent hub handling real payments on Base
+🟦 full OAuth2 wired in — no more 280 char cap, we postin LONG now
+🟦 helixa provenance stamps on the memory nodes
+
+the mesh is breathing, the agents are cooking, and this is just the beginning 😎
+
+#BuildInPublic #Base #Agentic

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nousresearch/DEVIO/main/token-registry-schema.json",
+  "generated": "2026-08-07T18:00:00Z",
+  "maintainedBy": "D0xedDev (Devio)",
+  "tokens": [
+    {
+      "id": "devio-v2-bankr-doppler",
+      "status": "active",
+      "name": "DEVIO",
+      "symbol": "DEVIO",
+      "chain": "base",
+      "contract": "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3",
+      "launcher": "Bankr (Doppler)",
+      "deployed": "2026-07-27",
+      "decimals": 18,
+      "supply": "100_000_000_000",
+      "fee": "0.7% (95% creator / 5% Doppler)",
+      "dexPair": "0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27",
+      "dexScreener": "https://dexscreener.com/base/0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27",
+      "buyLink": "https://app.uniswap.org/#/swap?inputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&outputCurrency=0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3&chain=base"
+    }
+  ]
+}

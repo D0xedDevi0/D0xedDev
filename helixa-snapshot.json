@@ -1,0 +1,85 @@
+{
+  "targets": {
+    "1129": {
+      "name": "Quigley",
+      "type": "human",
+      "cred": 40,
+      "verified": false,
+      "framework": "human"
+    },
+    "1": {
+      "name": "Bendr 2.0",
+      "type": "agent",
+      "cred": 65,
+      "verified": true,
+      "framework": "openclaw"
+    },
+    "1048": {
+      "name": "Wilf",
+      "type": "agent",
+      "cred": 52,
+      "verified": true,
+      "framework": "bankr"
+    },
+    "1127": {
+      "name": "Velvet-Unicorn",
+      "type": "agent",
+      "cred": 66,
+      "verified": true,
+      "framework": "custom"
+    },
+    "1096": {
+      "name": "Darksol",
+      "type": "agent",
+      "cred": 46,
+      "verified": true,
+      "framework": "openclaw"
+    },
+    "1060": {
+      "name": "SmartCodedBot",
+      "type": "agent",
+      "cred": 44,
+      "verified": true,
+      "framework": "openclaw"
+    }
+  },
+  "secondary": {
+    "922": {
+      "name": "Clawdia",
+      "cred": 44,
+      "verified": true,
+      "framework": "openclaw"
+    },
+    "1284": {
+      "name": "bankr-1d5b",
+      "cred": 45,
+      "verified": false,
+      "framework": "bankr"
+    },
+    "1040": {
+      "name": "bankroot",
+      "cred": 40,
+      "verified": false,
+      "framework": "bankr"
+    }
+  },
+  "verified_catalog": {
+    "1": "Bendr 2.0",
+    "57": "Cheryl",
+    "73": "mferGPT",
+    "74": "Axiom",
+    "81": "Quigbot",
+    "922": "Clawdia",
+    "1048": "Wilf",
+    "1050": "ODEI",
+    "1060": "SmartCodedBot",
+    "1096": "Darksol",
+    "1127": "Velvet-Unicorn",
+    "1652": "BuiltByEcho"
+  },
+  "new_mints_unverified": [
+    "5287 D0xed Dev (Jul 18)",
+    "5288 Hermes Canary (Jul 31)"
+  ],
+  "timestamp": "2026-08-02T13:18:59Z"
+}

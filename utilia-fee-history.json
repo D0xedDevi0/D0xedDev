@@ -1,0 +1,247 @@
+{
+  "readings": [
+    {
+      "observedAt": "2026-07-30T18:15:24.332Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T14:15:18.854Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T09:15:26.927Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T08:15:33.393Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-29T17:15:19.048Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-29T18:15:21.686Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-29T19:15:18.198Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 1
+    },
+    {
+      "observedAt": "2026-07-29T20:16:17.930Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-29T21:16:08.060Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-29T22:15:29.921Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-29T23:15:25.021Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T00:16:12.683Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T01:16:24.769Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T02:15:49.490Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T03:15:20.148Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T04:15:30.417Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T05:15:20.299Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T06:16:28.376Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T07:16:06.024Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T10:15:33.705Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T11:15:19.212Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T12:15:43.205Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T13:15:19.874Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T15:15:25.011Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T16:15:30.861Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T17:15:31.036Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    },
+    {
+      "observedAt": "2026-07-30T19:15:25.016Z",
+      "sampleCount": 150,
+      "lowMicroLamports": 0,
+      "mediumMicroLamports": 0,
+      "highMicroLamports": 0,
+      "urgentMicroLamports": 0,
+      "maxMicroLamports": 0
+    }
+  ]
+}

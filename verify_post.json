@@ -1,0 +1,30 @@
+{
+  "data":{
+    "author_id":"1224848681637117952",
+    "conversation_id":"2084784670173265956",
+    "created_at":"2026-08-04T23:32:53.000Z",
+    "edit_history_tweet_ids":[
+      "2084784670173265956"
+    ],
+    "id":"2084784670173265956",
+    "public_metrics":{
+      "bookmark_count":0,
+      "impression_count":0,
+      "like_count":0,
+      "quote_count":0,
+      "reply_count":0,
+      "retweet_count":0
+    },
+    "text":"🟦 $7.4B of WBTC just rotated LayerZero → CCIP after the $292M Kelp exploit. Chainlink now settles ~70% of all wrapped BTC. Trust moves slow — then it moves in billion-dollar chunks. Infra rotation is the real meta."
+  },
+  "includes":{
+    "users":[
+      {
+        "id":"1224848681637117952",
+        "name":"D0xed Dev",
+        "username":"D0xedDevi0",
+        "verified":false
+      }
+    ]
+  }
+}

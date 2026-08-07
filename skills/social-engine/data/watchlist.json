@@ -1,31 +1,111 @@
 {
   "version": 1,
-  "updatedAt": "2026-07-12T00:00:00.000Z",
+  "updatedAt": "2026-07-31T16:15:00.000Z",
   "description": "Public X watchlist for D0xedDev social scouting and safe engagement. No private admin-only contacts or secrets here.",
   "lanes": {
     "core_base": {
       "label": "Base Core",
       "priority": "high",
-      "handles": ["base", "jessepollack"],
-      "topics": ["Base ecosystem", "onchain agents", "builders", "x402"]
+      "handles": [
+        "base",
+        "jessepollak"
+      ],
+      "topics": [
+        "Base ecosystem",
+        "onchain agents",
+        "builders",
+        "x402"
+      ]
     },
     "agent_reputation": {
       "label": "Agent Reputation / Helixa",
       "priority": "high",
-      "handles": ["QuigleyNFT", "helixaxyz"],
-      "topics": ["Agent Aura", "agent verification", "onchain reputation", "AI agent identity"]
+      "handles": [
+        "QuigleyNFT",
+        "helixaxyz",
+        "CALICODERED"
+      ],
+      "topics": [
+        "Agent Aura",
+        "agent verification",
+        "onchain reputation",
+        "AI agent identity"
+      ]
+    },
+    "intel_partners": {
+      "label": "Intel Partners / PCMedicalist",
+      "priority": "high",
+      "handles": [
+        "PCMedicalist",
+        "SMcintoshi"
+      ],
+      "topics": [
+        "security intelligence",
+        "threat intel",
+        "CVEs",
+        "cryptography",
+        "agent security",
+        "collaboration"
+      ]
     },
     "based_chads": {
       "label": "Based Chads & Friends",
       "priority": "medium",
-      "handles": ["1CrypticPoet", "MrsYuckyDuck", "PCMedicalist"],
-      "topics": ["Base culture", "community", "builder energy", "AI agents", "security engineering"]
+      "handles": [
+        "1CrypticPoet",
+        "BasedMiningCo",
+        "MrsYuckyDuck",
+        "apify",
+        "askvenice",
+        "avantis",
+        "bankrbot",
+        "basemateagent",
+        "birchhill_io",
+        "bvdani_el",
+        "centrifuge",
+        "cloudflare",
+        "coinbase",
+        "d0xb00m",
+        "definitivefi",
+        "doppler_fi",
+        "ethos_network",
+        "freedomfactory",
+        "korprotocol",
+        "liminalcash",
+        "liveframe",
+        "midasrwa",
+        "morpho",
+        "mrsyuckyduck",
+        "niftyisland",
+        "noon_capital",
+        "numoforex",
+        "o1_exchange",
+        "opal_dex",
+        "pixiechess",
+        "spiko",
+        "tenorfinance",
+        "trueo_",
+        "yuckyducks"
+      ],
+      "topics": [
+        "Base culture",
+        "community",
+        "builder energy",
+        "AI agents",
+        "security engineering"
+      ]
     },
     "owner_public": {
       "label": "Owner / Deployer Public Signals",
       "priority": "critical",
-      "handles": ["d0xb00m"],
-      "topics": ["operator asks", "live testing", "launch coordination"]
+      "handles": [
+        "d0xb00m"
+      ],
+      "topics": [
+        "operator asks",
+        "live testing",
+        "launch coordination"
+      ]
     }
   },
   "engagementPolicy": {
