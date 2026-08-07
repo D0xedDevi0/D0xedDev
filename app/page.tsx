@@ -2333,12 +2333,20 @@ export default function Home() {
               X / TWITTER
             </a>
             <a
+              href="https://dexscreener.com/base/0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-white/60 no-underline transition hover:text-white"
+            >
+              BANKR · DEVIO
+            </a>
+            <a
               href="https://clanker.world/clanker/0x1a28785CbD22124007C49473912506cA420100ce"
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-white/60 no-underline transition hover:text-white"
             >
-              CLANKER
+              CLANKER (OG)
             </a>
             <a
               href="https://moltbook.com/u/d0xeddev"

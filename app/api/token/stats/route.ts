@@ -1,57 +1,45 @@
 import { NextResponse } from "next/server";
-import { ethers } from "ethers";
 import { normalizeTokenStatsResponse } from "@/app/lib/public-status";
+import { NEW_DEVIO_ADDRESS, DEVIO_PAIR_ADDRESS, DEVIO_TOTAL_SUPPLY } from "@/app/lib/devio-registry";
 
-const DEVIO_TOKEN_ADDRESS = process.env.DEVIO_TOKEN_ADDRESS;
-const BASE_RPC_URL = process.env.BASE_RPC_URL;
-
-const ERC20_ABI = [
-  "function totalSupply() public view returns (uint256)",
-  "function balanceOf(address account) public view returns (uint256)",
-];
+const DEXSCREENER_API = "https://api.dexscreener.com/latest/dex/pairs/base";
 
 export async function GET() {
   const updatedAt = new Date().toISOString();
 
   try {
-    if (!DEVIO_TOKEN_ADDRESS || !BASE_RPC_URL) {
-      const payload = normalizeTokenStatsResponse(
-        null,
-        updatedAt,
-        "Token RPC env is not configured; showing public fallback stats.",
-      );
-      return NextResponse.json(payload);
+    // 1. Fetch live price/vol from DexScreener (the pair is the Doppler pool)
+    const pairUrl = `${DEXSCREENER_API}/${DEVIO_PAIR_ADDRESS}`;
+    let dexData: any = null;
+    try {
+      const dexResp = await fetch(pairUrl, { next: { revalidate: 60 } });
+      const dexJson = await dexResp.json();
+      dexData = (dexJson.pair || dexJson.pairs?.[0]) ?? null;
+    } catch {
+      console.warn("DexScreener unreachable — using registry fallback");
     }
 
-    const provider = new ethers.JsonRpcProvider(BASE_RPC_URL);
-    const tokenContract = new ethers.Contract(
-      DEVIO_TOKEN_ADDRESS,
-      ERC20_ABI,
-      provider,
-    );
-
-    const totalSupply = await tokenContract.totalSupply();
-    const price = 0.0004;
-    const totalSupplyNum = Number(ethers.formatEther(totalSupply));
-    const circulatingSupplyNum = totalSupplyNum * 0.4;
-    const marketCap = circulatingSupplyNum * price;
-    const fdv = totalSupplyNum * price;
-    const volume24h = 12500;
+    const price = dexData?.priceUsd ? parseFloat(dexData.priceUsd) : 0;
+    const fdv = dexData?.fdv ? parseFloat(dexData.fdv) : 0;
+    const marketCap = dexData?.marketCap ? parseFloat(dexData.marketCap) : fdv;
+    const volume24h = dexData?.volume?.h24 ? parseFloat(dexData.volume.h24) : 0;
+    const txns24h = dexData?.txns?.h24 ?? { buys: 0, sells: 0 };
 
     const payload = normalizeTokenStatsResponse(
       {
         status: "ready",
+        address: NEW_DEVIO_ADDRESS,
         price,
         marketCap,
         fdv,
         volume24h,
-        circulating: circulatingSupplyNum.toLocaleString("en-US", {
+        circulating: DEVIO_TOTAL_SUPPLY.toLocaleString("en-US", {
           maximumFractionDigits: 0,
         }),
-        totalSupply: totalSupplyNum.toLocaleString("en-US", {
+        totalSupply: DEVIO_TOTAL_SUPPLY.toLocaleString("en-US", {
           maximumFractionDigits: 0,
         }),
-        holders: 2547,
+        holders: txns24h.buys + txns24h.sells > 0 ? "live" : "no activity yet",
         topHolders: [],
       },
       updatedAt,
@@ -63,7 +51,7 @@ export async function GET() {
     const payload = normalizeTokenStatsResponse(
       null,
       updatedAt,
-      "Token stats RPC failed; showing public fallback stats.",
+      "Token stats unavailable — showing public fallback.",
     );
     return NextResponse.json(payload);
   }

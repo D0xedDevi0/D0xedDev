@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const DEVIO_CONTRACT =
   process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS ??
-  "0x1a28785CbD22124007C49473912506cA420100ce";
+  "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3";
 
 const FOOTER_LINKS = [
   { href: "https://d0xeddev.com", label: "d0xeddev.com", external: true },

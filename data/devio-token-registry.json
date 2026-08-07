@@ -1,0 +1,108 @@
+{
+  "$schema": "devio-token-registry/v1",
+  "generated": "2026-08-07T18:00:00Z",
+  "maintainedBy": "D0xedDev (Devio)",
+  "source": "on-chain + Bankr API + DexScreener",
+  "tokens": [
+    {
+      "id": "devio-v1-clanker",
+      "status": "historical",
+      "name": "D0xed Dev",
+      "symbol": "DEVIO",
+      "chain": "base",
+      "contract": "0x1a28785CbD22124007C49473912506cA420100ce",
+      "launcher": "Clanker",
+      "deployed": "2026-02-28",
+      "decimals": 18,
+      "supply": "100_000_000_000",
+      "supplyFormatted": "100,000,000,000",
+      "feeBuy": "1.00%",
+      "feeSell": "1.00%",
+      "protocolTax": "0.20% (Clanker/OpenClaw — immutable)",
+      "sniperFee": "80.01% → 5.00% (15s decay)",
+      "activePair": false,
+      "dexScreener": null,
+      "migrationNote": "Tax bleed forced relaunch on Bankr. Old token preserved as historical artifact — no new liquidity, no active trading. Vault 0xB39E7b... holds ~27.6B as OG custody.",
+      "adminWallet": "0x23129c0472172d75bed1e6dd061301796760ecd9",
+      "basescan": "https://basescan.org/token/0x1a28785CbD22124007C49473912506cA420100ce",
+      "buyLink": null
+    },
+    {
+      "id": "devio-v2-bankr-doppler",
+      "status": "active",
+      "name": "DEVIO",
+      "symbol": "DEVIO",
+      "chain": "base",
+      "contract": "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3",
+      "launcher": "Bankr (Doppler)",
+      "deployed": "2026-07-27",
+      "decimals": 18,
+      "supply": "100_000_000_000",
+      "supplyFormatted": "100,000,000,000",
+      "lpAllocation": "85,000,000,000 (85%)",
+      "creatorVesting": "15,000,000,000 (15% — 2yr, 30d cliff)",
+      "fee": "0.7%",
+      "feeSplit": "95% creator / 5% Doppler",
+      "feeRecipient": "0x23129c0472172d75bed1e6dd061301796760ecd9",
+      "deployer": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83 (Bankr wallet)",
+      "poolId": "0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27",
+      "dexPair": "0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27",
+      "activePair": true,
+      "dexScreener": "https://dexscreener.com/base/0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27",
+      "basescan": "https://basescan.org/token/0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3",
+      "buyLink": "https://app.uniswap.org/#/swap?inputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&outputCurrency=0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3&chain=base",
+      "unclaimedFees": {
+        "tokenAmount": 301435.100134,
+        "tokenSymbol": "DEVIO",
+        "wethAmount": 0.000014,
+        "usdValue": 0.057
+      },
+      "brandProfile": "https://bankr.bot/agents"
+    }
+  ],
+  "knownCopycats": [
+    {
+      "symbol": "DEVIOUS",
+      "name": "Devious MF",
+      "chain": "solana",
+      "contract": "DR8XJT1AizNBHC6m6shDuwvucnW9FNZDikZ92EoRpump",
+      "note": "Unrelated Solana pump.fun token — name similarity only. Not a D0xedDev project."
+    },
+    {
+      "symbol": "Devious",
+      "name": "Devious MF",
+      "chain": "solana",
+      "contract": "CeoReCwAmt8iqjQoKQGEMqKERDWGxxDUED9zVYg3pump",
+      "note": "Unrelated Solana pump.fun token — name similarity only."
+    },
+    {
+      "symbol": "Shrek",
+      "name": "Devious Shrek",
+      "chain": "solana",
+      "contract": "BgaNh6GuguBkXxBcM62VvRh6dLVBrHSQQTNACfTRpump",
+      "note": "Unrelated Solana pump.fun token — shares 'devious' prefix. Not a D0xedDev project."
+    }
+  ],
+  "chains": {
+    "base": {
+      "hasDEVIO": true,
+      "activeToken": "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3",
+      "historicalToken": "0x1a28785CbD22124007C49473912506cA420100ce"
+    },
+    "robinhood": {
+      "hasDEVIO": false,
+      "note": "No DEVIO token deployed on Robinhood Chain. Bankr default chain is robinhood — our Base deployment explicitly passed --chain base. Wallets 0xf8f96d, 0x23129c, 0xB39E7b have 0 RH and 0 WETH on RH Chain."
+    },
+    "solana": {
+      "hasDEVIO": false,
+      "note": "No D0xedDev DEVIO token on Solana. Copycat tokens exist with similar names — see knownCopycats."
+    }
+  },
+  "officialLinks": {
+    "website": "https://d0xeddev.com",
+    "tokenPage": "https://d0xeddev.com/token",
+    "bankrProfile": "https://bankr.bot/agents",
+    "x": "https://x.com/D0xedDevi0",
+    "github": "https://github.com/nousresearch/neural-mesh"
+  }
+}

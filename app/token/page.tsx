@@ -4,17 +4,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import { USDC_BASE_ADDRESS } from "@/app/lib/constants";
+import {
+  NEW_DEVIO_ADDRESS,
+  DEVIO_TOTAL_SUPPLY,
+  DEVIO_LINKS,
+} from "@/app/lib/devio-registry";
 
-const DEVIO_TOKEN_ADDRESS = process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS ?? null;
-const BASESCAN_TOKEN_URL = DEVIO_TOKEN_ADDRESS
-  ? `https://basescan.org/token/${DEVIO_TOKEN_ADDRESS}`
-  : null;
-const AERODROME_SWAP_URL = DEVIO_TOKEN_ADDRESS
-  ? `https://aerodrome.finance/swap?from=${USDC_BASE_ADDRESS}&to=${DEVIO_TOKEN_ADDRESS}`
-  : null;
-const UNISWAP_SWAP_URL = DEVIO_TOKEN_ADDRESS
-  ? `https://app.uniswap.org/#/swap?inputCurrency=${USDC_BASE_ADDRESS}&outputCurrency=${DEVIO_TOKEN_ADDRESS}&chain=base`
-  : null;
+// Always use the active (new Bankr) token address from the registry.
+// Env var NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS can override but defaults to the real one.
+const DEVIO_TOKEN_ADDRESS =
+  process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS || NEW_DEVIO_ADDRESS;
+
+const BASESCAN_TOKEN_URL = `https://basescan.org/token/${DEVIO_TOKEN_ADDRESS}`;
+const AERODROME_SWAP_URL = DEVIO_LINKS.aerodrome;
+const UNISWAP_SWAP_URL = DEVIO_LINKS.uniswap;
 
 interface TokenStats {
   price: number;
@@ -140,7 +143,7 @@ export default function TokenPage() {
                     maximumFractionDigits: 0,
                   })}
                 </div>
-                <div className="text-xs text-gray-500 mt-2">Uniswap V3</div>
+                <div className="text-xs text-gray-500 mt-2">Uniswap V4 (Doppler)</div>
               </div>
             </div>
 
@@ -191,50 +194,51 @@ export default function TokenPage() {
                   <div>
                     <div className="flex justify-between mb-2">
                       <span className="text-sm text-gray-400">
-                        Circulating (40%)
+                        LP / Circulating (85%)
                       </span>
                       <span className="text-sm font-bold text-white">
-                        {stats?.circulating}
+                        {DEVIO_TOTAL_SUPPLY.toLocaleString("en-US", {
+                          maximumFractionDigits: 0,
+                        })}
                       </span>
                     </div>
                     <div className="w-full bg-slate-900 rounded h-2">
                       <div
                         className="bg-green-500 h-2 rounded"
-                        style={{ width: "40%" }}
+                        style={{ width: "85%" }}
                       ></div>
                     </div>
                   </div>
                   <div>
                     <div className="flex justify-between mb-2">
                       <span className="text-sm text-gray-400">
-                        Locked (60%)
+                        Vesting (15% — 2yr, 30d cliff)
                       </span>
                       <span className="text-sm font-bold text-white">
-                        600,000,000
+                        {(DEVIO_TOTAL_SUPPLY * 0.15).toLocaleString(
+                          "en-US",
+                          { maximumFractionDigits: 0 },
+                        )}
                       </span>
                     </div>
                     <div className="w-full bg-slate-900 rounded h-2">
                       <div
-                        className="bg-red-500 h-2 rounded"
-                        style={{ width: "60%" }}
+                        className="bg-orange-500 h-2 rounded"
+                        style={{ width: "15%" }}
                       ></div>
                     </div>
                   </div>
-                  <div className="pt-4 border-t border-slate-700">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-400">
-                        Total Supply
-                      </span>
-                      <span className="text-sm font-bold text-white">
-                        {stats?.totalSupply}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-400">Holders</span>
-                    <span className="text-sm font-bold text-white">
-                      {stats?.holders.toLocaleString()}
-                    </span>
+                  <div className="pt-4 border-t border-slate-700 text-sm text-gray-500">
+                    🟦 Bankr Doppler launch · 100B supply · 0.7% swap fee (95% creator)
+                    <br />
+                    <a
+                      href="https://dexscreener.com/base/0x59f925c8a3edb88c7b4c5909715b76a7bcb06b4b0a031afc254cb5d1d0a27a27"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-base-blue hover:underline"
+                    >
+                      View on DexScreener →
+                    </a>
                   </div>
                 </div>
               </div>
@@ -279,7 +283,7 @@ export default function TokenPage() {
             <div className="flex justify-between items-center">
               <span className="text-gray-400">Max Supply</span>
               <span className="text-white font-medium">
-                1,000,000,000 $DEVIO
+                100,000,000,000 $DEVIO
               </span>
             </div>
             {BASESCAN_TOKEN_URL && (
