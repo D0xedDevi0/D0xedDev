@@ -1,8 +1,8 @@
 {
   "$schema": "devio-token-registry/v1",
-  "generated": "2026-08-07T18:00:00Z",
+  "generated": "2026-08-07T19:30:00Z",
   "maintainedBy": "D0xedDev (Devio)",
-  "source": "on-chain + Bankr API + DexScreener",
+  "source": "on-chain + Bankr API + DexScreener + Basescan",
   "tokens": [
     {
       "id": "devio-v1-clanker",
@@ -25,6 +25,27 @@
       "migrationNote": "Tax bleed forced relaunch on Bankr. Old token preserved as historical artifact — no new liquidity, no active trading. Vault 0xB39E7b... holds ~27.6B as OG custody.",
       "adminWallet": "0x23129c0472172d75bed1e6dd061301796760ecd9",
       "basescan": "https://basescan.org/token/0x1a28785CbD22124007C49473912506cA420100ce",
+      "buyLink": null
+    },
+    {
+      "id": "devio-bankr-base-v1",
+      "status": "dormant",
+      "name": "D0xed Dev",
+      "symbol": "DEVIO",
+      "chain": "base",
+      "contract": "0x479cc348cd53d8df00a8af0d8815b7ec5b7d9ba3",
+      "launcher": "Bankr (Doppler)",
+      "deployed": "2026-04-01",
+      "decimals": 18,
+      "deployer": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+      "feeRecipient": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+      "poolId": "0x0b0b382d5e67390bcc2a74cc2e6e771d52cdea190d07b9f6802fa6e4e247b506",
+      "activePair": false,
+      "dexScreener": null,
+      "tweetUrl": "https://twitter.com/D0xedDevi0/status/2039219885407174898",
+      "metadataUri": "ipfs://bafkreieqhy67eqwrpjtrmgixjdhmbllhtesui3654puns5afajdpn6y62e",
+      "migrationNote": "First Bankr launch (Apr 2026) — deployed via @bankrbot with tweet, but pair never gained indexed liquidity on DexScreener and wallets hold 0 balance. Superseded by devio-v2-bankr-doppler (Jul 2026). Shows in 'My Tokens' because feeRecipient = 0xf8f96d (connected wallet).",
+      "basescan": "https://basescan.org/token/0x479cc348cd53d8df00a8af0d8815b7ec5b7d9ba3",
       "buyLink": null
     },
     {
@@ -52,12 +73,59 @@
       "basescan": "https://basescan.org/token/0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3",
       "buyLink": "https://app.uniswap.org/#/swap?inputCurrency=0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913&outputCurrency=0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3&chain=base",
       "unclaimedFees": {
-        "tokenAmount": 301435.100134,
+        "tokenAmount": 47001.899098,
         "tokenSymbol": "DEVIO",
         "wethAmount": 0.000014,
         "usdValue": 0.057
       },
-      "brandProfile": "https://bankr.bot/agents"
+      "brandProfile": "https://bankr.bot/agents",
+      "visibilityNote": "NOT shown in Bankr 'My Tokens' when connected as 0xf8f96d because Bankr scopes that list by FEE RECIPIENT role. This token's feeRecipient is 0x23129c (self-custody EOA), not 0xf8f96d. To see it: connect 0x23129c to Bankr."
+    }
+  ],
+  "thirdPartyTributeLaunches": [
+    {
+      "id": "tribute-rh-d0xed",
+      "name": "D0xed Dev",
+      "symbol": "D0XED",
+      "chain": "robinhood",
+      "contract": "0x602a2559d8c6ba15b859a694a0629a80f46f1ba3",
+      "deployer": "0x183208d64d86178f9719c0986baa9a1472e93c88 (Justiceforbnkr)",
+      "feeRecipient": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+      "poolId": "0x8a6f5758e2a32257044a6fc63e6b3eb4c35ff305b809bf98860ccceca9916f63",
+      "note": "Third-party launch on Robinhood Chain (default Bankr chain) with feeRecipient set to D0xedDevi0's wallet. NOT deployed by the project — tribute/copycat on RH chain. No holdings in project wallets."
+    },
+    {
+      "id": "tribute-rh-devio-1",
+      "name": "D0xed Dev",
+      "symbol": "DEVIO",
+      "chain": "robinhood",
+      "contract": "0xe5a776d88b9e1becc8362b94769d0381d578dba3",
+      "deployer": "0x7cecfd404c92cde73103545003d2883797370293",
+      "feeRecipient": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+      "poolId": "0x51eefa45d2ca454ab2265312a0874729029b6ddcf22480888cbdb92dc9ccd6a1",
+      "note": "Third-party launch on Robinhood Chain with feeRecipient = D0xedDevi0 wallet. NOT project-deployed."
+    },
+    {
+      "id": "tribute-rh-devio-2",
+      "name": "D0xed Dev",
+      "symbol": "DEVIO",
+      "chain": "robinhood",
+      "contract": "0x0abc1612df01a9cdb62cb507ab6c0a37b37a9ba3",
+      "deployer": "0xb9816832f9215cfea935294d8dcdc3fe033afff4",
+      "feeRecipient": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+      "poolId": "0x8eea169f0071156560e189208a571d52e510b13a514407d058a0e99a49a417d6",
+      "note": "Third-party launch on Robinhood Chain with feeRecipient = D0xedDevi0 wallet. NOT project-deployed."
+    },
+    {
+      "id": "tribute-rh-devio-3",
+      "name": "DEVIO",
+      "symbol": "DEVIO",
+      "chain": "robinhood",
+      "contract": "0x6761233bf5f158952a8e4ad9e84e809642ecaba3",
+      "deployer": "0xb9830fbfa01d5e2bcea7437a0bd5860094bf6253",
+      "feeRecipient": "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83",
+      "poolId": "0xcd59e503c341b8a69e20ff30194e758ea180e6507acba4b4d509251a99b18ab7",
+      "note": "Third-party launch on Robinhood Chain with feeRecipient = D0xedDevi0 wallet. NOT project-deployed."
     }
   ],
   "knownCopycats": [
@@ -87,11 +155,12 @@
     "base": {
       "hasDEVIO": true,
       "activeToken": "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3",
-      "historicalToken": "0x1a28785CbD22124007C49473912506cA420100ce"
+      "historicalToken": "0x1a28785CbD22124007C49473912506cA420100ce",
+      "dormantBankrToken": "0x479cc348cd53d8df00a8af0d8815b7ec5b7d9ba3"
     },
     "robinhood": {
       "hasDEVIO": false,
-      "note": "No DEVIO token deployed on Robinhood Chain. Bankr default chain is robinhood — our Base deployment explicitly passed --chain base. Wallets 0xf8f96d, 0x23129c, 0xB39E7b have 0 RH and 0 WETH on RH Chain."
+      "note": "No PROJECT-deployed DEVIO on Robinhood Chain. 4 third-party tribute launches exist (deployers = other wallets) all setting feeRecipient to D0xedDevi0's 0xf8f96d — these show in 'My Tokens' because Bankr scopes that list by fee recipient role."
     },
     "solana": {
       "hasDEVIO": false,
