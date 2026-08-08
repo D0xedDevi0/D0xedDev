@@ -23,7 +23,9 @@ export const DEVIO_DECIMALS = 18;
 export const DEVIO_LP_ALLOCATION = 85_000_000_000; // 85B (85%) — immediate LP
 export const DEVIO_VESTING_ALLOCATION = 15_000_000_000; // 15B (15%) — 1yr, 30d cliff → 0x23129c
 
-export const DEVIO_FEE_RECIPIENT = "0x23129c0472172d75bed1e6dd061301796760ecd9";
+// Fee beneficiary (BOTH chains): 0xf8f96d since 2026-08-08 (Base tx 0x6b8998…, Robinhood tx 0x49936a…).
+// Vesting/vault recipient remains immutable at 0x23129c (15B creator vesting).
+export const DEVIO_FEE_RECIPIENT = "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83";
 
 export const DEVIO_BASE_LOGO = "https://ik.imagekit.io/cgu27mrqq/DEVIO_LOGO.png?updatedAt=1772314468568";
 export const DEVIO_RH_LOGO = "https://ik.imagekit.io/cgu27mrqq/Polish_20260807_132935995.png";
