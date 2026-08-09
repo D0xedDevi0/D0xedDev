@@ -10,6 +10,7 @@ import CinematicSection from "@/app/components/CinematicSection";
 import CommandBentoCard from "@/app/components/CommandBentoCard";
 import DevioLogoMark from "@/app/components/DevioLogoMark";
 import DevioNeuralCore from "@/app/components/DevioNeuralCore";
+import MeshMemorySection from "@/app/components/MeshMemorySection";
 import NavBar from "@/app/components/NavBar";
 import PremiumInteractionLayer from "@/app/components/PremiumInteractionLayer";
 import {
@@ -2308,6 +2309,9 @@ export default function Home() {
           </DevioPanel>
         </div>
       </section>
+
+      {/* ── NEURAL MESH — Live memory brain + provenance ── */}
+      <MeshMemorySection />
 
       {/* ── FOOTER ── */}
       <footer

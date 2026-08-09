@@ -14,6 +14,8 @@ export type ChatRole = "user" | "assistant";
 export interface ChatMessage {
   role: ChatRole;
   content: string;
+  /** Mesh-grounded memory proof cards attached to assistant replies. */
+  proofCards?: MeshProofCard[];
 }
 
 /**
@@ -47,11 +49,12 @@ export function appendMessage(
   history: ChatMessage[],
   role: ChatRole,
   content: string,
+  proofCards?: MeshProofCard[],
 ): ChatMessage[] {
   const trimmed = sanitizeChatInput(content);
   if (!trimmed) return history.slice(-ASK_DEVIO_LIMITS.maxMessages);
   return history
-    .concat([{ role, content: trimmed }])
+    .concat([{ role, content: trimmed, proofCards }])
     .slice(-ASK_DEVIO_LIMITS.maxMessages);
 }
 
@@ -72,6 +75,16 @@ export interface ParsedChatReply {
   text: string;
   /** True when the backend degraded (disabled / rate-limited / no model). */
   degraded: boolean;
+  /** Mesh-grounded memory proof cards (v0.26.0 real-memory grounding). */
+  proofCards?: MeshProofCard[];
+}
+
+export interface MeshProofCard {
+  id: string;
+  content: string;
+  provenance: string;
+  trust: number;
+  by: string;
 }
 
 const FALLBACK_REPLY =
@@ -87,12 +100,24 @@ export function parseChatReply(ok: boolean, payload: unknown): ParsedChatReply {
     text?: unknown;
     error?: unknown;
     degraded?: unknown;
+    proofCards?: unknown;
   };
   const text = typeof data.text === "string" ? data.text.trim() : "";
   const error = typeof data.error === "string" ? data.error.trim() : "";
   const degraded = data.degraded === true || !ok;
 
-  if (text) return { text, degraded };
+  let proofCards: MeshProofCard[] | undefined;
+  if (Array.isArray(data.proofCards)) {
+    proofCards = data.proofCards.filter(
+      (c): c is MeshProofCard =>
+        typeof c === "object" && c !== null &&
+        typeof (c as MeshProofCard).id === "string" &&
+        typeof (c as MeshProofCard).content === "string",
+    );
+    if (proofCards.length === 0) proofCards = undefined;
+  }
+
+  if (text) return { text, degraded, proofCards };
   if (error) return { text: error, degraded: true };
   return { text: FALLBACK_REPLY, degraded: true };
 }

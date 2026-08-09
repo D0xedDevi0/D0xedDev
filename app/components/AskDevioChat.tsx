@@ -17,6 +17,7 @@ import {
   parseAgentReply,
   type ChatMessage,
   type DevioAgentReply,
+  type MeshProofCard,
 } from "./ask-devio-chat-lib";
 
 const GREETING: ChatMessage = {
@@ -82,7 +83,9 @@ export default function AskDevioChat() {
         });
         const payload = await res.json().catch(() => ({}));
         const reply = parseChatReply(res.ok, payload);
-        setMessages((prev) => appendMessage(prev, "assistant", reply.text));
+        setMessages((prev) =>
+          appendMessage(prev, "assistant", reply.text, reply.proofCards),
+        );
       }
     } catch {
       setMessages((prev) =>
@@ -174,6 +177,36 @@ export default function AskDevioChat() {
                 }
               >
                 {m.content}
+                {m.proofCards && m.proofCards.length > 0 && (
+                  <div className="mt-2 border-t border-white/10 pt-2">
+                    <div className="mb-1 text-[10px] font-black uppercase tracking-[0.14em] text-base-blue-light">
+                      🧠 Memory ({m.proofCards.length})
+                    </div>
+                    {m.proofCards.map((card) => (
+                      <div
+                        key={card.id}
+                        className="mb-1.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-2 py-1.5"
+                      >
+                        <p className="text-[11px] leading-relaxed text-white/70 line-clamp-2">
+                          {card.content}
+                        </p>
+                        <div className="mt-1 flex items-center gap-2 text-[9px] uppercase tracking-[0.1em] text-white/35">
+                          <span title={`Provenance: ${card.provenance}`}>
+                            {card.provenance}
+                          </span>
+                          <span>·</span>
+                          <span>trust {card.trust.toFixed(2)}</span>
+                          {card.by && (
+                            <>
+                              <span>·</span>
+                              <span>by {card.by}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
             {loading && (
