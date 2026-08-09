@@ -9,6 +9,10 @@ export const NEW_DEVIO_CHAIN = "base" as const;
 export const RH_DEVIO_ADDRESS = "0xd5F54c34D599bcbC93B2197079f8949D38f83ba3";
 export const RH_DEVIO_CHAIN = "robinhood" as const;
 
+// 🟦🟩 PARASWARM — on-chain compute hashrate marketplace (deployed 2026-08-09)
+export const PARASWARM_ADDRESS = "0x534eDC5491368049930e26E42Af5338B5d175C6e";
+export const PARASWARM_CHAIN = "base" as const;
+
 // Historical / dormant
 export const OLD_DEVIO_ADDRESS = "0x1a28785CbD22124007C49473912506cA420100ce"; // Clanker v1
 export const DORMANT_BANKR_DEVIO = "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3"; // Jul 2026 no-logo launch

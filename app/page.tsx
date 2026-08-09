@@ -69,6 +69,7 @@ const COMMANDS: Record<
       "social_listener: monitoring public signal",
       "risk_filter: armed for scam/noise suppression",
       "intel_market: x402 rails active",
+      "paraswarm: compute marketplace live",
     ],
   },
   social: {
