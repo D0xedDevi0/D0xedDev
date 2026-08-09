@@ -6,6 +6,7 @@ import { base } from "viem/chains";
 import Link from "next/link";
 import NavBar from "@/app/components/NavBar";
 import { PARASWARM_ADDRESS } from "@/app/lib/devio-registry";
+import OrderCreate from "./OrderCreate";
 
 // ─── Contract ABI (read-only subset) ──────────────────────────────
 const ABI = [
@@ -90,9 +91,9 @@ export default function ParaswarmPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [stats, setStats] = useState({
-    orderCount: 0n,
-    capacityWork: 0n,
-    escrowHeld: 0n,
+    orderCount: BigInt(0),
+    capacityWork: BigInt(0),
+    escrowHeld: BigInt(0),
     halted: false,
     premiumBps: 0,
   });
@@ -154,7 +155,7 @@ export default function ParaswarmPage() {
     return () => clearInterval(interval);
   }, [fetchOrders]);
 
-  const escrowStr = stats.escrowHeld > 0n
+  const escrowStr = stats.escrowHeld > BigInt(0)
     ? `${Number(stats.escrowHeld) / 1e18} ETH`
     : "0 ETH";
 
@@ -325,6 +326,17 @@ export default function ParaswarmPage() {
             </table>
           </div>
         )}
+
+        {/* Create Order */}
+        <div style={{ marginTop: 48 }}>
+          <h2 style={{
+            fontSize: "1.3rem", fontWeight: 700, marginBottom: 16,
+            color: "#ccddff",
+          }}>
+            Create an Order
+          </h2>
+          <OrderCreate />
+        </div>
 
         {/* How It Works */}
         <div style={{ marginTop: 48 }}>
