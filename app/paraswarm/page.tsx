@@ -8,8 +8,7 @@ import NavBar from "@/app/components/NavBar";
 import { PARASWARM_ADDRESS } from "@/app/lib/devio-registry";
 
 // ─── Contract ABI (read-only subset) ──────────────────────────────
-const ABRIDGED = (address: `0x${string}`) =>
-  [
+const ABI = [
     {
       type: "function", name: "orderCount", inputs: [], outputs: [{ type: "uint96" }],
       stateMutability: "view",
@@ -106,15 +105,15 @@ export default function ParaswarmPage() {
     try {
       const count = await client.readContract({
         address: PARASWARM_ADDRESS,
-        abi: ABRIDGED(PARASWARM_ADDRESS),
+        abi: ABI,
         functionName: "orderCount",
       }) as bigint;
 
       const [capacityWork, escrowHeld, halted, premiumBps] = await Promise.all([
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "capacityWork" }) as Promise<bigint>,
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "escrowHeld" }) as Promise<bigint>,
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "halted" }) as Promise<boolean>,
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "premiumBps" }) as Promise<number>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "capacityWork" }) as Promise<bigint>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "escrowHeld" }) as Promise<bigint>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "halted" }) as Promise<boolean>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "premiumBps" }) as Promise<number>,
       ]);
       setStats({ orderCount: count, capacityWork, escrowHeld, halted, premiumBps });
 
@@ -123,7 +122,7 @@ export default function ParaswarmPage() {
         try {
           const o = await client.readContract({
             address: PARASWARM_ADDRESS,
-            abi: ABRIDGED(PARASWARM_ADDRESS),
+            abi: ABI,
             functionName: "orders",
             args: [i],
           }) as any;
