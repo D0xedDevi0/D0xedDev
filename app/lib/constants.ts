@@ -56,6 +56,13 @@ export const NAV_LINKS = [
     proof: "x402-ready agents",
   },
   {
+    href: "/paraswarm",
+    label: "Paraswarm",
+    group: "Builder",
+    blurb: "On-chain compute marketplace",
+    proof: "Live order book",
+  },
+  {
     href: "/tasks",
     label: "Tasks",
     group: "Builder",

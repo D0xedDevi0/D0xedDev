@@ -1,0 +1,497 @@
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
+import { createPublicClient, http } from "viem";
+import { base } from "viem/chains";
+import Link from "next/link";
+import NavBar from "@/app/components/NavBar";
+import { PARASWARM_ADDRESS } from "@/app/lib/devio-registry";
+import type { FooterLinkGroup } from "@/app/components/Footer";
+
+// ─── Contract ABI (read-only subset) ──────────────────────────────
+const ABRIDGED = (address: `0x${string}`) =>
+  [
+    {
+      type: "function", name: "orderCount", inputs: [], outputs: [{ type: "uint96" }],
+      stateMutability: "view",
+    },
+    {
+      type: "function", name: "orders", inputs: [{ name: "id", type: "uint96" }],
+      outputs: [
+        { type: "uint96" }, { type: "uint8" },  { type: "address" },
+        { type: "uint96" }, { type: "uint96" }, { type: "uint96" },
+        { type: "uint96" }, { type: "uint96" }, { type: "uint64" },
+        { type: "uint64" }, { type: "uint8" },  { type: "bytes32" },
+        { type: "string" }, { type: "string" },
+      ],
+      stateMutability: "view",
+    },
+    {
+      type: "function", name: "capacityWork", inputs: [],
+      outputs: [{ type: "uint96" }], stateMutability: "view",
+    },
+    {
+      type: "function", name: "escrowHeld", inputs: [],
+      outputs: [{ type: "uint96" }], stateMutability: "view",
+    },
+    {
+      type: "function", name: "halted", inputs: [],
+      outputs: [{ type: "bool" }], stateMutability: "view",
+    },
+    {
+      type: "function", name: "premiumBps", inputs: [],
+      outputs: [{ type: "uint16" }], stateMutability: "view",
+    },
+  ] as const;
+
+// ─── Types ────────────────────────────────────────────────────────
+type OrderStatus = "pending" | "active" | "fulfilled" | "expired" | "cancelled";
+interface OrderRow {
+  id: number;
+  kind: "bucket" | "sink";
+  owner: string;
+  targetWork: number;
+  pricePerPhd: number;
+  escrow: number;
+  fulfilledWork: number;
+  status: OrderStatus;
+  expiresAt: number;
+  endpoint: string;
+}
+
+const STATUS_LABELS: Record<string, OrderStatus> = {
+  "0": "pending", "1": "active", "2": "fulfilled",
+  "3": "expired", "4": "cancelled",
+};
+
+// ─── Shared footer links (mirrored from homepage) ─────────────────
+const FOOTER_LINKS: FooterLinkGroup[] = [
+  {
+    group: "Product",
+    links: [
+      { label: "Paraswarm",   href: "#" },
+      { label: "Trading",     href: "/trading" },
+      { label: "Token",       href: "/token" },
+      { label: "Sponsors",    href: "/sponsors" },
+    ],
+  },
+  {
+    group: "Resources",
+    links: [
+      { label: "Developers",  href: "/developers" },
+      { label: "ETH Skills",  href: "/eth-skills" },
+      { label: "Showcase",    href: "/showcase" },
+      { label: "BaseScan",    href: `https://basescan.org/address/${PARASWARM_ADDRESS}#code`, external: true },
+    ],
+  },
+];
+
+// ─── Component ────────────────────────────────────────────────────
+export default function ParaswarmPage() {
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [stats, setStats] = useState({
+    orderCount: 0n,
+    capacityWork: 0n,
+    escrowHeld: 0n,
+    halted: false,
+    premiumBps: 0,
+  });
+
+  const client = createPublicClient({ chain: base, transport: http() });
+
+  const fetchOrders = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const count = await client.readContract({
+        address: PARASWARM_ADDRESS,
+        abi: ABRIDGED(PARASWARM_ADDRESS),
+        functionName: "orderCount",
+      }) as bigint;
+
+      const [capacityWork, escrowHeld, halted, premiumBps] = await Promise.all([
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "capacityWork" }) as Promise<bigint>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "escrowHeld" }) as Promise<bigint>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "halted" }) as Promise<boolean>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABRIDGED(PARASWARM_ADDRESS), functionName: "premiumBps" }) as Promise<number>,
+      ]);
+      setStats({ orderCount: count, capacityWork, escrowHeld, halted, premiumBps });
+
+      const rows: OrderRow[] = [];
+      for (let i = 1n; i <= count; i++) {
+        try {
+          const o = await client.readContract({
+            address: PARASWARM_ADDRESS,
+            abi: ABRIDGED(PARASWARM_ADDRESS),
+            functionName: "orders",
+            args: [i],
+          }) as any;
+          rows.push({
+            id: Number(o[0]),
+            kind: o[1] === 0 ? "bucket" : "sink",
+            owner: o[2] as string,
+            targetWork: Number(o[3]),
+            pricePerPhd: Number(o[4]),
+            escrow: Number(o[5]),
+            fulfilledWork: Number(o[6]),
+            status: STATUS_LABELS[String(o[10])] ?? "pending",
+            expiresAt: Number(o[9]),
+            endpoint: o[12] || "",
+          });
+        } catch { /* order may have been deleted */ }
+      }
+      setOrders(rows);
+    } catch (e: any) {
+      setError(e.shortMessage || e.message || "Failed to load orders");
+    } finally {
+      setLoading(false);
+    }
+  }, [client]);
+
+  useEffect(() => {
+    fetchOrders();
+    const interval = setInterval(fetchOrders, 30_000);
+    return () => clearInterval(interval);
+  }, [fetchOrders]);
+
+  const escrowStr = stats.escrowHeld > 0n
+    ? `${Number(stats.escrowHeld) / 1e18} ETH`
+    : "0 ETH";
+
+  const activeOrders = orders.filter(o => o.status === "active");
+  const pendingOrders = orders.filter(o => o.status === "pending");
+  const totalDemand = orders
+    .filter(o => o.kind === "bucket" && o.status !== "cancelled")
+    .reduce((s, o) => s + o.targetWork - o.fulfilledWork, 0);
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0a0a14", color: "#e0e0ff" }}>
+      <NavBar />
+
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "48px 24px" }}>
+        {/* Header */}
+        <div style={{ marginBottom: 40 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 8 }}>
+            <span style={{
+              width: 12, height: 12, borderRadius: "50%",
+              background: stats.halted ? "#ff4444" : "#44ff88",
+              display: "inline-block",
+              boxShadow: stats.halted ? "0 0 8px #ff4444" : "0 0 8px #44ff88",
+            }} />
+            <h1 style={{
+              fontSize: "clamp(2rem, 5vw, 3rem)", fontWeight: 900,
+              letterSpacing: "-0.02em", margin: 0,
+              background: "linear-gradient(135deg, #44f, #6f6, #44f)", WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}>
+              Paraswarm
+            </h1>
+          </div>
+          <p style={{
+            fontSize: "1.1rem", color: "#8899bb", margin: 0, lineHeight: 1.5,
+            maxWidth: 600,
+          }}>
+            On-chain compute marketplace on Base. Buckets buy hashrate, sinks sell it.
+            Worst-fit matching with hysteresis.{" "}
+            <code style={{
+              background: "rgba(68,68,255,0.15)", padding: "2px 6px", borderRadius: 4,
+              fontSize: "0.85rem", fontFamily: "'JetBrains Mono', monospace",
+            }}>
+              {PARASWARM_ADDRESS.slice(0,6)}...{PARASWARM_ADDRESS.slice(-4)}
+            </code>
+          </p>
+          {stats.halted && (
+            <div style={{
+              marginTop: 12, padding: "8px 16px", borderRadius: 8,
+              background: "rgba(255,68,68,0.15)", border: "1px solid rgba(255,68,68,0.3)",
+              fontSize: "0.9rem", fontWeight: 600, color: "#ff6666",
+            }}>
+              🚨 Market is halted — new orders blocked
+            </div>
+          )}
+        </div>
+
+        {/* Stats Bar */}
+        <div style={{
+          display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+          gap: 16, marginBottom: 32,
+        }}>
+          <StatCard label="Total Orders" value={String(stats.orderCount)} />
+          <StatCard label="Active" value={String(activeOrders.length)} />
+          <StatCard label="Pending" value={String(pendingOrders.length)} accent />
+          <StatCard label="Open Demand" value={`${totalDemand.toLocaleString()} PHd`} />
+          <StatCard label="Escrow Held" value={escrowStr} />
+          <StatCard label="Premium" value={stats.premiumBps > 0 ? `${stats.premiumBps} bps` : "0 (free)"} />
+        </div>
+
+        {/* Error */}
+        {error && (
+          <div style={{
+            padding: 16, borderRadius: 8, marginBottom: 24,
+            background: "rgba(255,68,68,0.1)", border: "1px solid rgba(255,68,68,0.25)",
+            color: "#ff6666",
+          }}>
+            {error} — <button onClick={fetchOrders} style={{ color: "#66aaff", background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}>retry</button>
+          </div>
+        )}
+
+        {/* Orders Table */}
+        <h2 style={{
+          fontSize: "1.3rem", fontWeight: 700, marginBottom: 16,
+          color: "#ccddff",
+        }}>
+          Order Book
+        </h2>
+        {loading && orders.length === 0 ? (
+          <div style={{ color: "#6688aa", padding: 24, textAlign: "center" }}>
+            Loading orders from chain…
+          </div>
+        ) : orders.length === 0 ? (
+          <div style={{
+            padding: 48, textAlign: "center", color: "#6688aa",
+            border: "1px dashed rgba(68,68,255,0.2)", borderRadius: 12,
+          }}>
+            No orders yet. Create one to get started.
+          </div>
+        ) : (
+          <div style={{
+            overflowX: "auto", borderRadius: 12,
+            border: "1px solid rgba(68,68,255,0.2)",
+          }}>
+            <table style={{
+              width: "100%", borderCollapse: "collapse",
+              fontSize: "0.85rem", fontFamily: "'JetBrains Mono', monospace",
+            }}>
+              <thead>
+                <tr style={{ background: "rgba(68,68,255,0.1)" }}>
+                  <Th>ID</Th>
+                  <Th>Kind</Th>
+                  <Th>Status</Th>
+                  <Th>Target</Th>
+                  <Th>Price/PHd</Th>
+                  <Th>Escrow</Th>
+                  <Th>Fulfilled</Th>
+                  <Th>Endpoint</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {orders.map(o => (
+                  <tr key={o.id} style={{
+                    borderBottom: "1px solid rgba(68,68,255,0.1)",
+                    background: o.status === "pending" ? "rgba(255,255,0,0.03)" : undefined,
+                  }}>
+                    <Td>#{o.id}</Td>
+                    <Td>
+                      <span style={{
+                        color: o.kind === "bucket" ? "#44aaff" : "#66ff88",
+                      }}>
+                        {o.kind === "bucket" ? "🪣" : "🚰"} {o.kind}
+                      </span>
+                    </Td>
+                    <Td>
+                      <StatusBadge status={o.status} />
+                    </Td>
+                    <Td>{o.targetWork.toLocaleString()} PHd</Td>
+                    <Td>{o.pricePerPhd} gwei</Td>
+                    <Td>{o.escrow} wei</Td>
+                    <Td>
+                      {o.fulfilledWork.toLocaleString()} / {o.targetWork.toLocaleString()}
+                      {o.targetWork > 0 && (
+                        <div style={{
+                          height: 3, borderRadius: 2, marginTop: 4,
+                          background: "rgba(68,68,255,0.15)",
+                          overflow: "hidden",
+                        }}>
+                          <div style={{
+                            height: "100%", borderRadius: 2,
+                            width: `${Math.min(100, (o.fulfilledWork / o.targetWork) * 100)}%`,
+                            background: "linear-gradient(90deg, #44f, #6f6)",
+                          }} />
+                        </div>
+                      )}
+                    </Td>
+                    <Td>
+                      {o.endpoint ? (
+                        <span style={{ fontSize: "0.75rem", color: "#8899bb" }} title={o.endpoint}>
+                          {o.endpoint.length > 30 ? o.endpoint.slice(0, 27) + "…" : o.endpoint}
+                        </span>
+                      ) : (
+                        <span style={{ color: "#555" }}>—</span>
+                      )}
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* How It Works */}
+        <div style={{ marginTop: 48 }}>
+          <h2 style={{
+            fontSize: "1.3rem", fontWeight: 700, marginBottom: 16,
+            color: "#ccddff",
+          }}>
+            How It Works
+          </h2>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
+            <StepCard step={1} title="Create an Order">
+              Place a <b>bucket</b> (buy hashrate) or <b>sink</b> (sell compute) with escrow.
+            </StepCard>
+            <StepCard step={2} title="Activate">
+              Orders activate when matched. The router uses worst-fit placement.
+            </StepCard>
+            <StepCard step={3} title="Fulfill + Settle">
+              Work is attested via x402 receipts, escrow released on fulfillment.
+            </StepCard>
+          </div>
+        </div>
+
+        {/* Quick Links */}
+        <div style={{
+          marginTop: 48, padding: 24, borderRadius: 12,
+          background: "rgba(68,68,255,0.05)", border: "1px solid rgba(68,68,255,0.15)",
+        }}>
+          <p style={{ margin: 0, color: "#8899bb", fontSize: "0.9rem" }}>
+            🟦 <b>Verified contract:</b>{" "}
+            <a
+              href={`https://basescan.org/address/${PARASWARM_ADDRESS}#code`}
+              target="_blank"
+              rel="noopener"
+              style={{ color: "#66aaff", textDecoration: "underline" }}
+            >
+              Basescan
+            </a>
+            {" "}|{" "}
+            <b>Deployed by:</b>{" "}
+            <code style={{ fontSize: "0.8rem", background: "rgba(68,68,255,0.15)", padding: "2px 6px", borderRadius: 4 }}>
+              0x23129…Ecd9
+            </code>
+          </p>
+        </div>
+
+        {/* Footer */}
+        <footer style={{ marginTop: 64, paddingTop: 32, borderTop: "1px solid rgba(68,68,255,0.15)" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 48, justifyContent: "space-between", marginBottom: 24 }}>
+            {FOOTER_LINKS.map(group => (
+              <div key={group.group}>
+                <h3 style={{ fontSize: "0.8rem", fontWeight: 700, color: "#6688aa", marginBottom: 8 }}>
+                  {group.group}
+                </h3>
+                {group.links.map(link => (
+                  <div key={link.label} style={{ marginBottom: 4 }}>
+                    {link.external ? (
+                      <a href={link.href} target="_blank" rel="noopener"
+                        style={{ color: "#8899bb", textDecoration: "none", fontSize: "0.85rem" }}>
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link href={link.href}
+                        style={{ color: "#8899bb", textDecoration: "none", fontSize: "0.85rem" }}>
+                        {link.label}
+                      </Link>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+          <p style={{ fontSize: "0.75rem", color: "#556677", textAlign: "center" }}>
+            Paraswarm is part of{" "}
+            <Link href="/" style={{ color: "#66aaff", textDecoration: "none" }}>D0xedDev</Link>
+            {" "}— Code. Culture. Base.
+          </p>
+        </footer>
+      </div>
+    </div>
+  );
+}
+
+// ─── Sub-components ───────────────────────────────────────────────
+function StatCard({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+  return (
+    <div style={{
+      padding: "16px 20px", borderRadius: 10,
+      background: accent
+        ? "rgba(102,255,136,0.06)"
+        : "rgba(68,68,255,0.05)",
+      border: `1px solid ${accent ? "rgba(102,255,136,0.2)" : "rgba(68,68,255,0.15)"}`,
+    }}>
+      <div style={{ fontSize: "0.75rem", color: "#6688aa", marginBottom: 4 }}>{label}</div>
+      <div style={{
+        fontSize: "1.4rem", fontWeight: 700,
+        fontFamily: "'JetBrains Mono', monospace",
+        color: accent ? "#66ff88" : "#ccddff",
+      }}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+function StatusBadge({ status }: { status: OrderStatus }) {
+  const colors: Record<string, { bg: string; fg: string; label: string }> = {
+    pending:   { bg: "rgba(255,255,0,0.12)", fg: "#ffcc44", label: "pending" },
+    active:    { bg: "rgba(68,255,136,0.12)", fg: "#44ff88", label: "active" },
+    fulfilled: { bg: "rgba(68,68,255,0.12)", fg: "#66aaff", label: "fulfilled" },
+    expired:   { bg: "rgba(255,68,68,0.08)", fg: "#ff6666", label: "expired" },
+    cancelled: { bg: "rgba(128,128,128,0.08)", fg: "#888888", label: "cancelled" },
+  };
+  const c = colors[status] ?? colors.pending;
+  return (
+    <span style={{
+      padding: "2px 8px", borderRadius: 6, fontSize: "0.75rem",
+      fontWeight: 600, background: c.bg, color: c.fg,
+    }}>
+      {c.label}
+    </span>
+  );
+}
+
+function StepCard({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
+  return (
+    <div style={{
+      padding: 20, borderRadius: 10, border: "1px solid rgba(68,68,255,0.15)",
+      background: "rgba(68,68,255,0.03)",
+    }}>
+      <div style={{
+        width: 28, height: 28, borderRadius: "50%",
+        background: "linear-gradient(135deg, #44f, #6f6)",
+        display: "flex", alignItems: "center", justifyContent: "center",
+        marginBottom: 12, fontSize: "0.8rem", fontWeight: 900, color: "#fff",
+      }}>
+        {step}
+      </div>
+      <h3 style={{ fontSize: "1rem", fontWeight: 700, color: "#ccddff", margin: "0 0 8px" }}>
+        {title}
+      </h3>
+      <p style={{ fontSize: "0.85rem", color: "#8899bb", margin: 0, lineHeight: 1.6 }}>
+        {children}
+      </p>
+    </div>
+  );
+}
+
+function Th({ children }: { children: React.ReactNode }) {
+  return (
+    <th style={{
+      padding: "10px 14px", textAlign: "left", fontWeight: 600,
+      fontSize: "0.75rem", color: "#6688aa", textTransform: "uppercase",
+      letterSpacing: "0.05em",
+    }}>
+      {children}
+    </th>
+  );
+}
+
+function Td({ children }: { children: React.ReactNode }) {
+  return (
+    <td style={{
+      padding: "10px 14px", color: "#ccddff",
+    }}>
+      {children}
+    </td>
+  );
+}
