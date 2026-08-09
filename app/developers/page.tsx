@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
+import MeshMemorySection from "@/app/components/MeshMemorySection";
 
 const QUICK_START_STEPS = [
   {
@@ -567,6 +568,8 @@ export default function DevelopersPage() {
           </div>
         </div>
       </section>
+
+      <MeshMemorySection />
     </PageContainer>
   );
 }
