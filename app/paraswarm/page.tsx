@@ -6,7 +6,6 @@ import { base } from "viem/chains";
 import Link from "next/link";
 import NavBar from "@/app/components/NavBar";
 import { PARASWARM_ADDRESS } from "@/app/lib/devio-registry";
-import type { FooterLinkGroup } from "@/app/components/Footer";
 
 // ─── Contract ABI (read-only subset) ──────────────────────────────
 const ABRIDGED = (address: `0x${string}`) =>
@@ -65,7 +64,7 @@ const STATUS_LABELS: Record<string, OrderStatus> = {
 };
 
 // ─── Shared footer links (mirrored from homepage) ─────────────────
-const FOOTER_LINKS: FooterLinkGroup[] = [
+const FOOTER_LINKS: { group: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
     group: "Product",
     links: [
