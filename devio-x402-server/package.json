@@ -23,7 +23,8 @@
     "ethers": "^6.16.0",
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
-    "uuid": "^13.0.1"
+    "uuid": "^13.0.1",
+    "viem": "^2.55.13"
   },
   "type": "module",
   "engines": {

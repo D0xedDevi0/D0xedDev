@@ -13,6 +13,7 @@ import { verifyMessage } from 'ethers';
 import { networkConfig, NETWORK, FACILITATOR_URL, payTo, cdpKey, ADMIN_WALLET } from './config.js';
 import { corsMiddleware } from './middleware/cors.js';
 import { x402PaymentMiddleware } from './middleware/x402-payment.js';
+import { createEscrowMiddleware } from './lib/escrow-middleware.js';
 import { securityHeaders } from './middleware/security-headers.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { cleanupRateLimiter, checkRateLimit } from './middleware/rate-limit.js';
@@ -127,7 +128,7 @@ app.use('/api', sponsorshipRoutes);
 
 // --- x402 Payment Middleware ---
 // Only gates the explicitly listed paths; all unlisted paths pass through.
-app.use(x402PaymentMiddleware);
+app.use(createEscrowMiddleware(x402PaymentMiddleware));
 
 // --- Deflationary Flywheel Hook ---
 // For x402-protocol payments, fire-and-forget burn after successful payment verification.
