@@ -97,7 +97,7 @@ export async function GET() {
   let degradedReason: string | undefined;
 
   try {
-    const raw = await readFile(paths.postedTweets, "utf-8");
+    const raw = await readFile(/*turbopackIgnore: true*/ paths.postedTweets, "utf-8");
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
       posts = parsed.map(normalizePublicSocialPost);
@@ -132,7 +132,7 @@ export async function GET() {
   let mediaReviewQueue: unknown = [];
   try {
     mediaReviewQueue = JSON.parse(
-      await readFile(paths.mediaInspectionQueue, "utf-8"),
+      await readFile(/*turbopackIgnore: true*/ paths.mediaInspectionQueue, "utf-8"),
     );
   } catch {
     mediaReviewQueue = [];

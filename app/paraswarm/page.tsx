@@ -63,6 +63,19 @@ const STATUS_LABELS: Record<string, OrderStatus> = {
   "3": "expired", "4": "cancelled",
 };
 
+// Event topic0 hashes (keccak of signature) for on-chain reads
+const WORK_DELIVERED_TOPIC = "0x7f2a988a58efeaf3be1f75767df6d3bc24d2283b1937a776298faf9d631100a6";
+const ORDER_FULFILLED_TOPIC = "0x6eabb41b438eb8537cd80a6f9e592b34bac67417ab405707fdf162771248c546";
+
+interface FulfillmentRow {
+  orderId: number;
+  work: number;      // PHd delivered in this event
+  amount: number;    // wei paid
+  receiptId: string;
+  timestamp: number;
+  completed: boolean;
+}
+
 // ─── Shared footer links (mirrored from homepage) ─────────────────
 const FOOTER_LINKS: { group: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
@@ -90,6 +103,8 @@ export default function ParaswarmPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [fulfillments, setFulfillments] = useState<FulfillmentRow[]>([]);
+  const [fulfillmentsLoading, setFulfillmentsLoading] = useState(true);
   const [stats, setStats] = useState({
     orderCount: BigInt(0),
     capacityWork: BigInt(0),
@@ -108,11 +123,11 @@ export default function ParaswarmPage() {
         address: PARASWARM_ADDRESS,
         abi: ABI,
         functionName: "orderCount",
-      }) as bigint;
+      }) as unknown as bigint;
 
       const [capacityWork, escrowHeld, halted, premiumBps] = await Promise.all([
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "capacityWork" }) as Promise<bigint>,
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "escrowHeld" }) as Promise<bigint>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "capacityWork" }) as unknown as Promise<bigint>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "escrowHeld" }) as unknown as Promise<bigint>,
         client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "halted" }) as Promise<boolean>,
         client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "premiumBps" }) as Promise<number>,
       ]);
@@ -154,6 +169,49 @@ export default function ParaswarmPage() {
     const interval = setInterval(fetchOrders, 30_000);
     return () => clearInterval(interval);
   }, [fetchOrders]);
+
+  // Recent fulfillments — reads WorkDelivered events (last ~10)
+  const fetchFulfillments = useCallback(async () => {
+    try {
+      const logs = await client.getLogs({
+        address: PARASWARM_ADDRESS,
+        event: {
+          type: "event",
+          name: "WorkDelivered",
+          inputs: [
+            { type: "uint96", name: "id", indexed: true },
+            { type: "uint96", name: "work", indexed: false },
+            { type: "uint96", name: "amount", indexed: false },
+            { type: "bytes32", name: "receiptId", indexed: false },
+            { type: "uint96", name: "fulfilledWork", indexed: false },
+            { type: "bool", name: "completed", indexed: false },
+          ],
+        },
+        fromBlock: BigInt(49_743_788), // deployment block
+      }) as any[];
+
+      const rows = logs.slice(-10).reverse().map((log) => ({
+        orderId: Number(log.args.id),
+        work: Number(log.args.work),
+        amount: Number(log.args.amount),
+        receiptId: (log.args.receiptId as string).slice(0, 14),
+        timestamp: Number(log.blockNumber),
+        completed: Boolean(log.args.completed),
+      }));
+      setFulfillments(rows);
+    } catch {
+      // getLogs can fail on public RPCs with large ranges — degrade gracefully
+      setFulfillments([]);
+    } finally {
+      setFulfillmentsLoading(false);
+    }
+  }, [client]);
+
+  useEffect(() => {
+    fetchFulfillments();
+    const interval = setInterval(fetchFulfillments, 60_000);
+    return () => clearInterval(interval);
+  }, [fetchFulfillments]);
 
   const escrowStr = stats.escrowHeld > BigInt(0)
     ? `${Number(stats.escrowHeld) / 1e18} ETH`
@@ -326,6 +384,73 @@ export default function ParaswarmPage() {
             </table>
           </div>
         )}
+
+        {/* Recent Fulfillments */}
+        <div style={{ marginTop: 48 }}>
+          <h2 style={{
+            fontSize: "1.3rem", fontWeight: 700, marginBottom: 16,
+            color: "#ccddff",
+          }}>
+            Recent Fulfillments
+          </h2>
+          <div style={{
+            background: "rgba(68,68,255,0.05)", border: "1px solid rgba(68,68,255,0.15)",
+            borderRadius: 12, overflow: "hidden",
+          }}>
+            {fulfillmentsLoading ? (
+              <p style={{ padding: 24, margin: 0, color: "#8899bb", fontSize: "0.9rem" }}>
+                Loading on-chain events…
+              </p>
+            ) : fulfillments.length === 0 ? (
+              <p style={{ padding: 24, margin: 0, color: "#8899bb", fontSize: "0.9rem" }}>
+                No fulfilled work yet — be the first sink to deliver compute and release escrow.
+              </p>
+            ) : (
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{
+                    textAlign: "left", fontSize: "0.75rem", letterSpacing: "0.08em",
+                    textTransform: "uppercase", color: "#6677aa",
+                    borderBottom: "1px solid rgba(68,68,255,0.15)",
+                  }}>
+                    <th style={{ padding: "12px 16px" }}>Order</th>
+                    <th style={{ padding: "12px 16px" }}>Work</th>
+                    <th style={{ padding: "12px 16px" }}>Paid</th>
+                    <th style={{ padding: "12px 16px" }}>Receipt</th>
+                    <th style={{ padding: "12px 16px" }}>Block</th>
+                    <th style={{ padding: "12px 16px" }}>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {fulfillments.map((f, i) => (
+                    <tr key={i} style={{ borderBottom: "1px solid rgba(68,68,255,0.08)", fontSize: "0.9rem" }}>
+                      <td style={{ padding: "10px 16px", fontFamily: "'JetBrains Mono', monospace" }}>#{f.orderId}</td>
+                      <td style={{ padding: "10px 16px" }}>{f.work} PHd</td>
+                      <td style={{ padding: "10px 16px", fontFamily: "'JetBrains Mono', monospace" }}>
+                        {(f.amount / 1e18).toFixed(6)} ETH
+                      </td>
+                      <td style={{ padding: "10px 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.8rem", color: "#8899bb" }}>
+                        {f.receiptId}…
+                      </td>
+                      <td style={{ padding: "10px 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.8rem", color: "#8899bb" }}>
+                        {f.timestamp.toLocaleString()}
+                      </td>
+                      <td style={{ padding: "10px 16px" }}>
+                        <span style={{
+                          padding: "2px 10px", borderRadius: 999, fontSize: "0.75rem", fontWeight: 600,
+                          background: f.completed ? "rgba(68,255,136,0.15)" : "rgba(68,68,255,0.15)",
+                          color: f.completed ? "#44ff88" : "#66aaff",
+                        }}>
+                          {f.completed ? "COMPLETE" : "PARTIAL"}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
 
         {/* Create Order */}
         <div style={{ marginTop: 48 }}>

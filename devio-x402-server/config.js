@@ -131,6 +131,14 @@ export { cdpKey };
 // swallowed internally and appended by the core's own fetch). We just need
 // a JWT scoped to the CDP facilitator's host+base path.
 export const createAuthHeaders = async (methodOrPath, url) => {
+  // x402 core v2 calls _createAuthHeaders(request) where request={method,url} (single object).
+  // Our older code expected (method, url) — two string args. Handle BOTH signatures.
+  if (typeof methodOrPath === 'object' && methodOrPath !== null) {
+    const req = methodOrPath;
+    url = req.url || req.fullUrl || req.path;
+    methodOrPath = req.method || 'GET';
+  }
+
   // Detect API version: v2 core calls with (path) only or with ZERO args
   const isV2 = typeof url === 'undefined';
   const path = isV2 ? (methodOrPath || '') : url;

@@ -4,7 +4,7 @@ const BANKR_API = "https://api.bankr.bot";
 const RPC_URL = "https://mainnet.base.org";
 
 const USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
-const FEE_RECIPIENT = "0x23129c0472172D75bEd1e6dd061301796760Ecd9";
+const FEE_RECIPIENT = "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83";
 import { NEW_DEVIO_ADDRESS, DEVIO_PAIR_ADDRESS, RH_DEVIO_PAIR_ADDRESS, OLD_DEVIO_ADDRESS } from "@/app/lib/devio-registry";
 
 const DEVIO_ADDRESS = NEW_DEVIO_ADDRESS;
@@ -53,7 +53,8 @@ async function getEthBalance(): Promise<string> {
 
 async function getTokenBalance(token: string): Promise<string> {
   // balanceOf(address) = 0x70a08231 + padded address
-  const data = `0x70a0823100000000000000000000000023129c0472172d75bed1e6dd061301796760ecd9`;
+  const FEE_RECIPIENT = "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83";
+  const data = `0x70a08231000000000000000000000000${FEE_RECIPIENT.slice(2).toLowerCase()}`;
   const hex = await rpcCall("eth_call", [
     { to: token, data },
     "latest",

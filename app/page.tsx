@@ -10,6 +10,9 @@ import CinematicSection from "@/app/components/CinematicSection";
 import CommandBentoCard from "@/app/components/CommandBentoCard";
 import DevioLogoMark from "@/app/components/DevioLogoMark";
 import DevioNeuralCore from "@/app/components/DevioNeuralCore";
+import DevioFeeDashboard from "@/app/components/DevioFeeDashboard";
+import DevioSwapWidget from "@/app/components/DevioSwapWidget";
+import DevioBankrStats from "@/app/components/DevioBankrStats";
 import MeshMemorySection from "@/app/components/MeshMemorySection";
 import NavBar from "@/app/components/NavBar";
 import PremiumInteractionLayer from "@/app/components/PremiumInteractionLayer";
@@ -2222,6 +2225,74 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── DEVIO ECONOMY — Swap + Fees ── */}
+      <section className="relative px-6 py-16">
+        <div className="mx-auto max-w-[1280px]">
+          <DevioSectionHeader
+            eyebrow="devio economy"
+            title={
+              <>
+                <span>POWER THE </span>
+                <span className="text-base-blue">AGENT ECONOMY.</span>
+              </>
+            }
+            copy="Buy DEVIO, track Doppler fees, monitor x402 revenue — all powered by Bankr on Base L2. Every swap generates ETH fees that flow back to the ecosystem."
+          />
+          <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr]">
+            <DevioSwapWidget />
+            <DevioFeeDashboard />
+          </div>
+          <div className="mt-6">
+            <DevioBankrStats />
+          </div>
+          <div className="mt-6 text-center">
+            <Link
+              href="/devio"
+              className="inline-flex items-center gap-2 rounded-full border border-base-blue/30 bg-base-blue/[0.08] px-5 py-2.5 text-sm font-bold text-base-blue-light transition hover:border-base-blue/55 hover:bg-base-blue/[0.15] font-doto uppercase tracking-wider"
+            >
+              Full DEVIO Dashboard →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ── PARASWARM MARKET — Compute Marketplace ── */}
+      <section className="relative px-6 py-16">
+        <div className="mx-auto max-w-[1280px]">
+          <DevioPanel tone="success">
+            <div className="flex flex-col gap-6 p-8 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <div className="mb-2 flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-[0.2em] text-emerald-300 font-doto">
+                    🐝 LIVE ON BASE
+                  </span>
+                </div>
+                <h3 className="text-2xl font-black tracking-[-0.03em] text-white [font-family:var(--font-display)]">
+                  PARASWARM<br/>COMPUTE MARKET
+                </h3>
+                <p className="mt-2 max-w-lg text-sm text-white/45">
+                  On-chain compute hashrate marketplace. Buy compute (bucket orders) or sell capacity (sink orders) — escrow-secured with x402 receipt attestation on Base L2. 0.7% platform fee.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/paraswarm"
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-3 font-bold text-black transition hover:bg-emerald-400 font-doto uppercase tracking-wider"
+                >
+                  Open Market →
+                </Link>
+                <Link
+                  href="/paraswarm"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-6 py-3 font-bold text-white/70 transition hover:border-white/30 hover:text-white font-doto uppercase tracking-wider"
+                >
+                  Provide Compute
+                </Link>
+              </div>
+            </div>
+          </DevioPanel>
+        </div>
+      </section>
+
       <BaseAzulUpgradeSection />
       <SignalConstellationSection />
       <DevioNeuralCoreSection />
@@ -2314,6 +2385,48 @@ export default function Home() {
       <MeshMemorySection />
 
       {/* ── FOOTER ── */}
+      {/* ── STAY IN THE LOOP — Social-to-App Funnel ── */}
+      <section className="relative px-6 pb-12 pt-2">
+        <div className="mx-auto max-w-[960px] rounded-3xl border border-cyan-300/14 bg-[#050714]/80 p-10 backdrop-blur-xl">
+          <div className="flex flex-col items-center gap-6 text-center">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/25 bg-amber-400/8 px-4 py-1.5">
+              <span className="text-amber-300 text-[11px] font-black uppercase tracking-[0.2em]">🟦 Don't miss the next wave</span>
+            </div>
+            <h2 className="text-3xl font-black tracking-[-0.03em] text-white sm:text-4xl [font-family:var(--font-display)]">
+              Stay in the Loop
+            </h2>
+            <p className="max-w-xl text-sm text-white/45">
+              DEVIO Alpha, ParaswarmMarket orders, and agent dev drops hit first on X and the DEVIO Hub. Catch the signal before the noise.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4 pt-2">
+              <a
+                href="https://x.com/D0xedDevi0"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 font-bold text-black transition hover:bg-white/90 font-doto uppercase tracking-wider"
+              >
+                Follow on X →
+              </a>
+              <Link
+                href="/devio"
+                className="inline-flex items-center gap-2 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-6 py-3 font-bold text-cyan-100 transition hover:border-cyan-300/50 hover:bg-cyan-300/15 font-doto uppercase tracking-wider"
+              >
+                DEVIO Hub
+              </Link>
+              <Link
+                href="/paraswarm"
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/8 px-6 py-3 font-bold text-emerald-200 transition hover:border-emerald-400/40 hover:bg-emerald-400/12 font-doto uppercase tracking-wider"
+              >
+                ParaswarmMarket
+              </Link>
+            </div>
+            <p className="text-[11px] text-white/25">
+              Weekly revenue reports every Monday · Real-time DEVIO dashboard · Agent x402 marketplace
+            </p>
+          </div>
+        </div>
+      </section>
+
       <footer
         className="px-6 py-[60px]"
         style={{
