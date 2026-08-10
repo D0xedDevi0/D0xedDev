@@ -13,6 +13,7 @@
  */
 import { buildEscrowAccept, validateEscrowPayload, settleEscrow, attestDelivery, signCommitment } from './escrow-scheme.js';
 import { keccak256, toHex } from 'viem';
+import { readFileSync } from 'node:fs';
 
 // ─── Route → price mapping (atomic USDC units) ──────────────────────────────
 const ESCROW_ROUTES = {
@@ -28,11 +29,20 @@ const ESCROW_ROUTES = {
 // ─── Seller key (from env, passed to escrow-scheme) ─────────────────────────
 function getSellerKey() {
   const key = process.env.ESCROW_SELLER_KEY || process.env.X402_SELLER_KEY;
-  if (!key) {
-    console.warn('⚠️  ESCROW_SELLER_KEY not set — escrow settlement will fail.');
-    return null;
+  if (key) return key.startsWith('0x') ? key : `0x${key}`;
+  // Fallback: read from agent wallet file (VPS persistent storage)
+  const paths = ['/opt/data/.secrets/agent-wallet.key', '.secrets/agent-wallet.key'];
+  for (const p of paths) {
+    try {
+      const raw = readFileSync(p, 'utf8').trim();
+      if (raw) {
+        console.log(`🔑 Escrow seller key loaded from file: ${p}`);
+        return raw.startsWith('0x') ? raw : `0x${raw}`;
+      }
+    } catch {}
   }
-  return key.startsWith('0x') ? key : `0x${key}`;
+  console.warn('⚠️  ESCROW_SELLER_KEY not set — escrow settlement will fail.');
+  return null;
 }
 
 /**
