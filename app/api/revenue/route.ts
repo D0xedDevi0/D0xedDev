@@ -63,8 +63,8 @@ async function getTokenBalance(token: string): Promise<string> {
 }
 
 async function getReceiptCount(): Promise<number> {
-  // receiptCount() = 0x85b5ad55
-  const data = "0x85b5ad55";
+  // receiptCount (public state var getter) = 0x7f038f3c
+  const data = "0x7f038f3c";
   const hex = await rpcCall("eth_call", [
     { to: RECEIPT_REGISTRY, data },
     "latest",
