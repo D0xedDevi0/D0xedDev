@@ -62,6 +62,8 @@ export default function RootLayout({
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Space+Grotesk:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Doto:wght@100..900&display=swap"
           rel="stylesheet"
         />
+        {/* Base app verification */}
+        <meta name="base:app_id" content="69a22d913733cbf264facb98" />
       </head>
       <body
         style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif" }}
