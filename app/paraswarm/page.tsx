@@ -119,7 +119,7 @@ export default function ParaswarmPage() {
       setStats({ orderCount: count, capacityWork, escrowHeld, halted, premiumBps });
 
       const rows: OrderRow[] = [];
-      for (let i = 1n; i <= count; i++) {
+      for (let i = BigInt(1); i <= count; i++) {
         try {
           const o = await client.readContract({
             address: PARASWARM_ADDRESS,
