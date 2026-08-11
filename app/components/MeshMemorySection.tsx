@@ -62,7 +62,7 @@ export default function MeshMemorySection() {
     };
   }, []);
 
-  const maxCount = stats
+  const maxCount = stats?.provenance_breakdown?.length
     ? Math.max(...stats.provenance_breakdown.map((p) => p.count), 1)
     : 1;
 
@@ -98,14 +98,14 @@ export default function MeshMemorySection() {
                 label="active nodes"
               />
               <DevioMetricCard
-                value={String(stats.provenance_breakdown.length)}
+                value={String(stats.provenance_breakdown?.length ?? 0)}
                 label="provenance sources"
               />
               <DevioMetricCard value={stats.version} label="mesh version" />
             </div>
 
             <div className="space-y-1.5">
-              {stats.provenance_breakdown
+              {(stats.provenance_breakdown ?? [])
                 .sort((a, b) => b.count - a.count)
                 .filter((b) => b.count > 0)
                 .map((bar) => {
