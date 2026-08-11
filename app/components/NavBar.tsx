@@ -12,7 +12,7 @@ const PFP_URL =
   "https://ik.imagekit.io/cgu27mrqq/Deviomain.jpg?updatedAt=1770821710217";
 
 const TOP_LINKS = NAV_LINKS.filter((link) =>
-  ["/", "/social", "/trading", "/intel", "/admin", "/paraswarm"].includes(link.href),
+  ["/", "/social", "/trading", "/intel", "/paraswarm", "/revenue", "/admin"].includes(link.href),
 );
 
 type NavLink = (typeof NAV_LINKS)[number];

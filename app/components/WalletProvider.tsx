@@ -75,6 +75,20 @@ function WalletAdapter({ children }: { children: ReactNode }) {
     ? parseFloat(formatUnits(balanceData.value, 6)).toFixed(2)
     : null;
 
+  // Safe connectors resolution — never crash if connectors array is empty
+  const safeConnect = () => {
+    const connector = connectors?.[0];
+    if (!connector) return;
+    connect({ connector });
+  };
+
+  const safeSignMessage = async (message: string): Promise<`0x${string}`> => {
+    if (typeof signMessageAsync !== "function") {
+      throw new Error("Wallet not connected — please connect your wallet first.");
+    }
+    return signMessageAsync({ message });
+  };
+
   return (
     <WalletContext.Provider
       value={{
@@ -84,9 +98,9 @@ function WalletAdapter({ children }: { children: ReactNode }) {
         usdcBalance,
         isConnected,
         isConnecting,
-        connect: () => connect({ connector: connectors[0] }),
+        connect: safeConnect,
         disconnect: () => disconnect(),
-        signMessage: (message: string) => signMessageAsync({ message }),
+        signMessage: safeSignMessage,
         sendTransaction: sendTransactionAsync,
         getSigner: async () => null, // Deprecated in favor of Wagmi hooks
       }}

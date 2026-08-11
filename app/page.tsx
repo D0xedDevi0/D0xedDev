@@ -126,6 +126,14 @@ const FEATURES = [
     wide: false,
   },
   {
+    icon: "🐝",
+    title: "Paraswarm Compute Market",
+    description:
+      "On-chain compute hashrate marketplace — buy or sell compute capacity with escrow-secured x402 receipt attestation on Base L2.",
+    href: "/paraswarm",
+    wide: false,
+  },
+  {
     icon: "📡",
     title: "Autonomous Social Feed",
     description:
@@ -134,11 +142,27 @@ const FEATURES = [
     wide: false,
   },
   {
+    icon: "💰",
+    title: "Revenue Dashboard",
+    description:
+      "Live DEVIO revenue tracking: Doppler fees, x402 receipts, cross-chain earnings from Base + Robinhood, updated every Monday.",
+    href: "/revenue",
+    wide: false,
+  },
+  {
     icon: "💳",
     title: "x402 Intel Rails",
     description:
-      "Monetized API endpoints and gated alpha delivered as clean USDC micro-payments on Base.",
+      "Monetized API endpoints and gated alpha delivered as clean USDC micro-payments on Base via Bankr.",
     href: "/intel",
+    wide: false,
+  },
+  {
+    icon: "🗿",
+    title: "Helixa Identity Layer",
+    description:
+      "On-chain agent NFT identities — mint your Helixa, verify provenance, and plug into the Base agent ecosystem.",
+    href: "/helixa-signer",
     wide: false,
   },
   {
@@ -147,6 +171,22 @@ const FEATURES = [
     description:
       "Sponsorships, signals, and market notes pass through risk-first filters so builders get signal without blind hype.",
     href: "/sponsors",
+    wide: false,
+  },
+  {
+    icon: "📚",
+    title: "Learn & Quests",
+    description:
+      "Agent builder tutorials, Base onboarding quests, and interactive tools for the next wave of onchain developers.",
+    href: "/learn",
+    wide: false,
+  },
+  {
+    icon: "🧰",
+    title: "ETH Skills Marketplace",
+    description:
+      "Curated onchain skill modules — plug into agent pipelines, x402 services, and Base-native developer tooling.",
+    href: "/eth-skills",
     wide: false,
   },
 ];
@@ -1979,7 +2019,7 @@ export default function Home() {
                 className="mt-8 max-w-2xl text-xl font-light leading-relaxed text-white/65"
               >
                 {
-                  "Social signal. Scam filters. x402 intel. Agent coordination. Receipts, not promises."
+                  "Social signal. Scam filters. x402 intel. Agent coordination. Paraswarm compute. Cross-chain on Base + Robinhood. Receipts, not promises."
                 }
               </motion.p>
 
@@ -1998,12 +2038,19 @@ export default function Home() {
                   Explore Free Endpoints
                 </DevioAction>
                 <DevioAction
-                  href="/agents/register"
+                  href="/paraswarm"
                   variant="ghost"
                   className="devio-action--hero"
                   magnetic
                 >
-                  Register Agent
+                  Paraswarm Market
+                </DevioAction>
+                <DevioAction
+                  href="/revenue"
+                  className="devio-action--hero"
+                  magnetic
+                >
+                  Revenue Dashboard
                 </DevioAction>
                 <DevioAction
                   href="/intel"
@@ -2236,7 +2283,7 @@ export default function Home() {
                 <span className="text-base-blue">AGENT ECONOMY.</span>
               </>
             }
-            copy="Buy DEVIO, track Doppler fees, monitor x402 revenue — all powered by Bankr on Base L2. Every swap generates ETH fees that flow back to the ecosystem."
+            copy="Buy DEVIO on Base or Robinhood, track Doppler fees, monitor x402 revenue — all powered by Bankr. Every swap generates ETH fees that flow back to the ecosystem."
           />
           <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1fr]">
             <DevioSwapWidget />
@@ -2396,7 +2443,7 @@ export default function Home() {
               Stay in the Loop
             </h2>
             <p className="max-w-xl text-sm text-white/45">
-              DEVIO Alpha, ParaswarmMarket orders, and agent dev drops hit first on X and the DEVIO Hub. Catch the signal before the noise.
+              DEVIO Alpha, ParaswarmMarket orders, x402 revenue reports, Helixa agent mints, and builder drops hit first on X and the DEVIO Hub. Catch the signal before the noise.
             </p>
             <div className="flex flex-wrap justify-center gap-4 pt-2">
               <a
@@ -2480,6 +2527,38 @@ export default function Home() {
               className="text-sm text-rose-200/70 no-underline transition hover:text-rose-200"
             >
               NOT SO BASED
+            </a>
+            <Link
+              href="/revenue"
+              className="text-sm text-white/60 no-underline transition hover:text-white"
+            >
+              REVENUE
+            </Link>
+            <Link
+              href="/paraswarm"
+              className="text-sm text-white/60 no-underline transition hover:text-white"
+            >
+              PARASWARM
+            </Link>
+            <Link
+              href="/helixa-signer"
+              className="text-sm text-white/60 no-underline transition hover:text-white"
+            >
+              HELIXA
+            </Link>
+            <Link
+              href="/learn"
+              className="text-sm text-white/60 no-underline transition hover:text-white"
+            >
+              LEARN
+            </Link>
+            <a
+              href="https://github.com/BasedNUKEM/D0XEDDEV"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm text-white/60 no-underline transition hover:text-white"
+            >
+              GITHUB
             </a>
             {FOOTER_MEDIA_LINKS.map(({ href, label }) => (
               <a
