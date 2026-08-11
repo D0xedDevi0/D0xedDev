@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { createPublicClient, http } from "viem";
 import { base } from "viem/chains";
 import Link from "next/link";
@@ -113,11 +113,16 @@ export default function ParaswarmPage() {
     premiumBps: 0,
   });
 
-  const client = createPublicClient({ chain: base, transport: http() });
+  const client = useMemo(
+    () => createPublicClient({ chain: base, transport: http() }),
+    [],
+  );
+
+  const hasLoaded = useRef(false);
 
   const fetchOrders = useCallback(async () => {
-    setLoading(true);
-    setError("");
+    // Only show the full-screen loading on the very first fetch.
+    if (!hasLoaded.current) setLoading(true);
     try {
       const count = await client.readContract({
         address: PARASWARM_ADDRESS,
@@ -157,6 +162,8 @@ export default function ParaswarmPage() {
         } catch { /* order may have been deleted */ }
       }
       setOrders(rows);
+      setError("");
+      hasLoaded.current = true;
     } catch (e: any) {
       setError(e.shortMessage || e.message || "Failed to load orders");
     } finally {
@@ -283,14 +290,30 @@ export default function ParaswarmPage() {
           <StatCard label="Premium" value={stats.premiumBps > 0 ? `${stats.premiumBps} bps` : "0 (free)"} />
         </div>
 
-        {/* Error */}
+        {/* Error toast — fixed overlay, zero layout shift */}
         {error && (
           <div style={{
-            padding: 16, borderRadius: 8, marginBottom: 24,
-            background: "rgba(255,68,68,0.1)", border: "1px solid rgba(255,68,68,0.25)",
-            color: "#ff6666",
+            position: "fixed", top: 72, left: "50%", transform: "translateX(-50%)",
+            zIndex: 50, maxWidth: 560, width: "calc(100% - 32px)",
+            padding: "12px 18px", borderRadius: 10,
+            background: "rgba(20,2,2,0.96)", border: "1px solid rgba(255,68,68,0.4)",
+            color: "#ff8888", fontSize: "0.88rem", fontWeight: 500,
+            boxShadow: "0 8px 30px rgba(0,0,0,0.7)", backdropFilter: "blur(10px)",
+            display: "flex", alignItems: "center", gap: 8,
           }}>
-            {error} — <button onClick={fetchOrders} style={{ color: "#66aaff", background: "none", border: "none", cursor: "pointer", textDecoration: "underline" }}>retry</button>
+            <span>⚠️</span>
+            <span style={{ flex: 1 }}>Chain RPC unreachable — {error}</span>
+            <button
+              onClick={fetchOrders}
+              style={{
+                color: "#66aaff", background: "rgba(68,68,255,0.15)",
+                border: "1px solid rgba(68,68,255,0.3)", borderRadius: 6,
+                padding: "4px 12px", cursor: "pointer", fontWeight: 600,
+                fontSize: "0.8rem", whiteSpace: "nowrap",
+              }}
+            >
+              Retry
+            </button>
           </div>
         )}
 
@@ -304,6 +327,24 @@ export default function ParaswarmPage() {
         {loading && orders.length === 0 ? (
           <div style={{ color: "#6688aa", padding: 24, textAlign: "center" }}>
             Loading orders from chain…
+          </div>
+        ) : error && orders.length === 0 ? (
+          <div style={{
+            padding: 48, textAlign: "center", color: "#ff8888",
+            border: "1px dashed rgba(255,68,68,0.25)", borderRadius: 12,
+          }}>
+            Couldn&apos;t load orders — RPC request failed.<br/>
+            <span style={{ fontSize: "0.8rem", color: "#886666" }}>
+              Check the contract on{" "}
+              <a
+                href={`https://basescan.org/address/${PARASWARM_ADDRESS}`}
+                target="_blank"
+                rel="noopener"
+                style={{ color: "#66aaff", textDecoration: "underline" }}
+              >
+                BaseScan
+              </a>
+            </span>
           </div>
         ) : orders.length === 0 ? (
           <div style={{
