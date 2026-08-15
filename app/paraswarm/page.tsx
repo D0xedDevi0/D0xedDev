@@ -92,6 +92,34 @@ function decodeOrder(hex: string): OrderRow {
   };
 }
 
+// Raw eth_call via fetch with RPC fallback. viem's client.call was dropping
+// the 2nd order on some browser bundles (burst rate-limit / transport quirk),
+// so we hit the RPC directly and fall back to a second provider on failure.
+async function rawEthCall(to: string, data: string): Promise<string> {
+  const rpcs = ["https://mainnet.base.org", "https://base-rpc.publicnode.com"];
+  let lastErr: unknown = new Error("eth_call failed");
+  for (const rpc of rpcs) {
+    try {
+      const res = await fetch(rpc, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          method: "eth_call",
+          params: [{ to, data }, "latest"],
+          id: 1,
+        }),
+      });
+      const json = await res.json();
+      if (json.result) return String(json.result);
+      lastErr = new Error(json.error?.message || `eth_call HTTP ${res.status}`);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
 // Event topic0 hashes (keccak of signature) for on-chain reads
 const WORK_DELIVERED_TOPIC = "0x7f2a988a58efeaf3be1f75767df6d3bc24d2283b1937a776298faf9d631100a6";
 const ORDER_FULFILLED_TOPIC = "0x6eabb41b438eb8537cd80a6f9e592b34bac67417ab405707fdf162771248c546";
@@ -168,11 +196,11 @@ export default function ParaswarmPage() {
       const rows: OrderRow[] = [];
       for (let i = BigInt(1); i <= count; i++) {
         try {
-          const raw = await client.call({
-            to: PARASWARM_ADDRESS,
-            data: `${ORDER_SELECTOR}${i.toString(16).padStart(64, "0")}`,
-          });
-          rows.push(decodeOrder(raw.data ?? "0x"));
+          const hex = await rawEthCall(
+            PARASWARM_ADDRESS,
+            `${ORDER_SELECTOR}${i.toString(16).padStart(64, "0")}`,
+          );
+          rows.push(decodeOrder(hex));
         } catch { /* order may have been deleted */ }
       }
       setOrders(rows);
@@ -194,6 +222,9 @@ export default function ParaswarmPage() {
   // Recent fulfillments — reads WorkDelivered events (last ~10)
   const fetchFulfillments = useCallback(async () => {
     try {
+      // Base RPC caps getLogs at ~10k blocks — bound to the recent window
+      // (this section only shows the last ~10 fulfillments).
+      const latestBlock = await client.getBlockNumber();
       const logs = await client.getLogs({
         address: PARASWARM_ADDRESS,
         event: {
@@ -208,7 +239,8 @@ export default function ParaswarmPage() {
             { type: "bool", name: "completed", indexed: false },
           ],
         },
-        fromBlock: BigInt(49_743_788), // deployment block
+        fromBlock: latestBlock - BigInt(9_000),
+        toBlock: latestBlock,
       }) as any[];
 
       const rows = logs.slice(-10).reverse().map((log) => ({
