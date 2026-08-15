@@ -30,16 +30,12 @@ const ABI = [
       outputs: [{ type: "uint96" }], stateMutability: "view",
     },
     {
-      type: "function", name: "escrowHeld", inputs: [],
-      outputs: [{ type: "uint96" }], stateMutability: "view",
-    },
-    {
       type: "function", name: "halted", inputs: [],
       outputs: [{ type: "bool" }], stateMutability: "view",
     },
     {
       type: "function", name: "premiumBps", inputs: [],
-      outputs: [{ type: "uint16" }], stateMutability: "view",
+      outputs: [{ type: "uint96" }], stateMutability: "view",
     },
   ] as const;
 
@@ -53,6 +49,7 @@ interface OrderRow {
   pricePerPhd: number;
   escrow: number;
   fulfilledWork: number;
+  paidOut: number;
   status: OrderStatus;
   expiresAt: number;
   endpoint: string;
@@ -108,9 +105,8 @@ export default function ParaswarmPage() {
   const [stats, setStats] = useState({
     orderCount: BigInt(0),
     capacityWork: BigInt(0),
-    escrowHeld: BigInt(0),
     halted: false,
-    premiumBps: 0,
+    premiumBps: BigInt(0),
   });
 
   const client = useMemo(
@@ -130,13 +126,12 @@ export default function ParaswarmPage() {
         functionName: "orderCount",
       }) as unknown as bigint;
 
-      const [capacityWork, escrowHeld, halted, premiumBps] = await Promise.all([
+      const [capacityWork, halted, premiumBps] = await Promise.all([
         client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "capacityWork" }) as unknown as Promise<bigint>,
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "escrowHeld" }) as unknown as Promise<bigint>,
         client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "halted" }) as Promise<boolean>,
-        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "premiumBps" }) as Promise<number>,
+        client.readContract({ address: PARASWARM_ADDRESS, abi: ABI, functionName: "premiumBps" }) as Promise<bigint>,
       ]);
-      setStats({ orderCount: count, capacityWork, escrowHeld, halted, premiumBps });
+      setStats({ orderCount: count, capacityWork, halted, premiumBps });
 
       const rows: OrderRow[] = [];
       for (let i = BigInt(1); i <= count; i++) {
@@ -155,6 +150,7 @@ export default function ParaswarmPage() {
             pricePerPhd: Number(o[4]),
             escrow: Number(o[5]),
             fulfilledWork: Number(o[6]),
+            paidOut: Number(o[7]),
             status: STATUS_LABELS[String(o[10])] ?? "pending",
             expiresAt: Number(o[9]),
             endpoint: o[12] || "",
@@ -220,9 +216,10 @@ export default function ParaswarmPage() {
     return () => clearInterval(interval);
   }, [fetchFulfillments]);
 
-  const escrowStr = stats.escrowHeld > BigInt(0)
-    ? `${Number(stats.escrowHeld) / 1e18} ETH`
-    : "0 ETH";
+  const escrowHeld = orders
+    .filter(o => o.kind === "bucket")
+    .reduce((s, o) => s + (o.escrow - o.paidOut), 0);
+  const escrowStr = escrowHeld > 0 ? `${escrowHeld / 1e18} ETH` : "0 ETH";
 
   const activeOrders = orders.filter(o => o.status === "active");
   const pendingOrders = orders.filter(o => o.status === "pending");
