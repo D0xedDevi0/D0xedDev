@@ -60,6 +60,38 @@ const STATUS_LABELS: Record<string, OrderStatus> = {
   "3": "expired", "4": "cancelled",
 };
 
+// Manual ABI decoder for the `orders(uint96)` struct getter.
+// viem's readContract struct-decoder is unreliable for this getter
+// (dynamic `string` fields after fixed-width types) — it silently drops
+// orders in some browser bundles. Raw eth_call + manual parse is deterministic.
+const ORDER_SELECTOR = "0x1003924c";
+
+function decodeOrder(hex: string): OrderRow {
+  const d = hex.startsWith("0x") ? hex.slice(2) : hex;
+  const word = (n: number) => BigInt("0x" + d.slice(n * 64, n * 64 + 64));
+  const readString = (offsetBytes: number) => {
+    const o = offsetBytes * 2;
+    const len = Number(BigInt("0x" + d.slice(o, o + 64)));
+    const bytes = d.slice(o + 64, o + 64 + len * 2);
+    const arr = new Uint8Array(len);
+    for (let i = 0; i < len; i++) arr[i] = parseInt(bytes.slice(i * 2, i * 2 + 2), 16);
+    return new TextDecoder().decode(arr);
+  };
+  return {
+    id: Number(word(0)),
+    kind: Number(word(1)) === 0 ? "bucket" : "sink",
+    owner: "0x" + d.slice(2 * 64 + 24, 2 * 64 + 64),
+    targetWork: Number(word(3)),
+    pricePerPhd: Number(word(4)),
+    escrow: Number(word(5)),
+    fulfilledWork: Number(word(6)),
+    paidOut: Number(word(7)),
+    expiresAt: Number(word(9)),
+    status: STATUS_LABELS[String(Number(word(10)))] ?? "pending",
+    endpoint: readString(Number(word(12))),
+  };
+}
+
 // Event topic0 hashes (keccak of signature) for on-chain reads
 const WORK_DELIVERED_TOPIC = "0x7f2a988a58efeaf3be1f75767df6d3bc24d2283b1937a776298faf9d631100a6";
 const ORDER_FULFILLED_TOPIC = "0x6eabb41b438eb8537cd80a6f9e592b34bac67417ab405707fdf162771248c546";
@@ -136,25 +168,11 @@ export default function ParaswarmPage() {
       const rows: OrderRow[] = [];
       for (let i = BigInt(1); i <= count; i++) {
         try {
-          const o = await client.readContract({
-            address: PARASWARM_ADDRESS,
-            abi: ABI,
-            functionName: "orders",
-            args: [i],
-          }) as any;
-          rows.push({
-            id: Number(o[0]),
-            kind: o[1] === 0 ? "bucket" : "sink",
-            owner: o[2] as string,
-            targetWork: Number(o[3]),
-            pricePerPhd: Number(o[4]),
-            escrow: Number(o[5]),
-            fulfilledWork: Number(o[6]),
-            paidOut: Number(o[7]),
-            status: STATUS_LABELS[String(o[10])] ?? "pending",
-            expiresAt: Number(o[9]),
-            endpoint: o[12] || "",
+          const raw = await client.call({
+            to: PARASWARM_ADDRESS,
+            data: `${ORDER_SELECTOR}${i.toString(16).padStart(64, "0")}`,
           });
+          rows.push(decodeOrder(raw.data ?? "0x"));
         } catch { /* order may have been deleted */ }
       }
       setOrders(rows);
