@@ -220,12 +220,14 @@ export default function ParaswarmPage() {
   }, [fetchOrders]);
 
   // Recent fulfillments — reads WorkDelivered events (last ~10)
+  // Cache of WorkDelivered logs across the 60s refetch ticks. On-chain events
+  // are immutable, so we paginate the full history once, then only fetch the
+  // tail (new blocks) on subsequent ticks.
+  const fulfillmentCache = useRef<{ logs: any[]; lastBlock: bigint } | null>(null);
+
   const fetchFulfillments = useCallback(async () => {
-    try {
-      // Base RPC caps getLogs at ~10k blocks — bound to the recent window
-      // (this section only shows the last ~10 fulfillments).
-      const latestBlock = await client.getBlockNumber();
-      const logs = await client.getLogs({
+    const fetchLogs = async (fromBlock: bigint, toBlock: bigint) =>
+      await client.getLogs({
         address: PARASWARM_ADDRESS,
         event: {
           type: "event",
@@ -239,11 +241,33 @@ export default function ParaswarmPage() {
             { type: "bool", name: "completed", indexed: false },
           ],
         },
-        fromBlock: latestBlock - BigInt(9_000),
-        toBlock: latestBlock,
+        fromBlock,
+        toBlock,
       }) as any[];
 
-      const rows = logs.slice(-10).reverse().map((log) => ({
+    try {
+      const DEPLOYMENT_BLOCK = BigInt(49_743_788);
+      const CHUNK = BigInt(9_000); // Base RPC caps getLogs at ~10k blocks
+      const latestBlock = await client.getBlockNumber();
+      const cache = fulfillmentCache.current;
+      let allLogs: any[];
+
+      if (cache) {
+        // Incremental: only new blocks since the last cached tick.
+        const newLogs = await fetchLogs(cache.lastBlock + BigInt(1), latestBlock);
+        allLogs = cache.logs.concat(newLogs);
+      } else {
+        // Full history (deployment → latest) in 9k-block pages.
+        allLogs = [];
+        for (let from = DEPLOYMENT_BLOCK; from <= latestBlock; from += CHUNK) {
+          const to = from + CHUNK - BigInt(1) > latestBlock ? latestBlock : from + CHUNK - BigInt(1);
+          allLogs = allLogs.concat(await fetchLogs(from, to));
+          await new Promise((r) => setTimeout(r, 50)); // gentle spacing vs RPC rate limits
+        }
+      }
+      fulfillmentCache.current = { logs: allLogs, lastBlock: latestBlock };
+
+      const rows = allLogs.slice(-10).reverse().map((log) => ({
         orderId: Number(log.args.id),
         work: Number(log.args.work),
         amount: Number(log.args.amount),
@@ -253,7 +277,7 @@ export default function ParaswarmPage() {
       }));
       setFulfillments(rows);
     } catch {
-      // getLogs can fail on public RPCs with large ranges — degrade gracefully
+      // getLogs can fail on public RPCs — degrade gracefully
       setFulfillments([]);
     } finally {
       setFulfillmentsLoading(false);
