@@ -33,6 +33,11 @@ const config: HardhatUserConfig = {
       chainId: 84532,
       accounts: process.env.DEVIO_WALLET_KEY ? [process.env.DEVIO_WALLET_KEY] : [],
     },
+    "base-fork": {
+      type: "http",
+      url: "http://127.0.0.1:8555",
+      chainId: 8453,
+    },
   },
   // Hardhat 3 verify uses the Etherscan V2 multichain API (a single key covers
   // Base + Base Sepolia), so no customChains block is needed.

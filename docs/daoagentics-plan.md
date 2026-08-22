@@ -52,11 +52,19 @@ daily action budget, owner-configurable on the portal. Sleeps/wakes on the DREAM
 (the lifecycle already in the mesh): *agents literally dream when you're offline.*
 
 ## Build phases
-1. **Phase 0 — Contract (IN PROGRESS):** `DAGENT.sol` = ERC-721A + ERC-7496 dynamic
+1. **Phase 0 — Contract (DONE, 2026-08-13):** `DAGENT.sol` = ERC-721A + ERC-7496 dynamic
    traits + soulbound Genesis (5192-style) + on-chain SVG/pixel `tokenURI` + IERC2981
-   royalties + ERC-6551 account hook. Compile green, verify bytecode, deploy Base.
-2. **Phase 0.5 — TBA:** ERC-6551 registry + account implementation deploy; wire
-   `tokenBoundAccount(tokenId)`.
+   royalties + ERC-6551 account hook. Compile green, 8-test suite green. Commit `0ff94b6b`.
+2. **Phase 0.5 — ERC-6551 (DONE, 2026-08-22):** Fixed the `IERC6551Registry` signature
+   (was `(impl, chainId, token, id, salt)`; canonical v0.3 is `(impl, salt, chainId,
+   token, id)` with `bytes32 salt`). Added `ERC6551Account.sol` — the token-bound account
+   impl (own assets + get tipped, owner = NFT holder via EIP-1271). `tokenBoundAccount()`
+   now provably matches the canonical registry create2 math (verified on a mainnet Base
+   fork: deployed proxy owner() == NFT holder). `tbaSalt` is now `bytes32`.
+   Canonical registry (already live on Base): `0x000000006551c19487814612e58FE06813775758`.
+   REMAINING (mainnet): deploy `ERC6551Account.sol`, then `setTBAConfig(registry, impl, salt)`.
+   DEPLOY WALLET: `0x23129c0472172D75bEd1e6dd061301796760Ecd9`, balance ~0.000427 ETH
+   (low — fund before mainnet deploy). BASESCAN_API_KEY is a placeholder — needs a real key.
 3. **Phase 1 — Mesh spine:** agent registry + per-token `agent_id` namespace +
    federation wiring (assemble shipped primitives).
 4. **Phase 2 — Runtime:** sandboxed agent loop + energy budget + XP/leveling.

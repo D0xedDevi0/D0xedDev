@@ -25,15 +25,20 @@ import "@openzeppelin/contracts/utils/Strings.sol";
 import "./interfaces/IERC7496.sol";
 import "./libraries/Base64.sol";
 
-/// @notice Minimal ERC-6551 registry read surface. Full registry/account deploy is
-///         Phase 0.5; the contract exposes the hook + a `tokenBoundAccount()` view.
+/// @notice ERC-6551 registry read surface (canonical ERC-6551 v0.3 signature).
+///         Full registry + account deploy are Phase 0.5; the contract exposes the
+///         hook + a `tokenBoundAccount()` view. Canonical registry is deployed at
+///         0x000000006551c19487814612e58FE06813775758 on all EVM chains (Base 8453).
+///         NOTE: arg order is (implementation, salt, chainId, tokenContract, tokenId)
+///         with salt as bytes32 — matches the real ERC-6551 registry, NOT the earlier
+///         local prototype that had salt last.
 interface IERC6551Registry {
     function account(
         address implementation,
+        bytes32 salt,
         uint256 chainId,
         address tokenContract,
-        uint256 tokenId,
-        uint256 salt
+        uint256 tokenId
     ) external view returns (address account);
 }
 
@@ -77,7 +82,7 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
     // ERC-6551 hook (Phase 0.5 wires registry + implementation)
     address public tbaRegistry;
     address public tbaImplementation;
-    uint256 public tbaSalt;
+    bytes32 public tbaSalt;
 
     // royalties (IERC2981)
     uint96  public royaltyBps;
@@ -91,7 +96,7 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
     event AgentMinted(uint256 indexed tokenId, uint256 seed, uint8 role, uint8 tier);
     event TraitUpdated(uint256 indexed tokenId, bytes32 indexed traitKey, bytes32 value);
     event RuntimeUpdated(address indexed runtime);
-    event TBAConfigured(address registry, address implementation, uint256 salt);
+    event TBAConfigured(address registry, address implementation, bytes32 salt);
 
     error MintClosed();
     error ExceedsMaxSupply();
@@ -184,7 +189,7 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
     }
 
     /// @notice Configure the ERC-6551 registry/implementation (Phase 0.5).
-    function setTBAConfig(address _registry, address _implementation, uint256 _salt)
+    function setTBAConfig(address _registry, address _implementation, bytes32 _salt)
         external
         onlyOwner
     {
@@ -195,10 +200,12 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
     }
 
     /// @notice ERC-6551 token-bound account address for a token (0 if unconfigured).
+    ///         Canonical ERC-6551 v0.3 registry computes the create2 address from
+    ///         (implementation, salt, chainId, tokenContract, tokenId).
     function tokenBoundAccount(uint256 tokenId) external view returns (address) {
         if (tbaRegistry == address(0) || tbaImplementation == address(0)) return address(0);
         return IERC6551Registry(tbaRegistry).account(
-            tbaImplementation, block.chainid, address(this), tokenId, tbaSalt
+            tbaImplementation, tbaSalt, block.chainid, address(this), tokenId
         );
     }
 
