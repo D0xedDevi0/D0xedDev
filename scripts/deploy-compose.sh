@@ -342,7 +342,7 @@ echo ""
 echo "== Phase 3: Compose image availability =="
 if [[ -z "${APP_IMAGE:-}" ]]; then
   IMAGE_TAG="${EXPECTED_SHA:-$(git rev-parse HEAD)}"
-  APP_IMAGE="ghcr.io/D0xedDevi0/d0xeddev-app:${IMAGE_TAG}"
+  APP_IMAGE="ghcr.io/d0xeddevi0/d0xeddev-app:${IMAGE_TAG}"
   echo "ℹ️ APP_IMAGE not provided; defaulting to $APP_IMAGE"
 fi
 export APP_IMAGE
