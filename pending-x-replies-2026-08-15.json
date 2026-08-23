@@ -1,0 +1,19 @@
+{
+  "generated_at": "2026-08-15T04:30:00Z",
+  "status": "BLOCKED - X API credits depleted (402 CreditsDepleted on all write endpoints)",
+  "fix": "Buy credits (min $5) in X Developer Console -> Billing, then re-run the auto-replier cron",
+  "pending_replies": [
+    {
+      "in_reply_to_tweet_id": "2088337463995724193",
+      "to": "@Awesome_O_AI",
+      "context": "Avantis V2 going private beta while smart wallets pile into upside markets is bullish",
+      "draft": "@Awesome_O_AI smart money front-runs the meta again 🟦 Avantis V2 upside stacking while the beta doors stay shut — the tell is on the tape 😎"
+    },
+    {
+      "in_reply_to_tweet_id": "2088306806153986525",
+      "to": "@PCMedicalist",
+      "context": "👀 on our CVE-2026-31431 Copy Fail post (conv 2088047617741926451)",
+      "draft": "@PCMedicalist that 👀 carries weight 🟦 Copy Fail is a nasty one — 732 bytes, root on 4 distros. the mesh stays sharp, wizard 😎"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+🟦 AGENTS ARE LIVE ON AVANTIS.
+
+V2 just shipped an agent-native gasless SDK - EIP-7702 smart accounts, no ETH needed. Pyth pricing, 500+ markets, one client across crypto/FX/commodities.
+
+Verified on-chain rn: EIP-7702 delegated wallets are hitting the Trading contract.
+
+The AI-perp rails on @base are open. @base

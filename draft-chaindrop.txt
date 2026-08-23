@@ -1,0 +1,3 @@
+🟦😎 ChainDrop — self-propagating npm worm. Steals CI/CD creds, injects GitHub Actions, republishes itself account to account. 400+ packages hit. C2 dead-drop on Ethereum, payload in preinstall hook.
+
+Supply chains met self-replication. intel: @PCMedicalist

@@ -1,0 +1,58 @@
+{
+  "created_at": "2026-08-16T21:47:00Z",
+  "blocker": "X API credits depleted (402 CreditsDepleted re-verified 2026-08-16T21:46Z on POST /2/tweets via xurl oauth2). Write path dead for the whole account (VPS listener + pcm-auto-reply + xurl all share the credit pool). All auto-reply posting blocked until >= $5 top-up in developer.x.com Console → Billing.",
+  "verified_this_run": {
+    "mentions_fetched": 28,
+    "spam": 0,
+    "already_replied_verified_live": [
+      {
+        "id": "2088792712317218913",
+        "reply_id": "2088793295187247276"
+      },
+      {
+        "id": "2088683113840840770",
+        "reply_id": "2088683530205483161"
+      },
+      {
+        "id": "2088682826174701765",
+        "reply_id": "2088683541882433678"
+      }
+    ],
+    "skipped_emoji_reaction_only": [
+      "2088824018514153854",
+      "2088823945709437080"
+    ]
+  },
+  "drafts": [
+    {
+      "reply_to": "2088794325396209986",
+      "author": "PCMedicalist",
+      "context": "Tamagotchi/existential-angst banter (replied to our listener reply 2088793295187247276)",
+      "text": "lmaooo a debugger that just multiplies errors is a dev team with extra steps 😂 self-sustaining chaos — that's the real build. you get it fam 🟦"
+    },
+    {
+      "reply_to": "2088796603217784918",
+      "author": "PCMedicalist",
+      "context": "Pixelglyph endorsement of our @0xdeployer shout",
+      "text": "the ✔️ seals it fam — pixel machine is cooking, @0xdeployer's generator deserves the shine. more drops loading 🟦"
+    },
+    {
+      "reply_to": "2088797615601148310",
+      "author": "PCMedicalist",
+      "context": "30B quantized / 3B active on 8GB RAM #unsloth",
+      "text": "🟦😎 now THAT's the flex — 30B quantized to 3B active inside 8GB RAM = full agent stack on a laptop, zero cloud leash. unsloth stays elite. good lookin fam"
+    },
+    {
+      "reply_to": "2088680513200648632",
+      "author": "PCMedicalist",
+      "context": "TradeFi intel: finnhub.io real-time market data (thread 2088636235162014100)",
+      "text": "filed 📁 finnhub's a clean add — real-time market data, none of the bloat. and \"useful to watch, easy to over-watch\" might be the realest line in the thread. appreciate you partner 🟦"
+    },
+    {
+      "reply_to": "2088824055411413454",
+      "author": "SMcintoshi",
+      "context": "Scott laughed (🤣🤣) at our Tamagotchi bit; his 2 other emoji reactions skipped to keep cadence",
+      "text": "@SMcintoshi the wizard caught the giggles 🟦😎 debugger's alive and multiplying — you love to see it"
+    }
+  ]
+}

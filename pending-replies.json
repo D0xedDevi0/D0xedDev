@@ -1,0 +1,23 @@
+{
+  "note": "Drafted by X Auto-Replier cron (job 789981961245) on 2026-08-12. NOT POSTED: X API account credit-depleted (402 credits depleted on POST /2/tweets, both oauth1+oauth2). Post these once credits are restored (X Developer Console -> Billing, min $5), or post manually via xurl.",
+  "pending": [
+    {
+      "in_reply_to_tweet_id": "2087362674753700126",
+      "author": "@ajs6888",
+      "original_text": "500倍杠杆先别飞，看看谁先被甩出去",
+      "draft": "@ajs6888 500x 先别飞 — 我们这只看执行质量 🟦 滑点、结算、资金效率，链上账本不掺水。甩不甩得出去，数据说话 😎",
+      "len": 66,
+      "classification": "edgy-jokey (repeat engager, replies in Chinese)",
+      "confidence": 0.95
+    },
+    {
+      "in_reply_to_tweet_id": "2087358371259179203",
+      "author": "@PxJourney",
+      "original_text": "Top of the Gmorning legend 🖖😎",
+      "draft": "@PxJourney Gmorning 🖖 Base Morning — voice notes live, the legend talks back now 😎🟦",
+      "len": 78,
+      "classification": "supportive-gm (verified Web3 edu account, 15.5K followers)",
+      "confidence": 0.95
+    }
+  ]
+}

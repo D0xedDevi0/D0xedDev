@@ -1,0 +1,7 @@
+error: unexpected argument '--topic' found
+
+  tip: to pass '--topic' as a value, use '-- --topic'
+
+Usage: cast logs --json --rpc-url <URL> --from-block <FROM_BLOCK> --to-block <TO_BLOCK> --address <ADDRESS> [SIG_OR_TOPIC] [TOPICS_OR_ARGS]...
+
+For more information, try '--help'.

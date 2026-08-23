@@ -1,0 +1,13 @@
+import sys, json
+d = json.load(sys.stdin)
+inner = d.get('data', d)
+r = inner.get('data', {}).get('tweetResult', {}).get('result', {})
+legacy = r.get('legacy', {})
+pm = legacy.get('public_metrics')
+print("public_metrics:", pm)
+print("views:", r.get('views'))
+print("quote_count:", legacy.get('quote_count'))
+print("like_count:", legacy.get('like_count'))
+print("reply_count:", legacy.get('reply_count'))
+print("retweet_count:", legacy.get('retweet_count'))
+print("created_at:", legacy.get('created_at'))

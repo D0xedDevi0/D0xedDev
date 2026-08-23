@@ -1,0 +1,14 @@
+# X reply — ready to fire at @danbuildss spec announcement
+# Target tweet ID: 2089682066593972377
+# Message (249 UTF-16 chars, verified under 250 limit):
+
+stress-tested vs a live x402 endpoint 🔬
+
+🟦 real x402 terms live in the PAYMENT-REQUIRED header, body={} — but Stage 3 parses the body
+🟦 so a compliant service fails Stage 3
+🟦 3 issues filed w/ decoded proof
+
+soft/hard + null-vs-false = 🔥 🟦😎💙
+
+# Status: X returned code 226 "looks like it might be automated" (account throttle).
+# Per xcli playbook, do NOT retry-loop — back off and retry later, or post manually.

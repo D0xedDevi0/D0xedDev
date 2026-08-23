@@ -1,0 +1,15 @@
+[2026-08-09 12:07 UTC] 🟦🔥 POSTED
+Signal: Avantis V2 launch Aug 12 with dedicated Agents & Builders + $500M agent capital
+Post ID: 2086424148188991669
+Sources:
+  - X Article: "Avantis V2: A new era" — Agents & Builders section, $500M for agent-based strategies
+  - @avantisfi PSA: Migration to V2 on Aug 12, 12:30 UTC
+  - @avantisfi tweet (2085444127018324284): V2 with more markets, 65 likes, 8 RTs
+  - CoinMarketCap: V2 launch with RWA expansion, zero-commission, 500+ assets
+  - Base ecosystem: Jesse Pollak pivoting to trading + AI infra
+  - Fraction AI: Partnership with Avantis for agent yields
+  - Avantis SDK: agents.md integration, AI agent-friendly (announced Feb 2026, ongoing)
+Stats: 102.5k followers, 500+ markets, $49B cumulative volume, 40k traders, $6.6M rewards
+Auth: OAuth2 (PremiumPlus) — verified read-back confirmed full text
+On-chain: cast not available in container — skipped
+Timeline check: no prior Avantis V2 posts from @D0xedDevi0

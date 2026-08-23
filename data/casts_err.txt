@@ -1,0 +1,8 @@
+Error: HTTP error 413 with body: {"jsonrpc":"2.0","error":{"code":-32614,"message":"eth_getLogs is limited to a 10,000 range"},"id":1}
+
+
+HTTP diagnostics:
+cf-ray: a2c258fe0b95dfce-SJC
+server: cloudflare
+report-to: {"group":"cf-nel","max_age":604800,"endpoints":[{"url":"https://a.nel.cloudflare.com/report/v4?s=ySfuk%2BBziez4%2FpX7slxjs91VDkcN2%2BeuvyArbgrapNPCxkRjGSTuaG4JZhezLaa%2FD6Mgfp%2F4Zazfl0%2F7cLFpvtbKnkMaqTlLwV8ENn%2FD%2F6LUEX%2FiHHI4t68wNcTjHuSWzj8%3D"}]}
+nel: {"report_to":"cf-nel","success_fraction":0.01,"max_age":604800}

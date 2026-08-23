@@ -1,0 +1,3 @@
+usage: xcli [-h] [--verbose] [--no-jitter] [--no-verify] [--dry-run]
+            {post,reply,quote,delete,like,unlike,repost,unrepost,bookmark,unbookmark,read,search,mentions,timeline,user,whoami,dms,dm,media,guest,cookies,update} ...
+xcli: error: unrecognized arguments: --of avantisfi

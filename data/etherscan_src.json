@@ -1,0 +1,7 @@
+error: unrecognized subcommand 'etherscan-source'
+
+  tip: some similar subcommands exist: 'ta', 'th', 'tr', 'ca', 'rn', 'et'
+
+Usage: cast [OPTIONS] <COMMAND>
+
+For more information, try '--help'.

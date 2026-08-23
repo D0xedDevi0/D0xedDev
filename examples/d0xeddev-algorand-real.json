@@ -1,0 +1,22 @@
+{
+  "_comment": "REAL evidence record for D0xedDev's production Algorand x402 endpoint, run through danbuildss/x402-reliability-spec Stage 3. Demonstrates a spec-vs-protocol mismatch: the endpoint is fully x402-compliant (payment terms in PAYMENT-REQUIRED header per Coinbase spec), but the spec's Stage 3 mandates parsing the BODY, which is `{}`. Result: a compliant service FAILS stage 3.",
+  "spec_version": "0.1",
+  "endpoint": "https://api.d0xeddev.com/algorand-x402/agent-intel?agentId=devio",
+  "checked_at": "2026-08-18T22:04:00Z",
+  "network": "algorand",
+  "overall_passed": false,
+  "highest_stage_passed": 2,
+  "checker_id": "d0xeddev-stress-test",
+  "notes": "Stage 3 as-written requires 402 body JSON to contain accepts+error. Real response: HTTP 402, body = {} (2 bytes), payment terms in PAYMENT-REQUIRED header as base64 JWT (x402Version 2, accepts[0].scheme=exact, network=algorand:..., amount=50000, payTo, maxTimeoutSeconds=300, extra). Per Coinbase x402 spec, the header is the canonical carrier. Spec needs to check header first (or accept either).",
+  "stages": [
+    { "stage": 1, "name": "availability", "passed": true, "latency_ms": 234, "error": null },
+    { "stage": 2, "name": "402_response", "passed": true, "status_code": 402, "error": null },
+    { "stage": 3, "name": "payment_terms", "passed": false,
+      "error": "Spec-mandated body parse failed: body is '{}'. Payment terms actually present in PAYMENT-REQUIRED header (JWT, 2201 chars). Endpoint is x402-compliant; spec Stage 3 is too narrow.",
+      "scheme": "exact", "network": "algorand", "asset": "31566704" },
+    { "stage": 4, "name": "price_validity", "passed": null, "latency_ms": null, "error": "Skipped: stage 3 failed" },
+    { "stage": 5, "name": "payment_processing", "passed": null, "latency_ms": null, "error": "Skipped: stage 3 failed" },
+    { "stage": 6, "name": "delivery", "passed": null, "latency_ms": null, "error": "Skipped: stage 3 failed" },
+    { "stage": 7, "name": "schema_validity", "passed": null, "latency_ms": null, "error": "Skipped: stage 3 failed" }
+  ]
+}
