@@ -62,7 +62,7 @@ jobs:
       - name: Capture image metadata
         id: meta
         run: |
-          IMAGE_REPO="ghcr.io/basednukem/d0xeddev-app"
+          IMAGE_REPO="ghcr.io/D0xedDevi0/d0xeddev-app"
           IMAGE_REF="${IMAGE_REPO}:${GITHUB_SHA}"
           echo "image_ref=$IMAGE_REF" >> "$GITHUB_OUTPUT"
           {
@@ -130,7 +130,7 @@ jobs:
           COMMIT_SHA="${{ github.sha }}"
           SHORT_SHA="${COMMIT_SHA:0:8}"
           DEPLOY_TAG="deploy/$(date -u '+%Y-%m-%d-%H%M%S')"
-          IMAGE_REPO="ghcr.io/basednukem/d0xeddev-app"
+          IMAGE_REPO="ghcr.io/D0xedDevi0/d0xeddev-app"
           IMAGE_REF="${IMAGE_REPO}:${COMMIT_SHA}"
 
           DEPLOY_FLAGS="--ci"
@@ -587,7 +587,7 @@ jobs:
                 exit 1
               fi
 
-              APP_IMAGE_DEFAULT="ghcr.io/basednukem/d0xeddev-app:${COMMIT_SHA}"
+              APP_IMAGE_DEFAULT="ghcr.io/D0xedDevi0/d0xeddev-app:${COMMIT_SHA}"
               APP_IMAGE="${APP_IMAGE:-$APP_IMAGE_DEFAULT}"
 
               if ! docker image inspect "$APP_IMAGE" >/dev/null 2>&1; then
@@ -802,7 +802,7 @@ jobs:
                 exit 1
               fi
 
-              APP_IMAGE_DEFAULT="ghcr.io/basednukem/d0xeddev-app:${COMMIT_SHA}"
+              APP_IMAGE_DEFAULT="ghcr.io/D0xedDevi0/d0xeddev-app:${COMMIT_SHA}"
               APP_IMAGE="${APP_IMAGE:-$APP_IMAGE_DEFAULT}"
               EXPECTED_IMAGE="$APP_IMAGE"
               ACTUAL_IMAGE="$(docker ps --filter "label=com.docker.compose.project=${COMPOSE_PROJECT_NAME}" --filter "label=com.docker.compose.service=app" --format {{.Image}} | head -n1)"
