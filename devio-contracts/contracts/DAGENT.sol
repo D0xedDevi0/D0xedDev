@@ -56,6 +56,12 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
     bytes32 public constant TRAIT_XP     = keccak256("xp");
     bytes32 public constant TRAIT_STATE  = keccak256("state");
     bytes32 public constant TRAIT_PERKS  = keccak256("perks");
+    // Piece 2 — custom persona (holder-built social agent)
+    bytes32 public constant TRAIT_PERSONA_NAME  = keccak256("persona_name");
+    bytes32 public constant TRAIT_PERSONA_DESC  = keccak256("persona_desc");
+    bytes32 public constant TRAIT_PERSONA_VOICE = keccak256("persona_voice");
+    bytes32 public constant TRAIT_AUTONOMY      = keccak256("autonomy");
+    bytes32 public constant TRAIT_PERSONA_SEED  = keccak256("persona_seed");
 
     // ─────────────────────────── Types ──────────────────────────────
 
@@ -78,6 +84,14 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
     mapping(uint256 => bool)    public tokenAwake;     // state: awake (executing) vs dreaming
     mapping(uint256 => uint8)   public tokenRole;      // cached Role for cheap reads
     mapping(uint256 => uint8)   public tokenTier;      // cached Tier
+
+    // Piece 2 — custom persona (holder-built). bytes32-packed for ERC-7496 reads.
+    // personaName/personaDesc are UTF-8 left-aligned bytes (max 31 bytes each).
+    mapping(uint256 => bytes32) public personaName;
+    mapping(uint256 => bytes32) public personaDesc;
+    mapping(uint256 => uint8)   public personaVoice;   // 0 default /1 witty /2 deadpan /3 fam /4 thesis
+    mapping(uint256 => uint8)   public autonomy;       // 0 manual /1 semi /2 full
+    mapping(uint256 => uint256) public personaSeed;    // deterministic, rolled at first config
 
     // ERC-6551 hook (Phase 0.5 wires registry + implementation)
     address public tbaRegistry;
@@ -105,6 +119,9 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
     error NotRuntime();
     error Soulbound();
     error InvalidTier();
+    error NotTokenOwner();
+    error BlankPersona();
+    error AutonomyTooHigh();
 
     // ─────────────────────────── Modifiers ──────────────────────────
 

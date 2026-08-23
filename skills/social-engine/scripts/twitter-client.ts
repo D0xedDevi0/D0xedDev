@@ -21,6 +21,9 @@ import {
   type VisualMediaUploadSource,
 } from './twitter-media-upload.js';
 import type { TwitterApi } from 'twitter-api-v2';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+const execFileP = promisify(execFile);
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -300,6 +303,30 @@ async function checkRateLimit(endpoint: string): Promise<void> {
 // ─── API functions ────────────────────────────────────────────────────────────
 
 /**
+ * Post a plain-text tweet through xcli (X's internal web API, cookie-authenticated)
+ * — the credit-free route. Any failure is caught upstream and falls back to the
+ * official API. Reads the xcli binary from XCLI_BIN (default /opt/data/.local/bin/xcli).
+ * Returns the new tweet id string.
+ */
+async function postViaXcli(text: string): Promise<string> {
+  const xcliBin = process.env.XCLI_BIN || '/opt/data/.local/bin/xcli';
+  const { stdout } = await execFileP(xcliBin, ['post', text], { timeout: 90_000 });
+  const lastJson = stdout
+    .split('\n')
+    .filter((l) => l.trim().startsWith('{'))
+    .pop();
+  if (!lastJson) {
+    throw new Error(`xcli post: no JSON in output: ${stdout.slice(0, 200)}`);
+  }
+  const parsed = JSON.parse(lastJson);
+  const id = parsed?.data?.id;
+  if (!id) {
+    throw new Error(`xcli post: no tweet id (${JSON.stringify(parsed).slice(0, 200)})`);
+  }
+  return String(id);
+}
+
+/**
  * Post a new tweet. Returns a TweetResult.
  * In DRY_RUN mode, logs and returns a fake result without posting.
  */
@@ -354,6 +381,22 @@ export async function postTweet(
 
   const tweetPayload: { media?: { media_ids: string[] } } = {};
   if (mediaIds && mediaIds.length > 0) tweetPayload.media = { media_ids: mediaIds };
+
+  // CREDIT-FREE dispatch: route plain-text posts (no attached media) through xcli
+  // (X internal web API, cookie-auth, zero official credits) when SOCIAL_POST_VIA_XCLI=true.
+  // Any failure falls back to the official API below so the engine never breaks.
+  if (!mediaIds && process.env.SOCIAL_POST_VIA_XCLI === 'true') {
+    try {
+      const xcliId = await postViaXcli(text);
+      updateRateLimit('tweet', 99, Date.now() + 15 * 60 * 1000);
+      console.log(`[twitter-client] Posted via xcli (credit-free): ${xcliId}`);
+      return { id: xcliId, text, dryRun: false };
+    } catch (err) {
+      console.warn(
+        `[twitter-client] xcli post failed; falling back to official API: ${(err as Error).message}`,
+      );
+    }
+  }
 
   const result = await client.v2.tweet(text, tweetPayload as never);
 

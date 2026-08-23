@@ -5,11 +5,14 @@ const BANKR_API = "https://api.bankr.bot";
 const BANKR_KEY_PATH = "/opt/data/.bankr-api-key";
 
 async function getBankrKey(): Promise<string> {
+  // 1. Env var first (works on Vercel AND VPS)
+  if (process.env.BANKR_API_KEY) return process.env.BANKR_API_KEY;
+  // 2. VPS file path fallback (only exists on the VPS, silent no-op on Vercel)
   try {
     const key = await readFile(BANKR_KEY_PATH, "utf-8");
     return key.trim();
   } catch {
-    return process.env.BANKR_API_KEY || "";
+    return "";
   }
 }
 
@@ -33,7 +36,7 @@ export async function POST() {
   try {
     // Fetch current token data for the profile update
     const [baseFees, rhFees] = await Promise.all([
-      fetch(`${BANKR_API}/token-launches/0x112fD9bB2f09777CfCaDeFeD92B3935568F20BA3/fees?days=30`, {
+      fetch(`${BANKR_API}/token-launches/0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3/fees?days=30`, {
         headers: { "X-API-Key": key, "User-Agent": "D0xedDev-Hub/1.0" },
         signal: AbortSignal.timeout(10_000),
       }),
@@ -46,8 +49,14 @@ export async function POST() {
     const baseData = baseFees.ok ? await baseFees.json() : {};
     const rhData = rhFees.ok ? await rhFees.json() : {};
 
-    const totalFees30d =
-      parseFloat(baseData.totalUsdc || "0") + parseFloat(rhData.totalUsdc || "0");
+    // API returns `dailyEarnings: [{date, weth}]` — no `totalUsdc` field.
+    // Sum the 30-day WETH earnings for both chains.
+    const sumWeth = (data: { dailyEarnings?: { weth?: string }[] }) =>
+      (data.dailyEarnings ?? []).reduce(
+        (acc, d) => acc + (parseFloat(d.weth || "0") || 0),
+        0,
+      );
+    const totalFees30dWeth = sumWeth(baseData) + sumWeth(rhData);
 
     // Update profile with revised weekly revenue
     const profileUpdate = await fetch(`${BANKR_API}/agent/profile`, {
@@ -59,7 +68,7 @@ export async function POST() {
       },
       body: JSON.stringify({
         // Only the fields that are settable
-        description: `DEVIO — Base L2 token by D0xedDev. Deployed on Base & Robinhood. Multi-chain DeFi with x402 agentic payments. 30-day fees: $${totalFees30d.toFixed(2)} USDC. 🟦`,
+        description: `DEVIO — Base L2 token by D0xedDev. Deployed on Base & Robinhood. Multi-chain DeFi with x402 agentic payments. 30-day fees: ${totalFees30dWeth.toFixed(6)} WETH. 🟦`,
       }),
       signal: AbortSignal.timeout(10_000),
     });
