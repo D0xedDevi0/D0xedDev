@@ -47,8 +47,12 @@ def cmd_poll():
     x = XMentionsAdapter(bus)
     from .adapters.resolver import Resolver
     from .adapters.discover import TrendingDiscovery
+    from .adapters.bankr_exec import BankrExecutor
+    from .policy import PolicyEngine
     resolver = Resolver(bus)
     trending = TrendingDiscovery(bus)
+    executor = BankrExecutor(bus)
+    policy = PolicyEngine(bus, executor=executor)
 
     # 1) watchlist + fresh discovery (market data)
     for sig in dx.poll() + trending.discover():
@@ -65,6 +69,11 @@ def cmd_poll():
         eng.ingest(sig)
     eng.ingest(RISKY)
     eng.score_all()
+
+    # 4) route ARMED signals through the paper policy (real quotes, no fills)
+    for s in list(eng.tokens.values()):
+        if s.verdict == "ARMED":
+            policy.evaluate(s)
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps([
@@ -109,6 +118,22 @@ def cmd_session():
     print(f"  bus events: {st['total']} {st['by_kind']}")
 
 
+def cmd_quote(token: str, amount: str = "0.01"):
+    """Real Bankr aggregator quote — WETH → token on Base."""
+    from .adapters.resolver import resolve_base
+    sig = resolve_base(token)
+    if sig is None or not sig.address:
+        print(f"no base pair found for ${token}"); return
+    from .adapters.bankr_exec import get_quote, WETH
+    q = get_quote(WETH, sig.address, amount)
+    if q is None:
+        print("quote failed"); return
+    print(f"🟦 QUOTE ${sig.token} · base · {q['from']['symbol']}→{q['to']['symbol']}")
+    print(f"  sell : {q['from']['amount']} (${q['from']['usdValue']})")
+    print(f"  buy  : {float(q['to']['formattedAmount']):,.4f} ${sig.token} (${q['to']['usdValue']})")
+    print(f"  impact {q.get('priceImpactBps')}bps · slip {q.get('slippageBps')}bps · quoteId {q.get('quoteId','')[:12]}…")
+
+
 def main():
     args = sys.argv[1:]
     if not args:
@@ -122,6 +147,8 @@ def main():
         cmd_tail(int(args[1]) if len(args) > 1 else 25)
     elif cmd == "session":
         cmd_session()
+    elif cmd == "quote" and len(args) > 1:
+        cmd_quote(args[1].lstrip("$").upper(), args[2] if len(args) > 2 else "0.01")
     else:
         print(__doc__)
 
