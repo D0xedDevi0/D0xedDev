@@ -1,0 +1,84 @@
+"""SignalEngine — correlate, score, risk-gate. The moat (v0 heuristics).
+
+Score = weighted blend of social velocity, liquidity depth, holder-proxy,
+volatility/volume signal, and source diversity. Risk gate hard-blocks on flags.
+"""
+from __future__ import annotations
+
+import math
+
+from .schema import BusEvent, TokenSignal
+
+
+class SignalEngine:
+    # v0 heuristic weights — every change must pass shadow-mode metrics first
+    W_SOURCES = 18.0      # per extra source beyond first, capped
+    W_MENTIONS = 22.0     # log-scaled mentions
+    W_LIQ = 20.0          # log-scaled liquidity
+    W_VOL = 15.0          # vol/liq turnover ratio
+    W_FRESH = 10.0        # recently seen bonus
+
+    def __init__(self, bus):
+        self.bus = bus
+        self.tokens: dict[str, TokenSignal] = {}
+
+    def ingest(self, sig: TokenSignal) -> TokenSignal:
+        key = sig.token.upper()
+        cur = self.tokens.get(key)
+        if cur is None:
+            self.tokens[key] = sig
+            self.bus.publish(BusEvent("correlate", "engine", f"new track ${key} src={sorted(sig.sources)}"))
+        else:
+            n_before = len(cur.sources)
+            cur.fuse(sig)
+            if len(cur.sources) > n_before:
+                self.bus.publish(BusEvent(
+                    "correlate", "engine",
+                    f"fused {len(cur.sources)} sources → ${key} ({'+'.join(sorted(cur.sources))})",
+                ))
+        return self.tokens[key]
+
+    def score_all(self) -> None:
+        for key, sig in self.tokens.items():
+            s = 0.0
+            # source diversity
+            s += min(len(sig.sources) - 1, 3) * self.W_SOURCES
+            # social velocity (log scale: 1→0, 10→22, 100→44 capped)
+            s += min(math.log10(max(sig.mention_count_1h, 1)) * self.W_MENTIONS, self.W_MENTIONS * 2)
+            # liquidity depth ($5k→~11pts, $500k→~31pts)
+            if sig.liquidity_usd:
+                s += min(math.log10(max(sig.liquidity_usd, 1000)) * 6.6, self.W_LIQ)
+            # volume turnover
+            if sig.vol24h and sig.liquidity_usd and sig.liquidity_usd > 0:
+                ratio = sig.vol24h / sig.liquidity_usd
+                s += min(ratio * self.W_VOL, self.W_VOL)
+            # freshness
+            import time
+            age = time.time() - sig.last_seen
+            if age < 3600:
+                s += self.W_FRESH
+
+            sig.score = round(min(s, 99.0), 1)
+
+            # risk gate FIRST — blocked beats scored
+            if sig.risk_flags:
+                sig.verdict = "BLOCKED"
+                self.bus.publish(BusEvent(
+                    "risk", "engine",
+                    f"🚫 BLOCKED ${key}: {'+'.join(sig.risk_flags)} @ policy gate",
+                ))
+                continue
+            if sig.score >= 85 and len(sig.sources) >= 2:
+                sig.verdict = "ARMED"
+            elif sig.score >= 55:
+                sig.verdict = "WATCH"
+            else:
+                sig.verdict = ""
+            if sig.verdict:
+                self.bus.publish(BusEvent(
+                    "score", "engine",
+                    f"${key} composite {sig.score} · verdict {sig.verdict}",
+                ))
+
+    def top(self, n: int = 5) -> list[TokenSignal]:
+        return sorted(self.tokens.values(), key=lambda s: -s.score)[:n]

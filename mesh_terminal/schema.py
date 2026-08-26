@@ -1,0 +1,62 @@
+"""MESH Terminal schemas — TokenSignal and BusEvent."""
+from __future__ import annotations
+
+import time
+import uuid
+from dataclasses import dataclass, field
+
+
+def now() -> float:
+    return time.time()
+
+
+@dataclass
+class TokenSignal:
+    token: str                     # symbol e.g. "BONDED"
+    chain: str = "base"
+    address: str | None = None
+    sources: set[str] = field(default_factory=set)   # which adapters saw it
+    first_seen: float = field(default_factory=now)
+    last_seen: float = field(default_factory=now)
+
+    # market snapshot (latest wins)
+    price_usd: float | None = None
+    market_cap: float | None = None
+    liquidity_usd: float | None = None
+    vol24h: float | None = None
+
+    # social
+    mention_count_1h: int = 0
+
+    # risk
+    risk_flags: list[str] = field(default_factory=list)  # e.g. "HONEYPOT-SIGNAL"
+
+    # computed
+    score: float = 0.0
+    verdict: str = ""              # "", "ARMED", "WATCH", "BLOCKED"
+
+    def fuse(self, other: "TokenSignal") -> None:
+        """Merge another adapter's view of the same token into self."""
+        self.sources |= other.sources
+        self.last_seen = max(self.last_seen, other.last_seen)
+        for f in ("price_usd", "market_cap", "liquidity_usd", "vol24h"):
+            v = getattr(other, f)
+            if v is not None:
+                setattr(self, f, v)
+        self.mention_count_1h += other.mention_count_1h
+        for flag in other.risk_flags:
+            if flag not in self.risk_flags:
+                self.risk_flags.append(flag)
+
+
+@dataclass
+class BusEvent:
+    kind: str                      # ingest / correlate / score / risk / policy / exec / social
+    source: str                    # adapter or engine component
+    text: str
+    ts: float = field(default_factory=now)
+    id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
+
+    def line(self) -> str:
+        t = time.strftime("%H:%M:%S", time.gmtime(self.ts))
+        return f"{t} {self.source:<11} {self.text}"
