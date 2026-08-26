@@ -7,6 +7,7 @@ Pure stdlib. Read-only state endpoints + a locked on-demand poll.
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -15,7 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
 WEB = ROOT / "web"
-PORT = 8899
+PORT = int(os.environ.get("MESH_PORT", "8899"))
+READONLY = os.environ.get("MESH_READONLY", "") == "1"
 _LAST_POLL = 0.0
 _POLL_LOCK = threading.Lock()
 
@@ -73,6 +75,8 @@ class Handler(BaseHTTPRequestHandler):
             }
             return self._send(200, json.dumps(body).encode(), MIME[".json"])
         if path == "/api/poll":
+            if READONLY:
+                return self._send(200, json.dumps({"result": "synced", "mode": "readonly"}).encode(), MIME[".json"])
             return self._send(200, json.dumps({"result": _run_poll()}).encode(), MIME[".json"])
         if path == "/api/meta":
             p = DATA / "engine_state.json"
