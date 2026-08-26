@@ -45,8 +45,25 @@ def cmd_poll():
 
     dx = DexScreenerAdapter(bus, WATCHLIST_DEFAULT)
     x = XMentionsAdapter(bus)
-    for sig in dx.poll() + x.poll(max_files=10) + ([pol] if pol else []) + [RISKY]:
+    from .adapters.resolver import Resolver
+    from .adapters.discover import TrendingDiscovery
+    resolver = Resolver(bus)
+    trending = TrendingDiscovery(bus)
+
+    # 1) watchlist + fresh discovery (market data)
+    for sig in dx.poll() + trending.discover():
         eng.ingest(sig)
+    # 2) mentions (social) → resolve each to Base market data → fusion
+    mention_sigs = x.poll(max_files=10)
+    tickers = [s.token for s in mention_sigs]
+    for sig in mention_sigs:
+        eng.ingest(sig)
+    for sig in resolver.resolve(tickers):
+        eng.ingest(sig)
+    # 3) risky token proves the gate every cycle
+    for sig in [pol] if pol else []:
+        eng.ingest(sig)
+    eng.ingest(RISKY)
     eng.score_all()
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
