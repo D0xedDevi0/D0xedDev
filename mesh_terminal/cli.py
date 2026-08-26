@@ -11,9 +11,10 @@ import json
 import sys
 from pathlib import Path
 
-DB = Path("/opt/data/D0XEDDEV-private/mesh_terminal/data/bus.db")
-STATE = Path("/opt/data/D0XEDDEV-private/mesh_terminal/data/engine_state.json")
-TAIL_EXPORT = Path("/opt/data/D0XEDDEV-private/mesh_terminal/data/bus_tail.json")
+_BASE = Path(__file__).resolve().parent / "data"
+DB = _BASE / "bus.db"
+STATE = _BASE / "engine_state.json"
+TAIL_EXPORT = _BASE / "bus_tail.json"
 
 
 def _load():
@@ -54,7 +55,8 @@ def cmd_poll():
          "sources": sorted(s.sources), "mentions": s.mention_count_1h,
          "risk_flags": s.risk_flags, "price": s.price_usd, "mc": s.market_cap,
          "liq": s.liquidity_usd, "vol": s.vol24h, "score": s.score,
-         "verdict": s.verdict}
+         "verdict": s.verdict,
+         "components": getattr(s, "score_components", {})}
         for s in eng.tokens.values()
     ], indent=2))
     TAIL_EXPORT.write_text(json.dumps(

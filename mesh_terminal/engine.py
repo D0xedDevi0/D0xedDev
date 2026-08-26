@@ -40,25 +40,26 @@ class SignalEngine:
 
     def score_all(self) -> None:
         for key, sig in self.tokens.items():
-            s = 0.0
+            comp = {}
             # source diversity
-            s += min(len(sig.sources) - 1, 3) * self.W_SOURCES
+            comp["sources"] = min(len(sig.sources) - 1, 3) * self.W_SOURCES
             # social velocity (log scale: 1→0, 10→22, 100→44 capped)
-            s += min(math.log10(max(sig.mention_count_1h, 1)) * self.W_MENTIONS, self.W_MENTIONS * 2)
+            comp["social"] = min(math.log10(max(sig.mention_count_1h, 1)) * self.W_MENTIONS, self.W_MENTIONS * 2)
             # liquidity depth ($5k→~11pts, $500k→~31pts)
+            comp["liquidity"] = 0.0
             if sig.liquidity_usd:
-                s += min(math.log10(max(sig.liquidity_usd, 1000)) * 6.6, self.W_LIQ)
+                comp["liquidity"] = min(math.log10(max(sig.liquidity_usd, 1000)) * 6.6, self.W_LIQ)
             # volume turnover
+            comp["volume"] = 0.0
             if sig.vol24h and sig.liquidity_usd and sig.liquidity_usd > 0:
                 ratio = sig.vol24h / sig.liquidity_usd
-                s += min(ratio * self.W_VOL, self.W_VOL)
+                comp["volume"] = min(ratio * self.W_VOL, self.W_VOL)
             # freshness
             import time
-            age = time.time() - sig.last_seen
-            if age < 3600:
-                s += self.W_FRESH
+            comp["fresh"] = self.W_FRESH if (time.time() - sig.last_seen) < 3600 else 0.0
 
-            sig.score = round(min(s, 99.0), 1)
+            sig.score = round(min(sum(comp.values()), 99.0), 1)
+            sig.score_components = {k: round(v, 1) for k, v in comp.items()}
 
             # risk gate FIRST — blocked beats scored
             if sig.risk_flags:

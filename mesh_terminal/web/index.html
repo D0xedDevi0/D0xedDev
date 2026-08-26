@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MESH TERMINAL — LIVE COCKPIT</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --void:#000614;--navy-900:#000d2e;--navy-800:#001240;--navy-700:#00205e;
+  --cyan:#00d4ff;--cyan-dim:#0a9ec2;--ink:#dff3ff;--muted:#6f93b8;
+  --green:#00ffa3;--red:#ff5c7a;--amber:#ffc857;
+  --grid:rgba(0,212,255,.045);--border:rgba(0,212,255,.16);
+  --mono:'JetBrains Mono',ui-monospace,Menlo,monospace;--sans:'Space Grotesk',system-ui,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:var(--void)}
+body{
+  font-family:var(--sans);color:var(--ink);font-size:14px;min-height:100vh;
+  background:
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px),
+    radial-gradient(1200px 600px at 70% -10%,rgba(0,212,255,.09),transparent),
+    var(--navy-900);
+  background-size:28px 28px,28px 28px,auto,auto;-webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--cyan);color:var(--navy-800)}
+.mono{font-family:var(--mono)}
+button{font:inherit}
+a{color:var(--cyan)}
+
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:16px;
+  padding:12px 22px;border-bottom:1px solid var(--border);background:rgba(0,6,20,.85);backdrop-filter:blur(12px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.14em;font-size:15px}
+.sq{width:13px;height:13px;background:var(--cyan);box-shadow:0 0 16px var(--cyan);animation:pulse 2.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.tstat{font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.tstat b{color:var(--green);font-weight:400}
+.tstat .amber{color:var(--amber);font-weight:700}
+.spacer{flex:1}
+
+.shell{display:grid;grid-template-columns:minmax(300px,360px) minmax(360px,1fr) 320px;gap:1px;background:var(--border);border-bottom:1px solid var(--border)}
+.col{background:var(--navy-800);display:flex;flex-direction:column;min-width:0;min-height:calc(100vh - 46px)}
+.col-h{padding:11px 16px;border-bottom:1px solid var(--border);font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:var(--cyan);display:flex;align-items:center;gap:9px;text-transform:uppercase}
+.col-h .n{color:var(--muted)}
+.col-h .live{margin-left:auto;color:var(--green);animation:pulse 1.7s infinite}
+
+.sig-list{overflow-y:auto;flex:1}
+.sig{padding:13px 15px;border-bottom:1px solid rgba(0,212,255,.07);cursor:pointer;position:relative;transition:.15s}
+.sig:hover{background:rgba(0,212,255,.04)}
+.sig.sel{background:rgba(0,212,255,.09)}
+.sig::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:transparent}
+.sig.armed::before{background:var(--green);box-shadow:0 0 10px var(--green)}
+.sig.watch::before{background:var(--amber)}
+.sig.blocked::before{background:var(--red)}
+.sig-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.tkr{font-weight:700;font-size:15px}
+.srcs{font-family:var(--mono);font-size:9px;color:var(--muted);flex:1;text-align:left;padding-left:8px}
+.score{font-family:var(--mono);font-size:16px;font-weight:800}
+.score.g{color:var(--green)}.score.a{color:var(--amber)}.score.r{color:var(--red)}
+.sig-mid{display:flex;gap:12px;font-family:var(--mono);font-size:10px;color:var(--muted);flex-wrap:wrap;margin-top:3px}
+.up{color:var(--green)}.dn{color:var(--red)}
+.sig-flag{font-family:var(--mono);font-size:9px;color:var(--red);margin-top:5px;letter-spacing:.06em}
+
+.htoken{padding:20px 22px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(0,212,255,.05),transparent)}
+.ht-name{font-size:27px;font-weight:700}
+.ht-sub{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:4px;letter-spacing:.05em}
+.ht-price{margin-top:12px;font-family:var(--mono);font-size:22px;font-weight:800}
+.ht-price .up{font-size:12px}
+
+.scorebars{padding:16px 22px;border-bottom:1px solid var(--border)}
+.sb-row{display:flex;align-items:center;gap:12px;margin-bottom:9px;font-family:var(--mono);font-size:10px}
+.sb-label{width:120px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;flex:none}
+.sb-track{flex:1;height:5px;background:var(--navy-700);overflow:hidden}
+.sb-fill{height:100%;background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));box-shadow:0 0 12px rgba(0,212,255,.5);transition:width .8s}
+.sb-val{width:40px;text-align:right;color:var(--ink)}
+.verdict{margin:14px 22px 0;border:1px solid var(--border);padding:14px 16px;font-family:var(--mono);font-size:11.5px;line-height:1.7;background:rgba(0,212,255,.03)}
+.verdict .vk{color:var(--cyan);font-weight:700}
+.verdict .blk{color:var(--red);font-weight:700}
+.verdict .arm{color:var(--green);font-weight:700}
+
+.pos{padding:13px 16px;border-bottom:1px solid rgba(0,212,255,.07);font-family:var(--mono);font-size:11px}
+.pos-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.pos-row .k{color:var(--muted)}
+.pnl-up{color:var(--green)}
+.buslog{flex:1;overflow-y:auto;padding:10px 14px;font-family:var(--mono);font-size:10px;line-height:1.9;color:var(--muted);min-height:220px}
+.buslog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buslog .t{color:var(--cyan-dim)}
+.buslog .ok{color:var(--green)}
+.buslog .warn{color:var(--amber)}
+.buslog .risk{color:var(--red)}
+.empty{padding:20px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:11px;line-height:1.8}
+.refresh-btn{background:transparent;border:1px solid var(--cyan);color:var(--cyan);font-family:var(--mono);font-size:10px;letter-spacing:.1em;padding:6px 12px;cursor:pointer;text-transform:uppercase}
+.refresh-btn:hover{background:var(--cyan);color:var(--navy-800)}
+
+.foot{border-top:1px solid var(--border);padding:10px 22px;display:flex;gap:24px;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.08em;flex-wrap:wrap}
+.foot b{color:var(--cyan);font-weight:400}
+
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:var(--navy-700)}
+::-webkit-scrollbar-track{background:transparent}
+@media(max-width:1080px){.shell{grid-template-columns:1fr 1fr}.col.right{grid-column:1/-1}}
+@media(max-width:720px){.shell{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo"><span class="sq"></span>MESH<span style="color:var(--cyan)">TERMINAL</span></div>
+  <span class="mono" style="font-size:11px;color:var(--cyan-dim)">mesh://command-center · base 8453</span>
+  <div class="spacer"></div>
+  <div class="tstat" id="topstat">
+    <span><b>BUS LIVE</b></span>
+    <span>MODE <span class="amber">PAPER ◉</span></span>
+    <span id="meta">loading…</span>
+    <button class="refresh-btn" onclick="pollNow()">⟳ POLL NOW</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- L1 -->
+  <section class="col">
+    <div class="col-h"><span class="n">L1</span> INGESTION FABRIC <span class="live">● LIVE</span></div>
+    <div class="sig-list" id="sigList"><div class="empty">awaiting first poll…</div></div>
+  </section>
+
+  <!-- L2/L3 -->
+  <section class="col">
+    <div class="col-h"><span class="n">L2·L3</span> SIGNAL ENGINE → SMART ROUTING</div>
+    <div id="center"><div class="empty">select a signal →</div></div>
+  </section>
+
+  <!-- RAIL -->
+  <section class="col right">
+    <div class="col-h"><span class="n">L5</span> PROOF LOOP · SESSION</div>
+    <div id="session"></div>
+    <div class="col-h" style="border-top:1px solid var(--border)"><span class="n">BUS</span> EVENT TAIL <span class="live">● STREAMING</span></div>
+    <div class="buslog" id="busLog"><div class="empty">no events yet</div></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span><b>MESH TERMINAL</b> live cockpit</span>
+  <span>signal → route → execute → prove</span>
+  <span style="margin-left:auto">PAPER MODE · NO CUSTODY · NFA/DYOR</span>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const fmtPx=v=> v==null ? '—' : (v>=0.01 ? '$'+v.toFixed(2) : '$'+v.toExponential(2));
+const fmtUsd=v=> v==null ? '—' : '$'+v.toLocaleString('en-US',{maximumFractionDigits:0});
+
+function clsFor(v){ return v==='ARMED'?'g':v==='WATCH'?'a':v==='BLOCKED'?'r':''; }
+function rowClass(v){ return v==='ARMED'?'armed':v==='WATCH'?'watch':v==='BLOCKED'?'blocked':''; }
+
+let state=[], selected=null;
+
+async function load(){
+  try{
+    const [st,tail,ses]=await Promise.all([
+      fetch('/api/state').then(r=>r.json()),
+      fetch('/api/tail').then(r=>r.json()),
+      fetch('/api/session').then(r=>r.json())
+    ]);
+    state = Array.isArray(st)?st:[];
+    state.sort((a,b)=>(b.score||0)-(a.score||0));
+    if(!selected || !state.some(s=>s.token===selected.token)) selected = state.find(s=>s.verdict!=='BLOCKED') || state[0] || null;
+    renderSignals(); renderCenter(); renderBus(tail||[]); renderSession(ses);
+    const m=await fetch('/api/meta').then(r=>r.json());
+    $('#meta').textContent = m.updated_at ? ('updated '+(new Date(m.updated_at*1000).toISOString().substr(11,5))+' UTC') : 'no data yet';
+  }catch(e){ $('#meta').textContent='OFFLINE — is serve.py running?'; }
+}
+
+function renderSignals(){
+  const el=$('#sigList');
+  if(!state.length){ el.innerHTML='<div class="empty">no signals yet — run <b>python3 -m mesh_terminal.cli poll</b></div>'; return; }
+  el.innerHTML = state.map(s=>{
+    const c=clsFor(s.verdict);
+    const mc=s.mc!=null?fmtUsd(s.mc):'—';
+    const liq=s.liq!=null?fmtUsd(s.liq):'—';
+    const flags=s.risk_flags&&s.risk_flags.length?`<div class="sig-flag">🚫 ${s.risk_flags.join(' · ')}</div>`:'';
+    const verdict = s.verdict ? (s.verdict==='ARMED'?'⚡':s.verdict==='BLOCKED'?'🚫':'👁') : '·';
+    return `<article class="sig ${rowClass(s.verdict)}" data-t="${s.token}">
+      <div class="sig-top"><span class="tkr">$${s.token}</span>
+        <span class="srcs">${(s.sources||[]).join(' · ').toUpperCase()}</span>
+        <span class="score ${c}">${verdict} ${s.score??0}</span></div>
+      <div class="sig-mid"><span>MC ${mc}</span><span>LIQ ${liq}</span><span>${s.mentions||0} mentions</span></div>
+      ${flags}</article>`;
+  }).join('');
+  el.querySelectorAll('.sig').forEach(n=>n.addEventListener('click',()=>{
+    selected=state.find(s=>s.token===n.dataset.t);
+    el.querySelectorAll('.sig').forEach(x=>x.classList.remove('sel')); n.classList.add('sel');
+    renderCenter();
+  }));
+}
+
+function renderCenter(){
+  const el=$('#center');
+  if(!selected){ el.innerHTML='<div class="empty">select a signal →</div>'; return; }
+  const s=selected, c=clsFor(s.verdict);
+  const comp=s.components||{};
+  const bars=[
+    ['sources','source diversity',comp.sources||0],
+    ['social','social velocity',comp.social||0],
+    ['liquidity','liquidity depth',comp.liquidity||0],
+    ['volume','volume turnover',comp.volume||0],
+    ['fresh','freshness',comp.fresh||0],
+  ];
+  const barsHtml=bars.map(([k,label,v])=>{
+    const w=Math.max(4,Math.min(100,v/44*100));
+    return `<div class="sb-row"><span class="sb-label">${label}</span><div class="sb-track"><div class="sb-fill" style="width:${w}%"></div></div><span class="sb-val">${v}</span></div>`;
+  }).join('');
+
+  let verdictHtml;
+  if(s.verdict==='BLOCKED'){
+    verdictHtml=`<span class="blk">BLOCKED</span> — ${(s.risk_flags||[]).join(' + ')}. Signal stopped at the risk gate. Never routed.`;
+  } else if(s.verdict==='ARMED'){
+    verdictHtml=`<span class="arm">ARMED ⚡</span> — score ${s.score} above 85 threshold with ≥2 sources. Route approved → dry-run fill queued.`;
+  } else if(s.verdict==='WATCH'){
+    verdictHtml=`<span class="vk">WATCH</span> — score ${s.score}. Holding. Needs more source fusion or higher velocity to arm.`;
+  } else {
+    verdictHtml=`<span class="vk">LISTENING</span> — score ${s.score}. Below action threshold. Tracking only.`;
+  }
+
+  el.innerHTML=`
+    <div class="htoken">
+      <div class="ht-name">$${s.token}</div>
+      <div class="ht-sub">${s.chain||'base'} · ${(s.sources||[]).join(' + ').toUpperCase()} · ${s.mentions||0} mentions</div>
+      <div class="ht-price">${s.score??0} <span class="up">/ 99 composite</span></div>
+    </div>
+    <div class="scorebars">${barsHtml}</div>
+    <div class="verdict"><span class="vk">AGENT VERDICT ▸</span> ${verdictHtml}</div>`;
+}
+
+function renderBus(tail){
+  const el=$('#busLog');
+  if(!tail.length){ el.innerHTML='<div class="empty">no events yet</div>'; return; }
+  el.innerHTML=tail.map(e=>{
+    const kind=e.kind||'';
+    const cls = kind==='risk'?'risk':kind==='score'||kind==='exec'||kind==='social'?'ok':kind==='policy'?'warn':'';
+    return `<div><span class="t">${new Date(e.ts*1000).toISOString().substr(11,8)}</span> <span class="${cls}">${(e.source||'').padEnd(11,'\u00A0')}</span> ${e.text||''}</div>`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+function renderSession(ses){
+  $('#session').innerHTML=`
+    <div class="pos"><div class="pos-row"><span class="k">TRACKED</span><span>${ses.tracked||0}</span></div>
+    <div class="pos-row"><span class="k">ARMED ⚡</span><span class="pnl-up">${ses.armed||0}</span></div>
+    <div class="pos-row"><span class="k">BLOCKED 🚫</span><span style="color:var(--red)">${ses.blocked||0}</span></div>
+    <div class="pos-row"><span class="k">MODE</span><span style="color:var(--amber)">${ses.mode||'PAPER ◉'}</span></div></div>`;
+}
+
+async function pollNow(){
+  const b=document.querySelector('.refresh-btn'); b.textContent='⟳ POLLING…';
+  try{ await fetch('/api/poll').then(r=>r.json()); }catch(e){}
+  await load(); b.textContent='⟳ POLL NOW';
+}
+
+load();
+setInterval(load, 6000);
+</script>
+</body>
+</html>
