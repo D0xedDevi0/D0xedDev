@@ -39,6 +39,11 @@ class TokenSignal:
         """Merge another adapter's view of the same token into self."""
         self.sources |= other.sources
         self.last_seen = max(self.last_seen, other.last_seen)
+        # carry identity + market fields forward from the richer view
+        if self.address is None and other.address is not None:
+            self.address = other.address
+        if self.chain == "base" and other.chain != "base":
+            self.chain = other.chain
         for f in ("price_usd", "market_cap", "liquidity_usd", "vol24h"):
             v = getattr(other, f)
             if v is not None:
