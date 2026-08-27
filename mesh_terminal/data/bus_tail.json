@@ -1,362 +1,362 @@
 [
   {
-    "ts": 1787835610.7279794,
-    "kind": "social",
-    "source": "policy",
-    "text": "proof-card queued \u2192 @D0xedDevi0 ($BASECAT paper entry, lineage attached)"
-  },
-  {
-    "ts": 1787835610.7272801,
-    "kind": "exec",
-    "source": "policy",
-    "text": "\u25c9 PAPER FILL $BASECAT 0.0340 ETH @ $0.0252 \u00b7 score 85.0 \u00b7 NO FUNDS MOVED"
-  },
-  {
-    "ts": 1787835610.7264292,
-    "kind": "ledger",
-    "source": "ledger",
-    "text": "\ud83d\udcd2 position 2cf3fabf29cb open \u00b7 $BASECAT 0.0340 ETH @ $0.0252"
-  },
-  {
-    "ts": 1787835610.7240171,
-    "kind": "exec",
-    "source": "bankr",
-    "text": "PAPER FILL $BASECAT: 25054.15 USD \u2192 971,169 @ impact 223bps \u00b7 quote 3feaf426\u2026"
-  },
-  {
-    "ts": 1787835608.7717931,
-    "kind": "social",
-    "source": "policy",
-    "text": "proof-card queued \u2192 @D0xedDevi0 ($POWERUSERS paper entry, lineage attached)"
-  },
-  {
-    "ts": 1787835608.7707498,
-    "kind": "exec",
-    "source": "policy",
-    "text": "\u25c9 PAPER FILL $POWERUSERS 0.0340 ETH @ $4.63e-06 \u00b7 score 85.0 \u00b7 NO FUNDS MOVED"
-  },
-  {
-    "ts": 1787835608.7698855,
-    "kind": "ledger",
-    "source": "ledger",
-    "text": "\ud83d\udcd2 position fcd42df38361 open \u00b7 $POWERUSERS 0.0340 ETH @ $4.63e-06"
-  },
-  {
-    "ts": 1787835608.7678285,
-    "kind": "exec",
-    "source": "bankr",
-    "text": "$POWERUSERS quote unavailable"
-  },
-  {
-    "ts": 1787835603.060213,
+    "ts": 1787841002.8889542,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $JITOSOL: HONEYPOT-SIGNAL+DEV-FLAGGED @ policy gate"
   },
   {
-    "ts": 1787835603.059364,
+    "ts": 1787841002.8881154,
     "kind": "score",
     "source": "engine",
-    "text": "$BRETT composite 70.1 \u00b7 verdict WATCH"
+    "text": "$BRETT composite 72.6 \u00b7 verdict WATCH"
   },
   {
-    "ts": 1787835603.0581136,
+    "ts": 1787841002.8872616,
     "kind": "score",
     "source": "engine",
-    "text": "$MIGGLES composite 71.8 \u00b7 verdict WATCH"
+    "text": "$MIGGLES composite 74.3 \u00b7 verdict WATCH"
   },
   {
-    "ts": 1787835603.0573623,
+    "ts": 1787841002.8861938,
     "kind": "score",
     "source": "engine",
-    "text": "$BASECAT composite 85.0 \u00b7 verdict ARMED"
+    "text": "$BASECAT composite 87.5 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787835603.0565636,
+    "ts": 1787841002.8854177,
     "kind": "score",
     "source": "engine",
-    "text": "$HYPE composite 70.0 \u00b7 verdict WATCH"
+    "text": "$HYPE composite 72.5 \u00b7 verdict WATCH"
   },
   {
-    "ts": 1787835603.0552952,
+    "ts": 1787841002.8846173,
     "kind": "score",
     "source": "engine",
-    "text": "$POWERUSERS composite 85.0 \u00b7 verdict ARMED"
+    "text": "$POWERUSERS composite 87.5 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787835603.0542984,
+    "ts": 1787841002.883821,
     "kind": "score",
     "source": "engine",
-    "text": "$DRB composite 83.3 \u00b7 verdict WATCH"
+    "text": "$DRB composite 86.8 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787835603.0534306,
+    "ts": 1787841002.8829799,
     "kind": "score",
     "source": "engine",
-    "text": "$VVV composite 92.2 \u00b7 verdict ARMED"
+    "text": "$VVV composite 93.6 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787835603.0525813,
+    "ts": 1787841002.8820024,
     "kind": "score",
     "source": "engine",
-    "text": "$AERO composite 91.9 \u00b7 verdict ARMED"
+    "text": "$AERO composite 93.1 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787835603.0516698,
+    "ts": 1787841002.8812206,
     "kind": "score",
     "source": "engine",
-    "text": "$VEIL composite 93.1 \u00b7 verdict ARMED"
+    "text": "$VEIL composite 94.3 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787835603.050884,
+    "ts": 1787841002.8804245,
     "kind": "score",
     "source": "engine",
-    "text": "$BNKR composite 91.2 \u00b7 verdict ARMED"
+    "text": "$BNKR composite 92.5 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787835603.0496829,
+    "ts": 1787841002.8795447,
     "kind": "correlate",
     "source": "engine",
     "text": "new track $JITOSOL src=['xcli']"
   },
   {
-    "ts": 1787835603.0482082,
+    "ts": 1787841002.8780646,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$BRETT \u2192 base pair 0x532f27\u2026 liq $1,191,710 (fused xcli+dexscreener)"
+    "text": "$BRETT \u2192 base pair 0x532f27\u2026 liq $1,194,596 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835603.0224566,
+    "ts": 1787841002.8424518,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$MIGGLES \u2192 base pair 0xB1a03E\u2026 liq $547,428 (fused xcli+dexscreener)"
+    "text": "$MIGGLES \u2192 base pair 0xB1a03E\u2026 liq $545,332 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835602.773701,
+    "ts": 1787841002.5750139,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$BASECAT \u2192 base pair 0xB20000\u2026 liq $744,533 (fused xcli+dexscreener)"
+    "text": "$BASECAT \u2192 base pair 0xB20000\u2026 liq $739,078 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835602.6862538,
+    "ts": 1787841002.4851248,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$HYPE \u2192 base pair 0x50e755\u2026 liq $11,115,911 (fused xcli+dexscreener)"
+    "text": "$HYPE \u2192 base pair 0x50e755\u2026 liq $11,243,621 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835602.4318664,
+    "ts": 1787841002.3790944,
     "kind": "correlate",
     "source": "resolver",
     "text": "$POWERUSERS \u2192 base pair 0xda4B8a\u2026 liq $139,454 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835602.0079255,
+    "ts": 1787841002.0968444,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$DRB \u2192 base pair 0x3ec215\u2026 liq $1,290,250 (fused xcli+dexscreener)"
+    "text": "$DRB \u2192 base pair 0x3ec215\u2026 liq $1,388,159 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835601.8935542,
+    "ts": 1787841001.9788282,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$VVV \u2192 base pair 0xacfE60\u2026 liq $11,956,516 (fused xcli+dexscreener)"
+    "text": "$VVV \u2192 base pair 0xacfE60\u2026 liq $11,860,872 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835601.8155608,
+    "ts": 1787841001.8808424,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$AERO \u2192 base pair 0x940181\u2026 liq $29,421,303 (fused xcli+dexscreener)"
+    "text": "$AERO \u2192 base pair 0x940181\u2026 liq $29,515,320 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835601.7434084,
+    "ts": 1787841001.7988071,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$VEIL \u2192 base pair 0x767A73\u2026 liq $484,636 (fused xcli+dexscreener)"
+    "text": "$VEIL \u2192 base pair 0x767A73\u2026 liq $484,255 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835601.4759686,
+    "ts": 1787841001.5798335,
     "kind": "correlate",
     "source": "resolver",
-    "text": "$BNKR \u2192 base pair 0x22aF33\u2026 liq $1,866,152 (fused xcli+dexscreener)"
+    "text": "$BNKR \u2192 base pair 0x22aF33\u2026 liq $1,866,557 (fused xcli+dexscreener)"
   },
   {
-    "ts": 1787835601.2670763,
+    "ts": 1787841001.431344,
     "kind": "ingest",
     "source": "xcli",
     "text": "$NVDA mentions \u00d71"
   },
   {
-    "ts": 1787835601.2661612,
+    "ts": 1787841001.4302123,
     "kind": "ingest",
     "source": "xcli",
     "text": "$WTI mentions \u00d71"
   },
   {
-    "ts": 1787835601.2654517,
+    "ts": 1787841001.4294312,
     "kind": "ingest",
     "source": "xcli",
     "text": "$BTC mentions \u00d71"
   },
   {
-    "ts": 1787835601.2645817,
+    "ts": 1787841001.4283257,
     "kind": "ingest",
     "source": "xcli",
     "text": "$TOBY mentions \u00d71"
   },
   {
-    "ts": 1787835601.263836,
+    "ts": 1787841001.4275427,
     "kind": "ingest",
     "source": "xcli",
     "text": "$TYBG mentions \u00d71"
   },
   {
-    "ts": 1787835601.2630718,
+    "ts": 1787841001.4264212,
     "kind": "ingest",
     "source": "xcli",
     "text": "$DOGINME mentions \u00d71"
   },
   {
-    "ts": 1787835601.2619865,
+    "ts": 1787841001.4255943,
     "kind": "ingest",
     "source": "xcli",
     "text": "$JESSE mentions \u00d71"
   },
   {
-    "ts": 1787835601.261259,
+    "ts": 1787841001.4247854,
     "kind": "ingest",
     "source": "xcli",
     "text": "$RUSSELL mentions \u00d71"
   },
   {
-    "ts": 1787835601.2605598,
+    "ts": 1787841001.424142,
     "kind": "ingest",
     "source": "xcli",
     "text": "$KEYCAT mentions \u00d71"
   },
   {
-    "ts": 1787835601.259899,
+    "ts": 1787841001.423336,
     "kind": "ingest",
     "source": "xcli",
     "text": "$BRETT mentions \u00d71"
   },
   {
-    "ts": 1787835601.2592282,
+    "ts": 1787841001.4221745,
     "kind": "ingest",
     "source": "xcli",
     "text": "$MIGGLES mentions \u00d71"
   },
   {
-    "ts": 1787835601.2583103,
+    "ts": 1787841001.4212797,
     "kind": "ingest",
     "source": "xcli",
     "text": "$BASECAT mentions \u00d71"
   },
   {
-    "ts": 1787835601.2575278,
+    "ts": 1787841001.4205437,
     "kind": "ingest",
     "source": "xcli",
     "text": "$HYPE mentions \u00d71"
   },
   {
-    "ts": 1787835601.2567825,
+    "ts": 1787841001.4198494,
     "kind": "ingest",
     "source": "xcli",
     "text": "$PUMP mentions \u00d71"
   },
   {
-    "ts": 1787835601.253878,
+    "ts": 1787841001.4190826,
     "kind": "ingest",
     "source": "xcli",
     "text": "$POWERUSERS mentions \u00d71"
   },
   {
-    "ts": 1787835601.2530239,
+    "ts": 1787841001.4180367,
     "kind": "ingest",
     "source": "xcli",
     "text": "$AX1 mentions \u00d72"
   },
   {
-    "ts": 1787835601.2522802,
+    "ts": 1787841001.4173431,
     "kind": "ingest",
     "source": "xcli",
     "text": "$DRB mentions \u00d72"
   },
   {
-    "ts": 1787835601.2515557,
+    "ts": 1787841001.4166555,
     "kind": "ingest",
     "source": "xcli",
     "text": "$VVV mentions \u00d74"
   },
   {
-    "ts": 1787835601.2507877,
+    "ts": 1787841001.416016,
     "kind": "ingest",
     "source": "xcli",
     "text": "$AERO mentions \u00d74"
   },
   {
-    "ts": 1787835601.249446,
+    "ts": 1787841001.4152167,
     "kind": "ingest",
     "source": "xcli",
     "text": "$VEIL mentions \u00d74"
   },
   {
-    "ts": 1787835601.2478287,
+    "ts": 1787841001.4136574,
     "kind": "ingest",
     "source": "xcli",
     "text": "$BNKR mentions \u00d74"
   },
   {
-    "ts": 1787835601.1578057,
-    "kind": "correlate",
-    "source": "engine",
-    "text": "new track $BASELIFE src=['dexscreener']"
-  },
-  {
-    "ts": 1787835601.1565945,
-    "kind": "ingest",
-    "source": "trending",
-    "text": "$Baselife fresh Base profile \u00b7 liq $25,962 \u00b7 0x81928A\u2026"
-  },
-  {
-    "ts": 1787835600.9113083,
+    "ts": 1787841001.2767432,
     "kind": "ingest",
     "source": "dexscreener",
-    "text": "$DEVIO px $0.00000013 \u00b7 liq $11,429 \u00b7 vol24h $0"
+    "text": "$DEVIO px $0.00000014 \u00b7 liq $11,617 \u00b7 vol24h $0"
   },
   {
-    "ts": 1787834369.413096,
+    "ts": 1787839207.8877873,
+    "kind": "social",
+    "source": "policy",
+    "text": "proof-card queued \u2192 @D0xedDevi0 ($DRB paper entry, lineage attached)"
+  },
+  {
+    "ts": 1787839207.8867936,
+    "kind": "exec",
+    "source": "policy",
+    "text": "\u25c9 PAPER FILL $DRB 0.0344 ETH @ $0.0001633 \u00b7 score 85.9 \u00b7 NO FUNDS MOVED"
+  },
+  {
+    "ts": 1787839207.8855114,
+    "kind": "ledger",
+    "source": "ledger",
+    "text": "\ud83d\udcd2 position 138a6aacafb8 open \u00b7 $DRB 0.0344 ETH @ $0.0001633"
+  },
+  {
+    "ts": 1787839207.8827827,
+    "kind": "exec",
+    "source": "bankr",
+    "text": "PAPER FILL $DRB: 24919.14 USD \u2192 145,077,935 @ impact 404bps \u00b7 quote 2083fa30\u2026"
+  },
+  {
+    "ts": 1787839206.1871896,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $JITOSOL: HONEYPOT-SIGNAL+DEV-FLAGGED @ policy gate"
   },
   {
-    "ts": 1787834369.412438,
+    "ts": 1787839206.1862326,
     "kind": "score",
     "source": "engine",
-    "text": "$BRETT composite 69.1 \u00b7 verdict WATCH"
+    "text": "$BRETT composite 71.9 \u00b7 verdict WATCH"
   },
   {
-    "ts": 1787834369.411804,
+    "ts": 1787839206.1850302,
     "kind": "score",
     "source": "engine",
-    "text": "$MIGGLES composite 70.8 \u00b7 verdict WATCH"
+    "text": "$MIGGLES composite 73.5 \u00b7 verdict WATCH"
   },
   {
-    "ts": 1787834369.4111576,
+    "ts": 1787839206.1843052,
     "kind": "score",
     "source": "engine",
-    "text": "$BASECAT composite 84.0 \u00b7 verdict WATCH"
+    "text": "$BASECAT composite 86.7 \u00b7 verdict ARMED"
   },
   {
-    "ts": 1787834369.410524,
+    "ts": 1787839206.1835954,
     "kind": "score",
     "source": "engine",
-    "text": "$HYPE composite 69.0 \u00b7 verdict WATCH"
+    "text": "$HYPE composite 71.7 \u00b7 verdict WATCH"
   },
   {
-    "ts": 1787834369.409769,
+    "ts": 1787839206.1829116,
     "kind": "score",
     "source": "engine",
-    "text": "$POWERUSERS composite 84.0 \u00b7 verdict WATCH"
+    "text": "$POWERUSERS composite 86.7 \u00b7 verdict ARMED"
+  },
+  {
+    "ts": 1787839206.1821535,
+    "kind": "score",
+    "source": "engine",
+    "text": "$DRB composite 85.9 \u00b7 verdict ARMED"
+  },
+  {
+    "ts": 1787839206.1811109,
+    "kind": "score",
+    "source": "engine",
+    "text": "$VVV composite 93.1 \u00b7 verdict ARMED"
+  },
+  {
+    "ts": 1787839206.1803207,
+    "kind": "score",
+    "source": "engine",
+    "text": "$AERO composite 92.8 \u00b7 verdict ARMED"
+  },
+  {
+    "ts": 1787839206.1794572,
+    "kind": "score",
+    "source": "engine",
+    "text": "$VEIL composite 93.9 \u00b7 verdict ARMED"
+  },
+  {
+    "ts": 1787839206.178585,
+    "kind": "score",
+    "source": "engine",
+    "text": "$BNKR composite 92.1 \u00b7 verdict ARMED"
+  },
+  {
+    "ts": 1787839206.1775243,
+    "kind": "correlate",
+    "source": "engine",
+    "text": "new track $JITOSOL src=['xcli']"
   }
 ]

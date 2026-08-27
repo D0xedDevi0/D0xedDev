@@ -8,10 +8,10 @@
     ],
     "mentions": 0,
     "risk_flags": [],
-    "price": 1.344e-07,
-    "mc": 13447,
-    "liq": 11429.47,
-    "vol": 0.09,
+    "price": 1.366e-07,
+    "mc": 13667,
+    "liq": 11617.09,
+    "vol": 0.1,
     "score": 30.0,
     "verdict": "",
     "components": {
@@ -30,17 +30,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 88,
+    "mentions": 100,
     "risk_flags": [],
-    "price": 0.0002645,
-    "mc": 25653589,
-    "liq": 1866152.31,
-    "vol": 57639.36,
-    "score": 91.2,
+    "price": 0.0002646,
+    "mc": 25659179,
+    "liq": 1866557.44,
+    "vol": 57040.72,
+    "score": 92.5,
     "verdict": "ARMED",
     "components": {
       "sources": 18.0,
-      "social": 42.8,
+      "social": 44.0,
       "liquidity": 20.0,
       "volume": 0.5,
       "fresh": 10.0
@@ -54,17 +54,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 88,
+    "mentions": 100,
     "risk_flags": [],
-    "price": 0.01657,
-    "mc": 1326061,
-    "liq": 484635.79,
-    "vol": 74532.59,
-    "score": 93.1,
+    "price": 0.01648,
+    "mc": 1318565,
+    "liq": 484255.3,
+    "vol": 74390.39,
+    "score": 94.3,
     "verdict": "ARMED",
     "components": {
       "sources": 18.0,
-      "social": 42.8,
+      "social": 44.0,
       "liquidity": 20.0,
       "volume": 2.3,
       "fresh": 10.0
@@ -78,17 +78,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 88,
+    "mentions": 100,
     "risk_flags": [],
-    "price": 0.5153,
-    "mc": 1014714177,
-    "liq": 29421303.47,
-    "vol": 2251917.89,
-    "score": 91.9,
+    "price": 0.5186,
+    "mc": 1018794716,
+    "liq": 29515319.61,
+    "vol": 2220250.59,
+    "score": 93.1,
     "verdict": "ARMED",
     "components": {
       "sources": 18.0,
-      "social": 42.8,
+      "social": 44.0,
       "liquidity": 20.0,
       "volume": 1.1,
       "fresh": 10.0
@@ -102,19 +102,19 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 88,
+    "mentions": 100,
     "risk_flags": [],
-    "price": 18.52,
-    "mc": 886047330,
-    "liq": 11956515.7,
-    "vol": 1144885.96,
-    "score": 92.2,
+    "price": 18.17,
+    "mc": 869314768,
+    "liq": 11860871.57,
+    "vol": 1231967.54,
+    "score": 93.6,
     "verdict": "ARMED",
     "components": {
       "sources": 18.0,
-      "social": 42.8,
+      "social": 44.0,
       "liquidity": 20.0,
-      "volume": 1.4,
+      "volume": 1.6,
       "fresh": 10.0
     }
   },
@@ -125,17 +125,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 44,
+    "mentions": 50,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 46.2,
+    "score": 47.4,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 36.2,
+      "social": 37.4,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -218,19 +218,19 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 20,
+    "mentions": 26,
     "risk_flags": [],
-    "price": 0.000151,
-    "mc": 14908196,
-    "liq": 1290249.7,
-    "vol": 571947.69,
-    "score": 83.3,
-    "verdict": "WATCH",
+    "price": 0.0001724,
+    "mc": 17022362,
+    "liq": 1388158.73,
+    "vol": 706719.74,
+    "score": 86.8,
+    "verdict": "ARMED",
     "components": {
       "sources": 18.0,
-      "social": 28.6,
+      "social": 31.1,
       "liquidity": 20.0,
-      "volume": 6.6,
+      "volume": 7.6,
       "fresh": 10.0
     }
   },
@@ -242,17 +242,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": 4.63e-06,
     "mc": 463029,
     "liq": 139454.35,
     "vol": 500969.26,
-    "score": 85.0,
+    "score": 87.5,
     "verdict": "ARMED",
     "components": {
       "sources": 18.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 20.0,
       "volume": 15.0,
       "fresh": 10.0
@@ -265,17 +265,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -289,17 +289,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
-    "price": 0.002678,
-    "mc": 26783668,
-    "liq": 11115911.31,
-    "vol": 100.77,
-    "score": 70.0,
+    "price": 0.002709,
+    "mc": 27091433,
+    "liq": 11243620.94,
+    "vol": 111.14,
+    "score": 72.5,
     "verdict": "WATCH",
     "components": {
       "sources": 18.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 20.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -313,17 +313,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
-    "price": 0.0252,
-    "mc": 25200508,
-    "liq": 744533.33,
-    "vol": 1326307.57,
-    "score": 85.0,
+    "price": 0.02476,
+    "mc": 24761755,
+    "liq": 739077.98,
+    "vol": 1206793.76,
+    "score": 87.5,
     "verdict": "ARMED",
     "components": {
       "sources": 18.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 20.0,
       "volume": 15.0,
       "fresh": 10.0
@@ -337,17 +337,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
-    "price": 0.003263,
-    "mc": 3128494,
-    "liq": 547428.02,
-    "vol": 66773.21,
-    "score": 71.8,
+    "price": 0.00323,
+    "mc": 3097547,
+    "liq": 545332.1,
+    "vol": 65179.48,
+    "score": 74.3,
     "verdict": "WATCH",
     "components": {
       "sources": 18.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 20.0,
       "volume": 1.8,
       "fresh": 10.0
@@ -361,17 +361,17 @@
       "dexscreener",
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
-    "price": 0.005265,
-    "mc": 52178641,
-    "liq": 1191709.52,
-    "vol": 9096.78,
-    "score": 70.1,
+    "price": 0.005296,
+    "mc": 52488651,
+    "liq": 1194596.2,
+    "vol": 9111.75,
+    "score": 72.6,
     "verdict": "WATCH",
     "components": {
       "sources": 18.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 20.0,
       "volume": 0.1,
       "fresh": 10.0
@@ -384,17 +384,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -407,17 +407,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -430,17 +430,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -453,17 +453,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -476,17 +476,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -499,17 +499,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -522,17 +522,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -545,17 +545,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -568,17 +568,17 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 10,
+    "mentions": 13,
     "risk_flags": [],
     "price": null,
     "mc": null,
     "liq": null,
     "vol": null,
-    "score": 32.0,
+    "score": 34.5,
     "verdict": "",
     "components": {
       "sources": 0.0,
-      "social": 22.0,
+      "social": 24.5,
       "liquidity": 0.0,
       "volume": 0.0,
       "fresh": 10.0
@@ -593,10 +593,10 @@
     ],
     "mentions": 0,
     "risk_flags": [],
-    "price": 6.273e-05,
-    "mc": 62696,
-    "liq": 25962.19,
-    "vol": 208857.92,
+    "price": 0.0001258,
+    "mc": 125757,
+    "liq": 37170.28,
+    "vol": 315854.17,
     "score": 45.0,
     "verdict": "",
     "components": {
@@ -614,7 +614,7 @@
     "sources": [
       "xcli"
     ],
-    "mentions": 968,
+    "mentions": 1100,
     "risk_flags": [
       "HONEYPOT-SIGNAL",
       "DEV-FLAGGED"
