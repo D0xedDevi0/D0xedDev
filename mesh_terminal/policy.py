@@ -1,8 +1,9 @@
-"""PolicyEngine — dry-run shadow fills ONLY until explicitly promoted.
+"""PolicyEngine — PAPER shadow fills by default; LIVE only behind a hard sandbox.
 
 PAPER MODE IS THE DEFAULT AND LOUDLY LABELED. Kill switch halts everything.
-Positions persist to the SQLite ledger (survive restarts, dedup across polls)
-and get marked-to-market + stop-loss/take-profit closed each cycle.
+Promoting to LIVE requires: PolicyEngine.MODE == "LIVE" AND the exec sandbox
+armed (env MESH_LIVE_EXEC=1 + /opt/data/.mesh-live-exec == ARMED). Positions
+persist to the SQLite ledger and get marked-to-market + SL/TP closed each cycle.
 """
 from __future__ import annotations
 
@@ -10,6 +11,7 @@ import uuid
 
 from .ledger import Ledger
 from .schema import BusEvent, TokenSignal
+from .adapters.bankr_exec import is_armed as _exec_armed
 
 
 class Position:
@@ -25,18 +27,23 @@ class Position:
 
 
 class PolicyEngine:
-    MODE = "PAPER"          # never flip to LIVE without human GO + signer review
+    MODE = "PAPER"          # "PAPER" or "LIVE" — LIVE requires sandbox armed
     MAX_SIZE_ETH = 0.05
     MIN_SCORE_ARMED = 85.0
 
     def __init__(self, bus, executor=None, ledger: Ledger | None = None):
         self.bus = bus
-        self.executor = executor          # BankrExecutor — real quotes, paper fills
+        self.executor = executor          # BankrExecutor — real quotes, paper/live fills
         self.ledger = ledger or Ledger(bus=bus)
         self.kill_switch = False
         self.positions: list[Position] = []
         # hydrate prior open positions so `already-in` dedup holds across polls
         self._open_tokens = {p["token"].upper() for p in self.ledger.open_positions()}
+
+    @property
+    def live(self) -> bool:
+        """True only when explicitly promoted to LIVE AND the sandbox is armed."""
+        return self.MODE == "LIVE" and _exec_armed()
 
     def evaluate(self, sig: TokenSignal, eth_usd: float = 3200.0) -> str:
         if self.kill_switch:
@@ -50,10 +57,14 @@ class PolicyEngine:
         if token in self._open_tokens:
             return "already-in"
         size = min(self.MAX_SIZE_ETH, 0.4 * self.MAX_SIZE_ETH * (sig.score / 50.0))
-        # real aggregated pricing via Bankr (quote-only; swap never fired in PAPER)
+        # real aggregated pricing via Bankr; fill paper, or live when sandbox armed
         fill = None
+        live_now = self.live
         if self.executor is not None:
-            fill = self.executor.quote_and_paper_fill(sig)
+            if live_now:
+                fill = self.executor.quote_and_fill(sig, live=True, size_usd=size * eth_usd)
+            else:
+                fill = self.executor.quote_and_paper_fill(sig)
         pos = Position(sig, size_eth=round(size, 4), entry_px_usd=sig.price_usd,
                        quote_id=fill["quote_id"] if fill else None)
         # persist to the durable ledger
@@ -62,14 +73,16 @@ class PolicyEngine:
             entry_score=sig.score, quote_id=pos.quote_id,
         )
         self._open_tokens.add(token)
+        tag = "🔓 LIVE" if live_now else "◉ PAPER"
         self.bus.publish(BusEvent(
             "exec", "policy",
-            f"◉ PAPER FILL ${sig.token} {pos.size_eth:.4f} ETH "
-            f"@ ${sig.price_usd if sig.price_usd else 'n/a'} · score {sig.score} · NO FUNDS MOVED",
+            f"{tag} FILL ${sig.token} {pos.size_eth:.4f} ETH "
+            f"@ ${sig.price_usd if sig.price_usd else 'n/a'} · score {sig.score} · "
+            f"{'REAL FUNDS' if live_now else 'NO FUNDS MOVED'}",
         ))
         self.bus.publish(BusEvent(
             "social", "policy",
-            f"proof-card queued → @D0xedDevi0 (${sig.token} paper entry, lineage attached)",
+            f"proof-card queued → @D0xedDevi0 (${sig.token} {'live' if live_now else 'paper'} entry, lineage attached)",
         ))
         return "filled"
 

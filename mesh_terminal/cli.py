@@ -165,7 +165,7 @@ def cmd_quote(token: str, amount: str = "0.01"):
     sig = resolve_base(token)
     if sig is None or not sig.address:
         print(f"no base pair found for ${token}"); return
-    from .adapters.bankr_exec import get_quote, WETH
+    from .adapters.bankr_exec import get_quote, preview_swap, WETH, is_armed
     q = get_quote(WETH, sig.address, amount)
     if q is None:
         print("quote failed"); return
@@ -173,6 +173,23 @@ def cmd_quote(token: str, amount: str = "0.01"):
     print(f"  sell : {q['from']['amount']} (${q['from']['usdValue']})")
     print(f"  buy  : {float(q['to']['formattedAmount']):,.4f} ${sig.token} (${q['to']['usdValue']})")
     print(f"  impact {q.get('priceImpactBps')}bps · slip {q.get('slippageBps')}bps · quoteId {q.get('quoteId','')[:12]}…")
+    # LIVE-EXEC PREVIEW: show the exact transaction without broadcasting
+    pv = preview_swap(q)
+    print(f"\n  🔬 LIVE-EXEC PREVIEW (not broadcast): POST /wallet/swap")
+    print(f"    fromToken {pv['fromToken'][:8]}… → toToken {pv['toToken'][:8]}…")
+    print(f"    amount {pv['amount']} · minBuyAmount {pv['minBuyAmount'][:14]}…")
+    print(f"    slippageBps {pv['slippageBps']} · quoteId {pv['quoteId'][:12]}…")
+    print(f"    idempotencyKey {pv['idempotencyKey']}")
+    print(f"    armed: {is_armed()}")
+
+
+def cmd_arm(armed: bool):
+    """Arm/disarm the live-exec sandbox (hard kill-switch file)."""
+    from .adapters.bankr_exec import arm as _arm, is_armed
+    _arm(armed)
+    print(f"🟦 live-exec sandbox {'ARMED' if armed else 'DISARMED'} → env MESH_LIVE_EXEC={'1' if armed else ''}")
+    print(f"   effective armed (needs BOTH env + file): {is_armed()}")
+    print("   WARNING: arming + MESH_LIVE_EXEC=1 enables REAL swaps. Confirm first.")
 
 
 def main():
@@ -190,6 +207,8 @@ def main():
         cmd_session()
     elif cmd == "positions":
         cmd_positions(int(args[1]) if len(args) > 1 else 15)
+    elif cmd == "arm" and len(args) > 1 and args[1] in ("on", "off", "1", "0", "true", "false"):
+        cmd_arm(args[1] in ("on", "1", "true"))
     elif cmd == "quote" and len(args) > 1:
         cmd_quote(args[1].lstrip("$").upper(), args[2] if len(args) > 2 else "0.01")
     else:

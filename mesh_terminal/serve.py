@@ -97,6 +97,19 @@ class Handler(BaseHTTPRequestHandler):
             p = DATA / "engine_state.json"
             body = {"updated_at": p.stat().st_mtime if p.exists() else 0}
             return self._send(200, json.dumps(body).encode(), MIME[".json"])
+        if path == "/api/sandbox":
+            try:
+                from .adapters.bankr_exec import is_armed
+                armed = is_armed()
+            except Exception:
+                armed = False
+            body = {
+                "mode": "LIVE" if armed else "PAPER",
+                "armed": armed,
+                "label": "🔓 LIVE EXEC ARMED" if armed else "◉ PAPER SANDBOX",
+                "kills": ["MESH_LIVE_EXEC=1", "/opt/data/.mesh-live-exec==ARMED", "max_trade_usd"],
+            }
+            return self._send(200, json.dumps(body).encode(), MIME[".json"])
         # static asset under web/
         f = (WEB / path.lstrip("/")).resolve()
         if f.is_file() and str(f).startswith(str(WEB.resolve())):

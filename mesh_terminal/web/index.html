@@ -172,17 +172,18 @@ let state=[], selected=null;
 
 async function load(){
   try{
-    const [st,tail,ses,pos,pnl]=await Promise.all([
+    const [st,tail,ses,pos,pnl,sbx]=await Promise.all([
       fetch('/api/state').then(r=>r.json()),
       fetch('/api/tail').then(r=>r.json()),
       fetch('/api/session').then(r=>r.json()),
       fetch('/api/positions').then(r=>r.json()),
-      fetch('/api/pnl').then(r=>r.json())
+      fetch('/api/pnl').then(r=>r.json()),
+      fetch('/api/sandbox').then(r=>r.json())
     ]);
     state = Array.isArray(st)?st:[];
     state.sort((a,b)=>(b.score||0)-(a.score||0));
     if(!selected || !state.some(s=>s.token===selected.token)) selected = state.find(s=>s.verdict!=='BLOCKED') || state[0] || null;
-    renderSignals(); renderCenter(); renderBus(tail||[]); renderSession(ses);
+    renderSignals(); renderCenter(); renderBus(tail||[]); renderSession(ses, sbx);
     renderPositions(Array.isArray(pos)?pos:[]);
     renderPnl(pnl&&pnl.series?pnl.series:[]);
     const m=await fetch('/api/meta').then(r=>r.json());
@@ -262,7 +263,9 @@ function renderBus(tail){
   el.scrollTop=el.scrollHeight;
 }
 
-function renderSession(ses){
+function renderSession(ses, sbx){
+  const armed = sbx && sbx.armed;
+  const modeLabel = armed ? (sbx.label||'🔓 LIVE EXEC ARMED') : (ses.mode || '◉ PAPER SANDBOX');
   $('#session').innerHTML=`
     <div class="pos"><div class="pos-row"><span class="k">TRACKED</span><span>${ses.tracked||0}</span></div>
     <div class="pos-row"><span class="k">ARMED ⚡</span><span class="pnl-up">${ses.armed||0}</span></div>
@@ -270,7 +273,7 @@ function renderSession(ses){
     <div class="pos-row"><span class="k">OPEN POS</span><span>${ses.open_positions||0}</span></div>
     <div class="pos-row"><span class="k">PAPER PnL</span><span class="${(ses.total_pnl||0)>=0?'pnl-up':'pnl-dn'}">${(ses.total_pnl||0)>=0?'+':''}$${(ses.total_pnl||0).toFixed(2)}</span></div>
     <div class="pos-row"><span class="k">REALIZED</span><span class="${(ses.realized_pnl||0)>=0?'pnl-up':'pnl-dn'}">${(ses.realized_pnl||0)>=0?'+':''}$${(ses.realized_pnl||0).toFixed(2)}</span></div>
-    <div class="pos-row"><span class="k">MODE</span><span style="color:var(--amber)">${ses.mode||'PAPER ◉'}</span></div></div>`;
+    <div class="pos-row"><span class="k">EXEC MODE</span><span style="${armed?'color:var(--red);font-weight:700':''};color:var(--amber)">${modeLabel}</span></div></div>`;
 }
 
 function renderPositions(list){
