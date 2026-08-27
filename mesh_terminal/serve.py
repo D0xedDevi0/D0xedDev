@@ -67,13 +67,28 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(_read_json("bus_tail.json")).encode(), MIME[".json"])
         if path == "/api/session":
             st = _read_json("engine_state.json")
+            led = _read_json("ledger_state.json")
+            s = led.get("summary", {}) if isinstance(led, dict) else {}
             body = {
                 "tracked": len(st),
-                "armed": sum(1 for s in st if s.get("verdict") == "ARMED"),
-                "blocked": sum(1 for s in st if s.get("verdict") == "BLOCKED"),
+                "armed": sum(1 for x in st if x.get("verdict") == "ARMED"),
+                "blocked": sum(1 for x in st if x.get("verdict") == "BLOCKED"),
+                "open_positions": s.get("open_positions", 0),
+                "realized_pnl": s.get("realized_pnl", 0),
+                "unrealized_pnl": s.get("unrealized_pnl", 0),
+                "total_pnl": s.get("total_pnl", 0),
                 "mode": "PAPER ◉ NO CUSTODY · NFA/DYOR",
             }
             return self._send(200, json.dumps(body).encode(), MIME[".json"])
+        if path == "/api/positions":
+            led = _read_json("ledger_state.json")
+            positions = led.get("positions", []) if isinstance(led, dict) else []
+            return self._send(200, json.dumps(positions).encode(), MIME[".json"])
+        if path == "/api/pnl":
+            led = _read_json("ledger_state.json")
+            series = led.get("pnl_series", []) if isinstance(led, dict) else []
+            summary = led.get("summary", {}) if isinstance(led, dict) else {}
+            return self._send(200, json.dumps({"series": series, "summary": summary}).encode(), MIME[".json"])
         if path == "/api/poll":
             if READONLY:
                 return self._send(200, json.dumps({"result": "synced", "mode": "readonly"}).encode(), MIME[".json"])

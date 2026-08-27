@@ -4,6 +4,8 @@
   python3 -m mesh_terminal.cli signal top [N]
   python3 -m mesh_terminal.cli tail [N]
   python3 -m mesh_terminal.cli session
+  python3 -m mesh_terminal.cli positions [N]
+  python3 -m mesh_terminal.cli quote TOKEN [amount]
 """
 from __future__ import annotations
 
@@ -15,6 +17,7 @@ _BASE = Path(__file__).resolve().parent / "data"
 DB = _BASE / "bus.db"
 STATE = _BASE / "engine_state.json"
 TAIL_EXPORT = _BASE / "bus_tail.json"
+LEDGER_EXPORT = _BASE / "ledger_state.json"
 
 
 def _load():
@@ -49,10 +52,12 @@ def cmd_poll():
     from .adapters.discover import TrendingDiscovery
     from .adapters.bankr_exec import BankrExecutor
     from .policy import PolicyEngine
+    from .ledger import Ledger
     resolver = Resolver(bus)
     trending = TrendingDiscovery(bus)
     executor = BankrExecutor(bus)
-    policy = PolicyEngine(bus, executor=executor)
+    ledger = Ledger(bus=bus, db_path=DB)
+    policy = PolicyEngine(bus, executor=executor, ledger=ledger)
 
     # 1) watchlist + fresh discovery (market data)
     for sig in dx.poll() + trending.discover():
@@ -75,6 +80,17 @@ def cmd_poll():
         if s.verdict == "ARMED":
             policy.evaluate(s)
 
+    # 5) mark open paper positions to market + auto SL/TP close (Phase 2 persistence)
+    from .adapters.dexscreener import fetch_token
+    open_pos = ledger.open_positions()
+    prices: dict[str, float | None] = {}
+    for p in open_pos:
+        if p["address"]:
+            sig = fetch_token(p["address"])
+            prices[p["token"].upper()] = sig.price_usd if sig else None
+    policy.mark_to_market(prices)
+    ledger.roll_daily()
+
     STATE.parent.mkdir(parents=True, exist_ok=True)
     STATE.write_text(json.dumps([
         {"token": s.token, "chain": s.chain, "address": s.address,
@@ -88,7 +104,13 @@ def cmd_poll():
     TAIL_EXPORT.write_text(json.dumps(
         [{"ts": e.ts, "kind": e.kind, "source": e.source, "text": e.text} for e in bus.tail(60)],
         indent=2))
-    print(f"🟦 poll complete · {len(eng.tokens)} tokens tracked · receipts → {TAIL_EXPORT}")
+    LEDGER_EXPORT.write_text(json.dumps({
+        "positions": ledger.all_positions(limit=100),
+        "pnl_series": ledger.pnl_series(days=7),
+        "summary": ledger.summary(),
+    }, indent=2, default=str))
+    print(f"🟦 poll complete · {len(eng.tokens)} tokens · {len(ledger.open_positions())} open · "
+          f"{ledger.summary()['total_pnl']:+.2f} USD paper PnL")
 
 
 def cmd_signal_top(n: int = 5):
@@ -116,6 +138,25 @@ def cmd_session():
     print(f"  tracked: {len(data)} · armed: {armed} · blocked: {blocked}")
     st = _load().stats()
     print(f"  bus events: {st['total']} {st['by_kind']}")
+
+
+def cmd_positions(limit: int = 15):
+    """Show the durable paper position ledger + PnL."""
+    from .ledger import Ledger
+    lg = Ledger(db_path=DB)
+    s = lg.summary()
+    print(f"🟦 LEDGER · PAPER ◉ · total {s['total_pnl']:+.2f} USD "
+          f"(realized {s['realized_pnl']:+.2f} / unreal {s['unrealized_pnl']:+.2f})")
+    print(f"   open: {s['open_positions']}")
+    for p in lg.open_positions()[:limit]:
+        pct = ((p['current_px'] - p['entry_px']) / p['entry_px'] * 100
+               if p['entry_px'] and p['current_px'] else 0)
+        print(f"   ◉ ${p['token']:<8} {p['size_eth']:.4f} ETH @ ${p['entry_px']:.6f} "
+              f"→ ${p['current_px']:.6f} ({pct:+.1f}%) · {p['paper_pnl_usd']:+.2f} USD")
+    print("   pnl series (7d):")
+    for r in lg.pnl_series(7):
+        print(f"      {r['date']}  realized {r['realized_pnl']:+.2f}  unreal {r['unrealized_pnl']:+.2f}  "
+              f"open {r['open_positions']}")
 
 
 def cmd_quote(token: str, amount: str = "0.01"):
@@ -147,6 +188,8 @@ def main():
         cmd_tail(int(args[1]) if len(args) > 1 else 25)
     elif cmd == "session":
         cmd_session()
+    elif cmd == "positions":
+        cmd_positions(int(args[1]) if len(args) > 1 else 15)
     elif cmd == "quote" and len(args) > 1:
         cmd_quote(args[1].lstrip("$").upper(), args[2] if len(args) > 2 else "0.01")
     else:
