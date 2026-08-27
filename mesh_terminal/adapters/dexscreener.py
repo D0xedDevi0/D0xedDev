@@ -14,28 +14,38 @@ WATCHLIST_DEFAULT = {
 
 
 def fetch_token(address: str) -> TokenSignal | None:
-    """Fetch latest DexScreener pair data for a Base token address."""
+    """Fetch latest DexScreener pair data for a Base token address.
+
+    Falls back to GeckoTerminal when DexScreener rate-limits or drops the pair,
+    so mark-to-market keeps working during a DexScreener outage.
+    """
     url = f"https://api.dexscreener.com/latest/dex/tokens/{address}"
     try:
         req = urllib.request.Request(url, headers=UA)
         d = json.load(urllib.request.urlopen(req, timeout=10))
     except Exception:
-        return None
-    pairs = [p for p in d.get("pairs", []) if p.get("chainId") == "base"]
-    if not pairs:
-        return None
-    p = max(pairs, key=lambda x: (x.get("liquidity") or {}).get("usd", 0))
-    base = p.get("baseToken", {})
-    return TokenSignal(
-        token=base.get("symbol", "?"),
-        chain="base",
-        address=address,
-        sources={"dexscreener"},
-        price_usd=float(p.get("priceUsd") or 0) or None,
-        market_cap=p.get("marketCap"),
-        liquidity_usd=(p.get("liquidity") or {}).get("usd"),
-        vol24h=(p.get("volume") or {}).get("h24"),
-    )
+        d = None
+    if d:
+        pairs = [p for p in d.get("pairs", []) if p.get("chainId") == "base"]
+        if pairs:
+            p = max(pairs, key=lambda x: (x.get("liquidity") or {}).get("usd", 0))
+            base = p.get("baseToken", {})
+            return TokenSignal(
+                token=base.get("symbol", "?"),
+                chain="base",
+                address=address,
+                sources={"dexscreener"},
+                price_usd=float(p.get("priceUsd") or 0) or None,
+                market_cap=p.get("marketCap"),
+                liquidity_usd=(p.get("liquidity") or {}).get("usd"),
+                vol24h=(p.get("volume") or {}).get("h24"),
+            )
+    # fallback: GeckoTerminal (secondary, resilient source)
+    from .geckoterminal import fetch_token as gecko_fetch
+    g = gecko_fetch(address)
+    if g is not None:
+        g.sources = {"geckoterminal-fallback"}
+    return g
 
 
 class DexScreenerAdapter:

@@ -24,22 +24,31 @@ def _search(ticker: str) -> list[dict]:
 
 
 def resolve_base(ticker: str) -> TokenSignal | None:
-    """Find the best Base-chain pair for a ticker and return its market signal."""
+    """Find the best Base-chain pair for a ticker. DexScreener first, GeckoTerminal fallback.
+
+    If DexScreener returns nothing (rate-limit, no pair, ticker miss) we fall
+    through to GeckoTerminal so a mention can still resolve to real market data.
+    """
     pairs = [p for p in _search(ticker) if p.get("chainId") == "base"]
-    if not pairs:
-        return None
-    p = max(pairs, key=lambda x: (x.get("liquidity") or {}).get("usd", 0))
-    base = p.get("baseToken", {})
-    return TokenSignal(
-        token=base.get("symbol", ticker.upper()),
-        chain="base",
-        address=base.get("address"),
-        sources={"dexscreener"},
-        price_usd=float(p.get("priceUsd") or 0) or None,
-        market_cap=p.get("marketCap"),
-        liquidity_usd=(p.get("liquidity") or {}).get("usd"),
-        vol24h=(p.get("volume") or {}).get("h24"),
-    )
+    if pairs:
+        p = max(pairs, key=lambda x: (x.get("liquidity") or {}).get("usd", 0))
+        base = p.get("baseToken", {})
+        return TokenSignal(
+            token=base.get("symbol", ticker.upper()),
+            chain="base",
+            address=base.get("address"),
+            sources={"dexscreener"},
+            price_usd=float(p.get("priceUsd") or 0) or None,
+            market_cap=p.get("marketCap"),
+            liquidity_usd=(p.get("liquidity") or {}).get("usd"),
+            vol24h=(p.get("volume") or {}).get("h24"),
+        )
+    # fallback: GeckoTerminal secondary source
+    from .geckoterminal import search as gecko_search
+    g = gecko_search(ticker)
+    if g is not None:
+        g.sources = {"geckoterminal-fallback"}
+    return g
 
 
 class Resolver:
