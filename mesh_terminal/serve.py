@@ -99,14 +99,18 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(body).encode(), MIME[".json"])
         if path == "/api/sandbox":
             try:
-                from .adapters.bankr_exec import is_armed
+                from .adapters.bankr_exec import is_armed, get_wallet_usd
                 armed = is_armed()
+                bal = get_wallet_usd()
             except Exception:
                 armed = False
+                bal = None
             body = {
                 "mode": "LIVE" if armed else "PAPER",
                 "armed": armed,
                 "label": "🔓 LIVE EXEC ARMED" if armed else "◉ PAPER SANDBOX",
+                "wallet_usd": bal,
+                "funded": (bal or 0) >= 20.0,
                 "kills": ["MESH_LIVE_EXEC=1", "/opt/data/.mesh-live-exec==ARMED", "max_trade_usd"],
             }
             return self._send(200, json.dumps(body).encode(), MIME[".json"])

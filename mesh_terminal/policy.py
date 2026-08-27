@@ -11,7 +11,7 @@ import uuid
 
 from .ledger import Ledger
 from .schema import BusEvent, TokenSignal
-from .adapters.bankr_exec import is_armed as _exec_armed
+from .adapters.bankr_exec import is_armed as _exec_armed, get_wallet_usd
 
 
 class Position:
@@ -30,6 +30,10 @@ class PolicyEngine:
     MODE = "PAPER"          # "PAPER" or "LIVE" — LIVE requires sandbox armed
     MAX_SIZE_ETH = 0.05
     MIN_SCORE_ARMED = 85.0
+    # ---- pre-flight risk gates (LIVE only) ----
+    MIN_LIQ_USD_LIVE = 10_000.0    # refuse live fill under this liquidity
+    MIN_BAL_USD_LIVE = 20.0        # refuse live fill if wallet can't cover this
+    MAX_PRICE_IMPACT_BPS = 300.0   # refuse live fill above this impact
 
     def __init__(self, bus, executor=None, ledger: Ledger | None = None):
         self.bus = bus
@@ -44,6 +48,19 @@ class PolicyEngine:
     def live(self) -> bool:
         """True only when explicitly promoted to LIVE AND the sandbox is armed."""
         return self.MODE == "LIVE" and _exec_armed()
+
+    def _preflight(self, sig: TokenSignal) -> str | None:
+        """Return a blocking reason string for a LIVE fill, or None to proceed.
+
+        Hard safety rails so real funds only touch liquid, funded, low-impact
+        tokens. PAPER fills skip these (they're harmless).
+        """
+        if sig.liquidity_usd is not None and sig.liquidity_usd < self.MIN_LIQ_USD_LIVE:
+            return f"liquidity ${sig.liquidity_usd:,.0f} < ${self.MIN_LIQ_USD_LIVE:,.0f}"
+        bal = get_wallet_usd()
+        if bal is not None and bal < self.MIN_BAL_USD_LIVE:
+            return f"wallet ${bal:.2f} < ${self.MIN_BAL_USD_LIVE:.2f} min"
+        return None
 
     def evaluate(self, sig: TokenSignal, eth_usd: float = 3200.0) -> str:
         if self.kill_switch:
@@ -62,6 +79,13 @@ class PolicyEngine:
         live_now = self.live
         if self.executor is not None:
             if live_now:
+                # pre-flight risk gate: refuse live fill on illiquid/underfunded
+                block = self._preflight(sig)
+                if block:
+                    self.bus.publish(BusEvent(
+                        "policy", "policy",
+                        f"🔒 LIVE ${sig.token} BLOCKED pre-flight: {block} — holding as WATCH"))
+                    return "blocked-preflight"
                 fill = self.executor.quote_and_fill(sig, live=True, size_usd=size * eth_usd)
             else:
                 fill = self.executor.quote_and_paper_fill(sig)

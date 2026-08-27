@@ -25,10 +25,12 @@ from pathlib import Path
 from ..schema import BusEvent
 
 WETH = "0x4200000000000000000000000000000000000006"
+USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
 KEY_FILE = Path("/opt/data/.bankr-api-key")
 ARM_FILE = Path("/opt/data/.mesh-live-exec")
 QUOTE_API = "https://api.bankr.bot/wallet/swap-quote"
 SWAP_API = "https://api.bankr.bot/wallet/swap"
+BALANCE_API = "https://api.bankr.bot/wallet/balances"
 DEFAULT_MAX_TRADE_USD = float(os.environ.get("MESH_MAX_TRADE_USD", "25"))
 
 
@@ -121,6 +123,41 @@ def execute_swap(quote: dict, max_trade_usd: float = DEFAULT_MAX_TRADE_USD) -> d
         return {"status": "error", "http": e.code, "body": e.read().decode(errors="replace")}
     except Exception as e:
         return {"status": "error", "reason": str(e)}
+
+
+def get_native_balance_usd(chain: str = "base") -> float | None:
+    """Native (ETH) balance in USD on the Bankr wallet. None on error."""
+    try:
+        req = urllib.request.Request(BALANCE_API, headers={"X-API-Key": _key()})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.load(r)
+        bal = (d.get("balances", {}).get(chain) or {}).get("nativeUsd")
+        return float(bal) if bal is not None else None
+    except Exception:
+        return None
+
+
+def get_token_balance_usd(token_addr: str, chain: str = "base") -> float | None:
+    """USD value of a token balance on the Bankr wallet. None on error."""
+    try:
+        req = urllib.request.Request(BALANCE_API, headers={"X-API-Key": _key()})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            d = json.load(r)
+        for tb in (d.get("balances", {}).get(chain) or {}).get("tokenBalances", []):
+            if tb.get("address", "").lower() == token_addr.lower():
+                return float(tb.get("usdValue") or 0)
+        return 0.0
+    except Exception:
+        return None
+
+
+def get_wallet_usd(chain: str = "base") -> float | None:
+    """Total spendable wallet balance in USD (native + USDC). None on error."""
+    native = get_native_balance_usd(chain)
+    usdc = get_token_balance_usd(USDC, chain)
+    if native is None:
+        return None
+    return native + (usdc or 0.0)
 
 
 class BankrExecutor:

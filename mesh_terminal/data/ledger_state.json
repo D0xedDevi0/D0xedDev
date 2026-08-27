@@ -10,8 +10,8 @@
       "quote_id": "2083fa30-ef69-429d-b721-106557868b0c",
       "opened_ts": 1787839207.8842566,
       "status": "open",
-      "current_px": 0.0001729,
-      "paper_pnl_usd": 6.47,
+      "current_px": 0.0001924,
+      "paper_pnl_usd": 19.62,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -26,8 +26,8 @@
       "quote_id": "3feaf426-3641-465e-b13c-b34308bdbbef",
       "opened_ts": 1787835610.7254684,
       "status": "open",
-      "current_px": 0.02476,
-      "paper_pnl_usd": -1.9,
+      "current_px": 0.02589,
+      "paper_pnl_usd": 2.98,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -58,8 +58,8 @@
       "quote_id": "0f066cbc-9a49-400d-b82b-a2f900f836cf",
       "opened_ts": 1787831265.566284,
       "status": "open",
-      "current_px": 18.17,
-      "paper_pnl_usd": 0.06,
+      "current_px": 18.1,
+      "paper_pnl_usd": -0.37,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -74,8 +74,8 @@
       "quote_id": "02b2b991-8710-4ee7-bc77-55e2b165baca",
       "opened_ts": 1787831264.008827,
       "status": "open",
-      "current_px": 0.5186,
-      "paper_pnl_usd": 0.41,
+      "current_px": 0.5196,
+      "paper_pnl_usd": 0.63,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -90,8 +90,8 @@
       "quote_id": "acc3d71d-6dcc-4f62-9206-8b818b78fb83",
       "opened_ts": 1787831262.4688547,
       "status": "open",
-      "current_px": 0.01648,
-      "paper_pnl_usd": -1.29,
+      "current_px": 0.01657,
+      "paper_pnl_usd": -0.68,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -106,8 +106,8 @@
       "quote_id": "9ecf0915-b371-45d0-bd2c-ff398e12c26c",
       "opened_ts": 1787831261.02032,
       "status": "open",
-      "current_px": 0.0002646,
-      "paper_pnl_usd": -0.04,
+      "current_px": 0.000268,
+      "paper_pnl_usd": 1.39,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -118,8 +118,8 @@
       "date": "2026-08-27",
       "open_positions": 7,
       "realized_pnl": 0.0,
-      "unrealized_pnl": 3.71,
-      "total_pnl": 3.71,
+      "unrealized_pnl": 23.57,
+      "total_pnl": 23.57,
       "wins": 0,
       "losses": 0
     }
@@ -127,8 +127,8 @@
   "summary": {
     "open_positions": 7,
     "realized_pnl": 0,
-    "unrealized_pnl": 3.71,
-    "total_pnl": 3.71,
+    "unrealized_pnl": 23.57,
+    "total_pnl": 23.57,
     "mode": "PAPER \u25c9 NO CUSTODY \u00b7 NFA/DYOR"
   }
 }

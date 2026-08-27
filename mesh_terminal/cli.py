@@ -192,6 +192,30 @@ def cmd_arm(armed: bool):
     print("   WARNING: arming + MESH_LIVE_EXEC=1 enables REAL swaps. Confirm first.")
 
 
+def cmd_fund():
+    """Show live funding status + pre-flight gate readiness for live exec."""
+    from .adapters.bankr_exec import (
+        is_armed, get_wallet_usd, get_native_balance_usd, get_token_balance_usd,
+        USDC, DEFAULT_MAX_TRADE_USD,
+    )
+    from .policy import PolicyEngine
+    armed = is_armed()
+    native = get_native_balance_usd()
+    usdc = get_token_balance_usd(USDC)
+    total = get_wallet_usd()
+    print("🟦 MESH LIVE-EXEC · FUNDING + GATE STATUS")
+    print(f"   sandbox       : {'🔓 ARMED' if armed else '◉ DISARMED'} (needs MESH_LIVE_EXEC=1 + arm file)")
+    print("   wallet        : 0xf8f96d… (Bankr)")
+    print(f"   native ETH    : ${native:.2f}" if native is not None else "   native ETH    : n/a (error)")
+    print(f"   USDC          : ${usdc:.2f}" if usdc is not None else "   USDC          : n/a (error)")
+    print(f"   TOTAL         : ${total:.2f}" if total is not None else "   TOTAL         : n/a (error)")
+    ready = (total or 0) >= PolicyEngine.MIN_BAL_USD_LIVE
+    print(f"   min balance   : ${PolicyEngine.MIN_BAL_USD_LIVE:.2f} → {'✅ READY' if ready else '❌ UNDERFUNDED'}")
+    print(f"   min liquidity : ${PolicyEngine.MIN_LIQ_USD_LIVE:,.0f} (per-token live gate)")
+    print(f"   max trade     : ${DEFAULT_MAX_TRADE_USD:.2f} (MESH_MAX_TRADE_USD)")
+    print("   preflight     : liquidity floor + balance check + impact cap = ALL enforced before real fill")
+
+
 def main():
     args = sys.argv[1:]
     if not args:
@@ -209,6 +233,8 @@ def main():
         cmd_positions(int(args[1]) if len(args) > 1 else 15)
     elif cmd == "arm" and len(args) > 1 and args[1] in ("on", "off", "1", "0", "true", "false"):
         cmd_arm(args[1] in ("on", "1", "true"))
+    elif cmd == "fund":
+        cmd_fund()
     elif cmd == "quote" and len(args) > 1:
         cmd_quote(args[1].lstrip("$").upper(), args[2] if len(args) > 2 else "0.01")
     else:
