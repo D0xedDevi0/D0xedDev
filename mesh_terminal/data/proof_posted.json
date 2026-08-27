@@ -1,0 +1,37 @@
+{
+  "announced": {
+    "__book": "posted",
+    "22d4c5bdb972": "open",
+    "2cf3fabf29cb": "open",
+    "5c93e2e8ba3e": "open",
+    "7a492f755163": "open",
+    "c6e911eb08f5": "open",
+    "fcd42df38361": "open"
+  },
+  "posted": {
+    "22d4c5bdb972": {
+      "open": "2092964449691087353",
+      "close": null
+    },
+    "2cf3fabf29cb": {
+      "open": "2092964449691087353",
+      "close": null
+    },
+    "5c93e2e8ba3e": {
+      "open": "2092964449691087353",
+      "close": null
+    },
+    "7a492f755163": {
+      "open": "2092964449691087353",
+      "close": null
+    },
+    "c6e911eb08f5": {
+      "open": "2092964449691087353",
+      "close": null
+    },
+    "fcd42df38361": {
+      "open": "2092964449691087353",
+      "close": null
+    }
+  }
+}

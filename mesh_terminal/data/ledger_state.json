@@ -1,6 +1,38 @@
 {
   "positions": [
     {
+      "id": "2cf3fabf29cb",
+      "token": "BASECAT",
+      "address": "0xB2000000000000000000004c27f6523082f41D01",
+      "size_eth": 0.034,
+      "entry_px": 0.0252,
+      "entry_score": 85.0,
+      "quote_id": "3feaf426-3641-465e-b13c-b34308bdbbef",
+      "opened_ts": 1787835610.7254684,
+      "status": "open",
+      "current_px": 0.0252,
+      "paper_pnl_usd": 0.0,
+      "realized_pnl": null,
+      "closed_ts": null,
+      "close_reason": null
+    },
+    {
+      "id": "fcd42df38361",
+      "token": "POWERUSERS",
+      "address": "0xda4B8aEC78733c89c0C099ce4FbEBDA70A4e4ce3",
+      "size_eth": 0.034,
+      "entry_px": 4.63e-06,
+      "entry_score": 85.0,
+      "quote_id": null,
+      "opened_ts": 1787835608.769089,
+      "status": "open",
+      "current_px": 4.63e-06,
+      "paper_pnl_usd": 0.0,
+      "realized_pnl": null,
+      "closed_ts": null,
+      "close_reason": null
+    },
+    {
       "id": "7a492f755163",
       "token": "VVV",
       "address": "0xacfE6019Ed1A7Dc6f7B508C02d1b04ec88cC21bf",
@@ -10,8 +42,8 @@
       "quote_id": "0f066cbc-9a49-400d-b82b-a2f900f836cf",
       "opened_ts": 1787831265.566284,
       "status": "open",
-      "current_px": 18.17,
-      "paper_pnl_usd": 0.06,
+      "current_px": 18.52,
+      "paper_pnl_usd": 2.23,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -42,8 +74,8 @@
       "quote_id": "acc3d71d-6dcc-4f62-9206-8b818b78fb83",
       "opened_ts": 1787831262.4688547,
       "status": "open",
-      "current_px": 0.01661,
-      "paper_pnl_usd": -0.41,
+      "current_px": 0.01657,
+      "paper_pnl_usd": -0.68,
       "realized_pnl": null,
       "closed_ts": null,
       "close_reason": null
@@ -68,19 +100,19 @@
   "pnl_series": [
     {
       "date": "2026-08-27",
-      "open_positions": 4,
+      "open_positions": 6,
       "realized_pnl": 0.0,
-      "unrealized_pnl": -0.73,
-      "total_pnl": -0.73,
+      "unrealized_pnl": 1.17,
+      "total_pnl": 1.17,
       "wins": 0,
       "losses": 0
     }
   ],
   "summary": {
-    "open_positions": 4,
+    "open_positions": 6,
     "realized_pnl": 0,
-    "unrealized_pnl": -0.73,
-    "total_pnl": -0.73,
+    "unrealized_pnl": 1.17,
+    "total_pnl": 1.17,
     "mode": "PAPER \u25c9 NO CUSTODY \u00b7 NFA/DYOR"
   }
 }
