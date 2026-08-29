@@ -25,7 +25,7 @@ def fetch_token(address: str) -> TokenSignal | None:
         d = json.load(urllib.request.urlopen(req, timeout=10))
     except Exception:
         d = None
-    if d:
+    if d and isinstance(d.get("pairs"), list):
         pairs = [p for p in d.get("pairs", []) if p.get("chainId") == "base"]
         if pairs:
             p = max(pairs, key=lambda x: (x.get("liquidity") or {}).get("usd", 0))

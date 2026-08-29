@@ -50,17 +50,20 @@ def cmd_poll():
     x = XMentionsAdapter(bus)
     from .adapters.resolver import Resolver
     from .adapters.discover import TrendingDiscovery
+    from .adapters.new_pools import NewPoolsDiscovery
     from .adapters.bankr_exec import BankrExecutor
     from .policy import PolicyEngine
     from .ledger import Ledger
     resolver = Resolver(bus)
     trending = TrendingDiscovery(bus)
+    new_pools = NewPoolsDiscovery(bus)
     executor = BankrExecutor(bus)
     ledger = Ledger(bus=bus, db_path=DB)
     policy = PolicyEngine(bus, executor=executor, ledger=ledger)
 
-    # 1) watchlist + fresh discovery (market data)
-    for sig in dx.poll() + trending.discover():
+    # 1) watchlist + fresh discovery (market data, dual-source: dexscreener
+    #    trending profiles + gecko new pools — no single point of discovery)
+    for sig in dx.poll() + trending.discover() + new_pools.discover():
         eng.ingest(sig)
     # 2) mentions (social) → resolve each to Base market data → fusion
     mention_sigs = x.poll(max_files=10)
