@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 
 _BASE = Path(__file__).resolve().parent / "data"
@@ -36,13 +37,18 @@ def cmd_poll():
     eng = SignalEngine(bus)
     # hydrate prior state so correlation accumulates across polls
     if STATE.exists():
-        for d in json.loads(STATE.read_text()):
+        _state = json.loads(STATE.read_text())
+        _toks = _state.get("tokens", []) if isinstance(_state, dict) else _state
+        for d in _toks:
             from .schema import TokenSignal
             s = TokenSignal(token=d["token"], chain=d.get("chain", "base"),
                             address=d.get("address"), sources=set(d["sources"]),
                             mention_count_1h=d["mentions"], risk_flags=d["risk_flags"],
                             price_usd=d["price"], market_cap=d["mc"],
-                            liquidity_usd=d["liq"], vol24h=d["vol"])
+                            liquidity_usd=d["liq"], vol24h=d["vol"],
+                            score=d.get("score", 0.0),
+                            score_components=d.get("components", {}))
+            s.verdict = d.get("verdict", "")
             eng.tokens[s.token.upper()] = s
     pol = eng.tokens.pop("JITOSOL", None)  # re-assert gate fresh each cycle
 
@@ -61,9 +67,14 @@ def cmd_poll():
     ledger = Ledger(bus=bus, db_path=DB)
     policy = PolicyEngine(bus, executor=executor, ledger=ledger)
 
-    # 1) watchlist + fresh discovery (market data, dual-source: dexscreener
-    #    trending profiles + gecko new pools — no single point of discovery)
-    for sig in dx.poll() + trending.discover() + new_pools.discover():
+    # 1) watchlist + fresh discovery (market data, multi-chain:
+    #    base dual-source + solana gecko + algorand vestige)
+    from .adapters.multichain import solana_new_pools, algorand_trending, multichain_risk
+    for sig in (dx.poll() + trending.discover() + new_pools.discover()
+                + solana_new_pools(limit=8) + algorand_trending(limit=6)):
+        for flag in multichain_risk(sig):
+            if flag not in sig.risk_flags:
+                sig.risk_flags.append(flag)
         eng.ingest(sig)
     # 2) mentions (social) → resolve each to Base market data → fusion
     mention_sigs = x.poll(max_files=10)
@@ -72,6 +83,20 @@ def cmd_poll():
         eng.ingest(sig)
     for sig in resolver.resolve(tickers):
         eng.ingest(sig)
+    # 2b) price cross-check: DexScreener vs Gecko divergence on tracked Base
+    #     tokens — >5% disagreement flags manipulation/stale data
+    from .adapters.multichain import cross_check_price_base
+    from .schema import BusEvent
+    for key, sig in list(eng.tokens.items()):
+        if sig.chain == "base" and sig.address and sig.price_usd:
+            cc = cross_check_price_base(sig.address)
+            if cc["flag"] == "PRICE-DIVERGENCE" and "PRICE-DIVERGENCE" not in sig.risk_flags:
+                sig.risk_flags.append("PRICE-DIVERGENCE")
+                sig._meta_components["price_divergence_pct"] = cc["divergence_pct"]
+                bus.publish(BusEvent(
+                    "risk", "cross-check",
+                    f"⚠️ ${key} price divergence {cc['divergence_pct']}% (ds ${cc['price_ds']:.6f} vs gecko ${cc['price_gecko']:.6f})",
+                ))
     # 3) risky token proves the gate every cycle
     for sig in [pol] if pol else []:
         eng.ingest(sig)
@@ -95,7 +120,7 @@ def cmd_poll():
     ledger.roll_daily()
 
     STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps([
+    STATE.write_text(json.dumps({"updated": time.time(), "tokens": [
         {"token": s.token, "chain": s.chain, "address": s.address,
          "sources": sorted(s.sources), "mentions": s.mention_count_1h,
          "risk_flags": s.risk_flags, "price": s.price_usd, "mc": s.market_cap,
@@ -103,7 +128,7 @@ def cmd_poll():
          "verdict": s.verdict,
          "components": getattr(s, "score_components", {})}
         for s in eng.tokens.values()
-    ], indent=2))
+    ]}, indent=2))
     TAIL_EXPORT.write_text(json.dumps(
         [{"ts": e.ts, "kind": e.kind, "source": e.source, "text": e.text} for e in bus.tail(60)],
         indent=2))

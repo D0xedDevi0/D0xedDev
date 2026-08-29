@@ -34,6 +34,8 @@ class TokenSignal:
     # computed
     score: float = 0.0
     verdict: str = ""              # "", "ARMED", "WATCH", "BLOCKED"
+    score_components: dict = field(default_factory=dict)  # engine-computed
+    _meta_components: dict = field(default_factory=dict)  # ingest metadata (velocity)
 
     def fuse(self, other: "TokenSignal") -> None:
         """Merge another adapter's view of the same token into self."""
@@ -49,6 +51,8 @@ class TokenSignal:
             if v is not None:
                 setattr(self, f, v)
         self.mention_count_1h += other.mention_count_1h
+        if other._meta_components:
+            self._meta_components = dict(other._meta_components)
         for flag in other.risk_flags:
             if flag not in self.risk_flags:
                 self.risk_flags.append(flag)

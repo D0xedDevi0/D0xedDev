@@ -36,9 +36,14 @@ class NewPoolsDiscovery:
         self.min_liquidity_usd = min_liquidity_usd
         self._seen: set[str] = set()
 
-    def discover(self, max_emit: int = 10) -> list:
-        """Fetch new Base pools, dedupe against previously seen addresses, emit."""
+    def discover(self, max_emit: int = 10, with_velocity: bool = True) -> list:
+        """Fetch new Base pools, dedupe against previously seen addresses, emit.
+
+        with_velocity: attach buy-pressure velocity (m5 buys/sells) to each
+        signal via TokenSignal.score_components['velocity'] metadata.
+        """
         from ..schema import TokenSignal, BusEvent
+        from .multichain import velocity_from_transactions
 
         out = []
         for pool in fetch_new_pools():
@@ -58,6 +63,16 @@ class NewPoolsDiscovery:
             liq = sig.liquidity_usd or 0.0
             if liq < self.min_liquidity_usd:
                 continue
+
+            if with_velocity:
+                vel = velocity_from_transactions(pool.get("attributes", {}).get("transactions"))
+                if vel:
+                    sig._meta_components = {
+                        "velocity": vel["velocity"],
+                        "velocity_bias": vel["bias"],
+                        "buys_m5": vel["buys_m5"],
+                        "sells_m5": vel["sells_m5"],
+                    }
 
             out.append(sig)
             self.bus.publish(BusEvent(

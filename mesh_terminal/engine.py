@@ -60,6 +60,9 @@ class SignalEngine:
 
             sig.score = round(min(sum(comp.values()), 99.0), 1)
             sig.score_components = {k: round(v, 1) for k, v in comp.items()}
+            # preserve non-score metadata (e.g. velocity) attached at ingest
+            for k, v in getattr(sig, "_meta_components", {}).items():
+                sig.score_components[k] = v
 
             # risk gate FIRST — blocked beats scored
             if sig.risk_flags:
