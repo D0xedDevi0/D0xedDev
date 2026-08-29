@@ -78,6 +78,16 @@ class SignalEngine:
                 sig.verdict = "WATCH"
             else:
                 sig.verdict = ""
+            # ── Strike 4: velocity-gated verdicts ──────────────────────────
+            # buy pressure (m5 momentum, 0-100) can promote WATCH→ARMED and
+            # heavy sell pressure can demote ARMED→WATCH. velocity is None
+            # when flow data is insufficient — fall back to pure score.
+            vel = getattr(sig, "_meta_components", {}).get("velocity")
+            if vel is not None:
+                if sig.verdict == "WATCH" and vel >= 70 and len(sig.sources) >= 2:
+                    sig.verdict = "ARMED"          # momentum-promote
+                elif sig.verdict == "ARMED" and vel < 30:
+                    sig.verdict = "WATCH"          # sell-pressure demote
             if sig.verdict:
                 self.bus.publish(BusEvent(
                     "score", "engine",
