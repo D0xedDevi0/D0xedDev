@@ -62,11 +62,17 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/", "/index.html"):
             return self._send(200, (WEB / "index.html").read_bytes(), MIME[".html"])
         if path == "/api/state":
-            return self._send(200, json.dumps(_read_json("engine_state.json")).encode(), MIME[".json"])
+            st_raw = _read_json("engine_state.json")
+            # page expects a flat token array — unwrap the dict shape
+            st = st_raw.get("tokens", []) if isinstance(st_raw, dict) else st_raw
+            return self._send(200, json.dumps(st).encode(), MIME[".json"])
         if path == "/api/tail":
             return self._send(200, json.dumps(_read_json("bus_tail.json")).encode(), MIME[".json"])
         if path == "/api/session":
-            st = _read_json("engine_state.json")
+            st_raw = _read_json("engine_state.json")
+            # state file is {"updated":…, "tokens":[…]} since the hydration fix;
+            # tolerate both the old flat-list and new dict shape
+            st = st_raw.get("tokens", []) if isinstance(st_raw, dict) else st_raw
             led = _read_json("ledger_state.json")
             s = led.get("summary", {}) if isinstance(led, dict) else {}
             body = {
