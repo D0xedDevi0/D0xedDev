@@ -145,19 +145,25 @@ def get_token_balance_usd(token_addr: str, chain: str = "base") -> float | None:
             d = json.load(r)
         for tb in (d.get("balances", {}).get(chain) or {}).get("tokenBalances", []):
             if tb.get("address", "").lower() == token_addr.lower():
-                return float(tb.get("usdValue") or 0)
+                # Bankr nests the value under token.balance / token.balanceUSD
+                tok = tb.get("token") or {}
+                usd = tok.get("balanceUSD")
+                if usd is None:
+                    usd = tb.get("usdValue") or 0
+                return float(usd) if usd is not None else 0.0
         return 0.0
     except Exception:
         return None
 
 
 def get_wallet_usd(chain: str = "base") -> float | None:
-    """Total spendable wallet balance in USD (native + USDC). None on error."""
+    """Total spendable wallet balance in USD (native + USDC + WETH). None on error."""
     native = get_native_balance_usd(chain)
     usdc = get_token_balance_usd(USDC, chain)
+    weth = get_token_balance_usd(WETH, chain)
     if native is None:
         return None
-    return native + (usdc or 0.0)
+    return native + (usdc or 0.0) + (weth or 0.0)
 
 
 class BankrExecutor:

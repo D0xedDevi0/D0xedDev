@@ -25,6 +25,10 @@ class TokenSignal:
     liquidity_usd: float | None = None
     vol24h: float | None = None
 
+    # execution venue (computed at ingest — which path CAN fill this token)
+    exec_venue: str = ""          # "aerodrome-cl" | "uniswap-v3" | "low-liq" | ""
+    top_dex: str = ""             # dexId of the highest-liquidity pair
+
     # social
     mention_count_1h: int = 0
 
@@ -53,6 +57,9 @@ class TokenSignal:
         self.mention_count_1h += other.mention_count_1h
         if other._meta_components:
             self._meta_components = dict(other._meta_components)
+        for v in ("exec_venue", "top_dex"):
+            if other and getattr(other, v, ""):
+                setattr(self, v, getattr(other, v))
         for flag in other.risk_flags:
             if flag not in self.risk_flags:
                 self.risk_flags.append(flag)

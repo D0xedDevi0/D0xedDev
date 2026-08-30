@@ -126,6 +126,7 @@ def cmd_poll():
          "risk_flags": s.risk_flags, "price": s.price_usd, "mc": s.market_cap,
          "liq": s.liquidity_usd, "vol": s.vol24h, "score": s.score,
          "verdict": s.verdict,
+         "exec_venue": getattr(s, "exec_venue", ""), "top_dex": getattr(s, "top_dex", ""),
          "components": getattr(s, "score_components", {})}
         for s in eng.tokens.values()
     ]}, indent=2))

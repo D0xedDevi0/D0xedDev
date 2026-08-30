@@ -78,7 +78,7 @@ def fetch_token(address: str) -> TokenSignal | None:
         price_usd=float(attrs["price_usd"]) if attrs.get("price_usd") and float(attrs["price_usd"]) > 0 else None,
         market_cap=float(attrs["market_cap_usd"]) if attrs.get("market_cap_usd") else None,
         liquidity_usd=float(attrs["total_reserve_in_usd"]) if attrs.get("total_reserve_in_usd") else None,
-        vol24h=float(attrs.get("volume_usd", {}).get("h24")) if attrs.get("volume_usd") else None,
+        vol24h=float(attrs.get("volume_usd", {}).get("h24")) if (attrs.get("volume_usd", {}).get("h24")) else None,
     )
 
 

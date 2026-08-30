@@ -7,6 +7,7 @@ persist to the SQLite ledger and get marked-to-market + SL/TP closed each cycle.
 """
 from __future__ import annotations
 
+import os
 import uuid
 
 from .ledger import Ledger
@@ -27,7 +28,7 @@ class Position:
 
 
 class PolicyEngine:
-    MODE = "PAPER"          # "PAPER" or "LIVE" — LIVE requires sandbox armed
+    MODE = os.environ.get("MESH_MODE", "PAPER")   # "PAPER" or "LIVE" — LIVE requires sandbox armed
     MAX_SIZE_ETH = 0.05
     MIN_SCORE_ARMED = 85.0
     # ---- pre-flight risk gates (LIVE only) ----
