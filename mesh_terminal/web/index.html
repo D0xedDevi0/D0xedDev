@@ -197,14 +197,18 @@ function renderSignals(){
   el.innerHTML = state.map(s=>{
     const c=clsFor(s.verdict);
     const mc=s.mc!=null?fmtUsd(s.mc):'—';
-    const liq=s.liq!=null?fmtUsd(s.liq):'—';
+    const liq=s.total_liq||s.liq!=null?fmtUsd(s.total_liq||s.liq):'—';
+    const confCls=s.confidence_level==='HIGH'?'up':s.confidence_level==='LOW'?'dn':'';
+    const confTxt=s.confidence!=null?`· C:${s.confidence}`:'';
+    const reg=s.regime?`· ${s.regime.replace(/_/g,' ')}`:'';
     const flags=s.risk_flags&&s.risk_flags.length?`<div class="sig-flag">🚫 ${s.risk_flags.join(' · ')}</div>`:'';
     const verdict = s.verdict ? (s.verdict==='ARMED'?'⚡':s.verdict==='BLOCKED'?'🚫':'👁') : '·';
     return `<article class="sig ${rowClass(s.verdict)}" data-t="${s.token}">
       <div class="sig-top"><span class="tkr">$${s.token}</span>
         <span class="srcs">${(s.sources||[]).join(' · ').toUpperCase()}</span>
         <span class="score ${c}">${verdict} ${s.score??0}</span></div>
-      <div class="sig-mid"><span>MC ${mc}</span><span>LIQ ${liq}</span><span>${s.mentions||0} mentions</span></div>
+      <div class="sig-mid"><span>MC ${mc}</span><span>DEPTH ${liq}</span><span>${s.mentions||0} m</span>
+        <span class="${confCls}">${confTxt}</span><span>${reg}</span></div>
       ${flags}</article>`;
   }).join('');
   el.querySelectorAll('.sig').forEach(n=>n.addEventListener('click',()=>{
@@ -224,6 +228,8 @@ function renderCenter(){
     ['social','social velocity',comp.social||0],
     ['liquidity','liquidity depth',comp.liquidity||0],
     ['volume','volume turnover',comp.volume||0],
+    ['momentum','momentum',comp.momentum||0],
+    ['confidence','confidence',comp.confidence||0],
     ['fresh','freshness',comp.fresh||0],
   ];
   const barsHtml=bars.map(([k,label,v])=>{
@@ -235,12 +241,24 @@ function renderCenter(){
   if(s.verdict==='BLOCKED'){
     verdictHtml=`<span class="blk">BLOCKED</span> — ${(s.risk_flags||[]).join(' + ')}. Signal stopped at the risk gate. Never routed.`;
   } else if(s.verdict==='ARMED'){
-    verdictHtml=`<span class="arm">ARMED ⚡</span> — score ${s.score} above 85 threshold with ≥2 sources. Route approved → dry-run fill queued.`;
+    verdictHtml=`<span class="arm">ARMED ⚡</span> — score ${s.score}, confidence ${s.confidence??'—'} (${s.confidence_level||'?'}). Route approved → dry-run fill queued.`;
   } else if(s.verdict==='WATCH'){
-    verdictHtml=`<span class="vk">WATCH</span> — score ${s.score}. Holding. Needs more source fusion or higher velocity to arm.`;
+    verdictHtml=`<span class="vk">WATCH</span> — score ${s.score}${s.confidence!=null?', confidence '+s.confidence:''}. Needs more fusion, velocity, or confidence to arm.`;
   } else {
     verdictHtml=`<span class="vk">LISTENING</span> — score ${s.score}. Below action threshold. Tracking only.`;
   }
+
+  // perceptive-precision readout + best-venue route panel
+  const reg = s.regime?`<span class="vk">REGIME</span> ${s.regime.replace(/_/g,' ')}`: '';
+  const dom = s.top_dominance!=null?`<span class="vk">TOP-POOL</span> ${(s.top_dominance*100).toFixed(0)}%`: '';
+  const pools = s.num_pools?`<span class="vk">POOLS</span> ${s.num_pools} (${s.venue_count||0} venues)`: '';
+  const mom = s.momentum_score!=null?`<span class="vk">MOMENTUM</span> ${s.momentum_score}`: '';
+  const conf = s.confidence!=null?`<span class="vk">CONFIDENCE</span> ${s.confidence} ${s.confidence_level}`: '';
+  const precHtml = (reg||dom||pools||mom||conf)
+    ? `<div class="verdict"><span class="vk">PERCEPTIVE PRECISION ▸</span> <div style="margin-top:6px;line-height:2">${[reg,dom,pools,mom,conf].filter(Boolean).join(' · ')}</div>
+        <button class="route-btn" data-t="${s.token}" style="margin-top:10px;background:var(--navy-700);border:1px solid var(--border);color:var(--cyan);padding:6px 12px;cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.1em">⟳ ROUTE THIS TOKEN</button></div>`
+    : '';
+  const routeOut = `<div id="routeOut" style="margin:10px 22px"></div>`;
 
   el.innerHTML=`
     <div class="htoken">
@@ -249,7 +267,32 @@ function renderCenter(){
       <div class="ht-price">${s.score??0} <span class="up">/ 99 composite</span></div>
     </div>
     <div class="scorebars">${barsHtml}</div>
-    <div class="verdict"><span class="vk">AGENT VERDICT ▸</span> ${verdictHtml}</div>`;
+    <div class="verdict"><span class="vk">AGENT VERDICT ▸</span> ${verdictHtml}</div>
+    ${precHtml}
+    ${routeOut}`;
+  const rb=el.querySelector('.route-btn');
+  if(rb) rb.addEventListener('click',()=>routeToken(s));
+}
+
+async function routeToken(s){
+  const out=document.getElementById('routeOut');
+  out.innerHTML='<span style="color:var(--muted)">routing…</span>';
+  try{
+    const r=await fetch(`/api/route?token=${encodeURIComponent(s.token)}&size_usd=25`).then(r=>r.json());
+    if(r.error){ out.innerHTML=`<span style="color:var(--red)">route failed: ${r.error}</span>`; return; }
+    const rec=r.recommendation, ready=r.exec_ready?'<span class="up">READY</span>':'<span class="dn">BLOCKED</span>';
+    const buy=r.bankr&&r.bankr.buy_amount!=null?`${r.bankr.buy_amount.toFixed(0)} ${s.token}`:'—';
+    const imp=r.bankr&&r.bankr.price_impact_bps!=null?`${r.bankr.price_impact_bps}bps`:'—';
+    const dp=r.depth?`$${r.depth.total_liquidity_usd.toLocaleString()} depth / ${r.depth.venue_count} venues`:'';
+    out.innerHTML=`
+      <div class="verdict"><span class="vk">BEST-VENUE ROUTE ▸</span>
+      <div style="margin-top:6px;line-height:1.9">
+        <div><span class="vk">VENUE</span> ${rec} · ${ready}</div>
+        <div><span class="vk">FILL</span> ${buy} @ impact ${imp} (${r.notional_usd} USD)</div>
+        <div><span class="vk">DEPTH</span> ${dp}</div>
+        <div><span class="vk">REGIME</span> ${r.momentum&&r.momentum.regime?r.momentum.regime:'—'}</div>
+      </div></div>`;
+  }catch(e){ out.innerHTML=`<span style="color:var(--red)">route error: ${e.message}</span>`; }
 }
 
 function renderBus(tail){

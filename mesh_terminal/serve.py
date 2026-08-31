@@ -66,6 +66,56 @@ class Handler(BaseHTTPRequestHandler):
             # page expects a flat token array — unwrap the dict shape
             st = st_raw.get("tokens", []) if isinstance(st_raw, dict) else st_raw
             return self._send(200, json.dumps(st).encode(), MIME[".json"])
+        if path == "/api/insights":
+            # perceptive-precision summary: top momentum, confidence mix,
+            # concentration-watch, and trending regimes. Powers the dashboard
+            # "aggregator precision" panel.
+            st_raw = _read_json("engine_state.json")
+            st = st_raw.get("tokens", []) if isinstance(st_raw, dict) else st_raw
+            base = [t for t in st if t.get("chain") == "base"]
+            conf_high = [t for t in base if t.get("confidence_level") == "HIGH"]
+            concentrated = [t for t in base if t.get("top_dominance") and t["top_dominance"] > 0.8]
+            regimes: dict[str, int] = {}
+            for t in base:
+                r = t.get("regime") or "?"
+                regimes[r] = regimes.get(r, 0) + 1
+            by_score = sorted(base, key=lambda t: -(t.get("confidence") or 0))[:10]
+            return self._send(200, json.dumps({
+                "base_tracked": len(base),
+                "high_confidence": len(conf_high),
+                "concentrated_watch": [{"token": t["token"], "dominance": t["top_dominance"]}
+                                        for t in concentrated[:15]],
+                "regime_mix": regimes,
+                "top_by_confidence": [{"token": t["token"], "confidence": t["confidence"],
+                                       "regime": t["regime"], "score": t["score"]}
+                                      for t in by_score],
+            }).encode(), MIME[".json"])
+        if path == "/api/route":
+            from urllib.parse import urlparse, parse_qs
+            q = parse_qs(urlparse(self.path).query)
+            token = (q.get("token") or [""])[0].lstrip("$").upper()
+            size_usd = float((q.get("size_usd") or ["25"])[0])
+            if not token:
+                return self._send(200, json.dumps({"error": "token required"}).encode(), MIME[".json"])
+            try:
+                from .router import resolve_route
+                st = _read_json("engine_state.json")
+                st = st.get("tokens", []) if isinstance(st, dict) else st
+                addr = token if (token.startswith("0x") and len(token) == 42) else None
+                if addr is None:
+                    for t in st:
+                        if (t.get("token") or "").upper() == token and t.get("address"):
+                            addr = t["address"]; break
+                if addr is None:
+                    from .adapters.resolver import resolve_base
+                    s = resolve_base(token)
+                    addr = s.address if s else None
+                if not addr:
+                    return self._send(200, json.dumps({"error": "unresolvable"}).encode(), MIME[".json"])
+                route = resolve_route(token, addr, notional_usd=size_usd)
+            except Exception as e:
+                return self._send(200, json.dumps({"error": str(e)}).encode(), MIME[".json"])
+            return self._send(200, json.dumps(route).encode(), MIME[".json"])
         if path == "/api/tail":
             return self._send(200, json.dumps(_read_json("bus_tail.json")).encode(), MIME[".json"])
         if path == "/api/session":

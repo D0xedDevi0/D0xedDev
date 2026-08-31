@@ -83,20 +83,36 @@ def cmd_poll():
         eng.ingest(sig)
     for sig in resolver.resolve(tickers):
         eng.ingest(sig)
+    # 2a) perceptive-precision enrichment (Strike 5): attach TRUE depth (all
+    #     Base pairs), multi-window momentum, and confidence. Runs AFTER fusion.
+    #     Target only route-relevant tokens (verdict set or mentioned) to keep
+    #     the poll fast — enriching the full 1000+ universe would fan out a
+    #     DexScreener fetch per token per cycle.
+    from .adapters.dexscreener import enrich_indicators
+    _targets = [sig for sig in eng.tokens.values()
+                if sig.chain == "base" and sig.address
+                and (sig.verdict or sig.mention_count_1h or sig.score >= 55)]
+    for sig in _targets:
+        enrich_indicators(sig)
     # 2b) price cross-check: DexScreener vs Gecko divergence on tracked Base
-    #     tokens — >5% disagreement flags manipulation/stale data
+    #     tokens — >5% disagreement flags manipulation/stale data.
+    #     Scoped to route-relevant tokens (same set as enrichment) so the poll
+    #     stays fast; deep divergence checking matters on tokens that could arm.
     from .adapters.multichain import cross_check_price_base
     from .schema import BusEvent
-    for key, sig in list(eng.tokens.items()):
-        if sig.chain == "base" and sig.address and sig.price_usd:
-            cc = cross_check_price_base(sig.address)
-            if cc["flag"] == "PRICE-DIVERGENCE" and "PRICE-DIVERGENCE" not in sig.risk_flags:
-                sig.risk_flags.append("PRICE-DIVERGENCE")
-                sig._meta_components["price_divergence_pct"] = cc["divergence_pct"]
-                bus.publish(BusEvent(
-                    "risk", "cross-check",
-                    f"⚠️ ${key} price divergence {cc['divergence_pct']}% (ds ${cc['price_ds']:.6f} vs gecko ${cc['price_gecko']:.6f})",
-                ))
+    _cc_targets = [sig for sig in eng.tokens.values()
+                   if sig.chain == "base" and sig.address and sig.price_usd
+                   and (sig.verdict or sig.mention_count_1h or sig.score >= 55)]
+    for sig in _cc_targets:
+        key = sig.token
+        cc = cross_check_price_base(sig.address)
+        if cc["flag"] == "PRICE-DIVERGENCE" and "PRICE-DIVERGENCE" not in sig.risk_flags:
+            sig.risk_flags.append("PRICE-DIVERGENCE")
+            sig._meta_components["price_divergence_pct"] = cc["divergence_pct"]
+            bus.publish(BusEvent(
+                "risk", "cross-check",
+                f"⚠️ ${key} price divergence {cc['divergence_pct']}% (ds ${cc['price_ds']:.6f} vs gecko ${cc['price_gecko']:.6f})",
+            ))
     # 3) risky token proves the gate every cycle
     for sig in [pol] if pol else []:
         eng.ingest(sig)
@@ -127,7 +143,15 @@ def cmd_poll():
          "liq": s.liquidity_usd, "vol": s.vol24h, "score": s.score,
          "verdict": s.verdict,
          "exec_venue": getattr(s, "exec_venue", ""), "top_dex": getattr(s, "top_dex", ""),
-         "components": getattr(s, "score_components", {})}
+         "components": getattr(s, "score_components", {}),
+         "total_liq": getattr(s, "total_liq_usd", None),
+         "top_dominance": getattr(s, "top_dominance", None),
+         "num_pools": getattr(s, "num_pools", 0),
+         "venue_count": getattr(s, "venue_count", 0),
+         "momentum_score": getattr(s, "momentum_score", None),
+         "regime": getattr(s, "regime", ""),
+         "confidence": getattr(s, "confidence", None),
+         "confidence_level": getattr(s, "confidence_level", "")}
         for s in eng.tokens.values()
     ]}, indent=2))
     TAIL_EXPORT.write_text(json.dumps(

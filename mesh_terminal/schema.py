@@ -25,6 +25,16 @@ class TokenSignal:
     liquidity_usd: float | None = None
     vol24h: float | None = None
 
+    # perceptive precision (computed at ingest from FULL pair list)
+    total_liq_usd: float | None = None       # true depth across ALL base pairs
+    top_dominance: float | None = None       # top-pool share (concentration risk)
+    num_pools: int = 0
+    venue_count: int = 0
+    momentum_score: float | None = None      # 0-100 multi-window trend
+    regime: str = ""                         # PERSISTENT-BUY|SPIKE|SELL-OFF|RANGE|BUILDING
+    confidence: float | None = None          # 0-100 tradeable-market confidence
+    confidence_level: str = ""               # HIGH|MEDIUM|LOW
+
     # execution venue (computed at ingest — which path CAN fill this token)
     exec_venue: str = ""          # "aerodrome-cl" | "uniswap-v3" | "low-liq" | ""
     top_dex: str = ""             # dexId of the highest-liquidity pair
@@ -53,6 +63,12 @@ class TokenSignal:
         for f in ("price_usd", "market_cap", "liquidity_usd", "vol24h"):
             v = getattr(other, f)
             if v is not None:
+                setattr(self, f, v)
+        # perceptive-precision fields: richer view wins
+        for f in ("total_liq_usd", "top_dominance", "num_pools", "venue_count",
+                  "momentum_score", "regime", "confidence", "confidence_level"):
+            v = getattr(other, f)
+            if v:
                 setattr(self, f, v)
         self.mention_count_1h += other.mention_count_1h
         if other._meta_components:

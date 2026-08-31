@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import time
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
@@ -40,6 +41,8 @@ DISCOVERY_DOC = {
         "/chains": "per-chain aggregate stats",
         "/tokens?chain=base&min_score=55&limit=50": "scored tokens (filterable)",
         "/score?address=0x..": "single-token live lookup",
+        "/route?token=KEYCAT&size_usd=25": "best-venue execution route (Bankr aggregator vs Aerodrome CL) + live-exec preview",
+        "/intents": "agent collaboration — register/list trade intents (the social/trading hub)",
         "/wallet": "Bankr execution wallet (UniV3 aggregator funding + live-exec gate)",
     },
     "token_fields": {
@@ -65,6 +68,70 @@ def _load_state() -> dict:
         return {"tokens": []}
 
 
+# ── agent collaboration hub: trade intents ────────────────────────────────
+INTENTS_PATH = os.path.join(os.path.dirname(STATE_PATH), "intents.json")
+
+
+def _load_intents() -> list:
+    try:
+        with open(INTENTS_PATH) as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+def _save_intents(intents: list) -> None:
+    os.makedirs(os.path.dirname(INTENTS_PATH), exist_ok=True)
+    with open(INTENTS_PATH, "w") as f:
+        json.dump(intents, f, indent=2)
+
+
+def _register_intent(body: dict) -> dict:
+    """Register a collaboration intent from another agent.
+
+    An intent = "agent X wants to act on token T in direction D at size S".
+    The hub records it, scores the token, and replies with the best route.
+    This is the social/trading hub's inbox for agent collaboration.
+    """
+    token = (body.get("token") or "").upper().lstrip("$")
+    direction = body.get("direction", "buy")
+    size_usd = float(body.get("size_usd") or 25)
+    agent = body.get("agent") or "unknown"
+    if not token:
+        return {"ok": False, "error": "token required"}
+    # resolve to an address from tracked state
+    st = _load_state()
+    addr = None
+    for t in st.get("tokens", []):
+        if (t.get("token") or "").upper() == token and t.get("address"):
+            addr = t["address"]
+            break
+    # always try live route for the best-venue recommendation
+    route = None
+    if addr:
+        try:
+            from .router import resolve_route
+            route = resolve_route(token, addr, notional_usd=size_usd)
+        except Exception:
+            route = None
+    intent = {
+        "id": str(uuid.uuid4()),
+        "agent": agent,
+        "token": token,
+        "address": addr,
+        "direction": direction,
+        "size_usd": size_usd,
+        "ts": time.time(),
+        "route_recommendation": route["recommendation"] if route else None,
+        "exec_ready": route["exec_ready"] if route else False,
+        "route": route,
+    }
+    intents = _load_intents()
+    intents.append(intent)
+    _save_intents(intents[-100:])   # keep a rolling window
+    return {"ok": True, "intent": intent}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):  # quiet
         pass
@@ -83,7 +150,6 @@ class Handler(BaseHTTPRequestHandler):
         path, qs = parsed.path, parse_qs(parsed.query)
         state = _load_state()
         tokens = state.get("tokens", [])
-
         if path == "/health":
             chains_seen = {t.get("chain") for t in tokens}
             return self._send(200, {
@@ -130,6 +196,44 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(404, {"error": "address not tracked; poll cycle will pick it up if active"})
             return self._send(200, matches[0])
 
+        if path == "/route":
+            # best-venue execution route for any Base token: token (ticker or
+            # address) + optional size_usd. Returns the optimal venue + preview.
+            q = parse_qs(parsed.query)
+            token = (q.get("token") or [""])[0].lstrip("$").upper()
+            size_usd = float((q.get("size_usd") or ["25"])[0])
+            if not token:
+                return self._send(400, {"error": "token required (ticker or address)"})
+            # ticker or address?
+            addr = token if (token.startswith("0x") and len(token) == 42) else None
+            if addr is None:
+                for t in tokens:
+                    if (t.get("token") or "").upper() == token and t.get("address"):
+                        addr = t["address"]
+                        break
+            if addr is None:
+                # try live resolution for a ticker not yet tracked
+                try:
+                    from .adapters.resolver import resolve_base
+                    s = resolve_base(token)
+                    if s and s.address:
+                        addr = s.address
+                except Exception:
+                    addr = None
+            if addr is None:
+                return self._send(404, {"error": f"cannot resolve ${token} to a Base address"})
+            try:
+                from .router import resolve_route
+                route = resolve_route(token, addr, notional_usd=size_usd)
+            except Exception as e:
+                return self._send(500, {"error": f"route failed: {e}"})
+            return self._send(200, route)
+
+        if path == "/intents":
+            # collaboration hub: list registered agent intents
+            return self._send(200, {"count": len(_load_intents()),
+                                    "intents": _load_intents()[-50:]})
+
         if path == "/wallet":
             # Bankr execution wallet data point — UniV3 aggregator funding + live-exec gate state.
             try:
@@ -149,6 +253,19 @@ class Handler(BaseHTTPRequestHandler):
             })
 
         return self._send(404, {"error": "unknown route", "see": "/discovery"})
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        if parsed.path != "/intents":
+            return self._send(404, {"error": "unknown route", "see": "/discovery"})
+        length = int(self.headers.get("Content-Length") or 0)
+        try:
+            body = json.loads(self.rfile.read(length).decode() or "{}")
+        except Exception:
+            return self._send(400, {"ok": False, "error": "invalid JSON body"})
+        if not isinstance(body, dict):
+            return self._send(400, {"ok": False, "error": "body must be a JSON object"})
+        return self._send(200, _register_intent(body))
 
 
 def main():
