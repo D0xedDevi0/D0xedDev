@@ -94,7 +94,9 @@ class Handler(BaseHTTPRequestHandler):
             from urllib.parse import urlparse, parse_qs
             q = parse_qs(urlparse(self.path).query)
             token = (q.get("token") or [""])[0].lstrip("$").upper()
-            size_usd = float((q.get("size_usd") or ["25"])[0])
+            from .http_hardening import safe_float
+            size_usd = safe_float((q.get("size_usd") or ["25"])[0], default=25.0,
+                                  lo=1.0, hi=1000.0) or 25.0
             if not token:
                 return self._send(200, json.dumps({"error": "token required"}).encode(), MIME[".json"])
             try:

@@ -25,6 +25,10 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
+from .http_hardening import (
+    safe_float, safe_int, read_bounded_body, RateLimiter, client_ip, clean_intent,
+)
+
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STATE_PATH = os.path.join(BASE_DIR, "mesh_terminal", "data", "engine_state.json")
 
@@ -70,6 +74,7 @@ def _load_state() -> dict:
 
 # ── agent collaboration hub: trade intents ────────────────────────────────
 INTENTS_PATH = os.path.join(os.path.dirname(STATE_PATH), "intents.json")
+_intent_rl = RateLimiter(limit=30, window_s=60.0)  # 30 writes/min/IP
 
 
 def _load_intents() -> list:
@@ -179,8 +184,8 @@ class Handler(BaseHTTPRequestHandler):
 
         if path.startswith("/tokens"):
             chain = (qs.get("chain") or [None])[0]
-            min_score = float((qs.get("min_score") or [0])[0])
-            limit = min(int((qs.get("limit") or [100])[0]), 500)
+            min_score = safe_float((qs.get("min_score") or [0])[0], default=0.0)
+            limit = min(safe_int((qs.get("limit") or [100])[0], default=100) or 100, 500)
             out = [
                 t for t in tokens
                 if (chain is None or t.get("chain") == chain)
@@ -201,7 +206,8 @@ class Handler(BaseHTTPRequestHandler):
             # address) + optional size_usd. Returns the optimal venue + preview.
             q = parse_qs(parsed.query)
             token = (q.get("token") or [""])[0].lstrip("$").upper()
-            size_usd = float((q.get("size_usd") or ["25"])[0])
+            size_usd = safe_float((q.get("size_usd") or ["25"])[0], default=25.0,
+                                  lo=1.0, hi=1000.0) or 25.0
             if not token:
                 return self._send(400, {"error": "token required (ticker or address)"})
             # ticker or address?
@@ -258,14 +264,22 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path != "/intents":
             return self._send(404, {"error": "unknown route", "see": "/discovery"})
-        length = int(self.headers.get("Content-Length") or 0)
+        # rate-limit write endpoint per IP so strangers can't hammer our
+        # upstream quote/route calls or pollute the intent log
+        if not _intent_rl.allow(client_ip(self)):
+            return self._send(429, {"ok": False, "error": "rate limited, slow down"})
+        raw = read_bounded_body(self)  # caps body at 16 KiB (memory DoS guard)
+        if not raw:
+            return self._send(413, {"ok": False, "error": "empty or oversized body"})
         try:
-            body = json.loads(self.rfile.read(length).decode() or "{}")
+            body = json.loads(raw.decode() or "{}")
         except Exception:
             return self._send(400, {"ok": False, "error": "invalid JSON body"})
-        if not isinstance(body, dict):
-            return self._send(400, {"ok": False, "error": "body must be a JSON object"})
-        return self._send(200, _register_intent(body))
+        cleaned, err = clean_intent(body)
+        if err:
+            return self._send(400, {"ok": False, "error": err})
+        assert cleaned is not None  # err is None ⇒ cleaned is valid
+        return self._send(200, _register_intent(cleaned))
 
 
 def main():
