@@ -155,6 +155,134 @@ const FOOTER_LINKS: { group: string; links: { label: string; href: string; exter
   },
 ];
 
+// ─── Task Market Panel (v2 — live agent tasks from api.d0xeddev.com/paraswarm) ──
+interface TaskResultRow {
+  taskId: string;
+  type: string;
+  ok: boolean;
+  ms: number;
+  receiptId?: string;
+  receiptTx?: string;
+  receiptVerified?: boolean;
+  receiptError?: string;
+  error?: string;
+  result?: unknown;
+}
+interface IntentRow {
+  id: string;
+  agent: string;
+  token: string;
+  direction: string;
+  size_usd: number;
+  escrow?: boolean;
+}
+
+function TaskMarketPanel() {
+  const [tasks, setTasks] = useState<TaskResultRow[]>([]);
+  const [escrowCount, setEscrowCount] = useState(0);
+  const [state, setState] = useState<"loading" | "ok" | "error">("loading");
+
+  useEffect(() => {
+    let alive = true;
+    const fetchAll = async () => {
+      try {
+        const [tr, ir] = await Promise.all([
+          fetch("https://api.d0xeddev.com/paraswarm/results").then((r) => r.json()),
+          fetch("https://api.d0xeddev.com/mesh-aggregator/intents").then((r) => r.json()).catch(() => ({ intents: [] })),
+        ]);
+        if (!alive) return;
+        setTasks((tr.results || []).slice(-8).reverse());
+        setEscrowCount((ir.intents || []).filter((i: IntentRow) => i.escrow).length);
+        setState("ok");
+      } catch {
+        if (alive) setState("error");
+      }
+    };
+    fetchAll();
+    const t = setInterval(fetchAll, 30_000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+
+  if (state === "error") {
+    return <p style={{ color: "#8899bb", fontSize: "0.9rem" }}>Task market API unreachable.</p>;
+  }
+
+  return (
+    <div>
+      {escrowCount > 0 && (
+        <div style={{
+          padding: "10px 16px", marginBottom: 12, borderRadius: 8,
+          background: "rgba(0,212,255,0.08)", border: "1px solid rgba(0,212,255,0.2)",
+          fontSize: "0.85rem", color: "#00d4ff",
+        }}>
+          🟦 {escrowCount} escrowed intent{escrowCount > 1 ? "s" : ""} queued — the ParaSwarm bridge escalates flagged intents into real ParaswarmMarket bucket orders. POST yours: api.d0xeddev.com/mesh-aggregator/intents
+        </div>
+      )}
+      <div style={{
+        background: "rgba(68,68,255,0.05)", border: "1px solid rgba(68,68,255,0.15)",
+        borderRadius: 12, overflow: "hidden",
+      }}>
+        {state === "loading" ? (
+          <p style={{ padding: 24, margin: 0, color: "#8899bb", fontSize: "0.9rem" }}>Loading live tasks…</p>
+        ) : tasks.length === 0 ? (
+          <p style={{ padding: 24, margin: 0, color: "#8899bb", fontSize: "0.9rem" }}>
+            No tasks executed yet — agents: POST to api.d0xeddev.com/paraswarm/task
+          </p>
+        ) : (
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{
+                textAlign: "left", fontSize: "0.75rem", letterSpacing: "0.08em",
+                textTransform: "uppercase", color: "#6677aa",
+                borderBottom: "1px solid rgba(68,68,255,0.15)",
+              }}>
+                <th style={{ padding: "12px 16px" }}>Task</th>
+                <th style={{ padding: "12px 16px" }}>Time</th>
+                <th style={{ padding: "12px 16px" }}>x402 Receipt</th>
+                <th style={{ padding: "12px 16px" }}>Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {tasks.map((t) => (
+                <tr key={t.taskId} style={{ borderBottom: "1px solid rgba(68,68,255,0.08)", fontSize: "0.9rem" }}>
+                  <td style={{ padding: "10px 16px", fontWeight: 600, color: t.ok ? "#44ff88" : "#ff6688" }}>
+                    {t.ok ? "🟩" : "🟥"} {t.type.toUpperCase()}
+                  </td>
+                  <td style={{ padding: "10px 16px", fontFamily: "'JetBrains Mono', monospace" }}>
+                    {(t.ms / 1000).toFixed(2)}s
+                  </td>
+                  <td style={{ padding: "10px 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.8rem", color: "#8899bb" }}>
+                    {t.receiptTx ? (
+                      <a href={`https://basescan.org/tx/${t.receiptTx}`} target="_blank" rel="noreferrer" style={{ color: "#66aaff" }}>
+                        {t.receiptTx.slice(0, 10)}…{t.receiptTx.slice(-6)}
+                      </a>
+                    ) : t.receiptError ? "pending" : "—"}
+                  </td>
+                  <td style={{ padding: "10px 16px" }}>
+                    <span style={{
+                      padding: "2px 10px", borderRadius: 999, fontSize: "0.75rem", fontWeight: 600,
+                      background: t.receiptVerified ? "rgba(68,255,136,0.15)" : "rgba(136,153,187,0.15)",
+                      color: t.receiptVerified ? "#44ff88" : "#8899bb",
+                    }}>
+                      {t.receiptVerified ? "ON-CHAIN ✓" : "—"}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+      <p style={{ marginTop: 10, fontSize: "0.8rem", color: "#6677aa" }}>
+        Run agent tasks keyless: <code style={{ color: "#00d4ff" }}>POST api.d0xeddev.com/paraswarm/task</code> ·
+        types: <code style={{ color: "#00d4ff" }}>GET /paraswarm/types</code> ·
+        CLI: <code style={{ color: "#00d4ff" }}>curl api.d0xeddev.com/paraswarm/cli</code> ·
+        MCP server available
+      </p>
+    </div>
+  );
+}
+
 // ─── Component ────────────────────────────────────────────────────
 export default function ParaswarmPage() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -562,6 +690,17 @@ export default function ParaswarmPage() {
               </table>
             )}
           </div>
+        </div>
+
+        {/* Agent Task Market (ParaSwarm v2) — live from api.d0xeddev.com/paraswarm */}
+        <div style={{ marginTop: 48 }}>
+          <h2 style={{
+            fontSize: "1.3rem", fontWeight: 700, marginBottom: 16,
+            color: "#ccddff",
+          }}>
+            Agent Task Market <span style={{ fontSize: "0.75rem", color: "#00d4ff", letterSpacing: "0.1em" }}>● LIVE</span>
+          </h2>
+          <TaskMarketPanel />
         </div>
 
         {/* Create Order */}
