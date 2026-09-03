@@ -133,7 +133,7 @@ function keccak256(input: Uint8Array): string {
   }
   const out = new Uint8Array(32);
   for (let i = 0; i < 4; i++) {
-    let v = lanes[i];
+        const v = lanes[i];
     for (let b = 0; b < 8; b++) out[i * 8 + b] = Number((v >> BigInt(8 * b)) & 0xffn);
   }
   let hex = '';
