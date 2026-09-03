@@ -80,13 +80,20 @@ describe("trading routes", () => {
     expect(res.body.message).toMatch(/Payment verified/i);
   });
 
-  it("GET /api/trading/signals returns last signals", async () => {
+  it("GET /api/trading/signals returns last signals (static fallback when DexScreener is down)", async () => {
+    // Force the live DexScreener fetch to fail so the route falls back to the
+    // static signals-log.json file (which the test mocks below).
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockRejectedValue(new Error("network down")),
+    );
     vi.mocked(readFile).mockResolvedValueOnce(
       JSON.stringify({ signals: [{ id: 1 }, { id: 2 }] }),
     );
     const res = await supertest(buildApp()).get("/api/trading/signals");
     expect(res.status).toBe(200);
     expect(res.body.data.signals.length).toBe(2);
+    vi.unstubAllGlobals();
   });
 
   it("GET /api/trading/kill-switch returns status from file", async () => {
