@@ -18,7 +18,7 @@ permissions:
 jobs:
   test:
     name: x402 Server Integration Tests
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
 
     defaults:
       run:

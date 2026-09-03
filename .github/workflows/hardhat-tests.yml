@@ -18,7 +18,7 @@ on:
 jobs:
   test:
     name: Compile & Test Smart Contracts
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
 
