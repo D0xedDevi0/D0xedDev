@@ -145,9 +145,14 @@ def clean_intent(body: dict) -> tuple[dict | None, str | None]:
     size_usd = safe_float(body.get("size_usd"), default=25.0,
                           lo=MIN_SIZE_USD, hi=MAX_SIZE_USD)
 
+    # ParaSwarm v2: escrow flag (any truthy value) — bridge escalates to
+    # a real ParaswarmMarket bucket order. Validated to strict bool.
+    escrow = bool(body.get("escrow"))
+
     return {
         "token": token,
         "agent": agent,
         "direction": direction,
         "size_usd": size_usd,
+        "escrow": escrow,
     }, None

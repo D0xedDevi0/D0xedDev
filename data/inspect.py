@@ -1,29 +1,14 @@
-#!/usr/bin/env python3
-import json, sys
-p = sys.argv[1]
-d = json.load(open(p))
-
-def walk(x):
-    # find created_at and text within nested data
-    found_txt = None
-    found_cr = None
-    if isinstance(x, dict):
-        if 'text' in x and isinstance(x['text'], str):
-            found_txt = x['text']
-        if 'created_at' in x:
-            found_cr = x['created_at']
-        for v in x.values():
-            a, b = walk(v)
-            found_txt = found_txt or a
-            found_cr = found_cr or b
-    elif isinstance(x, list):
-        for v in x:
-            a, b = walk(v)
-            found_txt = found_txt or a
-            found_cr = found_cr or b
-    return found_txt, found_cr
-
-t, c = walk(d)
-print("CREATED:", c)
-print("TEXT:", (t or "")[:300])
-print("---TOP KEYS:", list(d.keys()))
+import json
+d=json.load(open('/opt/data/D0XEDDEV/data/av_user.json'))
+def has_legacy(o,p=''):
+    if isinstance(o,dict):
+        if 'legacy' in o and 'full_text' in o['legacy']:
+            print('TWEET', p, '|', o['legacy']['full_text'][:150].replace('\n',' '))
+        for k,v in o.items():
+            has_legacy(v,p+'.'+k)
+    elif isinstance(o,list):
+        for i,v in enumerate(o[:8]):
+            has_legacy(v,p+'[%d]'%i)
+dd=d.get('data',{}).get('data',{})
+print('data keys:', list(dd.keys()))
+has_legacy(dd)

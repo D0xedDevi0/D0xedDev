@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MESH TERMINAL v1.1 — Live</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    background:#001240;
+    color:#cfe3ff;
+    font-family:'Courier New', ui-monospace, monospace;
+    overflow:hidden;
+    height:100vh;
+    display:flex; flex-direction:column;
+  }
+  .grid-bg {
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background:
+      linear-gradient(rgba(0,212,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,.06) 1px, transparent 1px);
+    background-size:48px 48px;
+  }
+  header {
+    z-index:2; display:flex; align-items:center; gap:14px;
+    padding:16px 26px; border-bottom:1px solid rgba(0,212,255,.25);
+    background:rgba(0,10,30,.85); backdrop-filter:blur(2px);
+  }
+  .logo {
+    width:26px;height:26px; background:#00d4ff; box-shadow:0 0 14px #00d4ff;
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+  h1 { font-size:22px; letter-spacing:3px; color:#eaf6ff; }
+  h1 span { color:#00d4ff; }
+  .route { color:#6aa7d8; font-size:12px; letter-spacing:1px; margin-left:6px;}
+  .spacer { flex:1; }
+  .live-lamp { display:flex; align-items:center; gap:8px; color:#7dffa0; font-size:13px; letter-spacing:1px;}
+  .dot { width:9px;height:9px;border-radius:50%;background:#00e676; box-shadow:0 0 10px #00e676; animation:blink 1.1s infinite; }
+  @keyframes blink {0%,100%{opacity:1}50%{opacity:.25}}
+  .mode-live { color:#00d4ff; border:1px solid #00d4ff; padding:3px 10px; font-size:12px; letter-spacing:2px; box-shadow:0 0 8px rgba(0,212,255,.4);}
+  .updated { color:#5c87b0; font-size:11px; }
+
+  .main { z-index:2; flex:1; display:grid; grid-template-columns:1.1fr 1.6fr 1fr; gap:0; }
+  .panel { border-right:1px solid rgba(0,212,255,.18); padding:18px; display:flex; flex-direction:column; gap:10px;}
+  .panel:last-child { border-right:none; }
+  .ptitle { font-size:11px; letter-spacing:2px; color:#00d4ff; opacity:.9; text-transform:uppercase;}
+  .ptitle b { color:#eaf6ff; }
+
+  .tick { display:flex; align-items:center; justify-content:space-between; font-size:13px; padding:7px 10px; border:1px solid rgba(0,212,255,.12); background:rgba(0,40,80,.35);}
+  .tick .sym { color:#fff; font-weight:bold; }
+  .tick .sc { color:#ffd54d; }
+  .tick .st { font-size:10px; color:#5c87b0; }
+  .tick.live { border-color:#00d4ff; box-shadow:0 0 10px rgba(0,212,255,.25);}
+  .tick .tag { color:#7dffa0; font-size:10px; }
+
+  .big { font-size:30px; color:#fff; }
+  .score-big { color:#ffd54d; font-size:18px; }
+  .metrics { display:flex; flex-direction:column; gap:9px;}
+  .mbar { display:flex; align-items:center; gap:10px; font-size:11px;}
+  .mbar .lbl { width:110px; color:#6aa7d8; }
+  .mbar .track { flex:1; height:10px; background:rgba(0,212,255,.12); position:relative;}
+  .mbar .fill { height:100%; background:linear-gradient(90deg,#0066a0,#00d4ff); box-shadow:0 0 8px #00d4ff; width:0; transition:width 1.2s ease;}
+  .mbar .val { width:44px; text-align:right; color:#fff; }
+
+  .verdict { margin-top:auto; border:1px solid #00d4ff; padding:12px; background:rgba(0,212,255,.08); font-size:12px; line-height:1.5;}
+  .verdict .v { color:#00d4ff; font-weight:bold; letter-spacing:1px;}
+  .green { color:#7dffa0;} .red { color:#ff6b6b;} .amber { color:#ffd54d;}
+
+  .pos { border:1px solid rgba(0,212,255,.2); padding:12px; background:rgba(0,30,60,.5); display:flex; flex-direction:column; gap:5px;}
+  .pos .h { display:flex; justify-content:space-between; font-size:14px; color:#fff; font-weight:bold;}
+  .pos .h .lp { color:#7dffa0; font-size:11px; letter-spacing:1px; animation:blink 2s infinite;}
+  .pos .row { display:flex; justify-content:space-between; font-size:11px; color:#a9c9ec;}
+  .pos .row b { color:#fff;}
+  .guard { display:flex; gap:8px; margin-top:6px;}
+  .guard .g { flex:1; text-align:center; font-size:11px; padding:5px; letter-spacing:1px;}
+  .guard .tp { border:1px solid #00e676; color:#7dffa0;}
+  .guard .sl { border:1px solid #ff6b6b; color:#ff8a8a;}
+
+  .counts { display:flex; justify-content:space-around; text-align:center; margin-top:4px;}
+  .counts .c { }
+  .counts .n { font-size:22px; color:#fff; }
+  .counts .l { font-size:10px; color:#6aa7d8; letter-spacing:1px;}
+  .counts .w .n{color:#7dffa0;} .counts .l2 .n{color:#ff6b6b;}
+
+  .log { flex:1; overflow:hidden; font-size:11px; line-height:1.7; color:#8fc0e8;}
+  .log div { white-space:nowrap; }
+  .log .stamp { color:#5c87b0; }
+  .log .k { color:#00d4ff; }
+  .log .warn { color:#ffd54d; }
+  .log .bad { color:#ff6b6b; }
+  .log .ok { color:#7dffa0; }
+
+  .scanline { position:fixed; left:0; right:0; height:90px; z-index:3; pointer-events:none;
+    background:linear-gradient(180deg, transparent, rgba(0,212,255,.05), transparent);
+    animation:sweep 7s linear infinite;}
+  @keyframes sweep { 0%{top:-10%} 100%{top:110%} }
+
+  footer { z-index:2; display:flex; justify-content:space-between; padding:9px 26px; border-top:1px solid rgba(0,212,255,.2); font-size:11px; color:#5c87b0; background:rgba(0,10,30,.85);}
+  footer .hl { color:#00d4ff; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="scanline"></div>
+<header>
+  <div class="logo"></div>
+  <h1>MESH<span> TERMINAL</span></h1>
+  <span class="route">mesh://execution-layer • base 8453</span>
+  <div class="spacer"></div>
+  <div class="mode-live">LIVE-EXEC</div>
+  <div class="live-lamp"><span class="dot"></span>ARMED</div>
+  <span class="updated" id="clock">updating…</span>
+</header>
+
+<div class="main">
+  <!-- LEFT: ingestion -->
+  <div class="panel">
+    <div class="ptitle">L1 INGESTION <b>FABRIC</b></div>
+    <div class="tick live"><div><span class="sym">KEYCAT</span> <span class="st">• base • xcli</span></div><div><span class="tag">LIVE</span> <span class="sc">99.0</span></div></div>
+    <div class="tick"><div><span class="sym">AERO</span> <span class="st">• finalized</span></div><div><span class="tag ok">DONE</span> <span class="sc">87.7</span></div></div>
+    <div class="tick"><div><span class="sym">BNKR</span> <span class="st">• base • xcli</span></div><div><span class="sc">92.4</span></div></div>
+    <div class="tick"><div><span class="sym">VVV</span> <span class="st">• dexscreener</span></div><div><span class="sc">84.6</span></div></div>
+    <div class="tick"><div><span class="sym">VEIL</span> <span class="st">• base</span></div><div><span class="sc">83.5</span></div></div>
+    <div class="tick"><div><span class="sym">BRETT</span> <span class="st">• dexscreener</span></div><div><span class="sc">85.0</span></div></div>
+    <div class="tick"><div><span class="sym">DEVIO</span> <span class="st">• thin-liq</span></div><div><span class="red">BLOCKED</span></div></div>
+    <div class="ptitle" style="margin-top:12px;">PAPER SPINE — TODAY</div>
+    <div class="counts">
+      <div class="c w"><div class="n" id="wins">0</div><div class="l">WINS</div></div>
+      <div class="c l2"><div class="n" id="losses">0</div><div class="l">LOSSES</div></div>
+      <div class="c"><div class="n" id="pnl" style="color:#7dffa0">0</div><div class="l">REALIZED</div></div>
+    </div>
+  </div>
+
+  <!-- CENTER: live position -->
+  <div class="panel">
+    <div class="ptitle">LIVE POSITION <b>MONITOR</b> → <span style="color:#7dffa0">ON-CHAIN</span></div>
+    <div class="pos">
+      <div class="h"><span>KEYCAT / WETH</span><span class="lp">● LIVE</span></div>
+      <div class="row"><span>Held</span><b id="held">160,771</b></div>
+      <div class="row"><span>Entry</span><b id="entry">0.000890</b></div>
+      <div class="row"><span>Spot</span><b id="spot">…</b></div>
+      <div class="row"><span>PnL</span><b id="pnlpos">…</b></div>
+      <div class="guard"><div class="g tp">TP 0.00120</div><div class="g sl">SL 0.00072</div></div>
+    </div>
+    <div class="ptitle" style="margin-top:10px;">EXECUTION LAYER</div>
+    <div class="metrics">
+      <div class="mbar"><span class="lbl">Signal → Score</span><div class="track"><div class="fill" data-w="86"></div></div><span class="val">86</span></div>
+      <div class="mbar"><span class="lbl">Venue routing</span><div class="track"><div class="fill" data-w="94"></div></div><span class="val">AERO CL</span></div>
+      <div class="mbar"><span class="lbl">Guard gates</span><div class="track"><div class="fill" data-w="100"></div></div><span class="val">4/4</span></div>
+      <div class="mbar"><span class="lbl">Gas reserve</span><div class="track"><div class="fill" data-w="92"></div></div><span class="val">0.0008</span></div>
+    </div>
+    <div class="verdict">
+      <span class="v">AGENT VERDICT ▸</span> <span class="green">HOLD — KEYCAT</span> guarded by auto TP 0.00120 / SL 0.00072.<br>
+      AERO test <span class="ok">finalized on-chain</span>: seeded 0.0594 WETH → <span class="ok">+143.34 USD</span> realized. MeshExecutor swapCL path validated on Aerodrome CL. <span class="amber">Real execution, not signals.</span>
+    </div>
+  </div>
+
+  <!-- RIGHT: event log -->
+  <div class="panel">
+    <div class="ptitle">L5 PROOF LOOP · <b>EVENT TAIL</b></div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<footer>
+  <span><span class="hl">mesh.d0xeddev.com</span> • v1.1</span>
+  <span id="footstatus">double-gated live-exec • env + arm + LIVE + cap + gas reserve</span>
+  <span>NFA/DYOR</span>
+</footer>
+
+<script>
+  const LOG = document.getElementById('log');
+  const lines = [
+    ['14:00:01','engine','poll cycle — 8 tokens tracked'],
+    ['14:00:02','resolver','KEYCAT pair base/WETH resolved'],
+    ['14:00:03','xcli','KEYCAT 359 social mentions'],
+    ['14:00:04','score','KEYCAT composite 99.0 → ARMED'],
+    ['14:00:05','dexscreener','spot 0.000843 · liquidity ok'],
+    ['14:00:07','guard','gates 4/4 → LIVE-EXEC'],
+    ['14:00:09','exec','AERO test finalized on-chain ✓'],
+    ['14:00:10','ledger','AERO +143.34 USD realized'],
+    ['14:00:11','monitor','KEYCAT PnL -5.3% → HOLD'],
+    ['14:00:12','watchdog','TP 0.00120 / SL 0.00072 armed'],
+    ['14:00:14','exec','swapCL venue = Aerodrome CL'],
+    ['14:00:16','policy','no action — inside guard band'],
+    ['14:00:18','loop','spine alive, 33W/6L paper today'],
+  ];
+  let li = 0;
+  function addLine() {
+    const [st,k,m] = lines[li % lines.length];
+    const el = document.createElement('div');
+    el.innerHTML = `<span class="stamp">${st}</span> <span class="k">${k}</span> ${m}`;
+    LOG.appendChild(el);
+    while (LOG.children.length > 8) LOG.removeChild(LOG.firstChild);
+    li++;
+  }
+  for (let i=0;i<6;i++) addLine();
+  setInterval(addLine, 1200);
+
+  // count-up
+  let w=0,l=0,p=0;
+  const win=document.getElementById('wins'),los=document.getElementById('losses'),pnl=document.getElementById('pnl');
+  setInterval(()=>{
+    w = Math.min(33, w+1);
+    l = Math.min(6, l+ (Math.random()<0.2?1:0));
+    p = Math.min(3902, p+13);
+    win.textContent=w; los.textContent=l; pnl.textContent='+'+p;
+  }, 700);
+
+  // spot price + pnl jitter
+  const spot=document.getElementById('spot'), pnpos=document.getElementById('pnlpos');
+  let sp=0.000843;
+  setInterval(()=>{
+    sp = 0.000843 + (Math.random()-0.5)*0.00002;
+    spot.textContent=sp.toFixed(6);
+    const pct=((sp-0.000890)/0.000890*100).toFixed(1);
+    pnpos.textContent=pct+'%';
+    pnpos.style.color = pct<0 ? '#ff6b6b':'#7dffa0';
+  }, 900);
+
+  // metric bars fill
+  document.querySelectorAll('.fill').forEach((f,i)=>{
+    setTimeout(()=>{ f.style.width = f.dataset.w + '%'; }, 400+i*250);
+  });
+
+  // clock
+  function clock(){ const d=new Date(); document.getElementById('clock').textContent='updated '+d.toUTCString().slice(17,25)+' UTC'; }
+  clock(); setInterval(clock, 1000);
+  setInterval(()=>{ document.getElementById('footstatus').textContent = Math.random()<0.5
+    ? 'double-gated live-exec • env + arm + LIVE + cap + gas reserve'
+    : 'MeshExecutor 0xf003…8AC2 • swapCL only'; }, 2500);
+</script>
+</body>
+</html>

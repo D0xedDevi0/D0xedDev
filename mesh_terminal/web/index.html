@@ -151,6 +151,8 @@ a{color:var(--cyan)}
     <div id="posList"><div class="empty">no positions yet — first ARMED fill appears here</div></div>
     <div class="col-h" style="border-top:1px solid var(--border)"><span class="n">BUS</span> EVENT TAIL <span class="live">● STREAMING</span></div>
     <div class="buslog" id="busLog"><div class="empty">no events yet</div></div>
+    <div class="col-h" style="border-top:1px solid var(--border)"><span class="n">SWRM</span> PARA SWARM · TASK MARKET <span class="live">● BASE</span></div>
+    <div id="swarmPanel"><div class="empty">connecting to api.d0xeddev.com/paraswarm…</div></div>
   </section>
 </main>
 
@@ -355,6 +357,29 @@ function renderPnl(series){
   }).join('');
 }
 
+async function renderSwarm(){
+  const el=$('#swarmPanel');
+  try{
+    const [r, agg]=await Promise.all([
+      fetch('https://api.d0xeddev.com/paraswarm/results').then(x=>x.json()),
+      fetch('https://api.d0xeddev.com/mesh-aggregator/intents').then(x=>x.json()).catch(()=>({count:0,intents:[]}))
+    ]);
+    const res=(r.results||[]).slice(-4).reverse();
+    const esc=(agg.intents||[]).filter(i=>i.escrow).length;
+    if(!res.length && !esc){ el.innerHTML='<div class="empty">no swarm activity yet — tasks land here</div>'; return; }
+    let html = esc? `<div style="font-size:9px;color:var(--amber);margin-bottom:4px">🟦 ${esc} escrowed intent${esc>1?'s':''} queued for on-chain escalation</div>` : '';
+    html += res.map(t=>{
+      const ok=t.ok;
+      const rid=t.receiptId? `receipt <span style="color:var(--cyan-dim)">${t.receiptId.slice(0,10)}…</span>` : (t.receiptError?'receipt pending':'no receipt');
+      const v=t.receiptVerified===true? '<span style="color:#22c55e"> ✓verified</span>' : '';
+      return `<div style="font-size:9.5px;line-height:1.5;border-left:2px solid ${ok?'var(--cyan)':'var(--red)'};padding-left:6px;margin-bottom:5px">
+        <span class="k">${ok?'🟩':'🟥'} ${t.type.toUpperCase()}</span> ${(t.ms/1000).toFixed(1)}s · ${rid}${v}<br>
+        <span style="color:var(--muted)">${ok? JSON.stringify(t.result).slice(0,90) : (t.error||'').slice(0,90)}</span></div>`;
+    }).join('');
+    el.innerHTML=html;
+  }catch(e){ el.innerHTML='<div class="empty">swarm API unreachable</div>'; }
+}
+
 async function pollNow(){
   const b=document.querySelector('.refresh-btn'); b.textContent='⟳ POLLING…';
   try{ await fetch('/api/poll').then(r=>r.json()); }catch(e){}
@@ -363,6 +388,8 @@ async function pollNow(){
 
 load();
 setInterval(load, 6000);
+setInterval(renderSwarm, 30000);
+renderSwarm();
 </script>
 </body>
 </html>

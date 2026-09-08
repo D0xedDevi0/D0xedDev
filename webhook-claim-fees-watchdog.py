@@ -10,7 +10,7 @@ Silent when nothing to do (watchdog pattern for cron no_agent=True).
 import json, subprocess, sys, urllib.request
 
 KEY = open('/opt/data/.bankr-api-key').read().strip()
-TOKEN = '0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3'
+TOKEN = '0x112fd9bb2f09777cfcadefed92b3935568f20ba3'
 MIN_USD = 0.10  # only claim when unclaimed fees ≥ $0.10
 
 def get_fees():

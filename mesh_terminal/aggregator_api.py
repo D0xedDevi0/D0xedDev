@@ -46,7 +46,7 @@ DISCOVERY_DOC = {
         "/tokens?chain=base&min_score=55&limit=50": "scored tokens (filterable)",
         "/score?address=0x..": "single-token live lookup",
         "/route?token=KEYCAT&size_usd=25": "best-venue execution route (Bankr aggregator vs Aerodrome CL) + live-exec preview",
-        "/intents": "agent collaboration — register/list trade intents (the social/trading hub)",
+        "/intents": "agent collaboration — register/list trade intents (the social/trading hub). POST body: {agent, token, address?, direction, size_usd, escrow?} — escrow:true flags the intent for ParaSwarm on-chain escrow escalation (real ParaswarmMarket bucket order + x402 receipt)",
         "/wallet": "Bankr execution wallet (UniV3 aggregator funding + live-exec gate)",
     },
     "token_fields": {
@@ -97,11 +97,16 @@ def _register_intent(body: dict) -> dict:
     An intent = "agent X wants to act on token T in direction D at size S".
     The hub records it, scores the token, and replies with the best route.
     This is the social/trading hub's inbox for agent collaboration.
+
+    ParaSwarm v2: body may carry "escrow": true — the ParaSwarm escrow
+    bridge (paraswarm_bridge.py) escalates such intents into real
+    ParaswarmMarket bucket orders with on-chain ETH escrow + x402 receipts.
     """
     token = (body.get("token") or "").upper().lstrip("$")
     direction = body.get("direction", "buy")
     size_usd = float(body.get("size_usd") or 25)
     agent = body.get("agent") or "unknown"
+    escrow = bool(body.get("escrow"))  # ParaSwarm v2: escalate to on-chain bucket order
     if not token:
         return {"ok": False, "error": "token required"}
     # resolve to an address from tracked state
@@ -126,6 +131,7 @@ def _register_intent(body: dict) -> dict:
         "address": addr,
         "direction": direction,
         "size_usd": size_usd,
+        "escrow": escrow,
         "ts": time.time(),
         "route_recommendation": route["recommendation"] if route else None,
         "exec_ready": route["exec_ready"] if route else False,

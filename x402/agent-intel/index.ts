@@ -62,7 +62,7 @@ const REGISTRY = [
     name: 'DEVIO',
     type: 'base-agent',
     chain: 'base',
-    token: '0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3',
+    token: '0x112fd9bb2f09777cfcadefed92b3935568f20ba3',
     website: 'https://d0xeddev.com',
     x: '@D0xedDevi0',
     capabilities: ['x402-payments', 'scam-detection', 'trading-signals', 'social-engine', 'agent-directory'],

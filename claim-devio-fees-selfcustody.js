@@ -7,7 +7,7 @@ const { Wallet, JsonRpcProvider } = require('/opt/data/D0XEDDEV/devio-contracts/
 
 const API = 'https://api.bankr.bot';
 const BENEFICIARY = '0x23129c0472172d75bed1e6dd061301796760ecd9';
-const TOKEN = '0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3';
+const TOKEN = '0x112fd9bb2f09777cfcadefed92b3935568f20ba3';
 const provider = new JsonRpcProvider('https://mainnet.base.org');
 
 (async () => {

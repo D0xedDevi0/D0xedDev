@@ -63,20 +63,20 @@ export default async function handler(req: Request): Promise<Response> {
   switch (command) {
     case "claim-fees":
       prompt = [
-        "Claim all unclaimed DEVIO trading fees for token 0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3 on base.",
+        "Claim all unclaimed DEVIO trading fees for token 0x112fd9bb2f09777cfcadefed92b3935568f20ba3 on base.",
         "After claiming, report the claimed amounts (DEVIO and WETH) and the new wallet balance.",
         "Do not swap or sell anything — claim only.",
       ].join(" ");
       break;
     case "portfolio":
       prompt = [
-        "Give a concise portfolio summary: all token balances, estimated USD value, and any unclaimed DEVIO fees for token 0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3.",
+        "Give a concise portfolio summary: all token balances, estimated USD value, and any unclaimed DEVIO fees for token 0x112fd9bb2f09777cfcadefed92b3935568f20ba3.",
         "Keep it under 400 characters.",
       ].join(" ");
       break;
     case "devio-price":
       prompt = [
-        "Fetch the current DEVIO token price, 24h volume, and FDV from DexScreener (token 0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3 on base).",
+        "Fetch the current DEVIO token price, 24h volume, and FDV from DexScreener (token 0x112fd9bb2f09777cfcadefed92b3935568f20ba3 on base).",
         "Report price, price change, volume, and FDV. Keep it under 300 characters.",
       ].join(" ");
       break;
