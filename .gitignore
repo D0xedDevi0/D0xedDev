@@ -96,3 +96,35 @@ home/
 *_fresh_wallet*.json
 *.wallet.json
 /.hermes/mesh-bearer
+
+# Runtime state / generated data — never commit (Vercel rebuilds)
+devio-x402-server/data/usage-archive/
+mesh_terminal/data/
+mesh_terminal/media/
+data/av_*.json
+data/av_*.err
+data/avantis-*.log
+data/*.log
+docs/*.mp4
+*.db
+
+# Agent scratch, drafts, intel digests, social queues
+.post-queue
+.draft-*.txt
+draft-alpha.md
+pcm-intel-digest*.md
+trench-log.md
+trench-seeds.md
+auto-reply-pending*.json
+.mcintoshi-digest-state.json
+pcm-dm-watchdog-state.json
+.handshake-queue/
+*.bak
+
+# Scratch scripts
+.xread.py
+.xsearch.py
+.xtweets.py
+.alpha_log.py
+data/x402-economy.json
+data/av_user.json
