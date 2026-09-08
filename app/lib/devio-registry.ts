@@ -15,7 +15,7 @@ export const PARASWARM_CHAIN = "base" as const;
 
 // Historical / dormant
 export const OLD_DEVIO_ADDRESS = "0x1a28785CbD22124007C49473912506cA420100ce"; // Clanker v1
-export const DORMANT_BANKR_DEVIO = "0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3"; // Jul 2026 no-logo launch
+export const DORMANT_BANKR_DEVIO = "0x112fd9bb2f09777cfcadefed92b3935568f20ba3"; // Jul 2026 no-logo launch
 
 export const DEVIO_PAIR_ADDRESS = "0x89bbcb1f81071dea90b4ac3c23b98fdbbea480179c4b5e71e97680eb746ef627";
 export const RH_DEVIO_PAIR_ADDRESS = "0x67897df4e80576fa2eb3b8f675ba2e2001d2fba3a3d606b884190415b34638e7";

@@ -36,7 +36,7 @@ export async function POST() {
   try {
     // Fetch current token data for the profile update
     const [baseFees, rhFees] = await Promise.all([
-      fetch(`${BANKR_API}/token-launches/0x3d447A385b068B38b2eaF4690B2131e34Ff2eba3/fees?days=30`, {
+      fetch(`${BANKR_API}/token-launches/0x112fd9bb2f09777cfcadefed92b3935568f20ba3/fees?days=30`, {
         headers: { "X-API-Key": key, "User-Agent": "D0xedDev-Hub/1.0" },
         signal: AbortSignal.timeout(10_000),
       }),
