@@ -54,7 +54,7 @@ echo "  ✅ No credentials found."
 # ─── Stage 2: OWNER CHECK ────────────────────────────────────────────
 echo ""
 echo "[2/4] 🏛️  Verifying remote owner..."
-APPROVED_OWNERS=("BasedNUKEM" "D0xedDev")
+APPROVED_OWNERS=("D0xedDevi0")
 OWNER_MATCH=0
 
 for owner in "${APPROVED_OWNERS[@]}"; do
