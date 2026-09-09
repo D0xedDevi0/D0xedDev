@@ -31,7 +31,11 @@ export function proxy(request: NextRequest) {
   const adminHostname = getAdminHostname(request);
 
   if (adminHostname === ADMIN_HOST && !isPreservedAdminPath(pathname)) {
-    return NextResponse.rewrite(new URL("/admin", request.url));
+    // Redirect instead of internally rewriting: behind TLS-terminating nginx,
+    // request.url uses https while Next listens on plain HTTP :3000. An
+    // internal rewrite therefore produces an https://localhost:3000 target
+    // and fails with EPROTO.
+    return NextResponse.redirect(new URL("/admin", request.url));
   }
 
   return NextResponse.next();
