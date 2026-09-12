@@ -364,27 +364,27 @@ const data = await res.json();`}</pre>
             {[
               {
                 label: "Deployment Guide",
-                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEPLOYMENT.md",
+                href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/DEPLOYMENT.md",
                 icon: "🚀",
               },
               {
                 label: "x402 Server Docs",
-                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/X402_DEPLOYMENT.md",
+                href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/X402_DEPLOYMENT.md",
                 icon: "💰",
               },
               {
                 label: "Agent Registry",
-                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/REGISTRY.md",
+                href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/REGISTRY.md",
                 icon: "📋",
               },
               {
                 label: "Multi-Agent Collab",
-                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/MULTI_AGENT.md",
+                href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/MULTI_AGENT.md",
                 icon: "🤝",
               },
               {
                 label: "Trading Engine",
-                href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/skills/trading-engine/SKILL.md",
+                href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/skills/trading-engine/SKILL.md",
                 icon: "📈",
               },
               { label: "x402 Protocol", href: "https://x402.org", icon: "🔗" },

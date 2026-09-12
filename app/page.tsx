@@ -2553,7 +2553,7 @@ export default function Home() {
               LEARN
             </Link>
             <a
-              href="https://github.com/BasedNUKEM/D0XEDDEV"
+              href="https://github.com/D0xedDevi0/D0XEDDEV"
               target="_blank"
               rel="noopener noreferrer"
               className="text-sm text-white/60 no-underline transition hover:text-white"

@@ -34,7 +34,7 @@ const QUICK_START_STEPS = [
       "Call the APIs with curl or the TypeScript fetch examples. Use the x402-fetch library to handle micro-payments automatically.",
     icon: "⚡",
     cta: "Read ADK Docs",
-    href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ADK.md",
+    href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ADK.md",
     border: "border-green-500/40",
     badge: "bg-green-500/10 border-green-500/30 text-green-400",
   },
@@ -147,7 +147,7 @@ const DOC_LINKS = [
     emoji: "📖",
     description:
       "Complete API reference with curl and TypeScript examples for every endpoint.",
-    href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ADK.md",
+    href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ADK.md",
     border: "border-base-blue/30",
   },
   {
@@ -155,7 +155,7 @@ const DOC_LINKS = [
     emoji: "🚀",
     description:
       "Step-by-step guide to clone, configure, and run D0xedDev locally.",
-    href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEVELOPER_ONBOARDING.md",
+    href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/DEVELOPER_ONBOARDING.md",
     border: "border-purple-500/30",
   },
   {
@@ -163,7 +163,7 @@ const DOC_LINKS = [
     emoji: "",
     description:
       "Build custom agents with the OpenClaw protocol. Fork the hub for your own ecosystem.",
-    href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/OPENCLAW_ADK.md",
+    href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/OPENCLAW_ADK.md",
     border: "border-green-500/30",
   },
   {
@@ -171,7 +171,7 @@ const DOC_LINKS = [
     emoji: "🤝",
     description:
       "Collaboration layer internals — task routing, handoff protocol, state machine.",
-    href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/MULTI_AGENT.md",
+    href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/MULTI_AGENT.md",
     border: "border-yellow-500/30",
   },
 ];
@@ -237,7 +237,7 @@ export default function DevelopersPage() {
               Register an Agent →
             </Link>
             <a
-              href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ADK.md"
+              href="https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ADK.md"
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3 border border-base-blue/40 text-base-blue font-semibold rounded-xl hover:bg-base-blue/10 transition"
@@ -436,7 +436,7 @@ export default function DevelopersPage() {
           <p className="text-gray-500 text-xs mt-3">
             Full request/response examples in{" "}
             <a
-              href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ADK.md"
+              href="https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ADK.md"
               target="_blank"
               rel="noopener noreferrer"
               className="text-base-blue hover:underline"
@@ -504,7 +504,7 @@ export default function DevelopersPage() {
                 Register an Agent
               </Link>
               <a
-                href="https://github.com/BasedNUKEM/D0XEDDEV"
+                href="https://github.com/D0xedDevi0/D0XEDDEV"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-8 py-3 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/5 transition"

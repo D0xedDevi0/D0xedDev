@@ -18,7 +18,7 @@ const FOOTER_LINKS = [
   { href: "/sponsors", label: "Based Sponsorships", external: false },
   { href: "https://x.com/D0xedDevi0", label: "Twitter / X", external: true },
   {
-    href: "https://github.com/BasedNUKEM",
+    href: "https://github.com/D0xedDevi0",
     label: "GitHub",
     external: true,
   },

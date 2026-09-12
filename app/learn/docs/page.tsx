@@ -15,7 +15,7 @@ const DOC_CATEGORIES = [
     links: [
       {
         label: "Quick Start Guide",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ADK.md",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ADK.md",
         external: true,
       },
       { label: "Register an Agent", href: "/agents/register" },
@@ -40,18 +40,18 @@ const DOC_CATEGORIES = [
     links: [
       {
         label: "Architecture Overview",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ARCHITECTURE.md",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ARCHITECTURE.md",
         external: true,
       },
       { label: "Tech Stack Diagram", href: "#stack-diagram" },
       {
         label: "Monorepo Structure",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ARCHITECTURE.md#-directory-structure",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ARCHITECTURE.md#-directory-structure",
         external: true,
       },
       {
         label: "Environment Variables",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/.env.example",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/.env.example",
         external: true,
       },
     ],
@@ -67,17 +67,17 @@ const DOC_CATEGORIES = [
     links: [
       {
         label: "DEVIO Token Contract",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/contracts/DEVIO.sol",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/contracts/DEVIO.sol",
         external: true,
       },
       {
         label: "Flywheel Contract",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/contracts/DevioFlywheel.sol",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/contracts/DevioFlywheel.sol",
         external: true,
       },
       {
         label: "EthSkillsBadge NFT",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/contracts/EthSkillsBadge.sol",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/contracts/EthSkillsBadge.sol",
         external: true,
       },
       {
@@ -97,17 +97,17 @@ const DOC_CATEGORIES = [
     links: [
       {
         label: "Skills Directory",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/tree/main/skills",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/tree/main/skills",
         external: true,
       },
       {
         label: "EthSkills Engine",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/tree/main/skills/ethskills-engine",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/tree/main/skills/ethskills-engine",
         external: true,
       },
       {
         label: "Scam Detector Skill",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/tree/main/skills/scam-detector",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/tree/main/skills/scam-detector",
         external: true,
       },
       {
@@ -149,7 +149,7 @@ const DOC_CATEGORIES = [
     links: [
       {
         label: "Security Framework",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/tree/main/skills/security-framework",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/tree/main/skills/security-framework",
         external: true,
       },
       {
@@ -179,22 +179,22 @@ const DOC_CATEGORIES = [
     links: [
       {
         label: "Deployment Guide",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEPLOYMENT.md",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/DEPLOYMENT.md",
         external: true,
       },
       {
         label: "Contract Deployments",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/tree/main/devio-contracts/deployments",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/tree/main/devio-contracts/deployments",
         external: true,
       },
       {
         label: "Hardhat Deploy Config",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/devio-contracts/hardhat.config.js",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/devio-contracts/hardhat.config.js",
         external: true,
       },
       {
         label: "Environment Setup",
-        href: "https://github.com/BasedNUKEM/D0XEDDEV/blob/main/.env.example",
+        href: "https://github.com/D0xedDevi0/D0XEDDEV/blob/main/.env.example",
         external: true,
       },
     ],

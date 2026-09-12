@@ -149,7 +149,7 @@ export default function MeshMemorySection() {
               🧠 OPEN BRAIN
             </DevioAction>
             <a
-              href="https://github.com/BasedNUKEM/NEURAL_MESH"
+              href="https://github.com/D0xedDevi0/NEURAL_MESH"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-6 py-4 text-xs font-black uppercase tracking-[0.18em] text-white/70 no-underline transition hover:border-white/30 hover:text-white"

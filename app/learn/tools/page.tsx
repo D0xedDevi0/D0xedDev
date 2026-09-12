@@ -148,7 +148,7 @@ export default function ToolsPage() {
             Include name, description, category, URL, and Base L2 compatibility.
           </p>
           <a
-            href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/lib/tools-directory.ts"
+            href="https://github.com/D0xedDevi0/D0XEDDEV/blob/main/lib/tools-directory.ts"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/20 text-[13px] text-white/60 hover:text-white hover:border-white/40 transition-all"

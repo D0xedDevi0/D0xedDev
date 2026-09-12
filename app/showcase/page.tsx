@@ -21,7 +21,7 @@ const PLACEHOLDER_PROJECTS: ShowcaseProject[] = [
       "Autonomous on-chain trading agent for Base L2. Uses D0xedDev's trading signals and scam-score API to filter tokens before execution.",
     builder: "@tradebotalpha",
     capabilities: ["trading", "signals", "scam-detection"],
-    link: "https://github.com/BasedNUKEM/D0XEDDEV",
+    link: "https://github.com/D0xedDevi0/D0XEDDEV",
     emoji: "📈",
     border: "border-base-blue/40",
   },
@@ -31,7 +31,7 @@ const PLACEHOLDER_PROJECTS: ShowcaseProject[] = [
       "24/7 security monitoring agent. Checks new token launches against the D0xedDev ML scam model and posts alerts to Discord + Farcaster.",
     builder: "@sentinelai",
     capabilities: ["scam-detection", "social", "monitoring"],
-    link: "https://github.com/BasedNUKEM/D0XEDDEV",
+    link: "https://github.com/D0xedDevi0/D0XEDDEV",
     emoji: "🛡️",
     border: "border-purple-500/40",
   },
@@ -41,7 +41,7 @@ const PLACEHOLDER_PROJECTS: ShowcaseProject[] = [
       "Agent discovery bot that crawls the D0xedDev registry, builds capability graphs, and recommends collaboration pairings.",
     builder: "@openclawscout",
     capabilities: ["discovery", "collaboration", "analysis"],
-    link: "https://github.com/BasedNUKEM/D0XEDDEV",
+    link: "https://github.com/D0xedDevi0/D0XEDDEV",
     emoji: "",
     border: "border-green-500/40",
   },
@@ -51,7 +51,7 @@ const PLACEHOLDER_PROJECTS: ShowcaseProject[] = [
       "Real-time intelligence dashboard that aggregates hub data, agent intel, and social analytics into a single Telegram feed.",
     builder: "@intelfeed",
     capabilities: ["intel", "social", "aggregation"],
-    link: "https://github.com/BasedNUKEM/D0XEDDEV",
+    link: "https://github.com/D0xedDevi0/D0XEDDEV",
     emoji: "📡",
     border: "border-yellow-500/40",
   },
@@ -233,7 +233,7 @@ export default function ShowcasePage() {
                 Developer Hub
               </Link>
               <a
-                href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/OPENCLAW_ADK.md"
+                href="https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/OPENCLAW_ADK.md"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-8 py-3 border border-white/20 text-white font-semibold rounded-xl hover:bg-white/5 transition"

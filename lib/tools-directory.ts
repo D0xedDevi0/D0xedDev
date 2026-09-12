@@ -260,7 +260,7 @@ export const TOOLS_DIRECTORY: DevTool[] = [
     description:
       "The built-in scam detection ML pipeline in D0xedDev. Includes feature extraction, LightGBM training, and an HTTP inference server.",
     category: "ai-ml",
-    url: "https://github.com/BasedNUKEM/D0XEDDEV/tree/main/ml",
+    url: "https://github.com/D0xedDevi0/D0XEDDEV/tree/main/ml",
     icon: "🔬",
     tags: ["scam-detection", "on-chain", "inference", "d0xeddev"],
     baseL2Compatible: true,

@@ -174,7 +174,7 @@ export default function EthSkillsPage() {
               🔷 ethereum.org/developers
             </Link>
             <Link
-              href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEVELOPER_GUIDE.md"
+              href="https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/DEVELOPER_GUIDE.md"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/20 bg-white/5 text-white/60 hover:text-white hover:bg-white/10 transition-colors"
@@ -330,7 +330,7 @@ export default function EthSkillsPage() {
               View full API docs →
             </Link>
             <Link
-              href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/ADK.md"
+              href="https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/ADK.md"
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs text-white/50 hover:text-white transition-colors border border-white/10 px-3 py-1.5 rounded-lg"

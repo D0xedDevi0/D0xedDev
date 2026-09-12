@@ -32,7 +32,7 @@ const A2A_CARD = {
   protocols: ["a2a/1.0", "openclaw/agent-card/v1", "erc-8004/1.0", "x402/1.0"],
   social: {
     x: "https://x.com/D0xedDevi0",
-    github: "https://github.com/BasedNUKEM/D0XEDDEV",
+    github: "https://github.com/D0xedDevi0/D0XEDDEV",
     website: "https://d0xeddev.com",
   },
   pricing: {

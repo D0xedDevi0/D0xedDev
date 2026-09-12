@@ -445,7 +445,7 @@ export default function TradingPage() {
             <p className="mt-4 text-xs text-gray-600">
               All parameters are configurable via environment variables — see{" "}
               <a
-                href="https://github.com/BasedNUKEM/D0XEDDEV/blob/main/skills/trading-engine/SKILL.md"
+                href="https://github.com/D0xedDevi0/D0XEDDEV/blob/main/skills/trading-engine/SKILL.md"
                 target="_blank"
                 rel="noopener"
                 className="text-base-blue hover:underline"

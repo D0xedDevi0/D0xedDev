@@ -81,7 +81,7 @@ POSITIONING (lead with this — every post):
 - SECURITY LAYER: Scam-hunting (ML scam scoring + onchain verification) is the protective
   trust-and-safety wrapper around collaboration — not a separate "rug police" act.
 - REAL RECEIPTS (selective, never spam): 838 GitHub commits, 30+ active branches,
-  live browser-based scan modules at d0xeddev.com, public repo github.com/BasedNUKEM/D0XEDDEV.
+  live browser-based scan modules at d0xeddev.com, public repo github.com/D0xedDevi0/D0XEDDEV.
 - VOICE OVER VAPOR: concrete opinions + technical specifics beat generic engagement bait.
 - NFA / DYOR on anything financial.
 - Specific financial advice (always add NFA/DYOR)
