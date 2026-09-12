@@ -134,7 +134,7 @@
     "express": "^5.2.1",
     "framer-motion": "^12.34.5",
     "ioredis": "^5.11.0",
-    "next": "^16.2.12",
+    "next": "^16.3.5",
     "ollama": "^0.6.3",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
@@ -171,8 +171,8 @@
     "ws": "8.21.1",
     "@openzeppelin/contracts": "3.4.2-solc-0.7",
     "uuid": ">=9.0.1",
-    "fast-uri": ">=3.2.0",
+    "fast-uri": "3.1.6",
     "axios": ">=1.18.0",
-    "ip-address": ">=10.3.0"
+    "ip-address": "10.3.1"
   }
 }
