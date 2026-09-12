@@ -7,7 +7,7 @@ with open('/opt/data/.git-credentials') as f:
 m = re.search(r'oauth:(.+)@github.com', line)
 token = m.group(1)
 
-REPO = 'BasedNUKEM/D0XEDDEV'
+REPO = 'D0xedDevi0/D0XEDDEV'
 
 def gh_api(path):
     url = 'https://api.github.com/repos/' + REPO + '/' + path

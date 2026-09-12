@@ -3,7 +3,7 @@ import urllib.request, urllib.error, urllib.parse, json
 token = open('/opt/data/.git-credentials').read().strip()
 token = token.split('https://')[-1].split('@')[0].split(':')[-1]
 
-REPO = 'BasedNUKEM/D0XEDDEV'
+REPO = 'D0xedDevi0/D0XEDDEV'
 HEADERS = {
     'Authorization': f'Bearer {token}',
     'Accept': 'application/vnd.github+json',

@@ -55,7 +55,7 @@ Part of the D0xedDev agent economy. Revenue flows to DEVIO treasury → stakers.
 bankr skill install d0xeddev/social-engine
 ```
 
-**Source:** `github.com/BasedNUKEM/D0XEDDEV/skills/bankr/d0xeddev-social-engine`  
+**Source:** `github.com/D0xedDevi0/D0XEDDEV/skills/bankr/d0xeddev-social-engine`  
 **Note:** This skill requires a connected X account via Bankr. Natural-language prompts are routed through Bankr's agent prompt API for execution.
 
 🟦😎

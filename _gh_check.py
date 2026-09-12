@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check GitHub PRs and workflow status for BasedNUKEM/D0XEDDEV."""
+"""Check GitHub PRs and workflow status for D0xedDevi0/D0XEDDEV."""
 import json, os, sys
 from urllib.request import Request, urlopen
 
@@ -14,7 +14,7 @@ HEADERS = {
     "User-Agent": "hermes-cron/1.0",
 }
 
-REPO = "BasedNUKEM/D0XEDDEV"
+REPO = "D0xedDevi0/D0XEDDEV"
 BASE = "https://api.github.com/repos"
 
 def api(path):

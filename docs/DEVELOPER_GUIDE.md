@@ -43,7 +43,7 @@
 
 ### 1. Clone and Install
 ```bash
-git clone https://github.com/BasedNUKEM/D0XEDDEV.git
+git clone https://github.com/D0xedDevi0/D0XEDDEV.git
 cd D0XEDDEV
 npm ci                          # Frontend dependencies
 cd devio-x402-server && npm ci  # Backend dependencies

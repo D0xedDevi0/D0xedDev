@@ -8,7 +8,7 @@ with open("/opt/data/.git-credentials") as f:
             tok = line.split("://")[1].split("@")[0].split(":")[1]; break
 if not tok: sys.exit(1)
 H = {"Authorization": "token " + tok, "Accept": "application/vnd.github.v3+json", "User-Agent": "Hermes/1.0"}
-BASE = "https://api.github.com/repos/BasedNUKEM/D0XEDDEV"
+BASE = "https://api.github.com/repos/D0xedDevi0/D0XEDDEV"
 
 def api(path):
     req = urllib.request.Request(BASE + "/" + path.lstrip("/"), headers=H)
@@ -40,7 +40,7 @@ if s == 200:
     print("  URL: " + str(wf.get("html_url","")))
     # Try to get raw content
     import urllib.parse
-    rawreq = urllib.request.Request("https://api.github.com/repos/BasedNUKEM/D0XEDDEV/contents/" + urllib.parse.quote(wf.get("path","")), headers=H)
+    rawreq = urllib.request.Request("https://api.github.com/repos/D0xedDevi0/D0XEDDEV/contents/" + urllib.parse.quote(wf.get("path","")), headers=H)
     try:
         with urllib.request.urlopen(rawreq, timeout=15) as r:
             content_data = json.loads(r.read())

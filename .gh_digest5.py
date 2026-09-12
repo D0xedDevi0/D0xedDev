@@ -8,7 +8,7 @@ with open("/opt/data/.git-credentials") as f:
             tok = line.split("://")[1].split("@")[0].split(":")[1]; break
 if not tok: sys.exit(1)
 H = {"Authorization": "token " + tok, "Accept": "application/vnd.github.v3+json", "User-Agent": "Hermes/1.0"}
-BASE = "https://api.github.com/repos/BasedNUKEM/D0XEDDEV"
+BASE = "https://api.github.com/repos/D0xedDevi0/D0XEDDEV"
 def api(path):
     req = urllib.request.Request(BASE + "/" + path.lstrip("/"), headers=H)
     try:

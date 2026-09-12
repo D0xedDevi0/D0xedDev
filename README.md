@@ -167,7 +167,7 @@ and **[ethereum.org/developers](https://ethereum.org/en/developers/)** (canonica
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/BasedNUKEM/D0XEDDEV.git
+git clone https://github.com/D0xedDevi0/D0XEDDEV.git
 cd D0XEDDEV
 
 # 2. Install dependencies
@@ -603,7 +603,7 @@ D0xedDev is a personal builder project — but based builders are always welcome
 |---|---|
 | 🌐 Website | https://d0xeddev.com |
 | ⚡ API | https://api.d0xeddev.com |
-| 🐙 GitHub | https://github.com/BasedNUKEM/D0XEDDEV |
+| 🐙 GitHub | https://github.com/D0xedDevi0/D0XEDDEV |
 | 🐦 X/Twitter | https://x.com/D0xedDevi0 |
 | 🟣 Farcaster | https://farcaster.xyz/devio |
 | ✨ Helixa | https://helixa.xyz |

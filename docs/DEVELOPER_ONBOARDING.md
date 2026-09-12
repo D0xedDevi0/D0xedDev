@@ -44,7 +44,7 @@ Optional (for Redis-backed rate limiting):
 
 ```bash
 # Clone the repository
-git clone https://github.com/BasedNUKEM/D0XEDDEV.git
+git clone https://github.com/D0xedDevi0/D0XEDDEV.git
 cd D0XEDDEV
 
 # Install frontend dependencies (root)

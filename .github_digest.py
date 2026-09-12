@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GitHub daily digest for BasedNUKEM/D0XEDDEV."""
+"""GitHub daily digest for D0xedDevi0/D0XEDDEV."""
 
 import urllib.request, urllib.error, urllib.parse
 import json, sys, os
@@ -9,7 +9,7 @@ token = open('/opt/data/.git-credentials').read().strip()
 token = token.split('https://')[-1].split('@')[0].split(':')[-1]
 os.environ['GITHUB_TOKEN'] = token
 
-REPO = 'BasedNUKEM/D0XEDDEV'
+REPO = 'D0xedDevi0/D0XEDDEV'
 HEADERS = {
     'Authorization': f'Bearer {token}',
     'Accept': 'application/vnd.github+json',
@@ -36,7 +36,7 @@ def gh(path, params=None):
 
 results = []
 results.append("=" * 60)
-results.append("DAILY GITHUB DIGEST — BasedNUKEM/D0XEDDEV")
+results.append("DAILY GITHUB DIGEST — D0xedDevi0/D0XEDDEV")
 results.append("=" * 60)
 
 # ── 1. Open Pull Requests ──────────────────────────────────────

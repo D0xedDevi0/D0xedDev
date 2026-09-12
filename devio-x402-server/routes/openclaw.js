@@ -50,7 +50,7 @@ const FALLBACK_AGENT_CARD = {
   social: {
     twitter: 'https://x.com/D0xedDevi0',
     website: 'https://www.d0xeddev.com',
-    github: 'https://github.com/BasedNUKEM/D0XEDDEV',
+    github: 'https://github.com/D0xedDevi0/D0XEDDEV',
   },
 };
 

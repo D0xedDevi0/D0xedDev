@@ -15,7 +15,7 @@ RESP=$(curl -s -w "\nHTTP_CODE:%{http_code}" \
   -H "Authorization: Bearer $TOKEN" \
   -H "Accept: application/vnd.github+json" \
   -H "Content-Type: application/json" \
-  https://api.github.com/repos/BasedNUKEM/D0XEDDEV/pulls \
+  https://api.github.com/repos/D0xedDevi0/D0XEDDEV/pulls \
   -d "$BODY")
 
 echo "$RESP" | grep -E '"html_url"|"number"|HTTP_CODE|"message"' | head -10

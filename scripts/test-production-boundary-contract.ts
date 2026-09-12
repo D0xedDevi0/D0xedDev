@@ -100,7 +100,7 @@ async function assertLocalWorkspaceCardIsSanitized() {
         social: {
           twitter: "@d0xeddev",
           website: "https://d0xeddev.com",
-          github: "https://github.com/BasedNUKEM/D0XEDDEV",
+          github: "https://github.com/D0xedDevi0/D0XEDDEV",
         },
         version: "1.0.0",
       }),

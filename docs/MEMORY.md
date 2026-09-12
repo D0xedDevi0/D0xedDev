@@ -81,7 +81,7 @@
 ### ✅ Completed Phases (ALL SHIPPED! 🔥)
 
 #### Phase 0 — Version Control & Dev Setup
-- Git repo initialized, pushed to GitHub (BasedNUKEM/D0XEDDEV)
+- Git repo initialized, pushed to GitHub (D0xedDevi0/D0XEDDEV)
 - Workspace at `/data/.openclaw/workspace` on Hostinger VPS
 
 #### Phase 1 — Core App + x402 Payment Server

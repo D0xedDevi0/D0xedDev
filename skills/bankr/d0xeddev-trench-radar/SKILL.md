@@ -53,7 +53,7 @@ This skill is part of the D0xedDev agent economy. Revenue from x402 queries flow
 bankr skill install d0xeddev/trench-radar
 ```
 
-**Source:** `github.com/BasedNUKEM/D0XEDDEV/skills/bankr/d0xeddev-trench-radar`  
+**Source:** `github.com/D0xedDevi0/D0XEDDEV/skills/bankr/d0xeddev-trench-radar`  
 **Live since:** Built and deployed by D0xedDev — 142 days of shipping.
 
 🟦😎

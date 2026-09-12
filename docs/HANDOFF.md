@@ -213,7 +213,7 @@ All Priority 1 (production deployment blockers) and Priority 2 (tech debt TODOs)
 ## ✅ Completed Phases
 
 ### Phase 0 — Version Control & Dev Environment
-- Git repository initialised and pushed to GitHub (`BasedNUKEM/D0XEDDEV`)
+- Git repository initialised and pushed to GitHub (`D0xedDevi0/D0XEDDEV`)
 - Workspace structure established under `/data/.openclaw/workspace` on VPS
 - `.gitignore`, `.env.example`, and core config files in place
 

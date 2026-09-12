@@ -155,8 +155,8 @@ router.get('/contract-registry', (_req, res) => {
           },
         },
       ],
-      deploymentDocs: 'https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/DEPLOY.md',
-      securityChecklist: 'https://github.com/BasedNUKEM/D0XEDDEV/blob/main/docs/SecurityChecklist.md',
+      deploymentDocs: 'https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/DEPLOY.md',
+      securityChecklist: 'https://github.com/D0xedDevi0/D0XEDDEV/blob/main/docs/SecurityChecklist.md',
     },
   }));
 });

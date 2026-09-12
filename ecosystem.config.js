@@ -193,7 +193,7 @@ module.exports = {
       user: 'ubuntu',
       host: 'api.d0xeddev.com',
       ref: 'origin/main',
-      repo: 'https://github.com/BasedNUKEM/D0XEDDEV.git',
+      repo: 'https://github.com/D0xedDevi0/D0XEDDEV.git',
       path: '/data/.openclaw/workspace',
       'post-deploy': 'npm install && pm2 reload ecosystem.config.js --env production',
     },

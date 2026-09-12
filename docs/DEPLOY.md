@@ -192,7 +192,7 @@ The frontend auto-deploys to Vercel on every push to `main`. Zero manual steps n
 **Option A: Vercel Dashboard (Recommended)**
 
 1. Go to [vercel.com/new](https://vercel.com/new)
-2. Import the GitHub repo (`BasedNUKEM/D0XEDDEV`)
+2. Import the GitHub repo (`D0xedDevi0/D0XEDDEV`)
 3. Configure:
    - **Framework:** Next.js
    - **Root Directory:** `./`
@@ -249,7 +249,7 @@ npm install -g pm2
 apt install -y python3.11 python3-pip python3-venv
 
 # 5. Clone the repo
-git clone https://github.com/BasedNUKEM/D0XEDDEV.git
+git clone https://github.com/D0xedDevi0/D0XEDDEV.git
 cd D0XEDDEV
 
 # 6. Install dependencies

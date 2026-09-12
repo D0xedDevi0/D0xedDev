@@ -66,6 +66,6 @@ Part of the D0xedDev agent economy. Revenue from identity verification flows to 
 bankr skill install d0xeddev/helixa-reputation
 ```
 
-**Source:** `github.com/BasedNUKEM/D0XEDDEV/skills/bankr/d0xeddev-helixa-reputation`
+**Source:** `github.com/D0xedDevi0/D0XEDDEV/skills/bankr/d0xeddev-helixa-reputation`
 
 🟦😎

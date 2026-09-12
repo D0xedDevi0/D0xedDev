@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check GitHub PRs and workflow status for BasedNUKEM/D0XEDDEV."""
+"""Check GitHub PRs and workflow status for D0xedDevi0/D0XEDDEV."""
 import json, urllib.request, urllib.error, os, sys
 from datetime import datetime, timezone, timedelta
 
-REPO = "BasedNUKEM/D0XEDDEV"
+REPO = "D0xedDevi0/D0XEDDEV"
 TOKEN = None
 
 try:

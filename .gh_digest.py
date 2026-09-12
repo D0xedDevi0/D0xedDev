@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import json, urllib.request, sys
-REPO = "BasedNUKEM/D0XEDDEV"
+REPO = "D0xedDevi0/D0XEDDEV"
 BASE = "https://api.github.com/repos/" + REPO
 creds_file = "/opt/data/.git-credentials"
 tok = None

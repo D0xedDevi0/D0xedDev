@@ -28,7 +28,7 @@ NEURAL_MESH is the codebase knowledge graph powering D0xedDev's multi-agent arch
 ```typescript
 // Index a repo and get architecture overview
 const arch = await neuralMesh.index({
-  repo: "github.com/BasedNUKEM/D0XEDDEV",
+  repo: "github.com/D0xedDevi0/D0XEDDEV",
   mode: "full"
 });
 // → clusters, hotspots, boundaries, language breakdown
@@ -72,7 +72,7 @@ Part of the D0xedDev agent economy. Revenue flows to DEVIO treasury → stakers.
 bankr skill install d0xeddev/neural-mesh
 ```
 
-**Source:** `github.com/BasedNUKEM/D0XEDDEV/skills/bankr/d0xeddev-neural-mesh`  
+**Source:** `github.com/D0xedDevi0/D0XEDDEV/skills/bankr/d0xeddev-neural-mesh`  
 **Note:** Indexing a repo requires filesystem access. The skill runs in Bankr's sandboxed execution environment.
 
 🟦😎

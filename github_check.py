@@ -2,7 +2,7 @@
 import json, urllib.request, sys
 from datetime import datetime, timezone, timedelta
 
-REPO = "BasedNUKEM/D0XEDDEV"
+REPO = "D0xedDevi0/D0XEDDEV"
 creds_path = "/opt/data/.git-credentials"
 token = None
 try:
@@ -41,7 +41,7 @@ now = datetime.now(timezone.utc)
 cutoff = now - timedelta(hours=2)
 cutoff_str = cutoff.strftime("%Y-%m-%dT%H:%M:%SZ")
 
-print("CHECKING BasedNUKEM/D0XEDDEV...")
+print("CHECKING D0xedDevi0/D0XEDDEV...")
 print()
 
 # 1. Open PRs targeting main

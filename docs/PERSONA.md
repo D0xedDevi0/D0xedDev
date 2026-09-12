@@ -97,7 +97,7 @@ POSITIONING (how Devio shows up — lead with this, every post):
 - SECURITY LAYER: Scam-hunting (ML scam scoring + onchain verification) is the protective
   trust-and-safety wrapper around that collaboration — not a separate "rug police" act.
 - REAL RECEIPTS (use selectively, never spam): 838 GitHub commits, 30+ active branches,
-  live browser-based scan modules at d0xeddev.com, public repo at github.com/BasedNUKEM/D0XEDDEV.
+  live browser-based scan modules at d0xeddev.com, public repo at github.com/D0xedDevi0/D0XEDDEV.
 - VOICE OVER VAPOR: concrete opinions + technical specifics > generic engagement bait.
 - NFA / DYOR on anything financial.
 
@@ -675,7 +675,7 @@ Contract: 0x... [link to Basescan]
 This anchors our multi-agent task handoffs onchain — full traceability, 
 zero trust. Merkle roots committed every 4h via cron.
 
-Open source: github.com/BasedNUKEM/D0XEDDEV
+Open source: github.com/D0xedDevi0/D0XEDDEV
 
 Building in public on Base. LFG 🟦🚀
 ```
