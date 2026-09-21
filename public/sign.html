@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Devio Signer — Sign a Message</title>
+<meta name="description" content="Sign an arbitrary Ethereum message with your wallet. Free, gasless, not a transaction.">
+<style>
+  :root {
+    --navy: #001240;
+    --navy-2: #041a52;
+    --cyan: #00d4ff;
+    --surface: #071633;
+    --surface-2: #0b1f47;
+    --text: #e6f1ff;
+    --muted: #8aa3c9;
+    --border: rgba(0, 212, 255, 0.18);
+    --ok: #22d3a5;
+    --warn: #fbbf24;
+    --err: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(0,212,255,0.10), transparent 60%),
+      linear-gradient(160deg, #00060f 0%, var(--navy) 45%, #00060f 100%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .grid-bg {
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.05;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.5) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.5) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .card {
+    position: relative;
+    width: 100%; max-width: 520px;
+    background: linear-gradient(180deg, var(--surface) 0%, #050d22 100%);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.55);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .mark {
+    width: 14px; height: 14px; background: var(--cyan);
+    box-shadow: 0 0 14px rgba(0,212,255,0.8);
+    border-radius: 3px;
+  }
+  .brand h1 { font-size: 20px; margin: 0; letter-spacing: -0.02em; font-weight: 700; }
+  .brand .sub { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .lead { color: var(--muted); font-size: 13.5px; line-height: 1.5; margin: 8px 0 20px; }
+  .safe {
+    display: flex; gap: 8px; align-items: flex-start;
+    background: rgba(34,211,165,0.08); border: 1px solid rgba(34,211,165,0.25);
+    border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--ok);
+    margin-bottom: 20px; line-height: 1.45;
+  }
+  .safe b { color: var(--text); }
+  .label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
+  .addr {
+    font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, monospace;
+    font-size: 13px; color: var(--cyan); background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+    word-break: break-all; display: none;
+  }
+  textarea {
+    width: 100%; min-height: 140px; resize: vertical;
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 13px; line-height: 1.5;
+  }
+  textarea:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,212,255,0.12); }
+  textarea::placeholder { color: #5b7299; }
+  button {
+    cursor: pointer; border: none; border-radius: 10px;
+    font-weight: 600; font-size: 14px; padding: 13px 18px;
+    width: 100%; margin-top: 14px; transition: transform 0.06s ease, opacity 0.15s ease;
+  }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #00b3e0, #0077ff); color: #001240; }
+  .btn-ghost { background: transparent; color: var(--cyan); border: 1px solid var(--border); }
+  .sig {
+    display: none; margin-top: 16px; background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  }
+  .sig .hdr { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ok); margin-bottom: 8px; }
+  .sig code {
+    display: block; word-break: break-all; font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 12.5px; color: var(--text); line-height: 1.5;
+  }
+  .steps { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 16px; }
+  .steps h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
+  .steps ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+  .steps li { margin-bottom: 4px; }
+  .steps b { color: var(--text); }
+  .err { color: var(--err); font-size: 13px; margin-top: 12px; min-height: 18px; line-height: 1.4; }
+  .pill { display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 999px; margin-right: 4px; }
+  .pill.cb { background: rgba(0,212,255,0.14); color: var(--cyan); }
+  .pill.mm { background: rgba(255,152,0,0.14); color: #ffb74d; }
+  .pill.rb { background: rgba(134,144,255,0.14); color: #a5b0ff; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<main class="card">
+  <div class="brand">
+    <span class="mark"></span>
+    <h1>Devio Signer</h1>
+    <span class="sub">EIP-191 · personal_sign</span>
+  </div>
+  <p class="lead">Sign an arbitrary message to prove you control a wallet. Paste the exact text someone asked you to sign, hit <b>Sign</b>, copy the result.</p>
+
+  <div class="safe">
+    <span>🟦</span>
+    <div><b>Free &amp; safe.</b> This is a message signature — <b>not</b> a transaction. No gas, no funds move, nothing gets approved. It only proves <i>"this wallet signed this text."</i></div>
+  </div>
+
+  <button id="connectBtn" class="btn-primary">🔌 Connect Wallet</button>
+  <div id="addr" class="addr"></div>
+
+  <div class="label">Message to sign</div>
+  <textarea id="msg" placeholder="Paste the exact message here (e.g. the CORNRØW Looper Link block)…"></textarea>
+
+  <button id="signBtn" class="btn-primary" disabled>🖊 Sign Message</button>
+
+  <div id="sig" class="sig">
+    <div class="hdr">✓ Signature</div>
+    <code id="sigText"></code>
+    <button id="copyBtn" class="btn-ghost" style="margin-top:12px">📋 Copy signature</button>
+  </div>
+
+  <div id="err" class="err"></div>
+
+  <div class="steps">
+    <h2>How to use</h2>
+    <ol>
+      <li><b>Connect</b> your wallet — works with <span class="pill cb">Coinbase Wallet</span> <span class="pill mm">MetaMask</span> <span class="pill rb">Rabby</span> + more.</li>
+      <li><b>Paste</b> the exact message you were given.</li>
+      <li><b>Sign</b> — approve the prompt in your wallet.</li>
+      <li><b>Copy</b> the <code>0x…</code> signature and send it back.</li>
+    </ol>
+    <p style="color:var(--muted); font-size:12.5px; margin-top:12px; line-height:1.5">
+      <b style="color:var(--text)">On mobile:</b> open this page inside your wallet's built-in browser (Coinbase Wallet → browser tab, or MetaMask → browser). No PC needed.
+    </p>
+  </div>
+</main>
+
+<script>
+(function () {
+  const connectBtn = document.getElementById('connectBtn');
+  const signBtn = document.getElementById('signBtn');
+  const copyBtn = document.getElementById('copyBtn');
+  const addrEl = document.getElementById('addr');
+  const msgEl = document.getElementById('msg');
+  const sigEl = document.getElementById('sig');
+  const sigText = document.getElementById('sigText');
+  const errEl = document.getElementById('err');
+
+  let account = null;
+
+  function provider() {
+    // Coinbase Wallet / MetaMask / Rabby all inject window.ethereum.
+    const p = window.ethereum;
+    if (!p) return null;
+    // Coinbase Wallet sometimes exposes window.coinbaseWalletExtension too.
+    return window.coinbaseWalletExtension || p;
+  }
+
+  function setErr(msg) { errEl.textContent = msg || ''; }
+
+  async function connect() {
+    setErr('');
+    const p = provider();
+    if (!p) {
+      setErr('No wallet detected. Open this page inside your wallet\u2019s built-in browser (Coinbase Wallet / MetaMask / Rabby).');
+      return;
+    }
+    try {
+      const accounts = await p.request({ method: 'eth_requestAccounts' });
+      account = accounts[0];
+      addrEl.textContent = account;
+      addrEl.style.display = 'block';
+      connectBtn.textContent = '✅ Wallet Connected';
+      signBtn.disabled = false;
+    } catch (e) {
+      setErr('Connection rejected or failed: ' + (e && e.message ? e.message : 'unknown error'));
+    }
+  }
+
+  function utf8Hex(s) {
+    const bytes = new TextEncoder().encode(s);
+    let hex = '';
+    for (const b of bytes) hex += b.toString(16).padStart(2, '0');
+    return '0x' + hex;
+  }
+
+  async function sign() {
+    setErr('');
+    const msg = msgEl.value;
+    if (!msg.trim()) { setErr('Paste a message to sign first.'); return; }
+    const p = provider();
+    if (!p || !account) { setErr('Connect your wallet first.'); return; }
+    signBtn.disabled = true;
+    signBtn.textContent = '⏳ Awaiting approval in wallet…';
+    try {
+      const sig = await p.request({
+        method: 'personal_sign',
+        params: [utf8Hex(msg), account]
+      });
+      sigText.textContent = sig;
+      sigEl.style.display = 'block';
+      signBtn.textContent = '🖊 Sign Message';
+    } catch (e) {
+      const m = e && e.message ? e.message : '';
+      setErr(m && m.toLowerCase().includes('reject')
+        ? 'Signature rejected in wallet.'
+        : 'Signing failed: ' + m);
+    } finally {
+      signBtn.disabled = false;
+    }
+  }
+
+  function copy() {
+    const t = sigText.textContent;
+    if (!t) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(() => {
+        copyBtn.textContent = '✅ Copied';
+        setTimeout(() => (copyBtn.textContent = '📋 Copy signature'), 1600);
+      });
+    } else {
+      // fallback for older in-app browsers
+      const ta = document.createElement('textarea');
+      ta.value = t; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); copyBtn.textContent = '✅ Copied'; }
+      catch (_) { copyBtn.textContent = 'Copy manually'; }
+      document.body.removeChild(ta);
+    }
+  }
+
+  connectBtn.addEventListener('click', connect);
+  signBtn.addEventListener('click', sign);
+  copyBtn.addEventListener('click', copy);
+})();
+</script>
+</body>
+</html>

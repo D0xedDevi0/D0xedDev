@@ -2546,6 +2546,12 @@ export default function Home() {
             >
               HELIXA
             </Link>
+            <a
+              href="/sign.html"
+              className="text-sm text-white/60 no-underline transition hover:text-white"
+            >
+              SIGNER
+            </a>
             <Link
               href="/learn"
               className="text-sm text-white/60 no-underline transition hover:text-white"
