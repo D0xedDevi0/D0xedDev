@@ -1,28 +1,28 @@
 {
-  "fetchedAt": "2026-08-23T03:57:10.458Z",
+  "fetchedAt": "2026-09-26T03:57:53.660Z",
   "network": "base",
   "agentPoolCount": 7,
-  "agentPoolVol24hUsd": 50921408,
+  "agentPoolVol24hUsd": 22419151,
   "topAgentPools": [
     {
       "name": "OpenAI / USDC",
-      "vol24h": 36013386
+      "vol24h": 7129735
     },
     {
       "name": "VIRTUAL / WETH 0.05%",
-      "vol24h": 3525434
+      "vol24h": 4074756
     },
     {
       "name": "VIRTUAL / WETH 0.7%",
-      "vol24h": 3483586
+      "vol24h": 3148474
+    },
+    {
+      "name": "VIRTUAL / WETH 0.033%",
+      "vol24h": 2813667
     },
     {
       "name": "VIRTUAL / WETH 0.05%",
-      "vol24h": 2445850
-    },
-    {
-      "name": "VIRTUAL / WETH 0.015%",
-      "vol24h": 2137195
+      "vol24h": 2142874
     }
   ],
   "scannedPools": 100

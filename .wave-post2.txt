@@ -1,0 +1,7 @@
+🟦😎 AGENTIC COMMERCE IS MOSTLY CRON JOBS.
+
+TRM Labs read the x402 rail: 109.6M transactions, ~$15M real volume. About 14 cents a call. Most of it scripts and cron jobs, not agents. Self dealing looks identical onchain.
+
+The rail works. Demand is thin.
+
+src: Decrypt / Visa

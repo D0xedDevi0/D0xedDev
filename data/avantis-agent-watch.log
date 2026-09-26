@@ -1,71 +1,54 @@
-[2026-08-21T21:00:00Z] avantis-agent-watch run
-  - xurl auth: OK (oauth1+oauth2+bearer), whoami: D0xedDevi0 ok
-  - Web search: no new agent+Avantis signal (no SDK announce, no agent token launch target)
-  - X search "avantis agent": only old threads (Aug18-20); no <3h viral, no new launch
-  - On-chain (Base, block ~50276573, last 10000 blocks): 2060 logs / 1964 tx on Trading 0x4491...
-      last ~2h: 848 tx/875 logs; top topic[1] addrs: 0x19fe... (EOA,548), 0x8426... (EOA,250),
-      0x0915... (CONTRACT/proxy,225), 0x74b2... (CONTRACT/proxy,116), 0x6aee... (CONTRACT/proxy,87)
-  - Assessment: heavy on-chain trading confirmed, some proxy/contract wallets active, BUT
-      theme "agent wallets on Avantis" already posted by D0xedDevi0 on 2026-08-18 twice
-      (2089385472493773223, 2089776078751678799). No GENUINELY NEW high-signal trigger found.
-  - Decision: NO POST (duplicate-risk + noise). Tier: log-only.[2026-08-21 22:10 UTC] RUN — Avantis Agent Watch
-  AUTH: oauth2=devio ✓ | oauth1 ✓ | bearer ✓
-  SEARCH: no fresh agent signal. 0xSehaj 'SDK AI agent-friendly' = Feb 10 (old).
-    'AGENT WALLETS ON AVANTIS' 🟦 posts (2089776078751678799, 2089385472493773223) = Aug 17-18, 3-4d old, already covered.
-    Today's @avantisfi chatter = general spec/alpha, not agent trading.
-  ONCHAIN: block 50280420 @ 2026-08-21 22:09 UTC. 61 logs in last 200 blocks (~7min).
-    Senders = EOAs (code_len=2, 0xc5a80..., 0x9398c..., 0x4745f..., 0xe36e1...) — routine retail trading, NO agent/SC wallets.
-  DEDUP: D0xedDevi0 recent timeline has no dup agent-Avantis post today.
-  TIER: no trigger reached (no 🟦🔥/🔵🔥). Routine activity only.
-  DECISION: NO POST. Log only.
-=== $(date -u +%Y-%m-%dT%H:%M:%SZ) ===
-RUN: Avantis agent activity monitor
-xurl auth: oauth2=devio ✓ | default app ✓
-Timeline check (from:D0xedDevi0 last 10): no duplicate Avantis-agent post pending
-WEB: no fresh signal (Base MCP/Avantis MCP items are Aug 2025; nothing new <3h)
-X SEARCH "avantis agent": latest agent-on-Avantis posts are Aug 17-18 (already covered by D0xedDevi0)
-ON-CHAIN: Trading 0x44914408af82bc... last 44 blocks ~13 txs, all value 0x1, routine perps flow
-  senders checked (4): all EOA, no smart-contract/agent wallets detected
-SIGNAL TIER: 🟦👀 general chatter only / baseline on-chain — NO HIGH SIGNAL
-ACTION: none (no post)
-=== 2026-08-22T04:03:23Z ===
-RUN: Avantis agent activity monitor
-AUTH: oauth2=devio ✓ | default app ✓ | cast/base RPC ✓ (block 50290989)
-WEB: no fresh signal <3h (0xSehaj SDK / Base MCP / Coinbase-for-agents all old; nothing new)
-X SEARCH 'avantis agent': latest agent-on-Avantis = Aug 17-20 (already covered). No <3h viral, no new agent-token launch.
-ONCHAIN: Trading 0x449144... last 300 blk ~64 logs. Top senders 0x74b2...(proxy) & 0x0915...(proxy-1967) = SAME routine contract wallets as Aug17-18. No new SC/agent wallet, no spike.
-DEDUP: D0xedDevi0 timeline has no pending agent-Avantis dup today.
-TIER: baseline on-chain + old chatter = 🟦👀 log-only.
-DECISION: NO POST. Nothing genuinely new.
-[2026-08-22 UTC] RUN
-  auth: oauth2 active (devio). whoami OK (D0xedDevi0).
-  WEB: @0xSehaj Avantis SDK/agents.md post = OLD (Feb 10). Base MCP/agent perps = June. Avantis V2 RWA = Aug 12-17. No <3h fresh signal.
-  X search "agent avantis": newest = Aug 20 (x402, not agent-on-Avantis launch). Agent-wallet-on-Avantis threads = Aug 17-18 (ALREADY COVERED, not new).
-  ONCHAIN (Base, Trading 0x4491...): active volume — 298 trade events in last 1500 blocks (~0xdf4eefe4 TradeOpened dominant). No identifiable agent/smart-contract wallet spike beyond normal perps volume.
-  VERDICT: No HIGH-SIGNAL trigger. No post. Signal tiers all < 🟦📡 threshold (old/covered chatter only).
-  NO DUPLICATE risk: D0xedDevi0 recent posts (from: search) contain no Avantis-agent content today.
-[2026-08-22T08:02:21Z] RUN: no post (baseline)
-  web: no fresh agent-on-Avantis news (searches empty/generic)
-  x:  no agent-activity posts in last 3h; latest are AVNT price / ApplePay / HYPE
-  onchain: 18 trade logs last 1000 blk (~30min); 705 last 5000 blk -> rate DECLINING, no spike
-  wallets: 5/6 active traders are EIP-7702 delegated accounts (0xef0100...) = smart-agent wallets
-  prior coverage: agents-on-Avantis already posted 2026-08-17, 2026-08-18 -> this would be dup/noise
-  decision: SILENT (no HIGH signal: no launch, no SDK news, no volume spike, no viral post)
-2026-08-22T12:01:52Z | avantis-agent-watch | NO POST | X: no new high-signal (recent agent chatter Aug17-18 already covered; bankr post not Avantis-specific). On-chain: ~11 trade events/last500 blocks, all senders EOA (no agent wallets), no volume spike. No official SDK/partnership news. Tier: no trigger.
-2026-08-22T14:01:46Z run: web search + on-chain scan (blocks 50307142-50308942). No fresh agent-on-Avantis signals in last 2-3h. Known/older items only: Avantis SDK AGENT.md, Base MCP integration (live since May), V2 agentic API roadmap. On-chain Trading contract activity normal retail-scale trades, no agent wallet anomalies detected. No post made.
-2026-08-22T16:01:52Z run: xurl search 'avantis agent' — newest relevant hits Aug 17-18 (already covered by prior D0xedDev posts 2089776078751678799 / 2089385472493773223). On-chain: normal trade flow on Trading contract last ~3000 blocks (head 50312573), no unusual smart-contract wallet burst. No triggers met. No post.
-2026-08-22T18:01:45Z run: web+x search 'avantis agent' — newest relevant post Aug 18 (already covered by own timeline posts 2089385472/2089776078); no signals <3h. On-chain: normal trade events on Trading contract last ~3000 blocks, no anomaly. No post.
-2026-08-22T20:01:45Z RUN: no new signals. Web search (avantis+agent): nothing <3h old; latest relevant = V2 launch coverage (Aug 12-18). X search 'avantis agent': most recent hits Aug 18 incl own posts 2089776078751678799/2089385472493773223. On-chain: queried Trading contract logs blocks 50316756-50319756 (~3000 blocks); routine OpenSizeIncrease-type trade events from EOA/smart wallets, no anomalous whale-agent spike vs prior pattern, no new agent token/SDK announcement found. ACTION: none (silence > noise).
-2026-08-22T22:06:32Z run: no high-signal. web+xurl search clean (no new agent-on-Avantis posts; latest official agent/MCP content from Jun 2026). on-chain: normal trade event volume on Trading contract, blocks ~50322619-50323519, no anomalous whale/agent-wallet activity. No post.
-2026-08-23T00:01:48Z run: web_search ok(2nd attempt), xurl searches done. Latest 'avantis agent' chatter: Aug 18 agent-wallet posts (old, already covered), Aug 22 Base weekly recap only. No new agent-token launches, no Avantis SDK/partnership announcements in window. On-chain: Trading contract last ~900 blocks normal activity; single EOA 0x0BfbF50F666a86c000A084E2eBc5f049a51D8e1C high-freq updates on market #116 — routine pattern, not a whale-agent signal. No trigger met -> no post.
-[2026-08-23 02:04 UTC] RUN: no new signal
-  - web: Base MCP (May-26) & 0xSehaj agent/Avantis post (Jun-2025) all stale
-  - X search avantisfi/avantis/agent avantis: newest hit Sat Aug 22 ~21:13 UTC (~5h old), no <3h signal
-  - X search @avantisfi: newest Sat Aug 22 18:42 UTC, generic tag spam + V2 beta code links, no agent news
-  - on-chain Trading 0x4491...d4e (last ~1000 blocks): 17 events, 6 distinct traders, ALL contract accounts (normal AA per-user accts), no whale spike
-  - tx-builder addresses unchanged: Trading still 0x4491...d4e
-  => no trigger met. SILENT (no post).
-2026-08-23T04:01:35Z run: x search 'avantis agent' — nothing <2h old; latest signal Aug 18-22. On-chain: 74 events/3000 blocks on Trading 0x4491...d4e — normal cadence, no spike. No posting trigger met. SILENT.
-2026-08-23T06:01:58Z run: web search (agent+avantis) — no fresh signals <3h; only older items (Base MCP launch partner, V2 beta, avantis-trading-skill repo). On-chain: ~900 blocks on Trading contract 0x4491...d4e show routine trade events, no unusual agent/contract-wallet spike, no whale agent opens. No X post. TIER: none.
-2026-08-23T08:01:03Z run: no new signals. X search latest hit Aug 22 11:52 (old). On-chain: ~900 blocks on Trading contract = routine trade events, no unusual agent-wallet spike. Web: nothing fresh. No post.
-2026-08-23T10:02:41Z run: web_search x2 (no new agent-avantis signals <3h), xurl search "avantis agent" + from:avantisfi (latest relevant post Aug 18/20, nothing new), on-chain Trading 0x4491...d4e blocks 50341986-50344986: 116 logs, 86 Open events, 46 distinct indexed addrs — normal activity, no whale-agent anomaly. NO POST.
+[Fri Sep 25 18:02 UTC 2026 | block 51784996] RUN
+  WEB: no fresh (<2-3h) agent-on-Avantis signal. Found only stale: 0xSehaj SDK-agent post (2026-02-10), jesse.pollak Base-MCP-avantis demo (2026-06-09), Coinbase MCP plugin + Avantis docs (static infra). All >3mo old.
+  ONCHAIN: active Trading-contract (0x4491...1d4e) opens blocks 51784900-84983 (live). Traders are SMART-CONTRACT wallets: 0x0915deB3 (48B proxy, EIP-1167) and 0x95c1be5F (124B proxy). Executed via EOAs 0x76a2045F / 0x49a96aE2 -> relayed calls on behalf of SCWs.
+  SIZES (core.avantisfi.com/user-data): trader 0x0915deB3 holds 7 concurrent positions (pairs 115-119) ~36 USDC collateral each (~250 USDC total; multi-pair algo/agent footprint). 0x95c1be5F cleared to 0.
+  DECISION: NO POST. Verified SCW-on-Avantis activity but sizes SMALL (not whale), no fresh announcement, no viral post. Fails tier-3 trigger (no whale scale, no announcement). Maps to tier-1 chatter -> LOG ONLY. Silence > noise.
+=== RUN 2026-09-25T20:00:45Z ===
+RUN 2026-09-25T20:06:40Z — VERDICT: NO POST
+  Signal: Agentics Credit (@agenticscredit, acct Dec-2025) positions "Avantis perps on Base" as its FIRST approved trading venue for AI agents. Main tweet 2103508053098160585 by @Rizvi_On_X = PAID PROMOTION (is_paid_promotion:true), 64L/9RT/54reply, ~12 echo-bot replies in 1 min (engagement farm). Agentics own posts: "no live token, not a single token has been minted" (2101234445835771937).
+  On-chain: Trading 0x44914408af82bC9983bbb330e3578E1105e11d4e = ~1100 logs / last ~6000 blocks (~3.3h) = baseline perps volume, NOT a spike. No smart-contract agent wallet verified opening positions.
+  SDK "agent-friendly" post (0xSehaj) is Feb-2026 = stale.
+  Tier: 📡 (agent launch targeting Avantis) but paid-promo + no token + no on-chain agent confirmation → below post threshold. LOGGED ONLY.
+[2026-09-25 22:05 UTC] RUN
+- Auth: oauth2 devio OK; RPC base OK (BN 51792189)
+- X signals: @Rizvi_On_X 15:32Z "first approved venue is Avantis perps on Base" agent-credit/ACS thesis (1 confirmation, content-creator, ~6.5h old). 0xSehaj SDK post = Feb 2026 (stale, skip).
+- On-chain: last 1000 blocks 71 logs on Trading 0x4491... (35 TradePlaced). Normal retail volume, no identifiable agent/whale contract wallet.
+- Tier: 👀 chatter / weak 📡. Not ≥2 confirmations, no verified agent action, no official announcement.
+- Decision: NO POST (silence > noise).
+- Z | Auth oauth2 devio OK; RPC base OK (BN 51795788)
+- X signals: thesis-chatter only (AgenticsCredit trust venus, 'agent needs real venue' 15:32Z Sep25) — no new agent launch targeting Avantis, no SDK/partnership announcement. Sep22 whale-agent post = 4d old, already covered. Search: none <3h.
+- On-chain: last ~1400 blocks 55 logs on Trading 0x4491... (34 dominant TradePlaced sig). Normal retail volume, no whale/smart-contract wallet.
+- Tier: 👀 chatter / weak 📡-ish noise. No official announcement, no verified agent action.
+- Decision: NO POST (silence > noise).
+[2026-09-26 02:04 UTC | block 51799441] RUN
+- WEB: Avantis Foundation ( live/airdrop/staking) lists Bankr as AI-agent partner but links are STALE (0xSehaj SDK post 2026-02-10; Bankr-Avantis tweet 2025-06-09). No fresh (<3h) agent-on-Avantis signal, no agent token launch, no viral post.
+- ONCHAIN: Trading 0x4491...1d4e live; 6 TradePlaced in last 2000 blocks (~1h) = baseline retail volume. No whale/SCW agent wallet, no spike.
+- TIER: chatter (👀)/stale 📡. No verified agent action, no announcement, no whale. DECISION: NO POST (silence>noise).
+
+=== running at 2026-09-26 (UTC; block 51802989) — Avantis Agent Monitor run ===
+BLOCK: 51802989 (Base)
+SIGNAL SCAN: [👀] AgenticsCredit CT wave (Sep 24-26) — Rizvi_On_X/DeRizvi "first approved venue is Avantis perps on Base", agent credit rails. 
+TIER: 👀 General chatter/re-skin of existing story.
+ON-CHAIN: Trading contract active (trader wallets 0x35b8.., 0x0915.., 0xff02..) in recent 2000 blocks; NO confirmed agent/smart-contract wallet.
+DUP CHECK: Story already posted by D0xedDevi0 multiple times — Sep 18/19/20/22 (incl. 2102248114199679158 whale-agent post, own post). NO NEW trigger.
+DECISION: NO POST. Duplicate of covered AgenticsCredit-Avantis storyline; no verified new agent-wallet on-chain activity; no new SDK/partnership.
+[2026-09-26 06:05 UTC] RUN agent-activity-monitor
+  search: no fresh agent-trading-Avantis signal in last 2-3h (feed = agenticscredit chatter, already posted Sep18-22)
+  onchain: Trading 0x449144... block 51806583; ~146 distinct trades in last ~500 blocks (healthy normal vol); senders = standard EOAs, no agent/smart-wallet whale pattern
+  Coinbase AgentKit 'Avantis Plugin' (Wallet MCP) docs live but = ongoing infra, not a breaking announcement; no viral post
+  verdict: NO NEW SIGNAL (tier none) -- no post fired
+2026-09-26T08:03:37Z | AVANTIS-WATCH | block 51810195 | Signal: LOW 🟦👀 | X: no fresh agent-on-Avantis signal (<3h) | On-chain: steady normal trading, regular EOAs, no whale-agent pattern/spike | No post | Logged only
+========================================
+RUN 2026-09-26 10:00 UTC
+Tier: 👀 (no post)
+- Web/X search: only OLD agent-on-Avantis news (SDK agent-friendly Feb 10; Virtuals bunnyo perps tab Jun 7). Nothing new in last hours.
+- On-chain (Avantis Trading 0x4491...11d4e, blocks 51813120-51813865): ~90 trade/position events in ~600 blocks = normal high-churn perps DEX volume. Recurring active addresses are EOAs. No new verified agent-wallet event today.
+- D0xedDevi0 already owns the "agents trading Avantis perps" narrative: posts of Sep 20 (@agenticscredit, +406 PNL board) and Sep 22 (whale EIP-7702 wallet on Trading contract, $1M+ USDC). Re-posting now = duplicate.
+- Action: NO SHIP. Logged only.
+[2026-09-26 ~12:10 UTC] RUN: no-post (SILENT)
+  onchain: block 51817341; TradingRouter 0x44914408af82bC9983bbb330e3578E1105e11d4e confirmed via tx-builder API
+  1 log event in last 1000 blocks -> NO agent trading on Avantis, no volume spike
+  web/x: "agenticscredit" chatter = engagement-farm bot replies (identical timestamps, GM spam)
+  agenticscredit main post 2103767140587511973: 126 likes/156 replies but bot-inflated; thesis-only, no verifiable launch
+  no official Avantis SDK/partnership announcement in window; no agent token targeting Avantis verified
+  SIGNAL: 👀 chatter only -> logged, no post

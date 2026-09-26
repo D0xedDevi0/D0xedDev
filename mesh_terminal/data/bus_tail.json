@@ -1,362 +1,362 @@
 [
   {
-    "ts": 1787845832.3939886,
+    "ts": 1790427869.0584707,
+    "kind": "policy",
+    "source": "policy",
+    "text": "\ud83d\udd12 LIVE $GHST BLOCKED pre-flight: wallet $4.25 < $20.00 min \u2014 holding as WATCH"
+  },
+  {
+    "ts": 1790427867.8178155,
+    "kind": "policy",
+    "source": "policy",
+    "text": "\ud83d\udd12 LIVE $TYBG BLOCKED pre-flight: wallet $4.25 < $20.00 min \u2014 holding as WATCH"
+  },
+  {
+    "ts": 1790427864.0547295,
+    "kind": "policy",
+    "source": "policy",
+    "text": "\ud83d\udd12 LIVE $VVV BLOCKED pre-flight: wallet $4.25 < $20.00 min \u2014 holding as WATCH"
+  },
+  {
+    "ts": 1790427860.7167952,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $JITOSOL: HONEYPOT-SIGNAL+DEV-FLAGGED @ policy gate"
   },
   {
-    "ts": 1787845832.3931904,
-    "kind": "score",
-    "source": "engine",
-    "text": "$BRETT composite 75.2 \u00b7 verdict WATCH"
-  },
-  {
-    "ts": 1787845832.392353,
-    "kind": "score",
-    "source": "engine",
-    "text": "$MIGGLES composite 77.0 \u00b7 verdict WATCH"
-  },
-  {
-    "ts": 1787845832.3911948,
-    "kind": "score",
-    "source": "engine",
-    "text": "$BASECAT composite 90.1 \u00b7 verdict ARMED"
-  },
-  {
-    "ts": 1787845832.390507,
-    "kind": "score",
-    "source": "engine",
-    "text": "$HYPE composite 75.1 \u00b7 verdict WATCH"
-  },
-  {
-    "ts": 1787845832.3896933,
-    "kind": "score",
-    "source": "engine",
-    "text": "$POWERUSERS composite 90.1 \u00b7 verdict ARMED"
-  },
-  {
-    "ts": 1787845832.3890634,
-    "kind": "score",
-    "source": "engine",
-    "text": "$DRB composite 92.0 \u00b7 verdict ARMED"
-  },
-  {
-    "ts": 1787845832.3884075,
-    "kind": "score",
-    "source": "engine",
-    "text": "$VVV composite 93.5 \u00b7 verdict ARMED"
-  },
-  {
-    "ts": 1787845832.3875916,
-    "kind": "score",
-    "source": "engine",
-    "text": "$AERO composite 93.1 \u00b7 verdict ARMED"
-  },
-  {
-    "ts": 1787845832.3869376,
-    "kind": "score",
-    "source": "engine",
-    "text": "$VEIL composite 94.3 \u00b7 verdict ARMED"
-  },
-  {
-    "ts": 1787845832.3861563,
-    "kind": "score",
-    "source": "engine",
-    "text": "$BNKR composite 92.5 \u00b7 verdict ARMED"
-  },
-  {
-    "ts": 1787845832.385372,
-    "kind": "correlate",
-    "source": "engine",
-    "text": "new track $JITOSOL src=['xcli']"
-  },
-  {
-    "ts": 1787845832.3842454,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$BRETT \u2192 base pair 0x532f27\u2026 liq $1,194,596 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845832.2651162,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$MIGGLES \u2192 base pair 0xB1a03E\u2026 liq $566,695 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845832.1109166,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$BASECAT \u2192 base pair 0xB20000\u2026 liq $758,119 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845832.019645,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$HYPE \u2192 base pair 0x50e755\u2026 liq $11,243,621 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845831.981002,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$PUMP \u2192 base pair 0x5577a2\u2026 liq $100,634 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845828.8018138,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$POWERUSERS \u2192 base pair 0xda4B8a\u2026 liq $139,454 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845828.4975367,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$AX1 \u2192 base pair 0x58705e\u2026 liq $0 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845827.4722054,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$DRB \u2192 base pair 0x3ec215\u2026 liq $1,474,291 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845827.3320546,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$VVV \u2192 base pair 0xacfE60\u2026 liq $11,871,867 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845827.2220273,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$AERO \u2192 base pair 0x940181\u2026 liq $29,524,223 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845827.0928092,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$VEIL \u2192 base pair 0x767A73\u2026 liq $487,113 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845826.896323,
-    "kind": "correlate",
-    "source": "resolver",
-    "text": "$BNKR \u2192 base pair 0x22aF33\u2026 liq $1,885,234 (fused xcli+dexscreener)"
-  },
-  {
-    "ts": 1787845826.669536,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$NVDA mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6689475,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$WTI mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.668276,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$BTC mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6672337,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$TOBY mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6664805,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$TYBG mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6657383,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$DOGINME mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6649857,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$JESSE mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6643233,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$RUSSELL mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6634264,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$KEYCAT mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.662763,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$BRETT mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.661945,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$MIGGLES mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6611626,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$BASECAT mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6604857,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$HYPE mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6593394,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$PUMP mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.658596,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$POWERUSERS mentions \u00d71"
-  },
-  {
-    "ts": 1787845826.6578827,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$AX1 mentions \u00d72"
-  },
-  {
-    "ts": 1787845826.6571095,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$DRB mentions \u00d72"
-  },
-  {
-    "ts": 1787845826.6564121,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$VVV mentions \u00d74"
-  },
-  {
-    "ts": 1787845826.6553435,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$AERO mentions \u00d74"
-  },
-  {
-    "ts": 1787845826.6545866,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$VEIL mentions \u00d74"
-  },
-  {
-    "ts": 1787845826.6533377,
-    "kind": "ingest",
-    "source": "xcli",
-    "text": "$BNKR mentions \u00d74"
-  },
-  {
-    "ts": 1787845826.544801,
-    "kind": "ingest",
-    "source": "dexscreener",
-    "text": "$DEVIO px $0.00000014 \u00b7 liq $11,617 \u00b7 vol24h $0"
-  },
-  {
-    "ts": 1787844608.4376788,
+    "ts": 1790427860.7158153,
     "kind": "risk",
     "source": "engine",
-    "text": "\ud83d\udeab BLOCKED $JITOSOL: HONEYPOT-SIGNAL+DEV-FLAGGED @ policy gate"
+    "text": "\ud83d\udeab BLOCKED $NIETZSCHEAN: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1787844608.4368196,
-    "kind": "score",
+    "ts": 1790427860.7150106,
+    "kind": "risk",
     "source": "engine",
-    "text": "$BRETT composite 74.6 \u00b7 verdict WATCH"
+    "text": "\ud83d\udeab BLOCKED $M: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.4360452,
-    "kind": "score",
+    "ts": 1790427860.7143974,
+    "kind": "risk",
     "source": "engine",
-    "text": "$MIGGLES composite 76.4 \u00b7 verdict WATCH"
+    "text": "\ud83d\udeab BLOCKED $DOGE2: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.4353445,
-    "kind": "score",
+    "ts": 1790427860.713731,
+    "kind": "risk",
     "source": "engine",
-    "text": "$BASECAT composite 89.5 \u00b7 verdict ARMED"
+    "text": "\ud83d\udeab BLOCKED $FLOOPY: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.434335,
-    "kind": "score",
+    "ts": 1790427860.712594,
+    "kind": "risk",
     "source": "engine",
-    "text": "$HYPE composite 74.5 \u00b7 verdict WATCH"
+    "text": "\ud83d\udeab BLOCKED $SOLACC: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.4335406,
-    "kind": "score",
+    "ts": 1790427860.7118046,
+    "kind": "risk",
     "source": "engine",
-    "text": "$POWERUSERS composite 89.5 \u00b7 verdict ARMED"
+    "text": "\ud83d\udeab BLOCKED $TORTA: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.4327657,
-    "kind": "score",
+    "ts": 1790427860.7110023,
+    "kind": "risk",
     "source": "engine",
-    "text": "$DRB composite 90.0 \u00b7 verdict ARMED"
+    "text": "\ud83d\udeab BLOCKED $PITCOIN: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.4320035,
-    "kind": "score",
+    "ts": 1790427860.7103038,
+    "kind": "risk",
     "source": "engine",
-    "text": "$VVV composite 93.5 \u00b7 verdict ARMED"
+    "text": "\ud83d\udeab BLOCKED $BOAR: CONCENTRATED @ policy gate"
   },
   {
-    "ts": 1787844608.431178,
-    "kind": "score",
+    "ts": 1790427860.7096143,
+    "kind": "risk",
     "source": "engine",
-    "text": "$AERO composite 93.2 \u00b7 verdict ARMED"
+    "text": "\ud83d\udeab BLOCKED $DOGEVAN: THIN-LIQ+WASH-SIGNAL+UNVERIFIED-DUST+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1787844608.4302223,
-    "kind": "score",
+    "ts": 1790427860.7083783,
+    "kind": "risk",
     "source": "engine",
-    "text": "$VEIL composite 94.3 \u00b7 verdict ARMED"
+    "text": "\ud83d\udeab BLOCKED $SHILLPAD: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
   },
   {
-    "ts": 1787844608.4294138,
-    "kind": "score",
+    "ts": 1790427860.7076075,
+    "kind": "risk",
     "source": "engine",
-    "text": "$BNKR composite 92.5 \u00b7 verdict ARMED"
+    "text": "\ud83d\udeab BLOCKED $CLASH: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
   },
   {
-    "ts": 1787844608.428468,
-    "kind": "correlate",
+    "ts": 1790427860.706847,
+    "kind": "risk",
     "source": "engine",
-    "text": "new track $JITOSOL src=['xcli']"
+    "text": "\ud83d\udeab BLOCKED $NST: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.42754,
-    "kind": "correlate",
+    "ts": 1790427860.7059574,
+    "kind": "risk",
     "source": "engine",
-    "text": "new track $BA3PUMP src=['geckoterminal-fallback']"
+    "text": "\ud83d\udeab BLOCKED $S3X: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1787844608.4266765,
-    "kind": "correlate",
+    "ts": 1790427860.7047927,
+    "kind": "risk",
     "source": "engine",
-    "text": "new track $AC src=['geckoterminal-fallback']"
+    "text": "\ud83d\udeab BLOCKED $EXTROPIANS: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.7039783,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $STEVEWILLD: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.7032547,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $76: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.7026057,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $FINRA: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.7018363,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $CHILLIFY: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.7008126,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $RICHARD: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.700074,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $VIF: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6992948,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $SAUCE: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6984866,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $JFK: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6977284,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $PATCH: THIN-LIQ+WASH-SIGNAL+UNVERIFIED-DUST+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.696768,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $ZECOS: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6960397,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $REWARDED: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6952758,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $UNPEG: THIN-LIQ+HOT-THIN-POOL+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6944554,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $ONLYPUMP: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6937509,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $CORAL: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.693079,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $SATURNCOIN: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.692117,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $PUMPS: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6912563,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $DEBASE: CONCENTRATED @ policy gate"
+  },
+  {
+    "ts": 1790427860.6902914,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $MAGIKARP: CONCENTRATED @ policy gate"
+  },
+  {
+    "ts": 1790427860.6895,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $BACKINU: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6882052,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $UNITY: UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6873062,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $REC: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.6861305,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $FC: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.6845002,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $FAMUHLEE: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.6838508,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $0XQUIT: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6831381,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $JACAT: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6823285,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $$LUFFY: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.681529,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $MERTBOOK: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6804345,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $GLIGRE: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6795008,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $YENAI: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6787572,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $MIAU: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.677935,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $PROTOCOL: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL+UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6771479,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $NUUC: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.6758893,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $DONBULLD: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.6748028,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $F2G: UNVERIFIED-DUST @ policy gate"
+  },
+  {
+    "ts": 1790427860.6740575,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $SRUN: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.673183,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $COMPANY: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6722312,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $\ud83d\udd4a: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.6712115,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $CHIPX: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.670572,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $SWARMS: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.6697667,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $BNK: THIN-LIQ+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1790427860.668803,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $GROWTH: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1790427860.667648,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $DONTPRESS: THIN-LIQ @ policy gate"
   }
 ]

@@ -13,3 +13,112 @@ Stats: 102.5k followers, 500+ markets, $49B cumulative volume, 40k traders, $6.6
 Auth: OAuth2 (PremiumPlus) — verified read-back confirmed full text
 On-chain: cast not available in container — skipped
 Timeline check: no prior Avantis V2 posts from @D0xedDevi0
+[2026-09-11T18:12Z] run=avantis-agent-watch block=51180184 (head)
+  X from:avantisfi newest = Sep 11 13:54:27Z "Coming soon... (eyes)" (id 2098409840368332868) - 40+ replies, ALL speculation on AVNT price / "what's next" / Avantis Challenges (testnet-funds promo). ZERO agent/SDK context.
+  X search "avantisfi" (25 newest, live) = today's chatter is the Challenges activation plus "OI up ~6x since V2" (id 2098458767767847027). No agent signal.
+  X search "avantis agent" newest agent-relevant = Sep 11 12:34:08Z @DegenOnBase_ shill listing @basemateagent features incl "Avantis" (42 likes / 14 replies / 4 RT, 5.5h old -> BELOW viral trigger of >50 likes and <3h; and the Basemate-Avantis perps integration is OLD: "Basemate perps powered by Avantis" Jun 2026, "Vibetrading by Basemate" teaser Jul 21). Not a new launch. Recurring: Mentra Avantis Agent (Sep 06), Bankr Avantis position mgmt (Sep 05), ours Sep 03.
+  NOTE (clone watch, not agent): id 2098443948385792214 (Sep 11 16:09:59Z, conv 2098409840368332868) = bankrbot auto-reply "could not deploy avantis... limit of 3 token launches in last 24h" -> someone is spamming a token NAMED avantis via Bankr deploy. Impersonation/clone flow, no agent-on-Avantis relevance. Not a post trigger; watching for a clone-factory pattern.
+  On-chain (Base): tradingRouter 0x44914408af82bC9983bbb330e3578E1105e11d4e - 132 logs / 116 uniq tx over blocks 51178800-51180184 (~normal throughput). Top senders 0xadabcc10, 0xe36e1dff, 0x76a2045f, 0x0bfbf50f, 0x49a96ae2, 0x4745fdc9 - SAME known bot/aggregator EOA set as prior runs; cast code on all sampled top senders = EMPTY (len 2). ZERO agent/smart-contract wallets.
+  tx-builder.avantisfi.com/addresses: UNCHANGED (tradingRouter/tradingStorage/pairStorage/pairInfos/priceAggregator/multicall/usdc/referral/tranche/execute/vaultManager/builderCode all identical to baseline). No new agent template/deployer address.
+  Auth: HOME=/opt/data xurl auth status -> oauth2 devio OK, oauth1 OK.
+  DECISION: tier chatter-only (eyes) - NO POST. No hard trigger hit (no agent token launch targeting Avantis, no official agent SDK/partnership <3h, no whale agent contract wallet, no viral <3h agent post). Silence > noise.
+  NEXT RUN: (1) tx-builder address set remains the ONLY true leading indicator for an Avantis agent template - diff it first; (2) 0xa8ca2e03 (fresh 7702, top volume on 0x5af42746 delegate) still a spike candidate if notional grows past ~2k/close; (3) track whether the "avantis" name-spam via Bankr deploy escalates to a real clone token (clone-factory watch); (4) Avantis "Coming soon" teaser still unresolved - re-check if it lands an agent angle.
+
+[2026-09-12 20:00 UTC] RUN
+  AUTH: HOME=/opt/data xurl auth status -> default app (devio), oauth2 ✓ / oauth1 ✓. whoami = D0xedDevi0 (id 1224848681637117952).
+  X SWEEP (xcli graphql searches, credit-free — xurl raw v2 still 402):
+    * from:avantisfi — NEWEST = 2098409840368332868 "Coming soon... 👀" (Sep 11 13:54:27Z). Still UNREVEALED, ~30h old.
+      Nothing naming agents/SDK since. Prior posts = trader highlights / macro clips only.
+    * "avantisfi" 30-newest = today's live chatter is the Avantis Challenges campaign (paper-trading credits, TG) plus
+      "How to use keyframes on CapCut"-type reply noise. ZERO agent/SDK/MCP/bot posts.
+    * "avantis agent" 20-newest filtered -> newest agent-relevant = 2098655140421181649 = OUR OWN Sep 12 06:09 post
+      (Basemate iMessage beta + Stonks_Exchange). Next = @DegenOnBase_ basemate shill (Sep 11 12:34). Nothing newer.
+    * "basemateagent" 8-newest = all reply-thread chatter (fee/ticker opinions, "based 👀") on the ALREADY-POSTED
+      Basemate/iStonks narrative. No new development, no new launch.
+    * "avantis sdk" / "avantisfi agent" = only historic items (Aug 9 V2/SDK post, Jun 30 PhotonHQ+Base Accounts, May 26
+      WorkAgnt MCP). No fresh SDK/partnership announcement.
+  WEB: no new Avantis-agent story (only price-prediction SEO + MCP docs pages already known).
+  ON-CHAIN (Base head 51226954, Trading 0x44914408af82bC9983bbb330e3578E1105e11d4e, blocks 51224956-51226954 ≈ last ~1h):
+    215 logs / 196 uniq txs — UP vs prior windows (81/1800, 49/1500, 31/1200), but BROAD-BASED retail, not clustered.
+    35 uniq senders over 45 sampled txs, all 1-2 txs each; top senders 0xe36e1dff, 0x76a2045f, 0x49a96ae2, 0x0bfbf50f,
+    0x4745fdc9, 0xc5a80ba5, 0xf86b67e8, 0x1e68c331, 0xadabcc10 = SAME known retail/bot EOA set as prior runs.
+    cast codesize on top senders = 0 (EOAs, no code) -> NO contract-wallet / agent cluster.
+    Noted and cleared: indexed addr 0x74b2cb121fc5b057dd66b582dfc263153263104b appears in 49 logs (48x topic0
+    0xdf4eefe41...), holds 61 bytes of Solady/EIP-1967 minimal-proxy runtime. Its 49 txs come from 19 DISTINCT senders
+    (max 2 each) = it is protocol infra / a venue-side account in the event, NOT a single agent wallet. Not a signal.
+    tx-builder.avantisfi.com/addresses: chainId 8453, tradingRouter 0x4491...1d4e UNCHANGED vs baseline (all 12 addresses identical).
+  DUP CHECK: D0xedDevi0 timeline — no Avantis/agent post in-window (last Avantis post = 2098655140421181649, 06:09 UTC).
+    Nothing to duplicate.
+  DECISION: NO POST. Tier 🟦👀 chatter-only. No trigger hit: no agent token launch w/ Avantis strategy, no official
+    agent SDK/partnership <3h, no contract-wallet/agent on-chain cluster, no >50-like <3h viral agent-Avantis post.
+    Silence > noise.
+  NEXT RUN: (a) @avantisfi "Coming soon" reveal — if it names agents/SDK/agent-native perps -> 🟦📡 post; (b) tx-builder
+    address-set diff remains the leading indicator for an Avantis agent template; (c) watch whether the broad flow bump
+    (215 logs/h) continues or a code-bearing (codesize>0) sender starts opening positions as a group -> 🔵🔥;
+    (d) Basemate/iStonks iMessage flow converting into real Avantis perp volume.
+
+=== RUN Sun Sep 13 08:00-08:12 UTC ===
+WEB/X SEARCH (xurl reads OK via shim; raw v2 write path unchanged):
+  - from:avantisfi newest = 2098409840368332868 "Coming soon... 👀" (Sep 11 13:54Z) — STILL UNREVEALED, ~42h old.
+    No newer @avantisfi post, nothing naming agents/SDK/MCP.
+  - "avantisfi" 25-newest (07:02-07:53Z window) = 100% Avantis Challenges campaign chatter
+    (free vs paid "prove your trading skill" replies, video-shill replies, LFG/thanks) — ZERO agent/SDK/bot content.
+  - "avantisfi agent" 20-newest = newest agent-relevant = our own 2098655140421181649 (Sep 12 06:09Z Basemate iMessage).
+    Next oldest = @Mentra_io (Sep 5), Ozmium/Mentra (Sep 3), Koala Bot TWAPs (Aug 30). Nothing fresh.
+  - "avantis sdk agent" / "basemate avantis" / "agent perps base avantis" = only historic items (Aug 9 V2/SDK, Jul 21
+    Basemate x Avantis vibetrading teaser, Aug 30 Koala Bot). No new launch, no new partnership.
+  - WEB: no fresh Avantis-agent story (coinmarketcap V2 RWA piece = Aug 12, stale; Avantis Investors $150B = different
+    company, fund manager, not the protocol).
+ON-CHAIN (Base head 51248542, Trading 0x44914408af82bC9983bbb330e3578E1105e11d4e, blocks 51247806-51248691 ≈ 30 min):
+  - 53 logs / 43 uniq txs ≈ 106 logs/h (prior windows: 215 -> 152 -> 65 -> 52/h). Mild uptick, BROAD-BASED retail.
+  - Top senders = SAME known retail/bot EOA set (0xe36e1dff, 0xadabcc10, 0xc5a80ba5, 0xf86b67e8, 0x8c7a1278,
+    0x0bfbf50f, 0x76a2045f, 0xc8cd2d0c, 0x1e68c331, 0x49a96ae2, 0x4745fdc9, 0x412f7f48, 0xb728e02e, 0x6d0455f8),
+    1-2 txs each.
+  - cast codesize on 7 sampled senders = 0 (all EOAs) -> NO contract-wallet / agent cluster. Top topic0
+    0xdf4eefe4... still dominant (venue infra account 0x74b2cb12... known/cleared prior runs).
+  - tx-builder.avantisfi.com/addresses chainId 8453: all 12 addresses IDENTICAL to baseline, tradingRouter 0x4491..1d4e unchanged.
+    NO agent-template leading indicator.
+DUP CHECK: D0xedDevi0 newest activity = MeshExecutor/Bankr posts + VibeChain/looper/launchpad context (Sep 12).
+  Last Avantis post = 2098655140421181649 (Sep 12 06:09Z). No Avantis post in-window -> nothing to duplicate.
+DECISION: NO POST. Tier 🟦👀 chatter-only. No trigger hit: no agent token launch w/ Avantis strategy, no official
+  agent SDK/partnership <3h, no contract-wallet/agent on-chain cluster, no >50-like <3h viral agent-Avantis post.
+  Silence > noise.
+NEXT RUN: (a) @avantisfi "Coming soon" reveal (~42h pending) = highest-probability genuine agent announcement;
+  (b) tx-builder address-set diff = only true leading indicator for an Avantis agent template;
+  (c) flow 106 logs/h — watch for a code-bearing (codesize>0) sender group opening positions -> 🔵🔥;
+  (d) Avantis Challenges campaign end -> paper->real perp conversion; (e) Basemate/iStonks iMessage -> real perp volume.
+
+=== RUN Wed Sep 23 14:07 UTC ===
+AUTH: HOME=/opt/data xurl auth status -> default app (devio), oauth2 devio ✓ / oauth1 ✓ / bearer ✓.
+WEB/X: no fresh Avantis-agent story (MCP docs/pluang/cointelegraph = rehash of Sep Base MCP launch; defillama price-only).
+  * from:avantisfi (Latest, 8) = NEWEST is 2099276423953621501 "Opening Print w/ @HamerCrypto" (Sep 13 23:17Z).
+    The "Coming soon... 👀" teaser (2098409840368332868, Sep 11) is now 12 DAYS old and UNREVEALED, officially
+    silent since Sep 13. ZERO new agent/SDK/partnership announcement in window. No trigger #2.
+  * "avantis agent" (Latest, 12) = 100% @agenticscredit credit-layer marketing/amble (agent credit on Avantis
+    perps), most 5-12h old, plus Korean/Chinese agenticscredit takes. No <3h viral (>50 like) agent-on-Avantis post.
+    One hit = our OWN GM post (2102368077417763162, Sep 22 12:03Z). No trigger #4.
+  * whale-agent lead: 2102248114199679158 "🟦🔥 NEW whale agent... $1M+ USDC EIP-7702 smart wallet on Trading"
+    (Sep 22 04:06Z, 0 likes/0 RT) = OUR OWN prior post (D0xedDevi0). Already fired 34h ago; NOT a fresh signal,
+    and today's on-chain finds NO contract-wallet trader -> do not re-roll that claim. No trigger #3.
+ON-CHAIN (Base head 51691389, Trading 0x4491..1d4e, blocks 51689389-51691389 ~25 min):
+  * 1244 logs / 1199 uniq txs (~48 txs/min) — HIGH throughput, but BROAD-BASED retail.
+  * 40-tx sender trace: all sampled senders codesize=0 (EOAs). SAME known retail/bot set
+    (0xc5a80ba5, 0x8c7a1278, 0xf86b67e8, 0xe36e1dff, 0x76a2045f, 0x49a96ae2, 0x0bfbf50f, 0x4745fdc9,
+    0xadabcc10, 0x1e68c331), 1-2 txs each. NO contract-wallet / agent cluster. No trigger #3.
+TX-BUILDER DIFF (LEADING INDICATOR — FIRST CHANGE SINCE BASELINE):
+  * /addresses now returns 13 entries vs the recorded 12-address baseline: NEW
+    delegationTemplate: 0x92F8ab16f6322a11d9f629baF081094c22A3a362 (Solidity contract w/ real code,
+    0x6080... internal: onERC1155BatchReceived/bc197c81 = safe-delegate-ish template).
+    Matches the Avantis trading skill's "Delegated trading — /delegate/set then &delegate=0x..." pattern.
+    INFRA CHANGE, not confirmation any agent trades through it yet. Logged as top NEXT-RUN watch.
+  * all other 12 addresses unchanged; tradingRouter 0x4491..1d4e intact.
+DUP CHECK: D0xedDevi0 timeline — no in-window Avantis-agent standalone (last Avantis-agent-relevant = Sep 22
+  whale claim + GM; today only 12:48 reply @agenticscredit/@avantisfi "@base onchain credit keeps the door open").
+  Nothing to duplicate.
+DECISION: NO POST. Tier 🟦👀 chatter + LEADING-INDICATOR WATCH (delegationTemplate). No hard trigger hit:
+  no agent token launch targeting Avantis, no official agent SDK/partnership <12d, no on-chain contract-wallet
+  agent cluster (all EOAs), no >50-like <3h viral agent-Avantis post. Silence > noise.
+NEXT RUN: (a) delegationTemplate 0x92F8ab16 — TRACK IT HARD: first tx FROM it or a delegate-signed position on
+  Trading = 🟦🔥 post; (b) @avantisfi silent 10d — "Coming soon" likely dead, but re-check for a real agent reveal;
+  (c) high tx/min (48/min) — if a codesize>0 sender starts opening positions as a group -> 🔵🔥;
+  (d) agenticscredit credit-layer conversion into live Avantis perp volume.

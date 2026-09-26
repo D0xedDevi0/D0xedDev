@@ -1,0 +1,7 @@
+🟦😎 BASE KILLED THE KEEPER
+
+Validity Transactions land in the Cobalt upgrade: a signed tx plus onchain conditions. It waits pending until every predicate matches.
+
+No polling loop, no relayer. Agents fire when the chain says so.
+
+src: @jessepollak @base
