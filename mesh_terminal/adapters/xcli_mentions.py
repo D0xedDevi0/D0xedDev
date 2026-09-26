@@ -34,7 +34,14 @@ def _iter_mention_files(roots: list[str]):
 def _texts(data) -> list[tuple[str, float]]:
     """Yield (text, ts) from any known xcli/xurl JSON shape."""
     out = []
-    items = data if isinstance(data, list) else data.get("data") or data.get("tweets") or []
+    if isinstance(data, list):
+        items = data
+    elif isinstance(data, dict):
+        items = data.get("data") or data.get("tweets") or []
+    else:
+        # Snapshot holds a bare JSON scalar/string (e.g. a quoted CLI error or
+        # rate-limit notice). Nothing to mine — no-op instead of crashing poll().
+        return out
     if isinstance(items, dict):
         items = items.get("data", [])
     for t in items if isinstance(items, list) else []:
