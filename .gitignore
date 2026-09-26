@@ -128,3 +128,4 @@ pcm-dm-watchdog-state.json
 .alpha_log.py
 data/x402-economy.json
 data/av_user.json
+mesh_terminal/data/bus.db
