@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "lastUpdated": "2026-02-19",
+  "version": "1.1.0",
+  "lastUpdated": "2026-09-30",
   "description": "Known scam patterns and rug pull signatures collected from Base Mainnet. Used to train the ML prediction model in Phase 3.",
   "patterns": {
     "honeypotSelectors": [
@@ -14,6 +14,30 @@
       "LP locked in DevioLPLock or equivalent",
       "contract verified on Basescan",
       "deployer wallet > 30 days old"
+    ]
+  },
+  "b20CobaltSignals": {
+    "description": "Base B20 native tokens are Rust precompiles, not ERC-20 contracts: no bytecode and no explorer source exist by design, so 'unverified contract' is a false positive on them. Issuer powers are read directly from the precompiles instead (see skills/scam-detector/scripts/b20-cobalt.ts).",
+    "standard": "B20 (Beryl, mainnet 2026-06-25) + Cobalt enhancements (mainnet 2026-09-30)",
+    "reference": "https://basehub.org/specifications/b20/ | https://docs.base.org/upgrades/cobalt/overview",
+    "precompiles": {
+      "factory": "0xB20f000000000000000000000000000000000000",
+      "activationRegistry": "0x8453000000000000000000000000000000000001",
+      "policyRegistry": "0x8453000000000000000000000000000000000002"
+    },
+    "addressDerivation": "[10-byte B20 prefix][1-byte variant: 0=ASSET,1=STABLECOIN][9-byte hash of deployer+salt] => tokens always start 0xB200, factory is 0xB20f",
+    "readableSignals": {
+      "policyId(scope)": "uint64 policy bound to each of the six scopes; 0 == ALWAYS_ALLOW (nothing denied)",
+      "policyId(SEIZE_EXEMPT_POLICY) != 0": "at least some holders are seizable via seizeWithMemo (a holder is seizable only while this scope DENIES them)",
+      "TRANSFER_SENDER/RECEIVER/EXECUTOR_POLICY": "bound to a deny-by-default policy (ALLOWLIST/UNION, top byte 1 or 2) => transfers restricted to authorized accounts",
+      "pausedFeatures()": "PausableFeature[] ordinals 0=TRANSFER 1=MINT 2=BURN 3=SEIZE; TRANSFER paused => holders cannot exit",
+      "supplyCap()": "type(uint128).max sentinel == uncapped mint",
+      "multiplier()": "WAD rebase multiplier; != 1e18 => balances scaled, changeable by OPERATOR_ROLE with no enforced timelock"
+    },
+    "hardVetoSignalIds": [
+      "b20_issuer_seize",
+      "b20_transfer_paused",
+      "b20_transfer_gated"
     ]
   },
   "tradeHistory": []
