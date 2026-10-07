@@ -12,9 +12,25 @@ import {
   getRiskLevel,
   getRecommendation,
 } from './risk-flags.js';
+import {
+  b20RiskFlags,
+  checkSeizureExposure,
+  inspectB20Token,
+  type B20Inspection,
+} from './b20-cobalt.js';
 
 const RPC_URL = process.env.BASE_RPC_URL || 'https://mainnet.base.org';
 const BASESCAN_API = 'https://api.basescan.org/api';
+
+/**
+ * Base's public RPC (and several other free endpoints) reject JSON-RPC batch arrays,
+ * which ethers v6 emits by default when calls overlap. `batchMaxCount: 1` forces one
+ * request per HTTP call — slower, but it is the difference between readable data and
+ * a silent `null` on every parallel read.
+ */
+export function createBaseProvider(): ethers.JsonRpcProvider {
+  return new ethers.JsonRpcProvider(RPC_URL, undefined, { batchMaxCount: 1 });
+}
 
 // Known LP lock contract addresses on Base (extend as needed)
 const KNOWN_LOCK_CONTRACTS = new Set([
@@ -334,9 +350,17 @@ export async function analyzeToken(
     topHolders?: { address: string; percent: number }[];
     liquidityEth?: number;
     contractAbi?: unknown[];
+    /** Accounts to test for B20 seizure exposure (holder wallets you care about). */
+    holderAddresses?: string[];
   }
 ): Promise<TokenRiskProfile> {
-  const provider = new ethers.JsonRpcProvider(RPC_URL);
+  const provider = createBaseProvider();
+
+  // Base B20 native tokens are Rust precompiles: no bytecode, no explorer source, and
+  // a built-in issuer toolkit (mint, pause, policies, seizeWithMemo). Detect them first
+  // so their powers are scored explicitly instead of misfiring the ERC-20 checks.
+  const b20: B20Inspection = await inspectB20Token(tokenAddress, provider);
+  const isB20 = b20.available && b20.isB20;
 
   // Run all checks (skip where data is unavailable)
   const [
@@ -355,9 +379,21 @@ export async function analyzeToken(
     checkIsUpgradeableProxy(tokenAddress, provider),
   ]);
 
+  if (isB20) {
+    // A B20 precompile has no source to verify — flagging it as unverified would be a
+    // false positive, and the same applies to the proxy-slot check.
+    verifiedFlag.detected = false;
+    verifiedFlag.value = 'b20-precompile';
+    verifiedFlag.description =
+      'B20 native token (Rust precompile) — no deployed source exists to verify; not a verification failure';
+    proxyFlag.detected = false;
+    proxyFlag.value = 'b20-precompile';
+  }
+
   const mintFlag = checkMintFunction(tokenAddress, options?.contractAbi);
   const concentrationFlag = checkHolderConcentration(options?.topHolders);
   const liquidityFlag = checkLiquidityAmount(options?.liquidityEth);
+  const b20Flags = b20RiskFlags(b20);
 
   const flags: RiskFlag[] = [
     lpFlag,
@@ -369,6 +405,7 @@ export async function analyzeToken(
     liquidityFlag,
     honeypotFlag,
     proxyFlag,
+    ...b20Flags,
   ];
 
   const safetyScore = calculateSafetyScore(flags);
@@ -379,11 +416,28 @@ export async function analyzeToken(
     .filter((f) => f.detected)
     .map((f) => `${riskEmoji(f.level)} [${f.level}] ${f.description}`);
 
+  if (isB20) {
+    warnings.push(
+      `ℹ️ [B20] Base native token (${b20.variant}) — policies: ${
+        b20.policies.filter((p) => p.configured).map((p) => `${p.scope}#${p.policyId}`).join(', ') || 'all unset (open)'
+      }; paused: ${b20.pausedNames.join(', ') || 'none'}; multiplier: ${b20.multiplier ?? 'n/a'}`
+    );
+    if (options?.holderAddresses?.length) {
+      const exposure = await checkSeizureExposure(tokenAddress, options.holderAddresses, provider);
+      if (exposure.available && exposure.seizable.length) {
+        warnings.push(
+          `🚨 [CRITICAL] B20 seizure applies to ${exposure.seizable.length}/${options.holderAddresses.length} checked holder account(s) — seizable while SEIZE_EXEMPT_POLICY denies them`
+        );
+      }
+    }
+  }
+
   // Log summary
   console.log(`\n🔍 Scam Analysis: ${tokenAddress}`);
   console.log(`   Safety Score : ${safetyScore}/100`);
   console.log(`   Risk Level   : ${riskLevel}`);
   console.log(`   Recommendation: ${recommendation}`);
+  if (isB20) console.log(`   Base B20     : yes (${b20.variant} variant, native precompile)`);
   if (warnings.length > 0) {
     console.log('   Warnings:');
     warnings.forEach((w) => console.log(`     ${w}`));
@@ -399,5 +453,6 @@ export async function analyzeToken(
     warnings,
     recommendation,
     analyzedAt: new Date().toISOString(),
+    ...(isB20 ? { b20 } : {}),
   };
 }

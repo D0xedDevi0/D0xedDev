@@ -14,6 +14,19 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const POSITIONS_PATH = resolve(__dirname, '../data/positions.json');
 
+/**
+ * Flag ids that block entry outright, regardless of the aggregate safety score.
+ * `honeypot` (ERC-20 sell-simulation failure) and the B20/Cobalt issuer powers:
+ * seizure, frozen transfers, and allowlist-gated transfers. See
+ * `skills/scam-detector/scripts/b20-cobalt.ts`.
+ */
+const HARD_VETO_FLAG_IDS = new Set([
+  'honeypot',
+  'b20_issuer_seize',
+  'b20_transfer_paused',
+  'b20_transfer_gated',
+]);
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface RiskValidation {
@@ -140,6 +153,28 @@ export async function validateTradeRisk(
       openPositionCount,
       dailyLossEth,
     };
+  }
+
+  // 6. Hard veto — issuer-controlled exit traps.
+  //
+  // A score threshold alone is the wrong gate for Base B20 native tokens (Cobalt,
+  // 2026-09-30): a token can score 75/100 on the aggregate and still let the issuer
+  // freeze transfers or reassign a holder's balance via seizeWithMemo. Those powers are
+  // readable on-chain before entry, so they veto outright rather than merely shaving
+  // points. Set ALLOW_ISSUER_CONTROLLED_TOKENS=true to opt out (explicit, non-default).
+  if (process.env.ALLOW_ISSUER_CONTROLLED_TOKENS !== 'true') {
+    const veto = signal.riskProfile?.flags?.find(
+      (f) => f.detected && HARD_VETO_FLAG_IDS.has(f.id),
+    );
+    if (veto) {
+      return {
+        approved: false,
+        reason: `Hard veto — ${veto.label}: ${veto.description}`,
+        walletBalanceEth,
+        openPositionCount,
+        dailyLossEth,
+      };
+    }
   }
 
   return {

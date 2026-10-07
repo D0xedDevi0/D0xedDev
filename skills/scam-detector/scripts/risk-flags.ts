@@ -5,6 +5,9 @@
 
 export type RiskLevel = 'SAFE' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
+/** B20 native-token inspection summary (type-only import — no runtime coupling). */
+import type { B20Inspection } from './b20-cobalt.js';
+
 export interface RiskFlag {
   id: string;
   label: string;
@@ -24,6 +27,12 @@ export interface TokenRiskProfile {
   warnings: string[];         // human-readable warning messages
   recommendation: 'BUY' | 'CAUTION' | 'AVOID' | 'BLOCK';
   analyzedAt: string;         // ISO timestamp
+  /**
+   * Present only when the token is a Base B20 native precompile. B20 tokens have no
+   * deployed bytecode or explorer source by design, so the `contract_unverified` flag
+   * is suppressed for them and the issuer-power surfaces below are reported instead.
+   */
+  b20?: B20Inspection;
 }
 
 /** Deduction per severity level */

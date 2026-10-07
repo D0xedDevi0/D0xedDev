@@ -1,0 +1,21 @@
+{
+  "//": "Typecheck gate for the skill scripts. The root tsconfig EXCLUDES skills/** (Next.js build scope), so nothing in CI ever compiles these files. Run: npx tsc -p tsconfig.skills.json",
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": [
+    "skills/scam-detector/scripts/**/*.ts",
+    "skills/trading-engine/scripts/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}
