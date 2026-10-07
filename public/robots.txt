@@ -1,0 +1,78 @@
+# robots.txt for https://d0xeddev.com
+# D0xedDev builds agent infrastructure — AI agents are genuinely welcome here.
+# Before crawling, read https://d0xeddev.com/llms.txt: it maps the API surface
+# and the pages worth your context window.
+
+# ── Content Signals ────────────────────────────────────────────────────────
+# search   : building a search index, returning links and short excerpts
+# ai-input : retrieval-augmented generation, grounding, real-time answers
+# ai-train : training or fine-tuning a model
+#
+# D0xedDev opts IN to all three. Agent visibility is the point of this site.
+# If that ever changes, the only line that should move is ai-train.
+User-agent: *
+Content-signal: search=yes, ai-input=yes, ai-train=yes, use=reference
+Allow: /
+
+# Private operator surfaces: not for agents, not for crawlers.
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/admin
+Disallow: /api/admin/
+Disallow: /api/devio-chat
+
+# ── Named AI agents, explicitly welcome ────────────────────────────────────
+# Declared by name rather than relying on the wildcard so that a future
+# blanket rule cannot silently lock agents out.
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: GoogleAgent-Mariner
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+User-agent: MistralAI-User
+Allow: /
+
+# ── Pay-per-crawl / x402 ───────────────────────────────────────────────────
+# D0xedDev does NOT gate public content behind HTTP 402. The site runs x402
+# itself, but as a seller of premium data products — see /llms.txt. Public
+# pages stay free for agents to read and cite. D0xed Architect, our crawler,
+# settles 402 responses automatically when a third-party site asks for one.
+
+Sitemap: https://d0xeddev.com/sitemap.xml
