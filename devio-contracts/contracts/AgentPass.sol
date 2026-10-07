@@ -350,9 +350,16 @@ contract AgentPass is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2
 
     // ─────────────────────────── Mint helper ────────────────────────
 
+    /// @dev Seed uses the PREVIOUS block hash, not block.prevrandao. The
+    ///      minter cannot know it at signing time, which raises the cost of
+    ///      trait grinding. It does NOT eliminate it — a block proposer or
+    ///      anyone simulating a known block can still influence the roll.
+    ///      Safe ONLY because role is cosmetic here and tier is decided by
+    ///      tokenId, not by this seed. Do not reuse this for value-bearing
+    ///      rarity; that needs commit-reveal or a VRF.
     function _rollAndSetTier(uint256 tokenId) internal {
         uint256 seed = uint256(keccak256(abi.encodePacked(
-            block.prevrandao, block.timestamp, tokenId, msg.sender
+            blockhash(block.number - 1), tokenId, msg.sender
         )));
         traitSeed[tokenId] = seed;
         tokenRole[tokenId] = uint8(seed % 3);
