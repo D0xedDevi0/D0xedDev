@@ -1,0 +1,345 @@
+{
+ "tip": 52364555,
+ "window": [
+  52364055,
+  52364555
+ ],
+ "senders": {
+  "0x000b3316928192dff9af13008842cbe7f567bbb1": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x60867d21bbee1091cd874d29e951fbc8ab412a07": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x164c2ec56f56aebb6d7667e7785be633454e518a": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0xb3f9e39b2984da2ef3b898e0d3bff911dbb772b8": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xda4e57a12b333874dc58b25537416a0df2498aaa": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xaf9b5be54500b62e5a3ad6ba5d4e6feb7a636066": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xdfbebfe1afe14de7007fc9624fa69bca31cb9fd7": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0x1e68c3311e8c2b65a707e15a5b184dc5d2490c26": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x30556a3dcc70231ef98401884979a3c329a7bbc3": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x23bf390bb09cbabf667d718dcbd0350243ebad9e": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xdd3f9a65c81c93db2c2ce1e6f337d35d93a68776": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x0bfbf50f666a86c000a084e2ebc5f049a51d8e1c": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xcf7ea9c2d8a9fc6c779cbfe88f077a28b8af1b3d": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xe36e1dff64ee5f55eab496895496f5873797f93d": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x6ab29c9c103958149fa118709042dfeca5cd4390": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x9dcc38a5418c3f648b37ead21b036805804f947e": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xf5cd1d3a289266b04d05e6c59ecd4480661075fd": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x97dfa706d308d6d1d29fdcf25c7f18a6a4a82096": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xba6de5d24f7cb75bc9db4e466e382d1433d840f0": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x4de4e98fa291ede3b4bf7928f5b8ee936173a4f0": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xe8f6e3281aaa99404003eca9fb0653d751d4bc92": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x87a6c1ec22e5576d7932bf664419748c7ab74f65": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x76e3d27440b67fece820ddef7fea5f67c5d82dd4": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x49a96ae21261a79faa711c745f42fa5ec19d1984": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x2fb0e918833551e8ca0cdafb3467b6e5c570a5b1": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xf92984853d9a8eb9984458df23f44e0327cc3eb5": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x983cc65afd776a53d80f684ac36d5b018e4a7859": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x8fd4b16209bba6d90994e0675db6d07221d47f93": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x7243e3c8c20c60b03337efa721dfb976ec5ad069": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xb41e94a54ac09a699ea258acde18ef668b3678cb": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x76a2045f84c39c2a930cfb5cfa91c99d5c22a982": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x7c54364bed434189ec7089eeb661e14315b0d4d4": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x1db0514191e05c0952eb691b963b278ee4583189": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x9398c47a9188201ddae2f607bcbdab5e856d011a": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0x1d9e998e4244013e0630513c05b48ef64fa43494": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x4604a9e11931736b282b0d23624baaad2255aaad": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x2200ee0c43707aad7d2a5215a2bc9b97e3ef38cd": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0xaa6542b6c101c3ca621b206dc0e30d2dd606b5e1": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0xf86b67e8a07fc4638755edf5da412c6c9ed2e71f": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x412f7f484bb56c50766a0fb16587909c130775e9": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x71737df9c07bc8ddecd927f586aac3737419b43e": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x88762cd6074a57c65a281e10a2579ba6aac76d32": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xb2c7d88364eb367a1160bce835141bd902a2677c": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xa81591c0ddfa5a6c8ca10f5822cb82b39573bb5e": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xaa03f7154f6f55874d66bfaef9c70860956ee1ef": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x2b705a61bba80983558e4f91f507b8980ebafce5": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0xde8f10c291dad25b3fa248885d2a4520e41460e0": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xd8c0c863080f0c4f076246e7ea2dbdcdc587c6b5": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xc8cd2d0c6a5f967bfe6da254707f125f4a4f03a3": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x043c2eefb4814654193fff3ba41ae7a322b984ae": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xeec1a608dbda55b9150f9f8905f2a7fcc085a80f": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xc5a80ba5091a615523e5b51b5d5b48654f430b9c": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xb728e02eb5eeace156220dfbf10d317ef43257b1": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0x4da1cd1c752eb4ead1246fd29b4fefa46fa24db9": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0xf30d737255c8994e8fd3f2d5d752197232f24932": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x7f5c55fec1c38a07cf4c5a6953273fcc2c9f5db2": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xb4947dd5a19c46054d7911e97252d5d51233c616": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x5cdd6458a9ef76300bdb8edf62b5d30cce0488a4": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x4745fdc9a09a832207594940ddabbc743a3ab991": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0xdbd09666076ecedcad6395ca38d1a05d83d8300b": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xb5111cb306813f67e89449a3f113c6013eaf480c": {
+   "txs": 2,
+   "codelen": 0
+  },
+  "0x4a2c4b0c6993f843a9ccf2e35778d7f1b27ced5c": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x7c97dcf0d82006c959bc1fa27d3a5bc57d420aaa": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x261f2a071c4338b36684feabd3163277925ce8b4": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x020aa2d4a798a011367cbf3cbc044e4930c2ebb6": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x750b321f589dd74b00870e028d7dba745fa547ad": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x29f8fbd45460f72ea16dfff45d509e084f192281": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x6d4273798188a15c6fe5e72f705b4dbccc17f593": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x2aabbea401d37372a4d5af71e61cfc6c21b02184": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x6d0455f8803f75865e796189e94777d2a0280d54": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x20f22d99b3689f795b6697d5dff689b0314ae576": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xa661c5415270b0c280b861d82d9ec237fb9e6aa1": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x8c7a12781cf3346cea746177af1fa970bc36c54e": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x387a30c267e6f7ca9262ca12cd7ee7e48ffbb769": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xd076a121e18e2cef329ae2407227dac3d63bb881": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x6ce254e9b4a368fb477db9e63aba77aabd355277": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x2455d67c6124b4d3fdb7210b7545c8eb84c00e23": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xa02d6036b0124f6b099236ba236239da0a2611bf": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xd332beaf2dddef53b186f19d300070c4435a4cf4": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xf0afcbad58690ef33924de83195ee3857efd98b9": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x0a26ab696d5c8515a00cb7977339348d67b145d2": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xadabcc10d6468667106841902d0e9d1e38f47d97": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0xdc4d778fb8e89a18bb5556a8e142d6ff47d781dd": {
+   "txs": 1,
+   "codelen": 0
+  },
+  "0x2ba27dfc9d58ead3baaae9be108af5fd5bb65705": {
+   "txs": 1,
+   "codelen": 0
+  }
+ }
+}

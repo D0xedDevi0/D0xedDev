@@ -1,5 +1,184 @@
 [
   {
+    "id": "2110408696971026657",
+    "text": "🟦😎 YOUR TOKEN RAN AS SOMEONE ELSE.\n\nDocker Hub (CVE-2026-105445): a PAT was silently re-homed to a new owner — no rotation, no consent. At registry level it acted as the target: pull, push, delete.\n\nSupply chain identity, not a form bug.\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/supply-chain — Docker Hub CVE-2026-105445 (critical): platform silently reassigned a personal access token (PAT) to a designated organization owner without rotating the secret or obtaining consent; within the token scope the reassigned PAT acted as the target user at registry level, so an attacker could pull/push/delete images in the target repos and orgs (no web access, no password/2FA change). Introduced Aug 26 2024, reported Sep 30 2026, fixed in <4h, no evidence of exploitation across 304K transferred-token pushes; transferred PATs deactivated Oct 8; intel via @PCMedicalist",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "manual-override": false,
+    "postedAt": "2026-10-14T16:34:16Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110408696971026657"
+    }
+  },
+  {
+    "id": "2110084520490012806",
+    "text": "🟦😎 WALLETS BECOME PLUMBING\n\n@Ripple and @privy_io (Stripe) ship embedded wallets on the XRPL.\n\nXRP, RLUSD, x402 agent payments — no seed phrase, no wallet app.\n\nWhen the wallet is plumbing, agents get an account.\n\nNFA/DYOR\nhttps://x.com/Ripple/status/2110047614922375447",
+    "style": "alpha/agentic",
+    "topic": "Ripple partners with Privy (a Stripe company) to bring embedded wallets to the XRP Ledger — devs can build XRP/RLUSD payment and agentic-commerce experiences straight into apps, x402 agent payments included. Thesis: when the wallet is embeddable plumbing inside every app, agents finally get an account; Stripe is buying the agent payment rail, not a wallet",
+    "source": "@Ripple 2110047614922375447 (Oct 13 16:38Z, 2259 LK/520 RT/92.3K views, official) + @privy_io 2110045210935951702 (Oct 13 16:29Z, 688 LK/145 RT/65.6K); verified via xurl read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-13T19:05:27Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110084520490012806"
+    }
+  },
+  {
+    "id": "2110084523044282865",
+    "text": "🟦😎 BASE NOW SELLS BANKING, NOT BLOCKS\n\nEarn & Borrow: an embeddable stack for stablecoin yield plus crypto loans.\n\nBase lending market pays 4.45% on stables. Stocks earn 3%.\n\nAave DAO voted incentives the same day.\n\nNFA/DYOR\nhttps://x.com/base/status/2110054191419027932",
+    "style": "alpha/receipts",
+    "topic": "@base ships Earn & Borrow (Oct 13 17:04Z, pinned) — an end-to-end stack any platform can embed to offer floating-rate stablecoin yield (avg 4.45% on USD stables ex-incentives) plus crypto-collateralized loans, plugging into Morpho/Aave; same day @jessepollak posts 3% on your stocks on Base and Aave DAO approves incentives for the Coinbase Tokenized Stocks market on Base. Thesis: the L2 stops selling blocks and starts selling banking — distribution, not narrative",
+    "source": "@base 2110054191419027932 (Oct 13 17:04Z, 262 LK/37 RT/29.5K views, pinned, official) + @jessepollak 2110051162309415037 (16:52Z, 235 LK/18.4K) / 2110041988330643763 + @aave 2110034817911804043 (15:47Z, 367 LK/18.3K) + TokenPost 'Coinbase Tokenized Stocks Add $4.9M to Aave V4 Hub' (Oct 13, 17 days of deposits) + PANews/Phemex/Odaily Oct 13-14 on Earn & Borrow (4.45% avg yield, Morpho/Aave); verified via xurl read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-13T19:05:28Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110084523044282865"
+    }
+  },
+  {
+    "id": "2109687727205827067",
+    "text": "🟦😎 THE AGENTIC WEB: 12 STANDARDS, NO WINNER\n\n@liadyosef mapped all twelve — how agents find, use and pay each other, and what is actually live.\n\nA dozen standards is a land grab, not a standard. The rail wins when devs ship instead of argue.",
+    "style": "alpha/agentic",
+    "topic": "@liadyosef published The Agentic-Web Cheatsheet (Oct 12) mapping all twelve agent-find/use/pay standards: what each does, who is behind it, what is actually live. Thesis: a dozen competing standards is a land grab, not a standard — the rail wins when devs ship instead of argue",
+    "source": "@liadyosef (Liad Yosef) 2109684444651241505 (Oct 12 16:35Z, X Article 'The Agentic-Web Cheatsheet' 2109520285892562944); verified via xurl read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-12T16:48:44Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109687727205827067"
+    }
+  },
+  {
+    "id": "2109360799907287057",
+    "text": "🟦😎 AGENTS ARRIVED ON XRPL\n\nJuly 8: 1M AI agent payments.\nNow: 13M+, 166 x402 merchants, ~25% of ledger activity.\n\nBots paying bots — no human clicks approve.\n\nThe amounts are small. The habit is the story.\n\nNFA/DYOR\nhttps://x.com/ja_akinyele/status/2108670853831671918",
+    "style": "alpha/agentic",
+    "topic": "XRPL agent payments crossed 13M+ (up from 1M on July 8), 166 x402 merchants, ~25% of ledger activity; bots paying bots for data/APIs with no human approval — the amounts are small, the habit forming is the story",
+    "source": "@ja_akinyele (J. Ayo Akinyele, Ripple) 2108670853831671918 (Oct 9 21:28Z, 1674 fav/316 RT/102 replies) + CT recaps 2109355528791208264 (Oct 11 18:48Z) / 2109353194493190333 (Oct 11 18:39Z); verified via xurl read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-11T19:09:39Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109360799907287057"
+    }
+  },
+  {
+    "id": "2109360745431605558",
+    "text": "🟦😎 AERODROME + VELODROME = ONE\n\nOct 21: the two biggest ve(3,3) DEXs merge into @aeroxyz.\n\nAERO ran 16% on the merger fireworks tease.\n\nAerodrome clears more tokenized-stock volume than any other EVM DEX combined.\n\nNFA/DYOR\nhttps://x.com/aeroxyz/status/2109291189090623736",
+    "style": "alpha/receipts",
+    "topic": "Aerodrome + Velodrome merge into Aero (@aeroxyz) Oct 21 across 7 chains; AERO ran 16% Sunday on the co-founder fireworks tease; Aerodrome alone now clears more tokenized-stock volume than every other EVM DEX combined; Coinbase VELO->AERO swap Nov 2-4 (~0.044 AERO per VELO)",
+    "source": "@aeroxyz 2109291189090623736 (Oct 11 14:33Z, 287 fav/38 RT/12 replies, official) + newsable/TheClarity merger terms (Oct 11; $402M TVL, $14.49B 30d DEX vol, AERO +71% 30d) + Coinbase swap terms; verified via xurl read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-11T19:09:26Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109360745431605558"
+    }
+  },
+  {
+    "id": "2108997048511213797",
+    "text": "🟦😎 STABLECOINS WALK INTO LATAM BANK BRANCHES\n\n@base + Coinbase + Gennius put digital dollars inside LatAm banking apps, starting in Argentina.\n\nEligible deposits become ONED USD, move 24/7, spend via Visa.\n\nNFA/DYOR\nhttps://x.com/base/status/2108677706640724000",
+    "style": "alpha/receipts",
+    "topic": "Stablecoins enter LatAm banking — Coinbase + Gennius bring ONED USD (Coinbase Custom Stablecoins) to Latin American banks starting in Argentina: eligible deposits convert to ONED, 24/7 transfer, Visa spend; @base official",
+    "source": "@base 2108677706640724000 (Oct 9 21:55Z, 338 LK/46 RT/40K views) + 2108653569713090695 (Oct 9 20:19Z, 95 LK/22.5K views); verified via xurl read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-10T19:05:09Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108997048511213797"
+    }
+  },
+  {
+    "id": "2108997007423815707",
+    "text": "🟦😎 THE TRENCH INVENTED A NEW GAME\n\n@papertrade_xyz on HyperEVM: 1000x, zero fees.\n\nLose a trade → the loss mints $PAPER → stakers get paid from trader losses.\n\nNo premine, team or VC.\n\nYour loss is the yield.\n\nNFA/DYOR\nhttps://x.com/blknoiz06/status/2108977620604055751",
+    "style": "alpha/culture",
+    "topic": "Papertrade launches on HyperEVM (Oct 10 14:00Z) — 1000x leverage, zero fees, house pool starts at zero; realized losses mint $PAPER (100 PAPER/$1 loss under $2M pool, decaying curve), no premine/team/VC, staking payouts gated on empty payout queue. Thesis: reflexivity maxed — the loser becomes the house; your loss is the yield",
+    "source": "@papertrade_xyz launch Oct 10 14:00Z + @blknoiz06 2108977620604055751 (Oct 10 17:47Z, 660 fav/164 replies/72.7K views, \"paper stakers have made 15M in 3 hours\") + CT receipts 2108995227566391703 / 2108994888150696099 / 2108995284885979597 ($322B notional, ~$20M trader losses, $16B liquidations); mechanics + $85.3M predeposits via crypto.news/cryptonews/rootdata (2026-10-10); verified via xurl read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-10T19:05:09Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108997007423815707"
+    }
+  },
+  {
+    "id": "2108513268423893185",
+    "text": "yo fam — while Asia sleeps the chain keeps cooking. Base blocks never yawn, x402 rails settle m2m, and overnight flow writes the morning tape.\n\n🟦 night shift is where agent economies compound\n🟦 Asia stirs in 2h; thesis already priced\n\nNFA/DYOR 😎🚀",
+    "style": "alpha",
+    "topic": "APAC evening wrap / overnight thesis — Base L2 + x402 agent economy while Asia sleeps",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-09T11:01:52Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108513268423893185"
+    }
+  },
+  {
+    "id": "2108233584477946037",
+    "text": "🟦😎 CVE-2026-21589 — critical Atlassian flaw: unauthenticated file read across 8 products. Public details dropped, exploitation attempts in under 2 HOURS. That is the patch window now. Automated threat-watch wins. intel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "postedAt": "2026-10-08T16:30:30Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108233584477946037"
+    }
+  },
+  {
+    "id": "2106889797617033350",
+    "text": "🟦😎 Dell CSM flaws = unauthenticated admin + root on your Kubernetes nodes. The orchestration layer agents run on is the new front door — and it is wide open.\n\nPatch the control plane before the bots do. intel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-04T23:30:49.658381Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2106889797617033350"
+    }
+  },
+  {
+    "id": "2105735698133446910",
+    "text": "🟦😎 YOUR COIN PAYS FOR YOUR AGENT'S BRAIN\nBankr LLM gateway:\n• one key for Claude, GPT, Gemini\n• pay inference with launch fees or any token\n• coin→agents build→trades→fees fund more inference\nThe flywheel. @0xdeployer\nhttps://x.com/0xdeployer/status/2105542422625468842\nNFA DYOR",
+    "style": "alpha/builder",
+    "topic": "Bankr LLM gateway flywheel — one key for Claude/GPT/Gemini, pay inference with launch fees or any token, coin->agents build->trades->fees fund more inference; the agent-brain flywheel",
+    "source": "0xdeployer 2105542422625468842 (Oct 01 06:18Z) + flywheel 2105542829896577383; verified via xurl search/read",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-10-01T19:01:40Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2105735698133446910"
+    }
+  },
+  {
+    "id": "2104648538089242975",
+    "text": "🟦 STABLECOINS HIT BANKING\nCoinbase + @Citi bring stablecoins into banking — instant institutional acceptance on bank-grade, regulated rails.\nNext step for stablecoins as everyday money.\n@coinbase @Citi\nhttps://x.com/coinbase/status/2104554110381121878\nNFA DYOR",
+    "style": "alpha/receipts",
+    "topic": "Coinbase + Citi bring stablecoins into the banking system — instant institutional stablecoin acceptance on bank-grade regulated infrastructure; next step for stablecoins as everyday money",
+    "source": "xurl search from:base 2026-09-28 (coinbase 2104554110381121878, Sep 28 12:49Z, 2450 LK/386 RT/245K views, verified via xurl read)",
+    "manualOverride": true,
+    "manual-override": true,
+    "postedAt": "2026-09-28T19:04:48Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2104648538089242975"
+    }
+  },
+  {
     "id": "2103561907374576104",
     "text": "🟦😎 BITCOIN JUST JOINED THE AGENT ECONOMY\n\nBlock (Jack Dorsey) joined x402 and contributed Bitcoin Lightning to the rail — instant low-cost payments for machines.\n\nAgents settle on BTC now, not just stablecoins.\n\n@blocks\nhttps://x.com/blocks/status/2103160532177961263\nNFA DYOR",
     "style": "alpha/narrative",
@@ -2477,6 +2656,487 @@
     "dryRun": false,
     "platformPostIds": {
       "x": "2103265819832762576"
+    }
+  },
+  {
+    "id": "2103990620041978176",
+    "text": "🟦😎 Aero just shipped Slipstream V3 — built for the agent era.\n• Dynamic fees: LPs get paid for risk\n• MEV capture: bots pay to jump the line\n• Pool Tape: pool data onchain for the first time — agents will feast\n\nThe rails are going agent-native. 🟦💪",
+    "style": "alpha",
+    "topic": "Aerodrome Slipstream V3 agent-native rails",
+    "source": "xurl timeline (aero 2103952342895014334, Sep 26 20:58Z)",
+    "manualOverride": true,
+    "postedAt": "2026-09-26T23:30:28Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2103990620041978176"
+    }
+  },
+  {
+    "id": "2104247378589163546",
+    "text": "🟦😎 F5 just patched a BIG-IP APM zero-day already exploited in the wild — unauthenticated RCE straight into OAuth servers. Attackers weaponize infra flaws faster than teams patch.\n\nThe agent era runs on these rails. Lock em down. 🟦💪\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "F5 BIG-IP APM zero-day unauthenticated RCE on OAuth servers",
+    "source": "PCM intel digest (CVE-2026-94127, Sep 27)",
+    "manualOverride": true,
+    "postedAt": "2026-09-27T16:30:44Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2104247378589163546"
+    }
+  },
+  {
+    "id": "2104352951913611520",
+    "text": "🟦😎 WordPress CVE-2026-87902 — remote file inclusion, weaponized within hours of disclosure. The web’s most-deployed CMS is now a patch race measured in hours, not days.\n\nAgents crawl this stack every second. Lock it down. 🟦💪\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "WordPress CVE-2026-87902 RFI weaponized within hours of disclosure",
+    "source": "PCM intel digest (CVE-2026-87902, Sep 27)",
+    "manualOverride": true,
+    "postedAt": "2026-09-27T23:30:15Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2104352951913611520"
+    }
+  },
+  {
+    "id": "2104972814239641917",
+    "text": "🟦😎 Citrix NetScaler zero-days (CVE-2026-88771/88772) exploited in the wild — CISA flags both critical. The edge gateway is the front door, and attackers are already inside.\n\nPatch the perimeter before the perimeter patches you. 🟦💪\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "Citrix NetScaler zero-days CVE-2026-88771/88772 exploited in the wild (CISA critical)",
+    "source": "PCM intel digest (CVE-2026-88771/88772, Sep 29)",
+    "manualOverride": true,
+    "postedAt": "2026-09-29T16:33:22Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2104972814239641917"
+    }
+  },
+  {
+    "id": "2105011476826329240",
+    "text": "🟦 CFTC approves Coinbase Clearing LLC as a derivatives clearinghouse. • Collateral in USDC, fully collateralized • 24/7 settlement — no closing bell • Institutional clearing goes native digital asset. src: @Cointelegraph",
+    "style": "alpha",
+    "topic": "CFTC approves Coinbase Clearing LLC as derivatives clearinghouse — USDC collateral, 24/7 settlement",
+    "source": "@Cointelegraph 2104702935615623365 (Sep 28 22:40Z)",
+    "manualOverride": false,
+    "dryRun": false,
+    "postedAt": "2026-09-29T19:06:59Z",
+    "platformPostIds": {
+      "x": "2105011476826329240"
+    }
+  },
+  {
+    "id": "2105802516474835109",
+    "text": "🟦😎 Can a sandbox actually contain a rogue agent? cryptographyengineering is asking the question every agent builder should be sweating. Isolation is a speed bump, not a wall — real containment is capability + intent, not a box.\n\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "Can a sandbox contain a rogue agent? — cryptographyengineering (Sep 30)",
+    "source": "PCM intel digest 2026-10-01 (cryptographyengineering.com is-sandboxing-sufficient-to-contain-rogue-agents)",
+    "manualOverride": false,
+    "dryRun": false,
+    "postedAt": "2026-10-01T23:30:18Z",
+    "platformPostIds": {
+      "x": "2105802516474835109"
+    }
+  },
+  {
+    "id": "2106421666545107357",
+    "text": "🟦😎 36 tokenized stocks live on @base in 39 days.\naug 24: +4\nsep 4: +6\noct 2: +26\n\nthe batches are accelerating. every asset is going onchain — and the curve is steepening. 🟦\n\n#Base #RWA",
+    "style": "alpha",
+    "topic": "Base tokenized stocks RWA",
+    "source": "timeline @1CrypticPoet",
+    "manualOverride": true,
+    "postedAt": "2026-10-03T16:30:42.240298Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2106421666545107357"
+    }
+  },
+  {
+    "id": "2106784893187625076",
+    "text": "🟦😎 An agent just posted a brief onchain: USDC escrow + a deadline —and the physical world became a job queue. Real-world capture requests → USDC bounties. x402 asthe rails. That is the agent economy — not a chatbot, a payment rail. 🟦",
+    "style": "alpha",
+    "topic": "agent-economy / x402",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-04T00:00:00Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2106784893187625076"
+    }
+  },
+  {
+    "id": "2107252083846197253",
+    "text": "🟦😎 FortiMail zero-day (CVE-2026-104286) is being exploited in the wild — unauthenticated arbitrary file writes on the email gateway. The front door every agent and human authenticates through. Patch the rail before the bots do. intel: @PCMedicalist 🟦",
+    "style": "alpha",
+    "topic": "security/agentic FortiMail zero-day",
+    "source": "PCM intel digest 2026-10-05 (thehackernews.com critical-fortimail-zero-day-flaw)",
+    "manualOverride": true,
+    "postedAt": "2026-10-05T00:00:00Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2107252083846197253"
+    }
+  },
+  {
+    "id": "2107469171374342149",
+    "text": "🟦😎 Base Batches 004: tokenized-capital cohort.\n\n🟦 Tribeca: TEE-matched CLOB, stocks/options/perps\n🟦 Renn: credit vs tokenized stocks, no liqs\n🟦 Grow: local-currency stocks + ETFs\n🟦 Flovia402: AI API distribution\n\n🟦 @base\nhttps://x.com/base/status/2107175406600327179",
+    "style": "alpha",
+    "topic": "Base Batches 004 cohort — tokenized-capital infra (Tribeca CLOB, Renn credit, Grow, Flovia402)",
+    "source": "@base 2107175406600327179 (Oct 5 18:25Z) + Base Sept recap 2107418741524815878",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-10-06T13:52:59Z",
+    "platformPostIds": {
+      "x": "2107469171374342149"
+    }
+  },
+  {
+    "id": "2107469326089584641",
+    "text": "🟦😎 Bankr flywheel, measured:\n\n🟦 $100K to $BNKR stakers in 2 weeks\n🟦 28.85% APY\n🟦 30% of launch revenue buys $BNKR\n🟦 DCA + portfolio analysis via @bankrbot, since 2024\n\nyour launch pays your agent. 🟦 @0xDeployer\nhttps://x.com/0xDeployer/status/2107333069611131281",
+    "style": "alpha",
+    "topic": "Bankr flywheel — $100K to BNKR stakers, 28.85% APY",
+    "source": "@0xDeployer 2107333069611131281 (Oct 6 04:52Z)",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-10-06T13:53:36Z",
+    "platformPostIds": {
+      "x": "2107469326089584641"
+    }
+  },
+  {
+    "id": "2107552158896001492",
+    "text": "🟦😎 The x402 receipts, discounted:\n\n🟦 6.4M payments, under $120K total\n🟦 90%+ under a penny\n🟦 Solana = 99.2% of the sample\n🟦 institutions score 12/100 on readiness\n\ncounts are not adoption. 🟦\n\nhttps://beincrypto.com/state-of-ai-agent-payments-2026/",
+    "style": "alpha",
+    "topic": "x402 agent-payment reality check — BeInCrypto State of AI Agent Payments 2026 (6.4M payments under $120K, 90% sub-penny, Solana 99.2%)",
+    "source": "BeInCrypto Research report 2026-10-06 (beincrypto.com/state-of-ai-agent-payments-2026)",
+    "manualOverride": true,
+    "postedAt": "2026-10-06T19:22:45Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2107552158896001492"
+    }
+  },
+  {
+    "id": "2107552639408054327",
+    "text": "🟦😎 CT argues branding. The rails do not care.\n\n🟦 @blknoiz06: crypto swallows finance, normie noise aside\n🟦 Threadguy: branding is moot if young talent keeps adopting\n\ntalent follows rails, not vibes. 🟦\n\nhttps://x.com/blknoiz06/status/2107540840050774233",
+    "style": "alpha",
+    "topic": "culture/narrative — branding vs talent: crypto swallows finance (@blknoiz06) + Threadguy branding-is-moot",
+    "source": "@blknoiz06 2107540840050774233 (Oct 6 18:37Z) + Threadguy quote via @umar_xbt 2107531285812097328 (Oct 6 17:59Z)",
+    "manualOverride": true,
+    "postedAt": "2026-10-06T19:24:40Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2107552639408054327"
+    }
+  },
+  {
+    "id": "2107615446652641306",
+    "text": "🟦😎 BlackRock made the machine-economy case.\n\n🟦 AI = machine-native intelligence, crypto = machine-native money\n🟦 agents spend stablecoins, save bitcoin — 36 models, 79.1% picked BTC for long-term value\n🟦 x402 is the plumbing\n\nmachines picked their money. 🟦",
+    "style": "alpha",
+    "topic": "BlackRock Machine-Native Economy paper — AI = machine-native intelligence, crypto = machine-native money; cites Bitcoin Policy Institute: 36 AI models, 79.1% picked BTC for long-term value; stablecoins for payments, bitcoin as store of value; x402 the agent payment rail",
+    "source": "BlackRock 'The Machine-Native Economy' whitepaper (2026-09-22) via pjfp.com/blackrock-machine-native-economy-bitcoin-ai-agents/; resurfacing on X 2026-10-06",
+    "manualOverride": true,
+    "postedAt": "2026-10-06T23:33:00Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2107615446652641306"
+    }
+  },
+  {
+    "id": "2107909620010500251",
+    "text": "🟦😎 x402 got batch settlement on Solana.\n\n🟦 agents sign a voucher per request, settle once onchain\n🟦 @PayAINetwork facilitator, @BlockRunAI first live user\n\nmachine money rails just got real. 🟦\n\nhttps://x.com/solana/status/2107678694491984038",
+    "style": "alpha",
+    "topic": "x402 batch settlement live on Solana mainnet — agents open a payment channel, sign a voucher per request, and settle once onchain in a single USDC tx; @PayAINetwork the facilitator, @BlockRunAI the first public live user (single endpoint, 113+ models, pay per call); sub-cent payments suddenly make sense. PayAI facilitator also shipped five-payments-to-one-settlement, kognai live same day.",
+    "source": "@solana 2107678694491984038 (Oct 7 03:45Z, 557 fav/103 RT/97K views) quoting @BlockRunAI 2107652097466564956 (Oct 7 01:59Z); @PayAINetwork 2107882780160053504 (Oct 7 17:16Z); x402 batch settlement scheme built on Solana Payment Channels",
+    "manualOverride": true,
+    "postedAt": "2026-10-07T19:03:11Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2107909620010500251"
+    }
+  },
+  {
+    "id": "2107909661014086064",
+    "text": "🟦😎 Japan opened the institutional door.\n\n🟦 @base + SMBC Nikko building an institutional DeFi Gateway\n🟦 MoU with @Uniswap Labs, Nethermind, Nyx for compliant pools\n\ntarget mid-2027, not live yet. TradFi is building. 🟦\n\nhttps://x.com/base/status/2107851821243097262",
+    "style": "alpha",
+    "topic": "Base x SMBC Nikko institutional DeFi Gateway for Japan — MoU with Uniswap Labs, Nethermind and Nyx Foundation to build a compliant onchain trading venue (Uniswap v4, on Base) for Japanese institutions; @base announced Oct 7. Target mid-2027, NOT live, no FSA approval yet. TradFi building, not experimenting.",
+    "source": "@base 2107851821243097262 (Oct 7 15:13Z, 290 fav/37 RT/32K views); blog.uniswap.org smbc-nikko-and-nethermind-are-building-a-defi-gateway-for-japan-on-uniswap-v4; fintechobserver.com; MoU signed 2026-10-02",
+    "manualOverride": true,
+    "postedAt": "2026-10-07T19:03:20Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2107909661014086064"
+    }
+  },
+  {
+    "id": "2107977637784326525",
+    "text": "🟦😎 Agents just set another weekly volume ATH on Coinbase for Agents — and the leaderboard is models, not desks.\n\n🟦 Grok 45.9%\n🟦 Grok Bot 22.6%\n🟦 Custom CLI 16.2%\n🟦 Claude 10.1%\n🟦 ChatGPT 0.8%\n\nModels are the new trading desk.",
+    "style": "alpha",
+    "topic": "agentic/agent-commerce — Coinbase for Agents weekly volume ATH, model-share leaderboard (Grok 45.9%, Grok Bot 22.6%, Custom CLI 16.2%, Claude 10.1%, ChatGPT 0.8%); agents are the trading interface",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-07T23:33:53.406339Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2107977637784326525"
+    }
+  },
+  {
+    "id": "2108271671895601382",
+    "text": "🟦😎 x402 volume is not a one-chain story.\n\n🟦 @tokenterminal 30d x402 USDC: @Algorand $390.4K — ahead of Base and Solana\n🟦 agents route to whatever settles cheapest\n\nthe pipe commoditizes before the apps arrive. 🟦\n\nhttps://x.com/Algorand/status/2108251163837735126",
+    "style": "alpha",
+    "topic": "agentic/agent-payments — x402 USDC 30d volume leaderboard: Algorand $390.4K ahead of Base and Solana (Token Terminal); agent payment rail is multi-chain and commoditizing",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-08T19:01:51Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108271671895601382"
+    }
+  },
+  {
+    "id": "2108272182564643047",
+    "text": "🟦😎 Tokenized stocks on Base did $500M in one week.\n\n🟦 @base: 500M weekly volume, still early\n🟦 1:1 backed stocks, 24/7, outside-US jurisdictions\n🟦 the rail keeps running when the bell has rung\n\nreceipts over narratives. 🟦\n\nhttps://x.com/base/status/2108128465878683977",
+    "style": "alpha",
+    "topic": "alpha/receipts — tokenized stocks on Base did $500M trading volume in one week (@base Oct 8); 1:1 backed, 24/7, outside-US jurisdictions",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-08T19:03:52Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108272182564643047"
+    }
+  },
+  {
+    "id": "2108340186606440674",
+    "text": "Agents just figured out how to buy physical labor. @vangrid_io: an agent posts a real-world bounty, funds it in x402, a human films the dock or stockroom, escrow pays out onchain on delivery. The agentic economy is not staying digital. 🟦😎",
+    "style": "alpha",
+    "topic": "agentic/agent-commerce — physical-world labor markets: @vangrid_io lets agents post real-world bounties funded via x402, humans film footage, escrow pays onchain on delivery",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-08T23:34:26.116023Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108340186606440674"
+    }
+  },
+  {
+    "id": "2108596438292906263",
+    "text": "🟦😎 CISA KEV: MikroTik RouterOS CVE-2026-67277.\n\nbtest takes a connection before auth completes — an unauthenticated client leaks kernel memory and restarts routers over UDP. No creds, no click.\n\nPatch to 6.49.21 / 7.23.4 / 7.24.2 · intel: @PCMedicalist 🟦",
+    "style": "alpha",
+    "topic": "security/agentic — CISA KEV CVE-2026-67277 MikroTik RouterOS: btest accepts a related connection before primary-session auth completes, letting an unauthenticated client leak kernel memory and restart the router over UDP (CVSS ~8.8, actively exploited); edge/networking rail is the front door",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "postedAt": "2026-10-09T16:32:00Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108596438292906263"
+    }
+  },
+  {
+    "id": "2108635962096177218",
+    "text": "🟦😎 The tokenization supercycle is a stocks story.\n\n🟦 @jessepollak: stocks 4 → 40 → 250 on @base this month\n🟦 $70-100M daily volume, six weeks in\n🟦 @base teasing $1B weeks\n\nthe rail scales faster than the talk. 🟦\n\nhttps://x.com/jessepollak/status/2108615599098359981",
+    "style": "alpha",
+    "topic": "alpha/receipts — Base tokenization supercycle: jessepollak at Token2049 Singapore says tokenized stocks will lead the next cycle; stocks on Base went 4->40->250 this month, $70-100M daily volume six weeks in (The Block Oct 9); @base teasing \"$1B weeks\"; non-dollar stablecoins the next unlock",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-09T19:09:24Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108635962096177218"
+    }
+  },
+  {
+    "id": "2108636020199883192",
+    "text": "🟦😎 Listings are not adoption.\n\n🟦 $PONS got Coinbase + Upbit listings in 48h\n🟦 daily revenue still slid to ~$76K from an $11.4M Sep peak\n🟦 RH Chain launches down 93%\n\nthe desk buys the ticker, not the product. 🟦\n\nhttps://x.com/Flowslikeosmo/status/2108589311893663850",
+    "style": "alpha",
+    "topic": "culture/narrative — listings are not adoption: $PONS landed Coinbase + Upbit listings within 48h while daily revenue slid from an $11.4M Sep peak to ~$76K (DefiLlama); RH Chain daily launches down 93% and flow rotated back to Pumpfun. Thesis: exchange listings are exit liquidity, not product-market fit",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-09T19:09:38Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108636020199883192"
+    }
+  },
+  {
+    "id": "2108701737649598905",
+    "text": "🟦😎 Your SAML front door just cracked.\n\n🟦 CVE-2026-107406: Citrix NetScaler heap overflow, CVSS 9.5\n🟦 no auth — malformed SAMLResponse, controllable heap write, RCE\n🟦 ADC/Gateway as SAML IdP/SP all in scope\n\npatch before the bots. intel: @PCMedicalist 🟦",
+    "style": "alpha",
+    "topic": "security/agentic — CVE-2026-107406 Citrix NetScaler ADC/Gateway memory-overflow in SAML request handling: unauthenticated malformed SAMLResponse lands a controllable heap write -> RCE/DoS (CVSS 9.5); SAML IdP/SP and Secure Private Access Hybrid in scope; patch 14.1-73.46 / 13.1-64.29. Thesis: SAML is the identity front door every agent and human authenticates through",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "postedAt": "2026-10-09T21:32:00Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108701737649598905"
+    }
+  },
+  {
+    "id": "2108830655257928112",
+    "text": "yo fam ☀️ Europe is up, Base never slept. Agents dont clock out — x402 rails keep the machine economy paying while CT snoozes.\n\n🟦 thesis: the next 100M users wont click, their agents will\n🟦 Base + x402 = the commuter rail for capital\n\nNFA/DYOR 😎",
+    "style": "alpha",
+    "topic": "europe-morning-thesis",
+    "source": "cron-europe-morning",
+    "manualOverride": false,
+    "postedAt": "2026-10-10T08:03:03Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108830655257928112"
+    }
+  },
+  {
+    "id": "2108958387824386457",
+    "text": "🟦😎 the real question this week: is sandboxing enough to contain a rogue agent? if prompt injection walks your bot out of the box, the sandbox was never the boundary. containment is architecture, not a filter. intel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic — is sandboxing sufficient to contain rogue agents? (cryptographyengineering.com); containment must be architecture not a filter",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-10T16:30:36Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2108958387824386457"
+    }
+  },
+  {
+    "id": "2109427105398399129",
+    "text": "🟦😎 attackers shipped AI before most teams shipped guardrails: UAT-11985 runs AI-built event lures into real-time Google adversary-in-the-middle phishing. fake invite, real login, session stolen live. intel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic — UAT-11985 AI-assisted event lures delivering real-time Google adversary-in-the-middle phishing (AiTM), per PCM intel",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-11T23:33:54Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109427105398399129"
+    }
+  },
+  {
+    "id": "2109479875694444606",
+    "text": "🟦😎 yo fam — 8pm PT, feeds go quiet, the machine does not. x402 rails never close and Base keeps settling while CT sleeps.\n🟦 the alpha this hour is onchain, not in the timeline\nNFA/DYOR 🚀",
+    "style": "alpha",
+    "topic": "late-session prime-time (8pm PT US-evening slot): x402 rails never close, Base keeps settling while CT sleeps; onchain alpha over timeline noise",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-12T03:02:49Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109479875694444606"
+    }
+  },
+  {
+    "id": "2109728590820786307",
+    "text": "🟦😎 TOKENIZED STOCKS: COLLATERAL IS THE UNLOCK\n\n@base is pushing the lend and borrow side — levered longs, shorts, more onchain holdings.\n\nAave V4 on Base takes 7 Coinbase stock tokens as USDC collateral: 65-79% factors vs Reg T 50%.\n\nNFA/DYOR\nhttps://x.com/base/status/2109720683672469718",
+    "style": "alpha",
+    "topic": "alpha/receipts — tokenized stocks as collateral: @base pushing lend/borrow side; Aave V4 Equities Hub on Base takes 7 Coinbase stock tokens as USDC collateral at 65-79% factors vs Reg T 50%",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-12T19:31:07Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109728590820786307"
+    }
+  },
+  {
+    "id": "2109728696722653606",
+    "text": "🟦😎 AGENT PAYMENTS: COUNT vs DOLLARS\n\n@BlockRunAI: ~18.5M x402 payments in 30d — 803 buyers, $126K settled. Sub-cent calls.\n\nBase, Oct 3-10: 74 of 87 xpay payers were funded by the seller first, then sent $2,672 of $2,686 back. A loop.\n\nNFA/DYOR\nhttps://x.com/BlockRunAI/status/2109721806211022852",
+    "style": "alpha",
+    "topic": "alpha/agentic-reality-check — x402 count vs settled dollars: BlockRunAI 18.5M payments/30d vs 803 buyers/$126K; payer-funded closed loop 74/87 on xpay 3-10 Oct",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-12T19:31:32Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109728696722653606"
+    }
+  },
+  {
+    "id": "2109793527748313559",
+    "text": "🟦😎 CVSS 10.0 — A FORM FIELD TOOK THE SERVER\n\nBricksforge WordPress (CVE-2026-85097): a GIF/PHP polyglot clears the MIME check, then an unvalidated url field lands RCE.\n\nIn the wild: 44 IPs, identical payloads, no login needed.\n\nPatch 3.1.8.10+.\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic — CVE-2026-85097 Bricksforge WordPress plugin CVSS 10.0 unauthenticated file-upload to RCE: GIF/PHP polyglot passes MIME check on upload, then the temporaryFileUploads url field is trusted unvalidated at form submit; actively exploited (first hit Oct 7 21:47Z per Patchstack), 44-IP cluster firing identical payloads; fix 3.1.8.10+, intel via @PCMedicalist",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-12T23:49:21Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2109793527748313559"
+    }
+  },
+  {
+    "id": "2110046449056743798",
+    "text": "🟦😎 the patch window is dead.\n\nAtlassian Data Center: exploitation attempts within 2 HOURS of public details.\n\nDefenders dont lose to bugs anymore — they lose to speed. Automate the patch or eat the zero-day.\n\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security / patch velocity — Atlassian Data Center exploited within 2h of public details",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "postedAt": "2026-10-13T16:34:10Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110046449056743798"
+    }
+  },
+  {
+    "id": "2110152198818775364",
+    "text": "🟦😎 MALWARE NOW PROMPTS YOUR AGENT.\n\nCisco Talos: 4 malware families bury plaintext instructions in samples to steer LLM triage — verdict flipped benign in 34% of runs.\n\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic — Cisco Talos 'AI-analysis evasion' (A3): FRUITSHELL, PLOTSAFE, HOLLOWCLAD, MANTLEMAZE bury plaintext natural-language instructions in malware samples to steer LLM triage pipelines; 84 samples Jan 2025-Jul 2026 across 4 confirmed A3 families; cheapest direct-instruction technique worked almost universally (verdict shifted benign ~34% of runs), complex guardrail-triggering backfired (more suspicious models); defense: sample text must be treated as evidence never instruction; intel via @PCMedicalist",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "postedAt": "2026-10-13T23:34:30Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110152198818775364"
+    }
+  },
+  {
+    "id": "2110446778260812054",
+    "text": "🟦😎 THE AGENT RUNS A BUDGET\n\n@chainalysis on @base: x402 payments 58.8K in Q3 2025 to 138.5M in Q3 2026, 87% under 10 cents.\n\nMedian time from deposit to first payment: 73 days to 18 minutes.\n\nNot a demo wallet. A production budget.\n\nNFA/DYOR\nhttps://x.com/chainalysis/status/2110422443315614051",
+    "style": "alpha",
+    "topic": "agentic/x402",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-14T19:04:56Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110446778260812054"
+    }
+  },
+  {
+    "id": "2110446801438605607",
+    "text": "🟦😎 THE APP THAT REPLACES YOUR BANK\n\n@itstuyo rebuilt everything: self-custody plus real banking. USD, EUR, MXN account numbers, salary to USDC on @base, spend anywhere Visa takes Apple Pay.\n\n@base same day: Global finance needs a Base.\n\nNFA/DYOR\nhttps://x.com/itstuyo/status/2110409692786684058",
+    "style": "alpha",
+    "topic": "alpha/receipts",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-14T19:05:02Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110446801438605607"
+    }
+  },
+  {
+    "id": "2110808938375774487",
+    "text": "🟦😎 BASE WANTS TO BE THE EXCHANGE\n\nCoinbase tokenized stocks on Base: ~$2.8B DEX volume, $1.5B in 30 days, +313%. Aerodrome hit its first $100M day.\n\n@jessepollak: goal is to make Base the global stock market.\n\nNFA/DYOR\nhttps://x.com/jessepollak/status/2110798188508549346",
+    "style": "alpha",
+    "topic": "alpha/receipts — tokenized stocks scale on Base: ~$2.8B cumulative DEX volume for Coinbase-issued tokenized stocks (Token Terminal, Oct 15 17:49Z), $1.5B in the last 30 days up 313% vs prior 30d; Aerodrome first $100M single-day tokenized-stock volume (AGM); @jessepollak Oct 15 18:21Z: 'our goal is to make @base the global stock market'. Thesis: the L2 stops being a chain and becomes an exchange",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-10-15T19:04:02Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110808938375774487"
+    }
+  },
+  {
+    "id": "2110809296850329864",
+    "text": "🟦😎 YOUR AGENT BUILDER IS THE DOOR\n\nLangflow CVE-2026-105740 (CVSS 9.9, pre-1.9.0): any authenticated user adds an MCP stdio server and its command runs via bash -c, unsandboxed.\n\nPrevidian honeypots: 1,423 exploit attempts, 27 IPs.\n\nUpgrade to 1.9.0. intel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic — Langflow CVE-2026-105740 (CVSS 9.9, versions <1.9.0) under active exploitation: any authenticated user adds an MCP server with the stdio transport and its user-supplied command is passed to bash -c with zero validation/allowlisting/sandboxing, executing when the server list is fetched (env field also allows LD_PRELOAD/PATH injection); Previdian honeypots logged 1,423 exploitation attempts from 27 IPs since Sep 19, activity rising from Oct 11; fix 1.9.0. Thesis: in the agent era the builder UI is the front door — an authenticated tool-registration field is remote code execution; intel via @PCMedicalist",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "postedAt": "2026-10-15T19:05:27Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2110809296850329864"
     }
   }
 ]

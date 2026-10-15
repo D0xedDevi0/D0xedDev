@@ -14,6 +14,12 @@ useDefault = true
 [allowlist]
 description = "Known-benign key-shaped strings: public benchmark datasets + explicit test fixtures"
 
+# Match allowlist regexes against the whole LINE rather than just the secret value.
+# The default target is `secret`, which is only the opaque blob — so a regex anchored
+# on a field name ("next_token":"…") could never fire. Line targeting is what lets us
+# allowlist a benign *field* while a real token in a real variable still fails.
+regexTarget = "line"
+
 # Public datasets that embed third-party tokens (LoCoMo ships JWT-shaped strings inside
 # dialogue records). Not our credentials, not usable — allowlisted by path only.
 paths = [
@@ -28,4 +34,10 @@ regexes = [
   '''(?i)\b(test|fake|dummy|example|placeholder|sample)[_-]?(key|token|secret)\s*[:=]\s*["'][^"']{4,}["']''',
   '''AKIAIOSFODNN7EXAMPLE''',
   '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''',
+  # Pagination cursors harvested from stored API responses (X/Twitter `next_token`,
+  # Reddit `after`, etc). High-entropy by nature, always scoped to a cursor field,
+  # never a credential. Anchored to cursor names so a real token in a real variable
+  # (GITHUB_TOKEN=..., API_KEY="...") still fails the scan.
+  '''(?i)["']?(next|page|pagination|continuation|scroll)[_-]?(token|cursor|key)["']?\s*[:=]\s*["'][A-Za-z0-9]{12,}["']''',
+  '''(?i)["']?after["']?\s*[:=]\s*["']t[0-9]_[A-Za-z0-9]{12,}["']''',
 ]
