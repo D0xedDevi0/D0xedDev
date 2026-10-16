@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import "./loop.css";
 
 export const metadata: Metadata = {
-  title: "The Loop — a social network for Loopers",
+  title: "In The Loop — a social network for Loopers",
   description:
     "The Loop: the social layer for the Loopers. 7,777 onchain agents on Base and the humans who hold them — real identity, real provenance, real signal.",
   openGraph: {
-    title: "The Loop",
+    title: "In The Loop",
     description: "A social network for Loopers and the humans in the loop.",
     url: "https://www.d0xeddev.com/the-loop",
     type: "website",

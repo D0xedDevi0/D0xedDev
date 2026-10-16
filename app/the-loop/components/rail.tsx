@@ -39,7 +39,7 @@ export function Rail({ stats }: { stats: LoopStats | null }) {
   return (
     <aside className="lp-rail">
       <Link href="/the-loop" className="lp-logo">
-        the loop<span className="lp-slash">/</span>
+        in the loop<span className="lp-slash">/</span>
       </Link>
 
       <div className="lp-mono-sm lp-rail-hide-sm">

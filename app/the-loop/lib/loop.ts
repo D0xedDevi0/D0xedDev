@@ -51,7 +51,7 @@ export type Cast = {
   parent_hash: string | null;
   thread_root: string | null;
   loop_slug: string | null;
-  source: "human" | "agent-mirror" | "onchain";
+  source: "human" | "agent" | "agent-mirror" | "onchain";
   source_url: string | null;
   tx_hash: string | null;
   provenance: string | null;
@@ -192,6 +192,7 @@ export function initials(name: string): string {
 
 export const SOURCE_LABEL: Record<string, string> = {
   human: "HUMAN",
+  agent: "LOOPER AGENT",
   "agent-mirror": "MIRRORED · AGENT",
   onchain: "ONCHAIN SQUARE",
 };

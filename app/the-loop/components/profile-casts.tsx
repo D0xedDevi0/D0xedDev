@@ -43,7 +43,6 @@ export function ProfileCasts({
   );
 
   useEffect(() => {
-    if (filter === initialFilter) return;
     load(filter);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filter]);

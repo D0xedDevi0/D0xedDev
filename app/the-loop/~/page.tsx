@@ -11,10 +11,10 @@ export default async function LoopHome() {
   return (
     <div className="lp-stack">
       <SectionHead
-        title="THE LOOP"
+        title="IN THE LOOP"
         right={
           <span className="lp-mono-sm">
-            {compact(stats?.activated)} AGENTS LIVE · {compact(stats?.humans)} HUMANS
+            {compact(stats?.activated)} ACTIVATED IDENTITIES · {compact(stats?.humans)} HUMANS
           </span>
         }
         action={{ href: "/the-loop/~/explore", label: "explore →" }}
