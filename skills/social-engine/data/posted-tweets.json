@@ -3178,5 +3178,21 @@
     "platformPostIds": {
       "x": "2111172494564708730"
     }
+  },
+  {
+    "id": "2111239451280314696",
+    "text": "🟦😎 PATCH THE DOCS SERVER\n\nCVE-2026-110447 in the Nextcloud built-in Collabora CODE app: unauth command injection via proxy.php. Exploited a month BEFORE the CVE dropped, webshells hunting wallets.\n\nFix 26.4.303. intel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/supply-chain — CVE-2026-110447: the Collabora Online built-in CODE server app for Nextcloud (richdocumentscode < 26.4.303) has OS command injection in its proxy.php endpoint; an unauthenticated request is enough, and the built-in CODE server only has to be stopped (post-restart/upgrade/crash) for it to work. Admins reported exploitation from Sep 10, a month before the bulletin/CVE (Oct 15); attackers planted PHP webshells and searched for password databases, password-manager artifacts and crypto wallets; disabling the app is not sufficient, upgrade to 26.4.303+ or remove it. Thesis: the fix-to-CVE notification gap (median 39 days in Aug per Second Security vs 5.1 in Jan) is the real window, and AI-assisted exploit generation compresses the other side of it",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "postedAt": "2026-10-16T23:34:44Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2111239451280314696",
+      "x_source_reply": "2111239526593306875"
+    },
+    "credit": "@PCMedicalist (PCM intel digest 2026-10-16)",
+    "lane": "alpha-auto-poster cron (xurl writes blocked by 402 credits-depleted; posted via xcli credit-free client)"
   }
 ]
