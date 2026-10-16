@@ -16,7 +16,8 @@ export default function ClientShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const skipOptionalPreloader = pathname?.startsWith("/admin") ?? false;
+  const isLoop = pathname === "/the-loop" || pathname?.startsWith("/the-loop/");
+  const skipOptionalPreloader = isLoop || (pathname?.startsWith("/admin") ?? false);
   const initialSkipOptionalPreloaderRef = useRef(skipOptionalPreloader);
   const [showPreloader, setShowPreloader] = useState(false);
   const [ready, setReady] = useState(initialSkipOptionalPreloaderRef.current);
@@ -44,6 +45,9 @@ export default function ClientShell({
     setShowPreloader(false);
     setReady(true);
   };
+
+  // In The Loop owns its visual shell; keep the hub boot screen/chat off social routes.
+  if (isLoop) return <>{children}</>;
 
   return (
     <Devi0Shell>
