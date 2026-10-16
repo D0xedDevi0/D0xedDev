@@ -1,5 +1,19 @@
 [
   {
+    "id": "2111133305597043092",
+    "text": "🟦😎 THE MICROVM IS NOT THE WALL — THE KERNEL IS.\n\nCVE-2026-99999 PwnEscape: packets from a guest VM leak ~32 bytes of host memory each, kill the host in 2, root in lab. Vercel confirmed.\n\nFound in 3 days by AI research, <$700 in tokens.\n\nintel: @PCMedicalist",
+    "style": "alpha",
+    "topic": "security/agentic — CVE-2026-99999 PwnEscape: Linux kernel networking flaw lets code inside a guest VM read host memory (~32 bytes leaked per crafted packet, resumable), crash the host with two packets, and reach admin in lab conditions (CVSS 9.3, local vector). Found by Paulos Yibelo (pwn.ai) during Vercel $1M Sandbox Challenge, demonstrated against Vercel production sandboxes (Vercel confirmed the memory leak); Firecracker microVM boundary intact — the flaw is in the shared host kernel layer every cloud separates tenants on. Fixed by mainline commit 6785011f8b16 (Red Hat Michael S. Tsirkin, IPv4 checksum check at five points), backported to 5.10.272/5.15.223/6.1.190/6.6.159/6.12.113/6.18.57/7.2.11; host kernel must be patched, guests alone do not fix it. Found in 3 days with AI-assisted research (Omega-Pwn harness, GPT-5.6 Sol reasoning) for under $700 in API tokens; no known exploitation. Thesis: the wall between tenants is not the microVM, it is the kernel under all of them. intel via @PCMedicalist",
+    "source": "pcm-intel-digest",
+    "manualOverride": false,
+    "manual-override": false,
+    "postedAt": "2026-10-16T16:32:57Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2111133305597043092"
+    }
+  },
+  {
     "id": "2110408696971026657",
     "text": "🟦😎 YOUR TOKEN RAN AS SOMEONE ELSE.\n\nDocker Hub (CVE-2026-105445): a PAT was silently re-homed to a new owner — no rotation, no consent. At registry level it acted as the target: pull, push, delete.\n\nSupply chain identity, not a form bug.\nintel: @PCMedicalist",
     "style": "alpha",
