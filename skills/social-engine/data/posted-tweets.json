@@ -3274,5 +3274,18 @@
   "platformPostIds": {
    "x": "2112259125631660496"
   }
+ },
+ {
+  "id": "2112328249993028002",
+  "text": "🟦😎 x402 handed agents a wallet. Nobody handed them an identity.\n\nXDC just made Concordium its exclusive identity layer: every agent carries a ZK badge proving a real, accountable owner stands behind it.\n\nSettlement solved. Recourse next. 🟦",
+  "style": "alpha",
+  "topic": "agentic/identity — XDC Network selected Concordium as the exclusive identity verification layer for XDC AI / XDC SI: Concordium provides the Agent Registry and the Verified by Concordium badge, a publicly verifiable zero-knowledge proof that a verified individual or business is accountable for an agent, without exposing personal data on-chain; agents keep their existing XDC wallets and code (no migration); first full-network integration of the Verified by Concordium badge, live now. Thesis: x402 solved agent settlement but not recourse — the missing layer for the agent economy is accountability, not intelligence",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-19T23:41:45Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2112328249993028002"
+  }
  }
 ]
