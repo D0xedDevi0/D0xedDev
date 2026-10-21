@@ -35,6 +35,10 @@ Base URL for machine access: `https://api.d0xeddev.com` (same runtime as
 - [API index](https://d0xeddev.com/api): browsable list of public endpoints
 - [Health](https://d0xeddev.com/api/health): service liveness
 - [llms.txt](https://d0xeddev.com/llms.txt): this file
+- [Agent descriptor](https://d0xeddev.com/.well-known/agent.json): OASF agent card for D0xedDev
+- [AI catalog](https://d0xeddev.com/.well-known/ai-catalog.json): machine-readable catalog of this domain's agentic resources
+- [API catalog](https://d0xeddev.com/.well-known/api-catalog): RFC 9727 linkset pointing at the descriptors listed here
+- [Security contact](https://d0xeddev.com/.well-known/security.txt): how to report a vulnerability
 
 ## Public API
 
@@ -59,9 +63,11 @@ Base URL for machine access: `https://api.d0xeddev.com` (same runtime as
 
 ## Premium API (x402)
 
-Sold over x402, priced in USDC on Base. A request without payment receives
-`402` plus a `PAYMENT-REQUIRED` header; sign the accepted requirement and retry
-with `X-PAYMENT` (v1) or `PAYMENT-SIGNATURE` (v2).
+Sold over x402, priced in USDC. A request without payment receives `402` plus a
+`PAYMENT-REQUIRED` header; sign the accepted requirement and retry with
+`X-PAYMENT` (v1) or `PAYMENT-SIGNATURE` (v2). The challenge declares the
+accepted `network`, `asset`, `amount` and `payTo` — read those fields rather
+than assuming the chain.
 
 - [Scam score](https://d0xeddev.com/api/scam-score): token risk scoring, ML-backed
 - [Agent intel](https://d0xeddev.com/api/agent-intel): enriched agent intelligence
@@ -103,7 +109,11 @@ with `X-PAYMENT` (v1) or `PAYMENT-SIGNATURE` (v2).
 ## Notes for agents
 
 - Public docs and JSON endpoints carry no payment wall and no API key.
-- Premium endpoints are metered over x402 in USDC on Base (chain id `8453`).
+- Premium endpoints are metered over x402 in USDC. The accepted network and
+  asset are declared in the `402` challenge's `accepts[]` — read them rather
+  than assuming a chain.
+- No MCP server is hosted on this origin. `https://d0xeddev.com/mcp` is not a
+  live endpoint; A2A (`/a2a`) is the agent-to-agent surface.
 - Do not crawl `/admin` or `/api/admin`; those are operator-only.
 - `content-signal: search=yes, ai-input=yes, ai-train=yes` — grounding and
   citation are welcome. Please attribute to `d0xeddev.com`.

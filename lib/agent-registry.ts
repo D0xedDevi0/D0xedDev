@@ -124,8 +124,31 @@ const AGENTS_PATH = resolve(
 
 export class AgentRegistry {
   private async readStore(): Promise<AgentStore> {
-    const raw = await readFile(AGENTS_PATH, "utf-8");
-    return JSON.parse(raw) as AgentStore;
+    try {
+      const raw = await readFile(AGENTS_PATH, "utf-8");
+      return JSON.parse(raw) as AgentStore;
+    } catch (err) {
+      // On serverless runtimes (Vercel) the file store is not part of the
+      // deployment bundle, so readFile throws ENOENT. Return a fresh, empty
+      // store instead of failing the whole request — this mirrors the
+      // behaviour of a freshly initialised on-prem instance, where the store
+      // starts empty and is populated by registrations. Writes remain
+      // ephemeral on serverless, which is expected for this read surface.
+      if ((err as NodeJS.ErrnoException)?.code === "ENOENT") {
+        return {
+          agents: [],
+          collaborations: [],
+          marketplace_calls: [],
+          stats: {
+            totalRegistered: 0,
+            totalCollaborations: 0,
+            totalMarketplaceRevenue: 0,
+            lastUpdated: new Date().toISOString(),
+          },
+        };
+      }
+      throw err;
+    }
   }
 
   private async writeStore(store: AgentStore): Promise<void> {

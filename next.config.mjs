@@ -43,6 +43,27 @@ const nextConfig = {
     };
   },
 
+  // RFC 8288 discovery links on the homepage, mirroring the `Link` header
+  // pattern used by provider APIs: an agent that fetches `/` learns where the
+  // machine-readable descriptors live without probing well-known paths.
+  async headers() {
+    return [
+      {
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value: [
+              '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+              '</.well-known/ai-catalog.json>; rel="describedby"; type="application/json"',
+              '</llms.txt>; rel="describedby"; type="text/plain"',
+            ].join(", "),
+          },
+        ],
+      },
+    ];
+  },
+
   // Environment variables exposed to browser
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL || "",

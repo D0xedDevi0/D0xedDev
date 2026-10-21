@@ -1,0 +1,9 @@
+# Security contact for D0xedDev.
+# Machine-readable companion to SECURITY.md (RFC 9116).
+# Served at https://www.d0xeddev.com/.well-known/security.txt
+
+Contact: mailto:security@d0xeddev.com
+Contact: https://github.com/D0xedDevi0/D0XEDDEV/security/advisories/new
+Expires: 2027-04-21T00:00:00.000Z
+Canonical: https://www.d0xeddev.com/.well-known/security.txt
+Preferred-Languages: en
