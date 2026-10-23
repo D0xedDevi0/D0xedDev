@@ -1,25 +1,8 @@
 {
-  "fetchedAt": "2026-10-15T03:57:09.863Z",
+  "fetchedAt": "2026-10-23T17:50:03.856Z",
   "network": "base",
-  "agentPoolCount": 4,
-  "agentPoolVol24hUsd": 8204811,
-  "topAgentPools": [
-    {
-      "name": "VIRTUAL / WETH 0.7%",
-      "vol24h": 2882506
-    },
-    {
-      "name": "VIRTUAL / WETH 0.05%",
-      "vol24h": 1996963
-    },
-    {
-      "name": "VIRTUAL / WETH 0.006%",
-      "vol24h": 1747865
-    },
-    {
-      "name": "VIRTUAL / WETH 0.05%",
-      "vol24h": 1577477
-    }
-  ],
+  "agentPoolCount": 0,
+  "agentPoolVol24hUsd": 0,
+  "topAgentPools": [],
   "scannedPools": 100
 }

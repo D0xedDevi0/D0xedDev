@@ -1,0 +1,66 @@
+Error: unknown shorthand flag: 'n' in -n
+Usage:
+  xurl [flags] URL
+  xurl [command]
+
+Posting & Engagement:
+  bookmark    Bookmark a post
+  delete      Delete a post
+  dm          Send a direct message
+  like        Like a post
+  post        Post to X
+  quote       Quote a post
+  reply       Reply to a post
+  repost      Repost a post
+  unbookmark  Remove a bookmark
+  unlike      Unlike a post
+  unrepost    Undo a repost
+
+Users & Social Graph:
+  block       Block a user
+  follow      Follow a user
+  followers   List your followers
+  following   List users you follow
+  mute        Mute a user
+  unblock     Unblock a user
+  unfollow    Unfollow a user
+  unmute      Unmute a user
+  user        Look up a user by username
+  whoami      Show the authenticated user's profile
+
+Reading & Lists:
+  bookmarks   List your bookmarks
+  dms         List recent direct messages
+  likes       List your liked posts
+  mentions    Show your recent mentions
+  posts       List a user's recent posts
+  read        Read a post
+  search      Search recent posts
+  timeline    Show your home timeline
+
+Management:
+  auth        Authentication management
+  completion  Generate the autocompletion script for the specified shell
+  help        Help about any command
+  mcp         Bridge a stdio MCP client to a remote (X API) MCP server
+  media       Media upload operations
+  token       Print a valid OAuth2 access token for the active app
+  version     Show xurl version information
+  webhook     Manage webhooks for the X API
+
+Flags:
+      --app string           Use a specific registered app (overrides default)
+      --auth string          Authentication type (oauth1, oauth2, or app)
+  -d, --data string          Request body data
+  -F, --file string          File to upload (for multipart requests)
+  -H, --header stringArray   Request headers
+  -h, --help                 help for xurl
+  -X, --method string        HTTP method (GET by default, POST when -d is given)
+  -s, --stream               Force streaming mode for non-streaming endpoints
+  -t, --trace                Add trace header to request
+  -u, --username string      Username for OAuth2 authentication
+  -v, --verbose              Print verbose information
+      --version              version for xurl
+
+Use "xurl [command] --help" for more information about a command.
+
