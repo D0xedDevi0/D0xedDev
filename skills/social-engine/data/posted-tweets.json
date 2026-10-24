@@ -3419,5 +3419,18 @@
   "platformPostIds": {
    "x": "2113775261858849242"
   }
+ },
+ {
+  "id": "2114036844921077984",
+  "text": "\ud83d\udfe6\ud83d\ude0e one user-supplied image and the host is gone. Pillow CVE-2026-112900 (CVSS 9.2): a filename starting with - or @ becomes a Ghostscript option, so a crafted EPS runs commands even under -dSAFER. 3 criticals, fixed in 13.0.0. intel: @PCMedicalist",
+  "style": "alpha",
+  "topic": "security/agentic - Pillow CVE-2026-112900 (CVSS 9.2, disclosed 2026-10-19): EpsImagePlugin.Ghostscript passes a caller-controlled filename after -f without making it an absolute safe path, so a name starting with - (or @argfile) is parsed by Ghostscript as an option and a crafted EPS reaches RCE even under the default -dSAFER; same 13.0.0 release fixes CVE-2026-112393 (TIFF write heap overflow via BytesIO) and CVE-2026-112403 (JPEG decode); ~436M monthly downloads, reachable from any user image upload",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-24T16:50:35Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2114036844921077984"
+  }
  }
 ]
