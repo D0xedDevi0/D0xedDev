@@ -70,10 +70,27 @@ import re  # noqa: E402
 
 SCAM_RE = re.compile(
     r"(follow\s*back|dm me|send me (a )?dm|let'?s connect|more (exposure|eyes)|"
-    r"\bclaim(?:able)?\b|\bairdrops?\b|\ballocation\b|\beligible\b|\bsnapshot\b|\bpresales?\b|free tokens|"
+    r"\bclaim(?:able)?\b|\bairdrops?\b|\beligible\b|\bsnapshot\b|\bpresales?\b|free tokens|"
     r"verify .*wallet|mint .*free|promotion|shill)",
     re.IGNORECASE,
 )
+
+# "allocation" on its own is a false-positive magnet: a genuine question about
+# *capital allocation* in one of our @verantaxyz threads matched SCAM_RE and was
+# dropped from BOTH reporting paths (`new` and `unanswered`) -- invisible forever
+# (observed 2026-10-22, @ledgersable; 1 false positive in 93 dev-API mentions).
+# It only signals airdrop spam next to claim-ish wording, so require that context.
+ALLOCATION_RE = re.compile(
+    r"(?:claim\w*|eligible|snapshot|free)\b[^.!?\n]{0,40}\ballocation\b"
+    r"|\ballocation\b[^.!?\n]{0,20}\b(?:claim\w*|eligible|snapshot)\b",
+    re.IGNORECASE,
+)
+
+
+def is_spam(text):
+    """Spam verdict shared by every reporting path (`new` + open loops)."""
+    text = text or ""
+    return bool(SCAM_RE.search(text) or ALLOCATION_RE.search(text))
 
 
 def fetch(ttype, count):
@@ -500,7 +517,7 @@ def open_mentions(got, replied):
                 continue
         if (now - ts(t)) / 3600.0 > UNANSWERED_H:
             continue
-        if SCAM_RE.search(t.get("text") or ""):
+        if is_spam(t.get("text")):
             continue
         out.append(t)
     return sorted(out, key=ts, reverse=True)
@@ -642,6 +659,10 @@ def main():
             "note": ("notification feed is behind an independent endpoint -> "
                      "cross-check search/TweetDetail before trusting a SILENT"
                      if verdict == "FEED_LAGS" else
+                     "own activity is newer than the feed but the dev-API "
+                     "ground-truth leg is unavailable (credits/402) -> "
+                     "cross-check search/TweetDetail before trusting a SILENT"
+                     if verdict == "FEED_LAGS_SUSPECT" else
                      "notification feed age is consistent with own activity"),
         }, indent=1))
         return 0
@@ -766,7 +787,7 @@ def main():
 
     flagged, spam = [], []
     for t in new:
-        (spam if SCAM_RE.search(t.get("text") or "") else flagged).append(t)
+        (spam if is_spam(t.get("text")) else flagged).append(t)
 
     # persist what we surfaced (spam too -- never re-report it)
     state["seen"] = list(seen | {t["id"] for t in got})
