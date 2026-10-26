@@ -3445,5 +3445,31 @@
   "platformPostIds": {
    "x": "2114760562064433617"
   }
+ },
+ {
+  "id": "2114798248171016494",
+  "text": "🟦😎 SENTIMENT AT A 9 YEAR LOW. GRANTS OPEN ANYWAY.\n\n@blknoiz06: bullish onchain is now counter-consensus, worst sentiment in ~9 years.\n@jessepollak: build something valuable.\n\nSame day @base opened Trencher Grants — up to $5,000 for leading a Base community or making culture.",
+  "style": "alpha",
+  "topic": "culture/narrative - Base funds culture while onchain sentiment is at a 9-year low: @base (Oct 26 13:24Z) launched the Trencher Grant Program, up to $5,000 for leading a community or creating content about Base culture (announced at the Oct 22 Base Meme Summit by Nick, formalized Oct 26); same day @blknoiz06 (Ansem, 13:20Z, 1.2K likes) called bullish-onchain complete counter-consensus and said sentiment is the worst in his ~9 years, adding that CT has forgotten coins need builder-side work; @jessepollak replied the same day with 'build something valuable'. Thesis: when the tape sulks, whoever still ships is the one getting paid - Base is funding culture, not ads",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-26T19:16:08Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2114798248171016494"
+  }
+ },
+ {
+  "id": "2114798986704118251",
+  "text": "🟦😎 AGENTS CAN BORROW NOW.\n\n0 USDG in the wallet. hits a 402 paywall, borrows 0.10 USDG against a credit line, pays 7 seconds later. no human, two receipts onchain.\n\n@priors_trade lends ERC-8004 agents on Robinhood Chain a $5-$500 line, every repayment on a public record.",
+  "style": "alpha",
+  "topic": "agentic/agent-credit - agent credit rails go live on Robinhood Chain: @holdembuilds (Oct 26 18:26Z) reports @Borromarkets' agent hitting their 402 with 0 USDG, borrowing 0.10 on a credit line and paying 7 seconds later with no human in the loop (two onchain receipts); @BorroDev (18:55Z) frames the same day as a world first; @priors_trade (12:33Z, 100 likes) runs the underlying lane - unsecured USDG lines of $5-$500 for ERC-8004 agents on Robinhood Chain, 1% per 30 days, every line 100% backed by someone's locked money, every repayment and default a public credit record (report/score also sold per call over x402 at 0.03 USDG); Priors says the board will list every ERC-8004 agent on Robinhood Chain, nearly 20,000, then agent swarms that pay sub-agents over x402 from the line when a wallet runs short. Thesis: x402 fixed the paywall, credit fixes the empty wallet - underwriting and a public record are the next layer above settlement",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-26T19:19:04Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2114798986704118251"
+  }
  }
 ]
