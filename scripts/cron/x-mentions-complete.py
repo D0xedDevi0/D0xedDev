@@ -218,6 +218,63 @@ def fetch_search_mentions(count=40):
     return out, data
 
 
+# --- 5th source: own-post thread sweep (strictly additive) -------------------
+# 2026-10-26: a genuine human reply (@0xArseneLupin, "100x leverage on 100K is a
+# bold bet", 06:33Z) to our XAU/USD post came back from NONE of the four
+# sources. NotificationsTimeline(All) bundles a conversation and only carried
+# the newest reply in that thread (farrynft 06:37Z) while dropping the one
+# before it; Mentions was frozen; dev-API is 402 (credits depleted);
+# SearchTimeline `to:SELF` is relevance-ranked and capped, so it returned
+# 60-85h-old mentions and still missed the 1h-old reply. TweetDetail on the
+# parent post returned it immediately. So: read each of our own recent posts'
+# conversations directly and pick up other people's replies.
+SWEEP_H = 48.0
+SWEEP_MAX_POSTS = 10
+
+
+def fetch_own_reply_sweep(hours=SWEEP_H, max_posts=SWEEP_MAX_POSTS):
+    """Replies to OUR OWN posts, straight from each post's TweetDetail.
+
+    Deliberately bounded: one GQL read per own post inside the window, newest
+    first, capped at ``max_posts``, so a busy day can never turn this into a
+    read flood. Any per-post failure is skipped -- the other four sources stand
+    on their own. Read-only, no dev-API credits.
+    """
+    xs = xcli.XSession(cookies=json.load(open("/opt/data/.secrets/x-cookies.json")))
+    code, data = xs.gql("SearchTimeline", extra_vars={
+        "rawQuery": f"from:{SELF_HANDLE}", "count": 40,
+        "product": "Latest", "querySource": "typed_query"}, method="POST")
+    if code != 200:
+        raise RuntimeError(f"SearchTimeline(from:{SELF_HANDLE}) -> {code}")
+    now = time.time()
+    own = [t for t in xcli.normalize_timeline(data, 40) if t.get("id")]
+    own = [t for t in own if (now - ts(t)) / 3600.0 <= hours]
+    own = sorted(own, key=ts, reverse=True)[:max_posts]
+    out, raws, seen = [], [], set()
+    for parent in own:
+        pid = str(parent["id"])
+        try:
+            c, det = xs.gql("TweetDetail", extra_vars={
+                "focalTweetId": pid, "with_rux_injections": False,
+                "rankingMode": "Relevance", "includePromotedContent": False,
+                "withCommunity": True,
+                "withQuickPromoteEligibilityTweetFields": True,
+                "withBirdwatchNotes": True, "withVoice": True}, method="GET")
+        except Exception:
+            continue
+        if c != 200 or not det:
+            continue
+        raws.append(det)
+        for t in mentions_of_self(xcli.normalize_timeline(det, 200)):
+            if str(t["id"]) in seen:
+                continue
+            seen.add(str(t["id"]))
+            t["_sweep"] = True
+            out.append(t)
+    return out, raws
+
+
+
 def resolve_handles(ids):
     """author_id -> screen_name for authors the timeline payloads lacked."""
     ids = [str(i) for i in ids if i and str(i) != SELF_ID]
@@ -612,6 +669,17 @@ def main():
     for t in search_items:
         pool.setdefault(str(t["id"]), t)
 
+    # Fifth source: replies to our own posts, read from each post's thread.
+    # Additive only -- never replaces the timelines.
+    try:
+        sweep_items, sweep_raw = fetch_own_reply_sweep()
+    except Exception:
+        sweep_items, sweep_raw = [], []
+    for raw in sweep_raw:
+        handles.update(author_handles(raw))
+    for t in sweep_items:
+        pool.setdefault(str(t["id"]), t)
+
     got = sorted(pool.values(), key=ts, reverse=True)
     unresolved = {str(t.get("author_id")) for t in got
                   if str(t.get("author_id")) not in handles}
@@ -716,6 +784,8 @@ def main():
 
     convs = conversation_ids(fresh_raw)
     convs.update(conversation_ids(secondary_raw))
+    for raw in sweep_raw:
+        convs.update(conversation_ids(raw))
     for t in got:
         # devapi items carry their own conversation_id; never clobber it with
         # the None the timeline payload maps give for ids they never saw.
@@ -734,7 +804,8 @@ def main():
     # by one thread read (bounded: devapi candidates only).
     def _additive(t):
         # surfaced by a source other than the notification feed (devapi/search)
-        return bool(t.get("_devapi") or t.get("_search"))
+        return bool(t.get("_devapi") or t.get("_search")
+                    or t.get("_sweep"))
 
     if new and replied is not None:
         answered_ids, _pairs = replied
@@ -799,9 +870,10 @@ def main():
         print(json.dumps({
             "status": "ok",
             "source": ("NotificationsTimeline(All)+Mentions+devAPI(mentions)"
-                       "+SearchTimeline(to:self)"),
+                       "+SearchTimeline(to:self)+TweetDetail(own posts)"),
             "search_source_items": len(search_items),
             "devapi_source_items": len(devapi),
+            "sweep_source_items": len(sweep_items),
             "stale": stale_flag,
             "stale_absolute": stale_abs,
             "search_newest_mention_age_h": (None if search_age is None
