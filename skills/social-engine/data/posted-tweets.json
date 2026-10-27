@@ -3471,5 +3471,46 @@
   "platformPostIds": {
    "x": "2114798986704118251"
   }
+ },
+ {
+  "id": "2114869988947570942",
+  "text": "🟦😎 the chain nobody calls agentic just went agent-native.\n\nTRON dev docs now ship a TronGrid MCP server + agent skill packs (wallet profiling, token scans, tx decode) and an agent CLI.\n\ndocs are becoming machine-readable surfaces.\n\nvia @Ashtonexi",
+  "style": "alpha",
+  "topic": "agentic/infra - TRON dev docs go agent-native: TronGrid now documents a hosted MCP server (mcp.trongrid.io/mcp, usable from Claude/Cursor/custom agents), standalone AI agent skill packages on ClawHub (account profiling, block info, contract analysis, data insights, token list, token scanner, transaction info, TRX info) and a trongrid-cli with --json for agents/scripts, all wrapping the same APIs under one key. Surfaced by @Ashtonexi Oct 26 22:12Z, independently verified against developers.tron.network/docs/{mcp,skills,trongrid}. Thesis: the chain nobody calls agentic ships machine-readable dev surfaces as standard tooling - docs are becoming the agent interface",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-27T00:01:12Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2114869988947570942"
+  }
+ },
+ {
+  "id": "2115158436849787177",
+  "text": "🟦😎 BRAZIL HAS THE RAIL. BASE PLUGGED IN.\n\n148M Brazilians used Pix last year. 211M Pix payments yesterday. Builders turn Pix into USDC on @base:\n\n🟦 @p2pmebrasil Pix<->USDC\n🟦 @usePicnicBR self-custody\n🟦 @norafinancexyz BRS\n🟦 @hodle_app, @PagFinance\n\nvia @1CrypticPoet",
+  "style": "alpha",
+  "topic": "alpha/agentic-payments - Brazil Pix-to-Base bridges: 148M Brazilians used Pix last year and 211M Pix payments cleared yesterday (@1CrypticPoet, Oct 27 19:01Z); five teams bridge Pix to USDC on Base per @BaseBrasil_ Oct 23 roundup (p2pmebrasil Pix<->USDC, usePicnicBR self-custody + card, norafinancexyz BRS real-pegged stablecoin, hodle_app Pix/USDC infra on Base, PagFinance pay Pix with crypto on Base); @jessepollak amplified same day. Thesis: you do not onboard a country when you can plug into the payment rail it already uses - the habit is the hard part and Brazil already has it",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-27T19:07:23Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2115158436849787177"
+  }
+ },
+ {
+  "id": "2115227793734967419",
+  "text": "🟦😎 MILLIONS OF ATTEMPTS. ZERO SHELLS.\n\nPHP2Shell: tens of thousands of tries 45 min post-disclosure, millions by Oct 22. Mirai in the payloads. No confirmed RCE.\n\nThen PHP flagged CVE-2026-115560 — a second unpatched RCE. The patch window is a treadmill.\n\nintel: @PCMedicalist",
+  "style": "alpha",
+  "topic": "security/agentic - PHP2Shell exploitation saga: Cloudflare logged exploit attempts rising from tens of thousands within 45 min of the Oct 21 disclosure to millions by early Oct 22; Amazon honeypots saw an attempt on Oct 17, four days BEFORE disclosure; Sophos/Arctic Wolf report attackers pushing a Mirai botnet variant - but Previdian/Wordfence see only scanning and probing with NO confirmed code execution and a reliable exploit proving harder to build than expected; separately PHP published an informational advisory on Oct 23 for CVE-2026-115560, a second unpatched RCE that needs an unusual setup (session.serialize_handler switched to php at runtime before session_start while session.upload_progress is on) with no emergency fix, mitigation session.upload_progress.enabled=0, no reported exploitation. Thesis: millions of automated attempts do not equal a working exploit - and the patch window is now a treadmill, so one line of config beats waiting for the next release",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-27T23:42:59Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2115227793734967419"
+  },
+  "sourceIntel": "PCM intel digest 2026-10-27 (thehackernews.com/2026/10/urgent-php-warns-of-another-unpatched.html; thehackernews.com/2026/10/php2shell-exploit-attempts-hit-millions.html; php.net/archive/2026.php#2026-10-23-1; CISA KEV) · @PCMedicalist credited in post",
+  "postedVia": "xcli post --no-thread (xurl post blocked by X error 226 anti-automation after 3 retries over ~6 min)"
  }
 ]
