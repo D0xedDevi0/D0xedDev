@@ -3512,5 +3512,44 @@
   },
   "sourceIntel": "PCM intel digest 2026-10-27 (thehackernews.com/2026/10/urgent-php-warns-of-another-unpatched.html; thehackernews.com/2026/10/php2shell-exploit-attempts-hit-millions.html; php.net/archive/2026.php#2026-10-23-1; CISA KEV) · @PCMedicalist credited in post",
   "postedVia": "xcli post --no-thread (xurl post blocked by X error 226 anti-automation after 3 retries over ~6 min)"
+ },
+ {
+  "id": "2115399067727794506",
+  "text": "yo fam, while Asia sleeps the agents are out shopping.\n\n🟦 an agent on Atom bought a domain for 1.80 USDC on Base via x402 + Coinbase Business\n🟦 authorize then capture: buyer approves, agent signs, funds release only on success\n\nNFA/DYOR 🟦🚀",
+  "style": "alpha",
+  "topic": "APAC evening wrap: agents buying domains via x402 on Base (Atom + Coinbase Business)",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-28T11:03:34Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2115399067727794506"
+  }
+ },
+ {
+  "id": "2115525823377903785",
+  "text": "🟦😎 THE BELL IS OPTIONAL.\n\n🟦 Microsoft and Alphabet report today, and the tokenized versions on @base already trade straight through it\n🟦 earnings run on a calendar. onchain runs on a block\n🟦 Base cleared $20.8B USDC in 24h, 75% of it while banks were shut\n\nNFA/DYOR 🟦🚀",
+  "style": "alpha",
+  "topic": "Earnings night on Base - Microsoft and Alphabet report today (Wed Oct 28) and @base (17:46Z) + @jessepollak (18:45Z) flag tokenized versions trading 24/7 through it; receipts: 1,501 tokenized equities live / low billions in supply (rwa.xyz dash Oct 28), Base cleared ~$20.8B USDC in 24h with 75% while US banks were closed (madebyshun dashboard Oct 28 04:44Z); Armstrong Oct 27 21:31Z all asset classes moving onchain. Thesis: earnings wait for a bell, the tape does not",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-28T19:27:15Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2115525823377903785"
+  }
+ },
+ {
+  "id": "2115524797941813394",
+  "text": "🟦😎 THE AI BILL GOES ONCHAIN.\n\n🟦 @CoinbaseBiz x @morphllm: inference paid in USDC/USDT — 6 networks, no gas, 57% cheaper than cards\n🟦 no chargeback, no dispute path — per-key spend caps become the control\n\nEvery agent biggest cost now settles per call.\n\nNFA/DYOR 🟦🚀",
+  "style": "alpha",
+  "topic": "Coinbase Business x Morph (Oct 28 17:09Z official post, 2115491203945025586): stablecoins to pay for model inference - USDC/USDT on 6 networks, no gas fees, 500+ wallets, up to 57% cheaper than cards; community counterpoint (Oct 28 18:37Z) no chargeback means no dispute path so per-key spend caps are the real control. Thesis: inference is the largest recurring cost an agent has and it now settles per call",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-28T19:23:11Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2115524797941813394"
+  }
  }
 ]
