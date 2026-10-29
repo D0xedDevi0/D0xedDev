@@ -23,6 +23,12 @@ from .schema import BusEvent
 STOP_LOSS_PCT = -0.15      # close at -15% from entry
 TAKE_PROFIT_PCT = 0.40     # close at +40% from entry
 
+# Bad-print quarantine: a position whose entry price disagrees with the market
+# by more than this factor (either direction) had a wrong ENTRY — nothing moves
+# 100x inside one poll window. Closed at zero PnL, labeled, kept for audit.
+QUARANTINE_REASON = "INVALID-PRICE"
+BAD_PRINT_RATIO = 100.0
+
 DEFAULT_DB = Path(__file__).resolve().parent / "data" / "bus.db"
 
 
@@ -158,6 +164,34 @@ class Ledger:
                 f"🔒 {reason.upper()} CLOSE ${p['token']} {pos_id} · realized {realized:+.2f} USD",
             ))
         return realized
+
+    # ------------------------------------------------------------ quarantine
+    def quarantine_position(self, pos_id: str, token: str, entry_px: float | None,
+                            mark_px: float | None, detail: str = "") -> None:
+        """Close a position whose entry price is provably a bad print, at ZERO PnL.
+
+        A paper ledger that banks a 7-zero price error is worse than no ledger:
+        the number leaks into win-rate, daily rollup and anything built on top.
+        The row is kept (entry/mark still readable) and labeled, never deleted,
+        so the bad print stays auditable.
+        """
+        self.db.execute(
+            "UPDATE positions SET status='closed', paper_pnl_usd=0, realized_pnl=0, "
+            "closed_ts=?, close_reason=? WHERE id=?",
+            (time.time(), f"{QUARANTINE_REASON}{' · ' + detail if detail else ''}", pos_id),
+        )
+        self.db.commit()
+        if self.bus:
+            self.bus.publish(BusEvent(
+                "risk", "ledger",
+                f"🚫 {QUARANTINE_REASON} ${token} {pos_id} → 0 PnL ({detail or 'bad print'})"))
+
+    def quarantined(self, limit: int = 200) -> list[dict]:
+        rows = self.db.execute(
+            "SELECT * FROM positions WHERE close_reason LIKE ? ORDER BY closed_ts DESC LIMIT ?",
+            (f"{QUARANTINE_REASON}%", limit),
+        ).fetchall()
+        return [self._row(d) for d in rows]
 
     # ------------------------------------------------------------ pnl rollup
     def roll_daily(self, eth_usd: float = 3200.0) -> dict:

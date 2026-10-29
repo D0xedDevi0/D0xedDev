@@ -1,50 +1,50 @@
-# PCM INTELLIGENCE DIGEST — 2026-10-23
+# PCM INTELLIGENCE DIGEST — 2026-10-29
 Source: PCMedicalist (full feed) · board: https://app.pcmedicalist.com/intel
 
 ## 🔐 Security Brief (curated)
-- CVE-2026-106931 — EG Secure Solutions SiteGuard Server Edition: sanitize inputs and patch EG Secure Solutions SiteGuard Server Edition.
-- CVE-2026-96652 — Plex Media Server External Control of File Name or Path: patch Plex Media Server External Control of File Name or Path and verify the fix held.
-- CVE-2026-96652 — Plex Media Server Server-Side Request Forgery (SSRF): patch Plex Media Server Server-Side Request Forgery (SSRF) and verify the fix held.
-- CVE-2026-96652 — Plex Media Server: patch Plex Media Server and verify the fix held.
-- CVE-2026-96652 — Plex Media Server Server-Side Request Forgery (SSRF): patch Plex Media Server Server-Side Request Forgery (SSRF) and verify the fix held.
+- CVE-2026-41709 — Broadcom VMWare ESX Insufficient Logging: patch Broadcom VMWare ESX Insufficient Logging and verify the fix held.
+- CVE-2026-109618 — Linux Kernel Missing Initialization of a Variable: patch Linux Kernel Missing Initialization of a Variable and verify the fix held.
+- CVE-2026-48356 — Adobe Commerce and Magento: restrict file uploads and validate types on Adobe Commerce and Magento.
+- CVE-2026-111497 — Google Brotli Unchecked Return Value: patch Google Brotli Unchecked Return Value and verify the fix held.
+- CVE-2026-109618 — PHP Memory Corruption: patch PHP Memory Corruption and verify the fix held.
 
 ## 🧠 Engineering & Research Digest (curated)
-- ASPM in the AI Era Part 2: Prioritize Exploitable Risks with Code-to-Cloud Conte: patch ASPM in the AI Era Part 2: Prioritize Exploitable Risks with Code-to-Cloud Context and verify the fix held.
-- CVE-2026-109618 — The adversary economy: How threat actors are reacting to PHP2Shell: patch The adversary economy: How threat actors are reacting to PHP2Shell and verify the fix held.
-- I had plans for that second: worth folding into your daily threat-watch if it touches your stack.
-- EMudhra Intermediate CA Certificates Compromised: we file this against the daily watch — relevant if it's in your stack.
-- The Current Landscape of OAuth Attacks: worth folding into your daily threat-watch if it touches your stack.
+- NIK C2: The new AI-enabled command-and-control framework: we weigh this against how agents actually fail in prod.
+- CVE-2026-20127 — Inside KeyDrift: Analyzing historical UAT-11473 activity on Cisco SD-WAN: patch Inside KeyDrift: Analyzing historical UAT-11473 activity on Cisco SD-WAN and verify the fix held.
+- Unwrapping Retail Peak Season Cyber Threats: we weigh this against how agents actually fail in prod.
+- CrowdStrike 2026 Legal Threat Landscape Report: eCrime Leads Attacks, China Acti: we file this against the daily watch — relevant if it's in your stack.
+- When AI Guardrails Expose Vulnerabilities: we weigh this against how agents actually fail in prod.
 
-## 🔐 Daily Security & Standards Brief (2026-10-23)
+## 🔐 Daily Security & Standards Brief (2026-10-29)
 ### ⚠️ Top CVEs
-- CVE-2026-112900 — Critical Flaw in Python’s Popular Pillow Image Library Allows Code Execution via a Crafted Image (Critical) https://thehackernews.com/2026/10/critical-flaw-in-pythons-popular-pillow.html
-- CVE-2026-106173 — Critical FortiSIEM Flaw Gets Public Exploit PoC for Unauthenticated Remote Code Execution (Critical) https://thehackernews.com/2026/10/critical-fortisiem-flaw-gets-public.html
-- CVE-2026-109618,CVE-2026-109619 — PHP ships emergency patches for critical PHP2Shell flaws (Critical) https://www.bleepingcomputer.com/news/security/php-ships-emergency-patches-for-critical-php2shell-flaws/
-- CVE-2026-109618,CVE-2026-109619 — Critical PHP Vulnerability (CVE-2026-109618, CVE-2026-109619) &#x5b;infocon yellow&#x5d;, (Wed, Oct 21st) (Critical) https://isc.sans.edu/diary/rss/33440
-- CVE-2026-113380 — Signal Vulnerability Could Keep Calls Alive After Users Hang Up (Critical) https://securityaffairs.com/201490/security/signal-vulnerability-could-keep-calls-alive-after-users-hang-up.html
-- CVE-2026-109618,CVE-2026-109619 — Threat Brief: Critical Vulnerabilities in PHP: CVE-2026-109618, CVE-2026-109619 (Critical) https://unit42.paloaltonetworks.com/cve-2026-109618-cve-2026-109619/
+- CVE-2026-101767 — Hackers Target Critical Oracle E-Business Suite RCE Flaw Days After Security Patch (Critical) https://thehackernews.com/2026/10/hackers-target-critical-oracle-e.html
+- CVE-2026-104351 — Adobe Fixes 8 Critical Campaign Classic Flaws Allowing Code Execution and Security Bypass (Critical) https://thehackernews.com/2026/10/adobe-fixes-8-critical-campaign-classic.html
+- CVE-2026-35273 — ShinyHunters-Exploited Oracle PeopleSoft Zero-Day Turns Out to Be Three Chained Flaws (Critical) https://thehackernews.com/2026/10/shinyhunters-exploited-oracle.html
+- CVE-2026-110447 — CISA Flags Two Actively Exploited Critical Flaws in Collabora Online and Arista VeloCloud (Critical) https://thehackernews.com/2026/10/cisa-flags-two-actively-exploited.html
+- CVE-2026-97631 — CVE-2026-97631: 16-Year-Old UEFI Flaw Threatens Servers (Critical) https://securityaffairs.com/201928/security/cve-2026-97631-16-year-old-uefi-flaw-threatens-servers.html
+- CVE-2026-109618,CVE-2026-109619 — Threat Brief: Critical Vulnerabilities in PHP: CVE-2026-109618, CVE-2026-109619 (Updated October 25) (Critical) https://unit42.paloaltonetworks.com/cve-2026-109618-cve-2026-109619/
 
-### 📊 Today: 3924 deduped items
-- AI Security: 2205
-- Vendor Research: 758
+### 📊 Today: 3946 deduped items
+- AI Security: 2225
+- Vendor Research: 762
 - Standards: 599
 - Security News: 110
-- Community: 104
-- Software Dev: 78
+- Community: 101
+- Software Dev: 79
 - Vulnerabilities: 50
 - Cryptography: 10
 - Supply Chain: 10
 
 ### 🎯 Top picks
-- [OpenAI and Poland’s NASK partner to advance AI safety and security](https://openai.com/index/openai-nask-ai-safety-security-partnership)
-- [I had plans for that second](https://blog.talosintelligence.com/i-had-plans-for-that-second/)
+- [OpenAI and ServiceNow expand partnership across enterprise workflows](https://openai.com/index/openai-servicenow-partnership-expansion)
+- [NIK C2: The new AI-enabled command-and-control framework](https://blog.talosintelligence.com/nik-c2-new-ai-enabled-framework/)
 - [New features for RFC-Editor.org](http://www.ietf.org/blog/rfc-editororg-update-202609/)
 - [Widespread PHP Flaw May Cause Many Site Outages Today](https://krebsonsecurity.com/2026/10/widespread-php-flaw-may-cause-many-site-outages-today/)
-- [Local Wikipedia: Wikipedia, but only for things a half hour walk from you](https://edjefferson.com/localwiki/)
-- [How bug bounty sharpens one researcher’s security skills](https://github.blog/security/how-bug-bounty-sharpens-one-researchers-security-skills/)
-- [CVE-2026-106931 — EG Secure Solutions SiteGuard Server Edition OS Command Injection Vulnerability](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
+- [Qwenputer: A functioning, deterministic RISC-V CPU inside Qwen3.5](https://divagr.com/blog/qwenputer)
+- [GitHub Universe 2026: Evolving every layer of the stack](https://github.blog/news-insights/company-news/github-universe-2026-evolving-every-layer-of-the-stack/)
+- [CVE-2026-41709 — Broadcom VMWare ESX Insufficient Logging Vulnerability](https://www.cisa.gov/known-exploited-vulnerabilities-catalog)
 - [New website: estimating human cryptanalytic work](https://blog.cryptographyengineering.com/2026/10/11/new-website-estimating-human-cryptanalytic-work/)
-- [Who Checked It? Attestations, Gemara, and CRA Due Diligence](https://openssf.org/blog/2026/10/22/who-checked-it-attestations-gemara-and-cra-due-diligence/)
+- [New OpenSSF Tech Talk: How Upstream Contribution Minimizes Technical Debt & Streamlines CRA Reportin](https://openssf.org/blog/2026/10/23/new-openssf-tech-talk-how-upstream-contribution-minimizes-technical-debt-streamlines-cra-reporting/)
 
 ## 🔗 More
 - Board: https://app.pcmedicalist.com/intel

@@ -1,0 +1,1 @@
+{"text": "\ud83d\udfe6 authority is not capability. V12 found 25 flaws in the x402 Foundation SDKs, 3 critical: the default client had no spending limit, so a malicious API could get an auto-signing agent to sign away its whole balance. All 3 fixed Aug 18. intel: @TheHackerNews"}

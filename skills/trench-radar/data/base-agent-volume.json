@@ -1,8 +1,21 @@
 {
-  "fetchedAt": "2026-10-23T17:50:03.856Z",
+  "fetchedAt": "2026-10-29T03:57:14.812Z",
   "network": "base",
-  "agentPoolCount": 0,
-  "agentPoolVol24hUsd": 0,
-  "topAgentPools": [],
+  "agentPoolCount": 3,
+  "agentPoolVol24hUsd": 64283893,
+  "topAgentPools": [
+    {
+      "name": "Claude / USDC",
+      "vol24h": 58743386
+    },
+    {
+      "name": "ELON / VIRTUAL 0.3%",
+      "vol24h": 3821343
+    },
+    {
+      "name": "VIRTUAL / WETH 0.04%",
+      "vol24h": 1719164
+    }
+  ],
   "scannedPools": 100
 }

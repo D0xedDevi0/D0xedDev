@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""run#108 Avantis/Veranta agent-activity monitor. Window = run#107 tip (53239529) -> now."""
+import json, subprocess, collections, datetime
+
+RPC = "https://base-rpc.publicnode.com"
+ROUTER = "0x44914408af82bC9983bbb330e3578E1105e11d4e"
+WHALE = "0xa0EFAf3bd26934bDa4cb36430632E7266111D9dc"
+USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+PREV_TIP = 53239529
+MOI = "0xdf4eefe414d2dc9d6c031eb82661052d92b0a4f41e6b8a291d45045a000b90a3"
+XFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+FLEET_IMPL = "5af42746a8af42d8a4708df238c53f1f71abf0e0"
+NOW = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def curl(url, payload, timeout=45):
+    p = subprocess.run(["curl", "-s", "--max-time", str(timeout), "-H", "Content-Type: application/json",
+                        "-A", "Mozilla/5.0", "-X", "POST", "--data-binary", json.dumps(payload), url],
+                       capture_output=True, text=True)
+    try:
+        return json.loads(p.stdout)
+    except Exception:
+        return None
+
+
+def rpc(method, params, tries=4):
+    for i in range(tries):
+        d = curl(RPC, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+        if d and ("result" in d or "error" in d):
+            return d
+    return None
+
+
+def hx(x):
+    return int(x, 16) if isinstance(x, str) else x
+
+
+def chunked(addr, frm, to, topics=None):
+    out, errs = [], 0
+    f = frm
+    while f <= to:
+        t = min(f + 998, to)
+        params = {"address": addr, "fromBlock": hex(f), "toBlock": hex(t)}
+        if topics:
+            params["topics"] = topics
+        d = rpc("eth_getLogs", [params])
+        if d is None or "error" in d or d.get("result") is None:
+            errs += 1
+        else:
+            out.extend(d["result"])
+        f = t + 1
+    return out, errs
+
+
+def codeclass(a):
+    cd = rpc("eth_getCode", [a, "latest"])
+    code = (cd.get("result") or "") if cd else ""
+    if code.startswith("0xef0100"):
+        return "7702->0x" + code[8:48]
+    if code == "0x":
+        return "PURE_EOA"
+    return "contract len=%d" % ((len(code) - 2) // 2)
+
+
+print(f"=== run#108 {NOW} ===")
+tip = hx((rpc("eth_blockNumber", []) or {}).get("result"))
+print("PREV_TIP", PREV_TIP, "TIP", tip, "delta", (tip - PREV_TIP) if tip else "?")
+span = tip - PREV_TIP + 1
+
+# ---- router window ----
+r, errs = chunked(ROUTER, PREV_TIP, tip)
+print(f"ROUTER_WINDOW logs={len(r)} per1k={round(len(r)/span*1000,1)} chunk_errors={errs}")
+c = collections.Counter(((e.get("topics") or []) + [None, None])[1] for e in r)
+print("TOP_SENDERS(topic1 = trader):")
+for t1, cnt in c.most_common(14):
+    if not t1:
+        continue
+    a = "0x" + t1[-40:]
+    print("   ", a, cnt, codeclass(a))
+
+# ---- MOI decode over window + wider (last ~4h) ----
+w_from = max(0, tip - 7200)
+moi, e3 = chunked(ROUTER, w_from, tip, [MOI])
+rows = []
+for e in moi:
+    data = e.get("data", "0x")[2:]
+    w = [data[i:i+64] for i in range(0, len(data), 64)]
+    if len(w) < 12:
+        continue
+    coll = int(w[6], 16) / 1e10
+    lev = int(w[7], 16) / 1e10
+    pair = int(w[0], 16)
+    buy = int(w[1], 16)
+    entry = int(w[11], 16) / 1e10
+    t1 = (e.get("topics") or [None, None])[1]
+    trader = "0x" + t1[-40:] if t1 else "?"
+    rows.append((hx(e["blockNumber"]), coll, trader, pair, buy, lev, entry, e["transactionHash"]))
+rows.sort()
+print("MOI_COUNT_4h", len(rows))
+print("MOI OPENS >= 50000 collateral (>=50K), newest last:")
+for blk, coll, tr, pair, buy, lev, entry, tx in [x for x in rows if x[1] >= 50000]:
+    print(f"   blk {blk} | {coll:>12,.2f} | pair {pair} | {'LONG' if buy else 'SHORT'} | lev {lev:g} | entry {entry:g} | {tr} | {tx[:22]}")
+print("ALL MOI by trader over 4h (count, max coll):")
+agg = {}
+for blk, coll, tr, pair, buy, lev, entry, tx in rows:
+    a = agg.setdefault(tr, {"n": 0, "max": 0, "pairs": set(), "levs": set()})
+    a["n"] += 1
+    a["max"] = max(a["max"], coll)
+    a["pairs"].add(pair)
+    a["levs"].add(round(lev, 1))
+for tr, a in sorted(agg.items(), key=lambda x: -x[1]["max"]):
+    print(f"   {tr} n={a['n']} max={a['max']:>12,.2f} pairs={sorted(a['pairs'])[:12]} levs={sorted(a['levs'])}")
+
+# ---- whale ----
+wev = [e for e in r if len(e.get("topics") or []) > 1 and str(e["topics"][1]).lower().endswith(WHALE[2:].lower())]
+print("WHALE_ROUTER_EVENTS(window)", len(wev))
+outs, e1 = chunked(USDC, PREV_TIP, tip, [XFER, "0x000000000000000000000000" + WHALE[2:].lower()])
+ins, e2 = chunked(USDC, PREV_TIP, tip, [XFER, None, "0x000000000000000000000000" + WHALE[2:].lower()])
+print(f"WHALE_USDC out={len(outs)} in={len(ins)}")
+for e in outs + ins:
+    print("   ", e["blockNumber"], int(e["data"], 16) / 1e6, e["transactionHash"][:22])
+
+# ---- fleet book ----
+FLEET = {
+    "0x6aeea90d8e4bd8148188d649f313eb2d897d5667",
+    "0x7032223c02a92d36c6da93c3d4fef41c38f7494c",
+    "0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421",
+}
+for f in FLEET:
+    d = None
+    for _ in range(3):
+        p = subprocess.run(["curl", "-s", "--max-time", "25", "-A", "Mozilla/5.0",
+                            f"https://core.avantisfi.com/user-data?trader={f}"], capture_output=True, text=True)
+        try:
+            d = json.loads(p.stdout)
+            break
+        except Exception:
+            continue
+    if isinstance(d, dict):
+        pos = d.get("positions", [])
+        print(f"BOOK {f[:10]} pos={len(pos)} coll={sum(int(x['collateral'])/1e6 for x in pos):,.2f} "
+              f"pairs={sorted(set(x['pairIndex'] for x in pos))[:14]}")
+    else:
+        print(f"BOOK {f[:10]} read failed")
