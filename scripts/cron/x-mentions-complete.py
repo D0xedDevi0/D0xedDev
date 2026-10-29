@@ -56,6 +56,12 @@ import xcli  # noqa: E402
 
 SELF_ID = "1224848681637117952"
 SELF_HANDLE = "D0xedDevi0"
+# Our own sibling/alt accounts: they tag @D0xedDevi0 but replying to them is
+# talking to ourselves (2026-10-29: an auto-replier tick drafted+posted a reply
+# to @d0xb00m 2115549222090989858 -- "never reply to self" was only enforced for
+# SELF_ID). Filtered out of every source funnel below, so they never surface as
+# new/unanswered mentions again.
+ALT_IDS = {"1902021591959207936"}   # @d0xb00m (D0xedDevi0 deployer alt)
 STATE = "/opt/data/D0XEDDEV/mentions-complete-state.json"
 MAX_SEEN = 3000
 STALE_H = 3.0
@@ -680,7 +686,11 @@ def main():
     for t in sweep_items:
         pool.setdefault(str(t["id"]), t)
 
-    got = sorted(pool.values(), key=ts, reverse=True)
+    # Own-alt mentions are dropped here, after every source has been merged,
+    # so no path (notifications, dev-API, search, own-post sweep) can leak them
+    # into the new/unanswered report and get an auto-reply aimed at ourselves.
+    got = [t for t in sorted(pool.values(), key=ts, reverse=True)
+           if str(t.get("author_id")) not in ALT_IDS]
     unresolved = {str(t.get("author_id")) for t in got
                   if str(t.get("author_id")) not in handles}
     if unresolved:
