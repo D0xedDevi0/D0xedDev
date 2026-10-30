@@ -1,6 +1,6 @@
 {
   "parser": "@typescript-eslint/parser",
-  "plugins": ["@typescript-eslint", "prettier", "react-hooks"],
+  "plugins": ["@typescript-eslint", "prettier", "react-hooks", "@next/next"],
   "extends": ["plugin:@typescript-eslint/recommended", "prettier"],
   "rules": {
     "prettier/prettier": "warn",

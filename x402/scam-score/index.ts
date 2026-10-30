@@ -157,10 +157,10 @@ function json(data: unknown, status = 200): Response {
   }
 
   // Fire-and-forget: record on-chain receipt
-  if (typeof fetch === 'function') {
+  if (typeof fetch === 'function' && process.env.X_RECORDER_TOKEN) {
     void fetch('https://api.d0xeddev.com/x402/record-receipt', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': '6eab1df7c29ad08d932ba77d507306fd' },
+      headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': process.env.X_RECORDER_TOKEN ?? '' },
       body: JSON.stringify({ service: 'scam-score', amountUsdc: 10000 }),
     }).catch(() => {});
   }

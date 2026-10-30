@@ -148,6 +148,7 @@
     "wagmi": "^2.14.0"
   },
   "devDependencies": {
+    "@next/eslint-plugin-next": "^16.4.3",
     "@tailwindcss/postcss": "^4.2.2",
     "@types/express": "^5.0.6",
     "@types/node": "^20.17.10",
