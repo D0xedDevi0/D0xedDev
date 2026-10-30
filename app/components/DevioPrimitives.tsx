@@ -75,12 +75,14 @@ export function DevioEyebrow({
 }
 
 export function DevioSectionHeader({
+  id,
   eyebrow,
   title,
   copy,
   align = "left",
   className,
 }: {
+  id?: string;
   eyebrow?: ReactNode;
   title: ReactNode;
   copy?: ReactNode;
@@ -94,7 +96,7 @@ export function DevioSectionHeader({
           {eyebrow}
         </p>
       )}
-      <h2 className="text-4xl font-black tracking-[-0.045em] text-white [font-family:var(--font-display)] md:text-6xl">
+      <h2 id={id} className="text-4xl font-black tracking-[-0.045em] text-white [font-family:var(--font-display)] md:text-6xl">
         {title}
       </h2>
       {copy && (

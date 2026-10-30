@@ -57,8 +57,13 @@ async function assertAdminSubdomainRoutesToAdminDashboard() {
   );
   assert.match(
     proxy,
+    /NextResponse\.redirect\(new URL\(["']\/admin["'],\s*request\.url\)\)/,
+    "middleware should redirect admin.d0xeddev.com root and unknown paths to /admin before stale static routing can win",
+  );
+  assert.doesNotMatch(
+    proxy,
     /NextResponse\.rewrite\(new URL\(["']\/admin["'],\s*request\.url\)\)/,
-    "middleware should force admin.d0xeddev.com root and unknown paths to /admin before stale static routing can win",
+    "middleware must not internally rewrite to /admin because behind TLS termination request.url uses https against a plain-HTTP :3000 listener and fails with EPROTO",
   );
   assert.match(
     proxy,
@@ -88,8 +93,8 @@ async function assertNavHasReadableCommandMenu() {
   );
   assert.match(
     nav,
-    /menuGroups\.map/i,
-    "NavBar should render grouped dropdown links",
+    /filteredMenuGroups\.map/,
+    "NavBar should render the search-filtered grouped dropdown links",
   );
   assert.match(
     nav + logo,

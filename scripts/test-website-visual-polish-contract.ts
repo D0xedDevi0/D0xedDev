@@ -46,8 +46,8 @@ async function assertCommandMenuIsViewportUsableAndSmooth() {
   );
   assert.match(
     nav,
-    /transform-gpu animate-\[commandMenuIn_180ms/,
-    "command menu should use a short GPU-friendly open animation for smooth premium feel",
+    /transform-gpu motion-safe:animate-\[commandMenuIn_180ms_cubic-bezier\(0\.22,1,0\.36,1\)\]/,
+    "command menu should use a short GPU-friendly open animation gated behind reduced-motion safety",
   );
   assert.match(
     nav,
@@ -129,39 +129,26 @@ async function assertElectricBlueShiftedToCyan() {
   );
 }
 
-async function assertHomepageLowerHalfUsesReadableCyanAndCautionYellow() {
+async function assertHomepagePaletteAndCautionYellow() {
   const page = await readFile("app/page.tsx", "utf-8");
   const primitives = await readFile(
     "app/components/DevioPrimitives.tsx",
     "utf-8",
   );
 
-  const lowerHalfStart = page.indexOf("{/* ── BENTO GRID FEATURES");
-  assert.ok(
-    lowerHalfStart !== -1,
-    "homepage lower-half marker should exist for color regression coverage",
-  );
-  const lowerHalf = page.slice(lowerHalfStart);
+  // The concise homepage stays Base-native: no purple accents.
   assert.doesNotMatch(
-    lowerHalf,
-    /text-base-blue(?!-light)/,
-    "homepage lower-half visible text accents should not use dark Base blue; use readable cyan/light blue instead",
-  );
-  assert.doesNotMatch(
-    lowerHalf,
+    page,
     /text-purple|border-purple|bg-purple|from-purple|to-purple/i,
-    "homepage lower-half should not reintroduce purple accents",
+    "homepage should not reintroduce purple accents",
   );
+  // Readable Base accent tokens are present for visible text.
   assert.match(
-    lowerHalf,
-    /<span className="text-cyan-blue">BASE<\/span>/,
-    "BUILT FOR BASE should use readable cyan-blue instead of dark blue",
+    page,
+    /text-base-blue-light/,
+    "homepage should use the readable Base blue-light token for visible accents",
   );
-  assert.match(
-    lowerHalf,
-    /<span className="text-amber-300">BASED SPONSORSHIPS<\/span>/,
-    "sponsorship caution lane should use caution yellow text instead of blue/purple",
-  );
+  // Sponsorship/risk caution lane stays amber on the shared primitive.
   assert.match(
     primitives,
     /hot:\s*"[^"]*amber/i,
@@ -270,7 +257,7 @@ async function assertD0xPixelSpiralLoader() {
   );
   assert.match(
     preloader,
-    /const completeTimer = isPreview\s*\?\s*undefined\s*:\s*window\.setTimeout\(handleComplete, PRELOADER_DURATION_MS\)/,
+    /const completeTimer = isPreview[\s\S]*?\?\s*undefined[\s\S]*?:\s*window\.setTimeout\(handleComplete, PRELOADER_DURATION_MS\)/,
     "preloader should only auto-complete outside visual-preview mode",
   );
   assert.match(
@@ -356,14 +343,10 @@ async function assertTopTierDigitalVisualHooks() {
   );
   assert.match(
     page,
-    /Social signal\. Scam filters\. x402 intel\. Agent coordination\. Receipts, not promises\./,
-    "homepage hero should use the concise signal/scam/x402/receipts subcopy",
+    /\{HOME_TAGLINE\}/,
+    "homepage hero should use the concise factual tagline constant",
   );
-  for (const cta of [
-    "Explore Free Endpoints",
-    "Register Agent",
-    "Get Premium Intel",
-  ]) {
+  for (const cta of ["Explore the API", "Paraswarm Market", "Social Feed"]) {
     assert.match(
       page,
       new RegExp(cta),
@@ -378,88 +361,47 @@ async function assertTopTierDigitalVisualHooks() {
   assert.doesNotMatch(
     page,
     /<DevioAction[\s\S]*href="\/token"[\s\S]*>\s*BUY \$DEVIO\s*<\/DevioAction>/,
-    "BUY $DEVIO should not be a primary hero CTA in the refreshed command-center hero",
+    "BUY $DEVIO should not be a primary hero CTA in the refreshed hero",
+  );
+
+  // The mobile-first command dashboard was replaced by a static Base identity
+  // panel; its hooks must not linger on the homepage.
+  assert.doesNotMatch(
+    page,
+    /hero-command-grid|hero-command-card|devio-status-dot|devio-skeleton/,
+    "homepage should not reintroduce the removed command-dashboard hooks",
   );
   assert.match(
     page,
-    /hero-command-grid/,
-    "homepage hero should include a named mobile-first dashboard card grid hook",
+    /<BaseSignalField\s*\/>/,
+    "homepage hero should render the Base signal field as its signature visual",
   );
   assert.match(
     page,
-    /hero-command-card/,
-    "homepage hero dashboard cards should use a reusable command-card hook",
+    /<AgentAura\s+/,
+    "homepage hero should render the agent identity aura",
   );
   assert.match(
     page,
-    /devio-status-dot/,
-    "homepage hero should expose animated status-dot hooks on command cards",
-  );
-  assert.match(
-    page,
-    /devio-skeleton/,
-    "homepage hero should expose loading skeleton hooks for syncing data states",
-  );
-  assert.match(
-    globals,
-    /\.hero-command-grid\s*{[\s\S]*grid-template-columns:\s*1fr/,
-    "hero command card grid should default to a mobile-first single column",
-  );
-  assert.match(
-    globals,
-    /@media \(min-width:\s*720px\)[\s\S]*\.hero-command-grid[\s\S]*repeat\(3,\s*minmax\(0,\s*1fr\)\)/,
-    "hero command card grid should expand responsively on tablet/desktop",
-  );
-  assert.match(
-    globals,
-    /@media \(hover:\s*hover\)[\s\S]*\.hero-command-card:hover[\s\S]*translateY\(-4px\)/,
-    "hero command cards should get subtle hover lift only on hover-capable devices",
-  );
-  assert.match(
-    globals,
-    /@keyframes devioStatusPing/,
-    "global CSS should define subtle status-dot animation",
-  );
-  assert.match(
-    globals,
-    /@keyframes devioSkeletonScan/,
-    "global CSS should define subtle loading skeleton animation",
+    /data-home-destinations/,
+    "homepage should expose a stable destination-grid QA hook",
   );
 
   assert.match(
     page,
-    /<SmoothCursorGlow \/>/,
-    "homepage should include a smooth ambient cursor glow layer for modern digital polish",
-  );
-  assert.doesNotMatch(
-    page,
-    /window\.addEventListener\("pointerleave"/,
-    "cursor glow should not rely on window pointerleave, which may not fire when leaving the viewport",
-  );
-  assert.match(
-    page,
-    /window\.addEventListener\("pointerout", onPointerOut\)/,
-    "cursor glow should clear when pointerout leaves the document/viewport",
-  );
-  assert.match(
-    page,
-    /event\.relatedTarget === null/,
-    "cursor glow pointerout handler should only clear when the pointer leaves the document",
-  );
-  assert.match(
-    page,
-    /window\.addEventListener\("blur", deactivateGlow\)/,
-    "cursor glow should clear when the window loses focus",
-  );
-  assert.match(
-    page,
-    /document\.addEventListener\("visibilitychange", onVisibilityChange\)/,
-    "cursor glow should clear when the document is hidden",
-  );
-  assert.match(
-    page,
-    /className="relative min-h-screen overflow-hidden/,
+    /className="relative min-h-screen overflow-x-hidden/,
     "homepage shell should clip cinematic visual layers without horizontal overflow",
+  );
+
+  assert.match(
+    globals,
+    /\.base-signal-field\s*\{/,
+    "global CSS should define the Base signal field layer",
+  );
+  assert.match(
+    globals,
+    /\.agent-aura\s*\{/,
+    "global CSS should define the agent aura layer",
   );
   assert.match(
     globals,
@@ -478,7 +420,7 @@ async function assertTopTierDigitalVisualHooks() {
   );
   assert.match(
     globals,
-    /@media \(prefers-reduced-motion: reduce\)[\s\S]*command-menu-chrome/,
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*command-menu-chrome/,
     "reduced-motion rules should quiet new command/menu visual effects",
   );
 }
@@ -486,7 +428,7 @@ async function assertTopTierDigitalVisualHooks() {
 async function main() {
   await assertCommandMenuIsViewportUsableAndSmooth();
   await assertElectricBlueShiftedToCyan();
-  await assertHomepageLowerHalfUsesReadableCyanAndCautionYellow();
+  await assertHomepagePaletteAndCautionYellow();
   await assertD0xPixelSpiralLoader();
   await assertTopTierDigitalVisualHooks();
   console.log("website visual polish contract passed");

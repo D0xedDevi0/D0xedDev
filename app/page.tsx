@@ -280,6 +280,7 @@ export default function Home() {
       >
         <div className="mx-auto max-w-[1280px]">
           <DevioSectionHeader
+            id="destinations-title"
             eyebrow="where to go"
             title={
               <>

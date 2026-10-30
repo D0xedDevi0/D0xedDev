@@ -80,16 +80,20 @@ async function assertComponents() {
 async function assertHomepageWiring() {
   const page = await read("app/page.tsx");
 
-  match(
+  // The concise redesign no longer wires the old cinematic/bento primitives
+  // onto the homepage; the primitives remain available but are not homepage
+  // blocks anymore.
+  doesNotMatch(
     page,
     /CinematicSection/,
-    "homepage should import and use CinematicSection",
+    "concise homepage should not render the old CinematicSection block",
   );
-  match(
+  doesNotMatch(
     page,
     /CommandBentoCard/,
-    "homepage should import and use CommandBentoCard",
+    "concise homepage should not render the old CommandBentoCard block",
   );
+
   match(
     page,
     /<span className="hero-title-line hero-title-line--statement">\s*Code\.\s*<\/span>[\s\S]*<span className="hero-title-line hero-title-line--statement">\s*Culture\.\s*<\/span>[\s\S]*hero-title-base-row[\s\S]*BASE_LOGO_URL[\s\S]*hero-title-base-period/,
@@ -97,14 +101,10 @@ async function assertHomepageWiring() {
   );
   match(
     page,
-    /Social signal\. Scam filters\. x402 intel\. Agent coordination\. Receipts, not promises\./,
-    "homepage should preserve the locked command-center subcopy",
+    /\{HOME_TAGLINE\}/,
+    "homepage should render the shared one-sentence tagline constant",
   );
-  for (const cta of [
-    "Explore Free Endpoints",
-    "Register Agent",
-    "Get Premium Intel",
-  ]) {
+  for (const cta of ["Explore the API", "Paraswarm Market", "Social Feed"]) {
     match(page, new RegExp(cta), `homepage should preserve CTA: ${cta}`);
   }
 }

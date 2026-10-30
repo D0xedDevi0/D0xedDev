@@ -5,6 +5,7 @@ import { ok, match, doesNotMatch } from "node:assert/strict";
 const files = {
   page: "app/page.tsx",
   globals: "app/globals.css",
+  constants: "app/lib/constants.ts",
   packageJson: "package.json",
 };
 
@@ -17,31 +18,8 @@ async function read(path: string) {
   return readFile(path, "utf8");
 }
 
-async function assertHomepageStory() {
+async function assertHomepageBrandStatement() {
   const page = await read(files.page);
-
-  match(
-    page,
-    /const\s+STORY_BEATS\s*=\s*\[/,
-    "homepage should define canonical Phase 2 STORY_BEATS",
-  );
-
-  for (const beat of [
-    "Betrayal becomes the signal",
-    "Based NUKEM is forged",
-    "AI vigilante scans the neon Base network",
-    "D0xed Dev becomes the collaboration layer",
-    "Agents coordinate with receipts first",
-    "Scam filters defend before hype",
-    "x402 unlocks builder-safe intel",
-    "The culture compounds on Base",
-  ]) {
-    match(
-      page,
-      new RegExp(beat.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
-      `missing story beat: ${beat}`,
-    );
-  }
 
   match(
     page,
@@ -58,64 +36,132 @@ async function assertHomepageStory() {
     /The Based AI Agent Command Center on Base/,
     "old command-center headline should be replaced",
   );
+}
 
+async function assertConciseDecideLearnSurface() {
+  const page = await read(files.page);
+  const constants = await read(files.constants);
+
+  // One-sentence, claim-free tagline lives in constants and is rendered verbatim.
   match(
-    page,
-    /function\s+HomepageScrollStory\s*\(/,
-    "homepage should expose a HomepageScrollStory component",
+    constants,
+    /export const HOME_TAGLINE\s*=\s*[\s\S]*D0xedDev is a Base-native builder and agent platform[\s\S]*receipts over promises/,
+    "HOME_TAGLINE should be the single factual one-sentence site description",
   );
   match(
     page,
-    /data-homepage-scroll-story/,
-    "scroll story needs a stable browser QA hook",
+    /import\s*\{[^}]*HOME_TAGLINE[^}]*\}\s*from\s*"@\/app\/lib\/constants"/,
+    "homepage should import the HOME_TAGLINE constant",
   );
   match(
+    page,
+    /\{HOME_TAGLINE\}/,
+    "homepage hero should render the shared tagline rather than hardcoding claims",
+  );
+
+  // Small, grouped set of primary routes.
+  match(
+    constants,
+    /export const HOME_DESTINATIONS[\s\S]*\/social[\s\S]*\/trading[\s\S]*\/intel[\s\S]*\/paraswarm[\s\S]*\/api[\s\S]*\/token/,
+    "HOME_DESTINATIONS should expose a small, grouped set of primary routes",
+  );
+  match(
+    page,
+    /import\s*\{[^}]*HOME_DESTINATIONS[^}]*\}\s*from\s*"@\/app\/lib\/constants"/,
+    "homepage should import HOME_DESTINATIONS",
+  );
+  match(
+    page,
+    /function\s+DestinationGrid\s*\(/,
+    "homepage should define a DestinationGrid for the primary routes",
+  );
+  match(
+    page,
+    /data-home-destinations/,
+    "destination grid needs a stable browser QA hook",
+  );
+
+  // Base-native visual identity layers in the hero.
+  match(
+    page,
+    /<BaseSignalField\s*\/>/,
+    "hero should render the Base signal field",
+  );
+  match(page, /<AgentAura\s+/, "hero should render the agent identity aura");
+  match(page, /<DevioPanel\s+/, "hero should frame the agent identity in a Devio panel");
+
+  // The hero is a single-viewport decide/learn surface.
+  match(
+    page,
+    /aria-labelledby="hero-statement"/,
+    "hero section should be a labeled landmark",
+  );
+  match(
+    page,
+    /className="relative flex min-h-screen items-center/,
+    "hero should be a single-viewport decide/learn surface",
+  );
+  match(
+    page,
+    /aria-labelledby="destinations-title"/,
+    "destinations section should be a labeled landmark",
+  );
+  match(page, /<DevioSectionHeader\s+id="destinations-title"/, "destination heading must provide the landmark label target");
+  const primitives = await read("app/components/DevioPrimitives.tsx");
+  match(primitives, /<h2\s+id=\{id\}/, "section header must apply its id to the actual heading");
+}
+
+async function assertScrollStoryRemoved() {
+  const page = await read(files.page);
+  // The concise redesign intentionally removed the long cinematic scroll story.
+  doesNotMatch(page, /STORY_BEATS/, "concise homepage should not define STORY_BEATS");
+  doesNotMatch(page, /HomepageScrollStory/, "scroll story component should be removed");
+  doesNotMatch(page, /data-homepage-scroll-story/, "scroll story QA hook should be removed");
+  doesNotMatch(
     page,
     /data-scroll-rhythm="cinematic-journey"/,
-    "scroll story should expose a cinematic journey rhythm hook for browser QA",
+    "cinematic journey rhythm hook should be removed",
   );
-  match(
-    page,
-    /data-story-beat/,
-    "each story beat needs a stable browser QA hook",
-  );
-  match(
-    page,
-    /data-receipt-rail/,
-    "receipt rail needs a stable browser QA hook",
-  );
-  match(
-    page,
-    /data-builder-culture/,
-    "builder/culture beat needs a stable browser QA hook",
-  );
-  match(
-    page,
-    /data-devio-utility/,
-    "$DEVIO utility beat needs a stable browser QA hook",
-  );
+  doesNotMatch(page, /data-story-beat/, "story beat QA hooks should be removed");
+  doesNotMatch(page, /data-receipt-rail/, "receipt rail QA hook should be removed");
+  doesNotMatch(page, /data-builder-culture/, "builder/culture QA hook should be removed");
+  doesNotMatch(page, /data-devio-utility/, "devio utility QA hook should be removed");
+}
+
+async function assertRestrainedMotion() {
+  const page = await read(files.page);
 
   match(
     page,
-    /<HomepageScrollStory\s*\/?>/,
-    "homepage should render the scroll story after the hero/live strip",
+    /<MotionConfig\s+reducedMotion="user"\s*>/,
+    "homepage should respect the user's reduced-motion preference",
   );
-
-  match(
-    page,
-    /stagger\(Math\.min\(index,\s*2\)\s*\*\s*0\.08\)/,
-    "story reveal delays should stay tight so the scroll story never creates dead blank zones",
-  );
-
   doesNotMatch(
     page,
     /from\s+["'](?:lenis|gsap|three|@react-three\/fiber)/i,
-    "Phase 2/3 should stay native React/CSS/Framer; no Lenis/GSAP/Three dependencies",
+    "homepage should stay native React/CSS/Framer; no Lenis/GSAP/Three dependencies",
   );
   doesNotMatch(
     page,
     /<canvas|getContext\(["']webgl/i,
-    "canvas/WebGL implementation should stay isolated inside the Phase 3 DevioNeuralCore component, not inline in the scroll story",
+    "canvas/WebGL should not leak into the concise homepage",
+  );
+}
+
+async function assertAccessibility() {
+  const page = await read(files.page);
+
+  match(page, /href="#main"/, "homepage should provide a skip-to-content link");
+  match(page, /<main\s+id="main"/, "skip link should target a labeled main landmark");
+  match(
+    page,
+    /<motion\.h1[\s\S]*?id="hero-statement"/,
+    "the hero statement should be a real h1 heading",
+  );
+  match(
+    page,
+    /<div\s+className="absolute inset-0"\s+aria-hidden="true"[\s\S]*?<BaseSignalField\s*\/>/,
+    "decorative hero layers should be aria-hidden",
   );
 }
 
@@ -123,19 +169,14 @@ async function assertCss() {
   const globals = await read(files.globals);
 
   for (const className of [
-    "homepage-scroll-story",
-    "story-beat",
-    "story-beat__index",
-    "story-beat__connector",
-    "story-beat__visual",
-    "story-signal-orbit",
-    "receipt-rail",
-    "builder-culture",
-    "devio-utility",
-    "story-rhythm-marker",
-    "story-beat__thread",
-    "story-beat__phase",
-    "story-journey-bridge",
+    "hero-title-with-base",
+    "hero-title-line",
+    "hero-title-base-row",
+    "hero-title-base-period",
+    "hero-title-base-logo",
+    "base-signal-field",
+    "agent-aura",
+    "digital-noise",
   ]) {
     match(
       globals,
@@ -146,45 +187,8 @@ async function assertCss() {
 
   match(
     globals,
-    /\.story-beat:nth-child\(even\)[\s\S]*grid-template-columns:[\s\S]*minmax\(180px,\s*0\.42fr\)[\s\S]*minmax\(0,\s*1fr\)[\s\S]*3\.5rem,[\s\S]*0\.22fr/,
-    "desktop story rhythm should alternate beats so the page reads as a cinematic journey, not a repeated card stack",
-  );
-  match(
-    globals,
-    /\.story-beat\s*\{[\s\S]*min-height:\s*clamp\(280px,\s*34vw,\s*440px\)/,
-    "story beats should be cinematic without oversized blank vertical zones",
-  );
-  match(
-    globals,
-    /\.story-beat__visual\s*\{[\s\S]*min-height:\s*clamp\(128px,\s*18vw,\s*190px\)/,
-    "story visuals should stay compact enough to avoid empty mobile/desktop dead zones",
-  );
-  match(
-    globals,
-    /\.story-journey-bridge\s*\{[\s\S]*margin-top:\s*clamp\(1rem,\s*3vw,\s*2rem\)/,
-    "receipt bridge should tighten the handoff into the next cinematic section",
-  );
-  match(
-    globals,
-    /\.story-beat__content\s*>\s*p:not\(\.story-beat__kicker\):not\(\.story-beat__phase\)/,
-    "story body copy selector must exclude both signal and phase labels for readability",
-  );
-  match(
-    globals,
-    /\.story-journey-bridge[\s\S]*grid-template-columns:[\s\S]*minmax\(0,\s*0\.78fr\)[\s\S]*minmax\(0,\s*1fr\)/,
-    "receipt/culture bridge should have its own cinematic split layout",
-  );
-
-  match(
-    globals,
-    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.story-beat[\s\S]*\.story-rhythm-marker[\s\S]*\.story-beat__thread[\s\S]*\.story-signal-orbit/,
-    "reduced-motion block should cover scroll-story animations and new rhythm markers",
-  );
-
-  match(
-    globals,
-    /@media\s*\(max-width:\s*767px\)[\s\S]*\.homepage-scroll-story[\s\S]*\.story-beat[\s\S]*\.story-journey-bridge/,
-    "mobile rhythm should explicitly tune the scroll story and journey bridge",
+    /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.agent-aura[\s\S]*\.base-signal-field/,
+    "reduced-motion block should quiet the new Base identity layers",
   );
 }
 
@@ -199,7 +203,11 @@ async function assertPackageScript() {
 }
 
 async function main() {
-  await assertHomepageStory();
+  await assertHomepageBrandStatement();
+  await assertConciseDecideLearnSurface();
+  await assertScrollStoryRemoved();
+  await assertRestrainedMotion();
+  await assertAccessibility();
   await assertCss();
   await assertPackageScript();
   console.log("homepage scroll story contract passed");
