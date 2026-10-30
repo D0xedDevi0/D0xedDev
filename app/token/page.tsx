@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageContainer from "@/app/components/PageContainer";
 import { USDC_BASE_ADDRESS } from "@/app/lib/constants";
+import { formatTokenPrice } from "@/app/lib/token-format";
 import {
   NEW_DEVIO_ADDRESS,
   DEVIO_TOTAL_SUPPLY,
@@ -11,23 +12,16 @@ import {
 } from "@/app/lib/devio-registry";
 
 // Always use the active (new Bankr) token address from the registry.
-// Env var NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS can override but defaults to the real one.
-const DEVIO_TOKEN_ADDRESS =
-  process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS || NEW_DEVIO_ADDRESS;
+const DEVIO_TOKEN_ADDRESS = NEW_DEVIO_ADDRESS;
 
 const BASESCAN_TOKEN_URL = `https://basescan.org/token/${DEVIO_TOKEN_ADDRESS}`;
 const AERODROME_SWAP_URL = DEVIO_LINKS.aerodrome;
 const UNISWAP_SWAP_URL = DEVIO_LINKS.uniswap;
 
-interface TokenStats {
-  price: number;
-  marketCap: number;
-  fdv: number;
-  volume24h: number;
-  circulating: string;
-  totalSupply: string;
-  holders: number;
-  topHolders: Array<{ address: string; balance: string; percentage: number }>;
+type TokenStats = import("@/app/lib/public-status").TokenStatsResponse;
+
+function marketValue(value: number | null | undefined, precision = 0) {
+  return value == null ? "—" : "$" + value.toLocaleString("en-US", {minimumFractionDigits: precision, maximumFractionDigits: precision});
 }
 
 export default function TokenPage() {
@@ -107,29 +101,23 @@ export default function TokenPage() {
               <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
                 <div className="text-sm text-gray-400 mb-2">Current Price</div>
                 <div className="text-3xl font-bold text-white">
-                  ${stats?.price.toFixed(6)}
+                  {formatTokenPrice(stats?.price)}
                 </div>
-                <div className="text-xs text-green-400 mt-2">↑ 15% (7d)</div>
+                <div className="text-xs text-gray-400 mt-2">{stats?.message ?? (stats?.status === "ready" ? "Market data available" : "Market data unavailable")}</div>
               </div>
               <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
                 <div className="text-sm text-gray-400 mb-2">Market Cap</div>
                 <div className="text-3xl font-bold text-white">
-                  $
-                  {(stats?.marketCap || 0).toLocaleString("en-US", {
-                    maximumFractionDigits: 0,
-                  })}
+                  {marketValue(stats?.marketCap)}
                 </div>
                 <div className="text-xs text-gray-500 mt-2">
-                  Based on circulating supply
+                  Provider-reported market capitalization
                 </div>
               </div>
               <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
                 <div className="text-sm text-gray-400 mb-2">FDV</div>
                 <div className="text-3xl font-bold text-white">
-                  $
-                  {(stats?.fdv || 0).toLocaleString("en-US", {
-                    maximumFractionDigits: 0,
-                  })}
+                  {marketValue(stats?.fdv)}
                 </div>
                 <div className="text-xs text-gray-500 mt-2">
                   Fully diluted valuation
@@ -138,10 +126,7 @@ export default function TokenPage() {
               <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
                 <div className="text-sm text-gray-400 mb-2">24h Volume</div>
                 <div className="text-3xl font-bold text-white">
-                  $
-                  {(stats?.volume24h || 0).toLocaleString("en-US", {
-                    maximumFractionDigits: 0,
-                  })}
+                  {marketValue(stats?.volume24h)}
                 </div>
                 <div className="text-xs text-gray-500 mt-2">Uniswap V4 (Doppler)</div>
               </div>
@@ -164,6 +149,9 @@ export default function TokenPage() {
                   Top Holders
                 </h2>
                 <div className="space-y-3">
+                  {!stats?.topHolders?.length && (
+                    <p className="text-sm text-gray-400">Holder data is not available from this source.</p>
+                  )}
                   {stats?.topHolders.map((holder, idx) => (
                     <div
                       key={idx}
@@ -188,16 +176,16 @@ export default function TokenPage() {
 
               <div className="bg-slate-800/60 rounded-lg p-6 border border-slate-700">
                 <h2 className="text-xl font-bold text-white mb-4">
-                  Supply Breakdown
+                  Configured Launch Allocation (not live supply)
                 </h2>
                 <div className="space-y-4">
                   <div>
                     <div className="flex justify-between mb-2">
                       <span className="text-sm text-gray-400">
-                        LP / Circulating (85%)
+                        Configured LP allocation (85%)
                       </span>
                       <span className="text-sm font-bold text-white">
-                        {DEVIO_TOTAL_SUPPLY.toLocaleString("en-US", {
+                        {(DEVIO_TOTAL_SUPPLY * 0.85).toLocaleString("en-US", {
                           maximumFractionDigits: 0,
                         })}
                       </span>

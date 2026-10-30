@@ -6,13 +6,13 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import DevioLogoMark from "./DevioLogoMark";
 import WalletConnect from "./WalletConnect";
-import { NAV_LINKS } from "@/app/lib/constants";
+import { NAV_DEMOTED_GROUPS, NAV_LINKS } from "@/app/lib/constants";
 
 const PFP_URL =
   "https://ik.imagekit.io/cgu27mrqq/Deviomain.jpg?updatedAt=1770821710217";
 
 const TOP_LINKS = NAV_LINKS.filter((link) =>
-  ["/", "/social", "/trading", "/intel", "/paraswarm", "/revenue", "/admin"].includes(link.href),
+  ["/", "/social", "/trading", "/intel", "/paraswarm", "/revenue"].includes(link.href),
 );
 
 type NavLink = (typeof NAV_LINKS)[number];
@@ -28,6 +28,8 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const buttonWrapRef = useRef<HTMLDivElement>(null);
   const menuPanelRef = useRef<HTMLDivElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
@@ -63,6 +65,7 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
   useEffect(() => {
     if (!menuOpen) return;
 
+    searchRef.current?.focus();
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       const clickedPanel = menuPanelRef.current?.contains(target);
@@ -70,7 +73,10 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
       if (!clickedPanel && !clickedTrigger) setMenuOpen(false);
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+        menuTriggerRef.current?.focus();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -82,11 +88,12 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
 
   const commandMenu = menuOpen ? (
     <div
+      id="d0xed-command-menu"
       ref={menuPanelRef}
       role="dialog"
       aria-labelledby="d0xed-command-menu-title"
       aria-describedby="d0xed-command-menu-description"
-      className="command-menu-chrome fixed left-3 right-3 top-[82px] z-[60] max-h-[min(72vh,calc(100dvh-96px))] transform-gpu animate-[commandMenuIn_180ms_cubic-bezier(0.22,1,0.36,1)] overscroll-contain overflow-y-auto rounded-[1.35rem] border border-cyan-300/18 bg-[#050914]/96 p-2 text-left shadow-[0_24px_90px_rgba(0,0,0,0.72),0_0_70px_rgba(0,212,255,0.18)] backdrop-blur-2xl supports-[backdrop-filter:blur(0)]:bg-[rgba(5,9,20,0.88)] sm:left-auto sm:right-4 sm:top-[88px] sm:w-[min(calc(100vw-2rem),760px)] sm:max-h-[min(720px,calc(100vh-116px))] sm:rounded-[2rem] sm:p-3 lg:right-[max(1rem,calc((100vw-80rem)/2+1rem))]"
+      className="command-menu-chrome fixed left-3 right-3 top-[82px] z-[60] max-h-[min(72vh,calc(100dvh-96px))] transform-gpu motion-safe:animate-[commandMenuIn_180ms_cubic-bezier(0.22,1,0.36,1)] overscroll-contain overflow-y-auto rounded-[1.35rem] border border-cyan-300/18 bg-[#050914]/96 p-2 text-left shadow-[0_24px_90px_rgba(0,0,0,0.72),0_0_70px_rgba(0,212,255,0.18)] backdrop-blur-2xl supports-[backdrop-filter:blur(0)]:bg-[rgba(5,9,20,0.88)] sm:left-auto sm:right-4 sm:top-[88px] sm:w-[min(calc(100vw-2rem),760px)] sm:max-h-[min(720px,calc(100vh-116px))] sm:rounded-[2rem] sm:p-3 lg:right-[max(1rem,calc((100vw-80rem)/2+1rem))]"
     >
       <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-white/[0.035] px-4 py-3">
         <div>
@@ -111,6 +118,7 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
       <label className="mb-3 block">
         <span className="sr-only">Search routes</span>
         <input
+          ref={searchRef}
           type="search"
           value={searchQuery}
           onChange={(event) => setSearchQuery(event.target.value)}
@@ -120,43 +128,61 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
       </label>
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-        {filteredMenuGroups.map(([group, links]) => (
-          <div
-            key={group}
-            className="rounded-2xl border border-white/7 bg-black/22 p-1.5 sm:p-2"
-          >
-            <p className="px-2 pb-1 pt-1 text-[10px] font-black uppercase tracking-[0.18em] text-cyan-200/80 sm:pb-2 sm:text-[11px] sm:tracking-[0.24em] font-doto">
-              {group}
-            </p>
-            <div className="space-y-1">
-              {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setSearchQuery("");
-                  }}
-                  className={`block rounded-xl px-2.5 py-2 transition sm:px-3 sm:py-2.5 ${
-                    isActive(link.href)
-                      ? "bg-cyan-300/13 text-white ring-1 ring-cyan-300/22"
-                      : "text-slate-100/88 hover:bg-white/7 hover:text-white"
-                  }`}
-                >
-                  <span className="block text-[13px] font-bold leading-tight sm:text-sm">
-                    {link.label}
+        {filteredMenuGroups.map(([group, links]) => {
+          const isDemoted = (NAV_DEMOTED_GROUPS as readonly string[]).includes(group);
+          return (
+            <div
+              key={group}
+              className={`rounded-2xl border p-1.5 sm:p-2 ${
+                isDemoted
+                  ? "border-white/5 bg-black/14 opacity-80"
+                  : "border-white/7 bg-black/22"
+              }`}
+            >
+              <p
+                className={`px-2 pb-1 pt-1 text-[10px] font-black uppercase tracking-[0.18em] sm:pb-2 sm:text-[11px] sm:tracking-[0.24em] font-doto ${
+                  isDemoted ? "text-white/35" : "text-cyan-200/80"
+                }`}
+              >
+                {group}
+                {isDemoted && (
+                  <span className="ml-1.5 font-semibold tracking-[0.08em] text-white/25">
+                    · operator
                   </span>
-                  <span className="mt-0.5 hidden text-[11px] leading-snug text-cyan-100/62 sm:block">
-                    {link.blurb}
-                  </span>
-                  <span className="mt-1 hidden rounded-full border border-cyan-300/12 bg-cyan-300/7 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100/70 sm:inline-flex">
-                    {link.proof}
-                  </span>
-                </Link>
-              ))}
+                )}
+              </p>
+              <div className="space-y-1">
+                {links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setSearchQuery("");
+                    }}
+                    className={`block rounded-xl px-2.5 py-2 transition sm:px-3 sm:py-2.5 ${
+                      isActive(link.href)
+                        ? "bg-cyan-300/13 text-white ring-1 ring-cyan-300/22"
+                        : isDemoted
+                          ? "text-slate-100/66 hover:bg-white/5 hover:text-white"
+                          : "text-slate-100/88 hover:bg-white/7 hover:text-white"
+                    }`}
+                  >
+                    <span className="block text-[13px] font-bold leading-tight sm:text-sm">
+                      {link.label}
+                    </span>
+                    <span className="mt-0.5 hidden text-[11px] leading-snug text-cyan-100/62 sm:block">
+                      {link.blurb}
+                    </span>
+                    <span className="mt-1 hidden rounded-full border border-cyan-300/12 bg-cyan-300/7 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-100/70 sm:inline-flex">
+                      {link.proof}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {filteredMenuGroups.length === 0 && (
@@ -164,6 +190,11 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
           No route matches yet. Try Social, Trading, Admin, Docs, or Token.
         </p>
       )}
+
+      <p className="mt-3 px-1 text-[11px] leading-5 text-white/28">
+        Operator tools (admin, social ops) stay reachable under Ops — de-emphasized,
+        not removed.
+      </p>
 
       <div className="mt-3 md:hidden">
         <WalletConnect />
@@ -208,8 +239,10 @@ export default function NavBar({ activePage: _activePage }: NavBarProps) {
                 <WalletConnect />
               </div>
               <button
+                ref={menuTriggerRef}
                 type="button"
                 onClick={() => setMenuOpen((open) => !open)}
+                aria-controls="d0xed-command-menu"
                 aria-expanded={menuOpen}
                 aria-haspopup="dialog"
                 aria-label="Open D0xedDev command menu"

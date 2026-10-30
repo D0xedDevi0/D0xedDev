@@ -26,8 +26,7 @@ const OASF_CARD = {
   x402: {
     enabled: true,
     currency: "USDC",
-    network: "base",
-    paymentAddress: "0x33b6E76b5EDa17deb31E1c41C0652c6664caEe82",
+    paymentRequirements: "Read network, asset, amount and payTo from the endpoint's PAYMENT-REQUIRED challenge.",
   },
   capabilities: [
     "agent-discovery", "x402-payments", "social-automation",

@@ -44,13 +44,13 @@ export interface TokenHolderSummary {
 }
 
 export interface TokenStatsResponse extends PublicStatusEnvelope {
-  price: number;
-  marketCap: number;
-  fdv: number;
-  volume24h: number;
-  circulating: string;
-  totalSupply: string;
-  holders: number;
+  price: number | null;
+  marketCap: number | null;
+  fdv: number | null;
+  volume24h: number | null;
+  circulating: string | null;
+  totalSupply: string | null;
+  holders: number | null;
   topHolders: TokenHolderSummary[];
 }
 
@@ -215,31 +215,6 @@ export interface TradingSignalsResponse extends PublicStatusEnvelope {
   source: "local" | "fallback";
 }
 
-export const FALLBACK_TOKEN_STATS: Omit<
-  TokenStatsResponse,
-  "status" | "updatedAt" | "message"
-> = {
-  price: 0.0004,
-  marketCap: 160000,
-  fdv: 400000,
-  volume24h: 12500,
-  circulating: "400,000,000",
-  totalSupply: "1,000,000,000",
-  holders: 2547,
-  topHolders: [
-    {
-      address: "0x23129c047200000000000000000000000000dead",
-      balance: "100,000,000",
-      percentage: 10,
-    },
-    {
-      address: "0xUniswapPool000000000000000000000000pool",
-      balance: "100,000,000",
-      percentage: 10,
-    },
-  ],
-};
-
 export const FALLBACK_TRADING_STATS: TradingStatsData = {
   openPositionCount: 0,
   stats: { totalTrades: 0, winRate: 0, totalPnlEth: 0 },
@@ -330,6 +305,19 @@ export async function buildPublicVisualMediaStatus(
   }
 }
 
+function tokenMetric(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function tokenCount(value: unknown): number | null {
+  const metric = tokenMetric(value);
+  return metric !== null && Number.isSafeInteger(metric) ? metric : null;
+}
+
+function tokenSupply(value: unknown): string | null {
+  return typeof value === "string" && /^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(value) ? value : null;
+}
+
 export function normalizeTokenStatsResponse(
   value: unknown,
   updatedAt = new Date().toISOString(),
@@ -337,9 +325,10 @@ export function normalizeTokenStatsResponse(
 ): TokenStatsResponse {
   const source = isObject(value) ? value : {};
   const hasCoreShape = hasTokenStatsShape(source);
+  const hasMarketShape = hasTokenMarketShape(source);
   const status: CockpitDataStatus = degradedMessage
     ? "degraded"
-    : hasCoreShape && isCockpitDataStatus(source.status)
+    : isCockpitDataStatus(source.status) && (hasCoreShape || hasMarketShape)
       ? source.status
       : "degraded";
 
@@ -347,21 +336,16 @@ export function normalizeTokenStatsResponse(
     ...buildPublicStatusEnvelope(
       status,
       updatedAt,
-      degradedMessage ??
-        (status === "degraded" ? stringOrUndefined(source.message) : undefined),
+      degradedMessage ?? stringOrUndefined(source.message),
     ),
-    ...(hasCoreShape
-      ? {
-          price: source.price,
-          marketCap: source.marketCap,
-          fdv: source.fdv,
-          volume24h: source.volume24h,
-          circulating: source.circulating,
-          totalSupply: source.totalSupply,
-          holders: source.holders,
-          topHolders: normalizeTokenHolders(source.topHolders),
-        }
-      : FALLBACK_TOKEN_STATS),
+    price: tokenMetric(source.price),
+    marketCap: tokenMetric(source.marketCap),
+    fdv: tokenMetric(source.fdv),
+    volume24h: tokenMetric(source.volume24h),
+    circulating: tokenSupply(source.circulating),
+    totalSupply: tokenSupply(source.totalSupply),
+    holders: tokenCount(source.holders),
+    topHolders: normalizeTokenHolders(source.topHolders),
   };
 }
 
@@ -790,24 +774,32 @@ function hasTokenStatsShape(
 ): value is Record<string, unknown> & Omit<TokenStatsResponse, "message"> {
   return (
     isCockpitDataStatus(value.status) &&
-    typeof value.price === "number" &&
-    Number.isFinite(value.price) &&
-    typeof value.marketCap === "number" &&
-    Number.isFinite(value.marketCap) &&
-    typeof value.fdv === "number" &&
-    Number.isFinite(value.fdv) &&
-    typeof value.volume24h === "number" &&
-    Number.isFinite(value.volume24h) &&
-    typeof value.circulating === "string" &&
-    typeof value.totalSupply === "string" &&
-    typeof value.holders === "number" &&
-    Number.isFinite(value.holders) &&
+    tokenMetric(value.price) !== null &&
+    tokenMetric(value.marketCap) !== null &&
+    tokenMetric(value.fdv) !== null &&
+    tokenMetric(value.volume24h) !== null &&
+    tokenSupply(value.circulating) !== null &&
+    tokenSupply(value.totalSupply) !== null &&
+    tokenCount(value.holders) !== null &&
+    Array.isArray(value.topHolders)
+  );
+}
+
+function hasTokenMarketShape(value: Record<string, unknown>): boolean {
+  // A live market feed only needs a real price and volume. Holder counts and
+  // on-chain supply are often simply not available from a market-data provider;
+  // that gap is disclosed in `message` and rendered as an em dash, so it must not
+  // mark the whole site as degraded.
+  return (
+    isCockpitDataStatus(value.status) &&
+    tokenMetric(value.price) !== null &&
+    tokenMetric(value.volume24h) !== null &&
     Array.isArray(value.topHolders)
   );
 }
 
 function normalizeTokenHolders(value: unknown): TokenHolderSummary[] {
-  if (!Array.isArray(value)) return FALLBACK_TOKEN_STATS.topHolders;
+  if (!Array.isArray(value)) return [];
 
   const holders = value.filter(isTokenHolderSummary).map((holder) => ({
     address: holder.address,
@@ -815,16 +807,17 @@ function normalizeTokenHolders(value: unknown): TokenHolderSummary[] {
     percentage: holder.percentage,
   }));
 
-  return holders.length ? holders : FALLBACK_TOKEN_STATS.topHolders;
+  return holders;
 }
 
 function isTokenHolderSummary(value: unknown): value is TokenHolderSummary {
   return (
     isObject(value) &&
     typeof value.address === "string" &&
-    typeof value.balance === "string" &&
+    /^0x[0-9a-fA-F]{40}$/.test(value.address) &&
+    tokenSupply(value.balance) !== null &&
     typeof value.percentage === "number" &&
-    Number.isFinite(value.percentage)
+    Number.isFinite(value.percentage) && value.percentage >= 0 && value.percentage <= 100
   );
 }
 

@@ -10,8 +10,8 @@ import {
   DEVIO_BASE_LOGO,
 } from "@/app/lib/devio-registry";
 
-const DEVIO_CONTRACT =
-  process.env.NEXT_PUBLIC_DEVIO_TOKEN_ADDRESS ?? NEW_DEVIO_ADDRESS;
+// Canonical Base identity only. No unchecked build-time env override.
+const DEVIO_CONTRACT = NEW_DEVIO_ADDRESS;
 
 const FOOTER_LINKS = [
   { href: "https://d0xeddev.com", label: "d0xeddev.com", external: true },

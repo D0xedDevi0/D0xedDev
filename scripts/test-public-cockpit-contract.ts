@@ -1,6 +1,5 @@
 import { strict as assert } from "node:assert";
 import {
-  FALLBACK_TOKEN_STATS,
   FALLBACK_TRADING_STATS,
   buildPublicStatusEnvelope,
   isCockpitDataStatus,
@@ -244,7 +243,7 @@ const tokenStats = normalizeTokenStatsResponse(
     totalSupply: "1,000,000,000",
     holders: 8453,
     topHolders: [
-      { address: "0x123", balance: "100", percentage: 1.5 },
+      { address: "0x1230000000000000000000000000000000000000", balance: "100", percentage: 1.5 },
       { address: 123, balance: null, percentage: "bad" },
     ],
   },
@@ -255,7 +254,7 @@ assert.equal(tokenStats.updatedAt, fixedNow);
 assert.equal(tokenStats.price, 0.001);
 assert.equal(tokenStats.holders, 8453);
 assert.deepEqual(tokenStats.topHolders, [
-  { address: "0x123", balance: "100", percentage: 1.5 },
+  { address: "0x1230000000000000000000000000000000000000", balance: "100", percentage: 1.5 },
 ]);
 
 const degradedTokenStats = normalizeTokenStatsResponse(
@@ -265,10 +264,7 @@ const degradedTokenStats = normalizeTokenStatsResponse(
 );
 assert.equal(degradedTokenStats.status, "degraded");
 assert.equal(degradedTokenStats.message, "token rpc missing");
-assert.equal(degradedTokenStats.price, FALLBACK_TOKEN_STATS.price);
-assert.deepEqual(
-  degradedTokenStats.topHolders,
-  FALLBACK_TOKEN_STATS.topHolders,
-);
+assert.equal(degradedTokenStats.price, null);
+assert.deepEqual(degradedTokenStats.topHolders, []);
 
 console.log("public cockpit contract checks passed");

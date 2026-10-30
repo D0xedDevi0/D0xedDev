@@ -140,3 +140,61 @@ export const NAV_LINKS = [
     proof: "Operator workflow",
   },
 ] as const;
+
+/** Navigation groups kept reachable but visually de-emphasized.
+ *  Operator/admin tools stay available through the command menu — they are
+ *  demoted in prominence, never removed. */
+export const NAV_DEMOTED_GROUPS = ["Ops"] as const;
+
+/** One-sentence public description of D0xedDev. Deliberately factual and
+ *  claim-free: no live prices, no revenue/trading/market statements. */
+export const HOME_TAGLINE =
+  "D0xedDev is a Base-native builder and agent platform — social signal, risk-first trading intel, x402 API rails, and on-chain agent coordination, shipped with receipts over promises.";
+
+export type HomeDestination = {
+  href: string;
+  label: string;
+  group: string;
+  blurb: string;
+};
+
+/** Small, grouped set of primary routes surfaced on the homepage.
+ *  The full catalog lives in NAV_LINKS and the NavBar command menu. */
+export const HOME_DESTINATIONS: HomeDestination[] = [
+  {
+    href: "/social",
+    label: "Social",
+    group: "Core",
+    blurb: "Public posts, replies, and engagement receipts.",
+  },
+  {
+    href: "/trading",
+    label: "Trading",
+    group: "Core",
+    blurb: "Risk-first Base market cockpit — paper-safe until proven.",
+  },
+  {
+    href: "/intel",
+    label: "Intel",
+    group: "Core",
+    blurb: "x402-gated signal and risk context for builders.",
+  },
+  {
+    href: "/paraswarm",
+    label: "Paraswarm",
+    group: "Builder",
+    blurb: "On-chain compute marketplace with escrow-secured orders.",
+  },
+  {
+    href: "/api",
+    label: "API",
+    group: "Builder",
+    blurb: "Free and paid endpoint catalog.",
+  },
+  {
+    href: "/token",
+    label: "Token",
+    group: "Ecosystem",
+    blurb: "$DEVIO rails and contract registry.",
+  },
+];

@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import DevioSwapWidget from "@/app/components/DevioSwapWidget";
 import DevioFeeDashboard from "@/app/components/DevioFeeDashboard";
 import DevioBankrStats from "@/app/components/DevioBankrStats";
 import { DevioPanel } from "@/app/components/DevioPrimitives";
 import {
   NEW_DEVIO_ADDRESS,
-  DEVIO_PAIR_ADDRESS,
   DEVIO_TOTAL_SUPPLY,
   DEVIO_LP_ALLOCATION,
   DEVIO_VESTING_ALLOCATION,
@@ -33,27 +31,6 @@ const holderPerks = [
 ];
 
 export default function DevioHubPage() {
-  const [stats, setStats] = useState<{
-    holders?: number;
-    txCount?: number;
-  }>({});
-
-  useEffect(() => {
-    // Quick chain stats fetch — non-blocking, graceful failure
-    fetch(
-      `https://api.dexscreener.com/latest/dex/pairs/base/${DEVIO_PAIR_ADDRESS}`,
-    )
-      .then((r) => r.json())
-      .then((data) => {
-        setStats({
-          holders: data.pair?.fdv ? parseInt(data.pair.fdv) : undefined,
-          txCount: data.pair?.txns?.h24?.buys != null
-            ? data.pair.txns.h24.buys + data.pair.txns.h24.sells
-            : undefined,
-        });
-      })
-      .catch(() => {});
-  }, []);
 
   return (
     <div className="min-h-screen bg-black text-white">

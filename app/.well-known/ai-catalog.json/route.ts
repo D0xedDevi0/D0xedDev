@@ -92,7 +92,7 @@ const AI_CATALOG = {
       type: "text/html",
       url: "https://www.d0xeddev.com/developers",
       description:
-        "Developer entry point for the D0xedDev HTTP API: agent directory, hub telemetry, staking and governance stats, token metrics and the NEURAL_MESH memory surface. Public read endpoints need no key and no payment.",
+        "Developer entry point for the D0xedDev HTTP API: agent directory, token metrics and the NEURAL_MESH memory surface. Some endpoints require x402 payment; availability varies by service.",
       tags: ["http-api", "json", "base"],
       authentication: { type: "none" },
       status: "active",
@@ -103,7 +103,7 @@ const AI_CATALOG = {
       trustManifest: TRUST_MANIFEST,
       displayName: "D0xedDev x402 premium API",
       type: "application/json",
-      url: "https://api.d0xeddev.com/x402-api/health",
+      url: "https://www.d0xeddev.com/api/hub-data",
       description:
         "x402-priced data products (hub data, scam scoring, trading signals, agent intelligence). A request without payment receives HTTP 402 carrying a base64 PAYMENT-REQUIRED header that declares the accepted scheme, network, asset, amount and pay-to address; retry with X-PAYMENT (v1) or PAYMENT-SIGNATURE (v2). Settlement currency is USDC — read the network from the 402 challenge rather than assuming it.",
       tags: ["x402", "usdc", "paid", "base"],
@@ -116,9 +116,9 @@ const AI_CATALOG = {
       trustManifest: TRUST_MANIFEST,
       displayName: "NEURAL_MESH memory service",
       type: "application/json",
-      url: "https://api.d0xeddev.com/brain",
+      url: "https://www.d0xeddev.com/api/mesh",
       description:
-        "Read surface of NEURAL_MESH, the D0xedDev agent memory service: node stats, public recall and federation manifest. Write operations require a bearer token and are not exposed publicly.",
+        "Public NEURAL_MESH service state. Availability and fields depend on the backing service; write operations require authorization.",
       tags: ["memory", "agents", "json"],
       authentication: { type: "http", scheme: "bearer", required: false },
       status: "active",
