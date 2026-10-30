@@ -3564,5 +3564,18 @@
   "platformPostIds": {
    "x": "2115761977167692084"
   }
+ },
+ {
+  "id": "2115966257178820878",
+  "text": "🟦😎 THE MALWARE IS BORROWING YOUR AI KEY.\n\nNIK C2: Go implant, 52+ commands, keylogs and drains wallets then runs its AI work through OpenAI from the victims own machine. No attacker infra. The victim pays.\n\nintel: @PCMedicalist",
+  "style": "alpha",
+  "topic": "security/agentic - NIK C2 (Cisco Talos, published 2026-10-29 06:00Z): an AI-integrated C2 framework observed in the wild - a Go-based 64-bit Windows implant with 52+ commands (credential/browser/wallet/Wi-Fi theft, live keylogging, screen capture, RDP session hijacking, process hollowing, UAC + AMSI bypass), TLS WebSocket C2 with an HTTP polling fallback and AES-256-GCM payloads, and an embedded OpenAI client (ai_generate) that builds and sends the Chat Completions request FROM the infected host and parses the JSON back to the operator panel; when no operator key is supplied it reads the victim's own OPENAI_API_KEY environment variable, so the victim's billing account and access logs carry the attacker's inference with nothing attributable left behind; also ships a screen-locking extortion module demanding BTC or USDT without encrypting a single file (no file-modification forensic trail). Three implant versions seen, infrastructure active during research, moderate confidence it is fully functional not a PoC. Thesis: a live AI pipeline inside the C2 loop collapses collection and exploitation into one session and turns the compromised host into an autonomous operational asset - the detection window that used to exist between steal and analyze is gone | NOTE: same story was posted earlier the same day at 19:24:27Z (2115887507493752895) by another Devio lane which was not yet in this dedup file - dedup memory now covers it | security/agentic | 2026-10-29 (Talos disclosure 06:00Z) | PCM intel digest 2026-10-29 (blog.talosintelligence.com/nik-c2-new-ai-enabled-framework/; infosecurity-magazine.com/news/nik-c2-malware-victims-openai-keys/) · @PCMedicalist credited in post; POSTED 2026-10-30 00:37:23Z via xurl post (after 344 daily cap at 23:34Z and a 226 automated-behavior flag at 00:01-00:26Z); Post: 2115966257178820878",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-10-30T00:37:23Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2115966257178820878"
+  }
  }
 ]
