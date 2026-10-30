@@ -17,4 +17,7 @@ assert.ok(
   !source.includes('stats?.message ?? "Market data unavailable"'),
   "ready response must not carry an unavailable fallback",
 );
+assert.ok(!source.includes("0.7% swap fee"), "unverified current swap fee must not be advertised");
+assert.ok(!source.includes("quoteOnlyFees"), "unverified fee mode must not be presented as current");
+assert.ok(!source.includes("100B supply"), "configured launch allocation must not be presented as current supply");
 console.log("token page honesty contract passed");

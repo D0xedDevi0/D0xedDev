@@ -217,7 +217,7 @@ export default function TokenPage() {
                     </div>
                   </div>
                   <div className="pt-4 border-t border-slate-700 text-sm text-gray-500">
-                    🟦🟩 Cross-chain Doppler launch (2026-08-07) · 100B supply · 0.7% swap fee · quoteOnlyFees · logo in IPFS
+                    🟦🟩 Cross-chain Doppler launch (2026-08-07). Current supply and pool fees are not verified here.
                     <br />
                     <a href={DEVIO_LINKS.dexScreener} target="_blank" rel="noopener noreferrer" className="text-base-blue hover:underline">Base DexScreener →</a>
                     {" · "}
