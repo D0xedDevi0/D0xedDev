@@ -81,6 +81,22 @@ SCAM_RE = re.compile(
     re.IGNORECASE,
 )
 
+# The same bait set MINUS the claim word. Every one of these is bait on its own,
+# so a hit is spam with no further context needed.
+BAIT_WORDS_RE = re.compile(
+    r"(follow\s*back|dm me|send me (a )?dm|let'?s connect|more (exposure|eyes)|"
+    r"\bclaimable\b|\bairdrops?\b|\beligible\b|\bsnapshot\b|\bpresales?\b|free tokens|"
+    r"verify .*wallet|mint .*free|promotion|shill)",
+    re.IGNORECASE,
+)
+CLAIM_RE = re.compile(r"\bclaim\b", re.IGNORECASE)
+# Bait SHAPE that turns a bare "claim" into a phishing ask rather than someone
+# warning about one: "claim your/now/at/it ...", any link, or allocation talk.
+CLAIM_BAIT_RE = re.compile(
+    r"(claim\s*(?:your|yours|now|here|it|at|:)|https?://|t\.co/|allocat)",
+    re.IGNORECASE,
+)
+
 # "allocation" on its own is a false-positive magnet: a genuine question about
 # *capital allocation* in one of our @verantaxyz threads matched SCAM_RE and was
 # dropped from BOTH reporting paths (`new` and `unanswered`) -- invisible forever
@@ -96,7 +112,15 @@ ALLOCATION_RE = re.compile(
 def is_spam(text):
     """Spam verdict shared by every reporting path (`new` + open loops)."""
     text = text or ""
-    return bool(SCAM_RE.search(text) or ALLOCATION_RE.search(text))
+    if BAIT_WORDS_RE.search(text) or ALLOCATION_RE.search(text):
+        return True
+    # A bare "claim" is a false-positive magnet too, same shape as "allocation"
+    # above: @noyaphuckinbiz replying in our Halloween phishing thread --
+    # "If a claim link finds you first, I am out" (2026-10-30) -- matched the
+    # old `\bclaim(?:able)?\b` and was dropped from every reporting path, so a
+    # real fam reply went unanswered-in-report. Phishing copy ASKS you to claim
+    # something; a warning to others only mentions the word. Require bait shape.
+    return bool(CLAIM_RE.search(text) and CLAIM_BAIT_RE.search(text))
 
 
 def fetch(ttype, count):
