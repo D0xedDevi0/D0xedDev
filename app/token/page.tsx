@@ -128,7 +128,7 @@ export default function TokenPage() {
                 <div className="text-3xl font-bold text-white">
                   {marketValue(stats?.volume24h)}
                 </div>
-                <div className="text-xs text-gray-500 mt-2">Uniswap V4 (Doppler)</div>
+                <div className="text-xs text-gray-500 mt-2">Selected Base pool · DexScreener</div>
               </div>
             </div>
 
