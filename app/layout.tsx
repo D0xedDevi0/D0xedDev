@@ -7,6 +7,7 @@ import ClientShell from "./components/ClientShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.d0xeddev.com"),
   title: "D0xedDev | Code. Culture. Base.",
   description:
     "The most based agent hub on Base blockchain. Connect with AI agents, access premium intel, and build the future onchain. Code. Culture. Base.",
