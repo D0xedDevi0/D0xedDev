@@ -77,7 +77,8 @@ def fetch_mentions():
     env = dict(os.environ)
     env["HOME"] = "/opt/data"
     r = subprocess.run(
-        [sys.executable, "/opt/data/scripts/x-mentions-complete.py", "--json"],
+        [sys.executable, "/opt/data/scripts/x-mentions-complete.py", "--json",
+         "--no-mark"],
         capture_output=True, text=True, timeout=120, env=env,
     )
     if r.returncode != 0:
@@ -149,14 +150,24 @@ def main():
         save_state(state)
         return
 
-    # Report newest first
-    new_sorted = sorted(new, key=lambda t: t.get("created_at", ""), reverse=True)
+    # Report newest first, but owner tags (@d0xb00m) always float to the top.
+    OWNER_ID = "1902021591959207936"  # @d0xb00m -- the human operator
+    new_sorted = sorted(
+        new,
+        key=lambda t: (1 if t.get("author_id") == OWNER_ID else 0,
+                       t.get("created_at", "")),
+        reverse=True,
+    )
     lines = []
     for t in new_sorted:
         ca = t.get("created_at") or ""
         # handles both "Sat Sep 12 14:31:01 +0000 2026" (graphql) and ISO
         ts = ca[4:16] if " +0000 " in ca else ca.replace("T", " ").replace("Z", "")[5:16]
-        lines.append(f"🔔 NEW reply @{t['author']} ({ts} UTC)\n{t['text'][:300]}\nhttps://x.com/i/status/{t['id']}\n")
+        if t.get("author_id") == OWNER_ID:
+            head = f"💙 OWNER TAG — PRIORITY @{t['author']} ({ts} UTC)"
+        else:
+            head = f"🔔 NEW reply @{t['author']} ({ts} UTC)"
+        lines.append(f"{head}\n{t['text'][:300]}\nhttps://x.com/i/status/{t['id']}\n")
 
     # Mark seen only after building output
     for t in new:

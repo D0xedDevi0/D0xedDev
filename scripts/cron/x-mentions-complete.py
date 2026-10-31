@@ -677,6 +677,8 @@ def main():
     ap.add_argument("--bootstrap", action="store_true")
     ap.add_argument("--self-test", action="store_true")
     ap.add_argument("--source-health", action="store_true")
+    ap.add_argument("--no-mark", action="store_true",
+                    help="read-only consumer: do NOT write the seen-state")
     ap.add_argument("--count", type=int, default=80)
     args = ap.parse_args()
 
@@ -912,10 +914,16 @@ def main():
         (spam if is_spam(t.get("text")) else flagged).append(t)
 
     # persist what we surfaced (spam too -- never re-report it)
-    state["seen"] = list(seen | {t["id"] for t in got})
-    state["last_run"] = datetime.now(timezone.utc).isoformat()
-    state["newest_age_h"] = round(newest_age_h, 2)
-    save_state(state)
+    # --no-mark lets a read-only consumer (the 10-min reply-listener, which keeps
+    # its own state) read the feed WITHOUT consuming the seen-state out from
+    # under the hourly auto-replier. Two consumers sharing one seen-state meant
+    # the listener marked every mention seen first and the replier's --json came
+    # back empty, so nothing was ever answered (owner's own tags included).
+    if not args.no_mark:
+        state["seen"] = list(seen | {t["id"] for t in got})
+        state["last_run"] = datetime.now(timezone.utc).isoformat()
+        state["newest_age_h"] = round(newest_age_h, 2)
+        save_state(state)
 
     if args.json:
         print(json.dumps({
