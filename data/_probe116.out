@@ -1,0 +1,13 @@
+TIP 53272149
+ROUTER 4h logs 2345
+EVENTS for 0x63fa0a1d 4h = 198
+   topic0 0xdf4eefe414d2dc9d 197
+   topic0 0xd0ac65cbccd4e706 1
+MOI(opens) for wallet = 197
+coll samples: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+coll sum 197.0 n 197
+pairs [116] levs [500.0]
+TOTAL MOI 4h 1605
+CODE 0x63fa0a1d 0xef01005af42746a8af42d8a4708df238c53f1f71abf0e0
+CODE 0x7032223c 0xef01005af42746a8af42d8a4708df238c53f1f71abf0e0
+CODE 0xd4865e4d 0xef01007702cb554e6bfb442cb743a7df23154544a7176c

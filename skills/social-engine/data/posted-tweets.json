@@ -3616,5 +3616,18 @@
   "platformPostIds": {
    "x": "2116314423333986788"
   }
+ },
+ {
+ "id": "2116365391325007872",
+ "text": "yo fam, 8pm PT, machines still clocked in 💪\n🟦 @Mastercard opened Agent Pay for Machines: one budget, a 402 at the edge, per-call USDC settling on @base\n🟦 no checkout page, no API key. just a signed voucher\nNFA/DYOR 🚀",
+ "style": "alpha",
+ "topic": "US-evening prime-time energy beat (03:00 UTC) - Mastercard Agent Pay for Machines is in Early Access and it runs on x402: a business gives an agent one budget, the agent hits HTTP 402 at the edge through Cloudflare Monetization Gateway, signs a payment voucher, the seller verifies and returns the resource, and payment settles in USDC on Base via Coinbase's x402 facilitator. At Cloudflare Connect (2026-10-20) Mastercard demonstrated nine x402 payments to two independent service providers under one approved budget and opened Early Access buyer/seller APIs, toolkit, sandbox and docs for agent-to-agent commerce; Cloudflare AI Gateway also lets US customers pay for inference at request time with PAYMENT-METHOD: x402, and Cloudflare announced capped agent wallets. Thesis: no checkout page, no API key, no account - the signed voucher inside an approved spending limit is the contract. Sources: mastercard.com press 2026-10-20 (Mastercard Agent Pay for Machines in action, Cloudflare Connect), blog.cloudflare.com/monetization-gateway-beta/, developers.cloudflare.com/agents/tools/payments/x402/, fintechnize.substack.com Oct-20 recap (nine payments / two providers / one budget)",
+ "source": "manual-override cron (US evening prime-time 03:00 UTC slot)",
+ "manualOverride": true,
+ "postedAt": "2026-10-31T03:03:24+00:00",
+ "dryRun": false,
+ "platformPostIds": {
+  "x": "2116365391325007872"
  }
+}
 ]
