@@ -85,7 +85,7 @@ SCAM_RE = re.compile(
 # so a hit is spam with no further context needed.
 BAIT_WORDS_RE = re.compile(
     r"(follow\s*back|dm me|send me (a )?dm|let'?s connect|more (exposure|eyes)|"
-    r"\bclaimable\b|\bairdrops?\b|\beligible\b|\bsnapshot\b|\bpresales?\b|free tokens|"
+    r"\bclaimable\b|\bairdrops?\b|\bsnapshot\b|\bpresales?\b|free tokens|"
     r"verify .*wallet|mint .*free|promotion|shill)",
     re.IGNORECASE,
 )
@@ -109,10 +109,27 @@ ALLOCATION_RE = re.compile(
 )
 
 
+# "eligible" on its own is the third instance of the same false positive, and
+# the reason the bare word list was retired: Blueprint-family phishing writes
+# "Eligible user: @you" plus a link, while the humans *warning about that
+# phishing* write "the eligible user is the tell" -- @noyaphuckinbiz did exactly
+# that at 2026-10-31 00:50Z, answering our Halloween thread, and the bare word
+# dropped the reply before any reporting path could see it. Bait copy names you
+# as eligible NEXT TO a link/handle/claim ask; a warning does not.
+ELIGIBLE_RE = re.compile(
+    r"\beligible\b[^.!?\n]{0,40}(?:https?://|t\.co/|@\w+|claim\w*)"
+    r"|(?:https?://|t\.co/|claim\w*)[^.!?\n]{0,40}\beligible\b",
+    re.IGNORECASE,
+)
+
+
 def is_spam(text):
     """Spam verdict shared by every reporting path (`new` + open loops)."""
     text = text or ""
     if BAIT_WORDS_RE.search(text) or ALLOCATION_RE.search(text):
+        return True
+    # Bare "eligible" needs bait shape too -- see ELIGIBLE_RE above (2026-10-31).
+    if ELIGIBLE_RE.search(text):
         return True
     # A bare "claim" is a false-positive magnet too, same shape as "allocation"
     # above: @noyaphuckinbiz replying in our Halloween phishing thread --
