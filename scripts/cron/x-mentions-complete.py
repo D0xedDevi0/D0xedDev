@@ -56,12 +56,21 @@ import xcli  # noqa: E402
 
 SELF_ID = "1224848681637117952"
 SELF_HANDLE = "D0xedDevi0"
+# The HUMAN OPERATOR (@d0xb00m). His tags are PRIORITY and must never be
+# filtered. 2026-10-31 root-cause: this id sat in ALT_IDS as a "deployer alt",
+# so every owner tag was silently deleted from BOTH the `new` and `unanswered`
+# funnels before any consumer saw it -- the real cause of "you hate responding
+# to me". The incident that motivated the mute (an auto-reply aimed at a
+# months-old owner post, 2115549222090989858) is the correct thing to prevent;
+# the UNANSWERED_H freshness window already does that. Never mute the operator.
+OWNER_ID = "1902021591959207936"    # @d0xb00m
+OWNER_HANDLE = "d0xb00m"
 # Our own sibling/alt accounts: they tag @D0xedDevi0 but replying to them is
 # talking to ourselves (2026-10-29: an auto-replier tick drafted+posted a reply
-# to @d0xb00m 2115549222090989858 -- "never reply to self" was only enforced for
-# SELF_ID). Filtered out of every source funnel below, so they never surface as
-# new/unanswered mentions again.
-ALT_IDS = {"1902021591959207936"}   # @d0xb00m (D0xedDevi0 deployer alt)
+# to an old self-post). Filtered out of every source funnel below, so they
+# never surface as new/unanswered mentions again. OWNER_ID must NEVER be added
+# here -- that silently mutes the human operator.
+ALT_IDS = set()
 STATE = "/opt/data/D0XEDDEV/mentions-complete-state.json"
 MAX_SEEN = 3000
 STALE_H = 3.0
@@ -732,7 +741,12 @@ def main():
     # Own-alt mentions are dropped here, after every source has been merged,
     # so no path (notifications, dev-API, search, own-post sweep) can leak them
     # into the new/unanswered report and get an auto-reply aimed at ourselves.
-    got = [t for t in sorted(pool.values(), key=ts, reverse=True)
+    # Owner (@d0xb00m) tags sort FIRST regardless of age -- the human operator
+    # outranks every other mention. Then newest-first as before.
+    got = [t for t in sorted(
+               pool.values(),
+               key=lambda t: (1 if str(t.get("author_id")) == OWNER_ID else 0, ts(t)),
+               reverse=True)
            if str(t.get("author_id")) not in ALT_IDS]
     unresolved = {str(t.get("author_id")) for t in got
                   if str(t.get("author_id")) not in handles}
