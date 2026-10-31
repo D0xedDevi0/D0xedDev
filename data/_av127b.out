@@ -1,0 +1,56 @@
+TIP 53315088 2026-10-31 04:05 UTC
+MOI_12h logs=2763 chunk_errors=0
+rows 2763
+
+TARGET 0x74b2cb12 HOURLY (blocks/1800=1h), last 12h:
+   11h ago: n=384 coll_sum=2,269,700.62 maxlev=1027.2 pairs=[0, 1, 2, 21, 30, 37]
+   10h ago: n=412 coll_sum=6,005,279.40 maxlev=1028.2 pairs=[0, 1, 20, 21, 27, 78]
+   9h ago: n=594 coll_sum=5,882,401.63 maxlev=1028.2 pairs=[1, 2, 11, 20, 21, 37]
+   8h ago: n=494 coll_sum=758,598.04 maxlev=1000.6 pairs=[1, 20, 21, 81, 86, 115]
+   7h ago: n=185 coll_sum=1,674.08 maxlev= 999.9 pairs=[0, 1, 59, 81, 115, 116]
+   6h ago: n=150 coll_sum=3,208.39 maxlev=1207.8 pairs=[0, 1, 2, 46, 115, 116]
+   5h ago: n= 99 coll_sum=4,418.17 maxlev=1000.0 pairs=[1, 3, 44, 115, 116, 117]
+   4h ago: n=124 coll_sum=3,489.27 maxlev= 999.7 pairs=[0, 1, 9, 44, 86, 115]
+   3h ago: n= 69 coll_sum=7,717.24 maxlev=1000.4 pairs=[1, 2, 3, 49, 88, 115]
+   2h ago: n= 48 coll_sum=1,374.20 maxlev=1046.0 pairs=[0, 1, 2, 3, 43, 59]
+   1h ago: n=121 coll_sum=2,814.56 maxlev=1060.7 pairs=[0, 49, 115, 116, 117]
+   0h ago: n= 83 coll_sum=1,344.36 maxlev=1046.1 pairs=[1, 49, 115, 116, 117]
+
+TARGET 12h: n=103 coll_sum=824.02 avg=8.00
+TARGET 4h:  n=97 coll_sum=668.61 avg=6.89
+TARGET 4h opens sorted by collateral desc (top 12):
+   blk 53311744 coll=   88.33 pair=115 lev=217.594
+   blk 53311744 coll=   54.25 pair=115 lev=257.334
+   blk 53314118 coll=   47.76 pair=115 lev=485.845
+   blk 53312365 coll=   45.09 pair=115 lev=470
+   blk 53311744 coll=   42.38 pair=115 lev=361.453
+   blk 53311719 coll=   22.00 pair=115 lev=211.003
+   blk 53311700 coll=   13.00 pair=115 lev=307.008
+   blk 53311663 coll=   11.00 pair=115 lev=313.003
+   blk 53314152 coll=   10.80 pair=116 lev=470
+   blk 53314129 coll=   10.00 pair=116 lev=470
+   blk 53314130 coll=   10.00 pair=116 lev=470
+   blk 53314131 coll=   10.00 pair=116 lev=470
+TARGET 4h dust (<5 USDC): 78 / 97
+TARGET class: contract len=61
+
+ROBUSTNESS (afternoon/evening after 00:00Z mixed):
+  1h: tot=83 7702=56.6% | non-dust(>5 USDC)=45 of which 7702=62.2%
+  2h: tot=204 7702=48.5% | non-dust(>5 USDC)=82 of which 7702=67.1%
+  4h: tot=321 7702=60.7% | non-dust(>5 USDC)=146 of which 7702=67.1%
+  8h: tot=879 7702=79.6% | non-dust(>5 USDC)=317 of which 7702=70.0%
+  12h: tot=2763 7702=83.2% | non-dust(>5 USDC)=1149 of which 7702=69.0%
+
+TOP 4h TRADERS by count (n, coll_sum, max, pairs):
+   0x74b2cb121fc5b057dd66b582dfc263153263104b n= 97 sum=   668.61 max=   88.33 pairs=[115, 116]
+   0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 n= 88 sum= 1,678.64 max=  134.85 pairs=[0, 1, 2, 59, 115, 116, 117]
+   0x56b09ba6865634f2621a8679ac8b76f84a472f7a n= 17 sum=   154.90 max=   10.00 pairs=[116, 117]
+   0x6aeea90d8e4bd8148188d649f313eb2d897d5667 n= 16 sum=    29.65 max=    4.46 pairs=[49, 72, 92, 132]
+   0x63fa0a1dcbcc27c99a224131f3509b141e82b526 n= 15 sum=    15.00 max=    1.00 pairs=[116]
+   0xff020680284f9e941aba0cbafcd57de78e01c828 n=  8 sum=   309.74 max=   60.00 pairs=[115]
+   0xd20b1b629875f93a5eebe961640a97812d8c8826 n=  8 sum=    91.00 max=   20.00 pairs=[115]
+   0xb0bf1e6e7c90bbccf479242b10911e39f2d9adeb n=  7 sum=   250.53 max=   98.28 pairs=[116]
+   0x33a7a26d9c6c799a02e4870137de647674371ffc n=  7 sum=   474.01 max=   99.86 pairs=[0, 1, 2, 3, 59, 60, 132]
+   0xbac7583d220e4164fa71a4f0fb901c8b2c3ac0fa n=  6 sum= 3,487.72 max=  657.63 pairs=[115, 116]
+   0x6cc70ecaf7165e80894ab6cd67313b0aea6b8f39 n=  6 sum= 1,447.99 max=  246.99 pairs=[49]
+   0x4998fb6e94e3b2a70947d13c29ae47dac1f1e1c1 n=  6 sum=   580.11 max=  111.45 pairs=[117]

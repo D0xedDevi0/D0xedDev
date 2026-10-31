@@ -1,0 +1,44 @@
+TIP 53343980 20:08 UTC
+MOI_12h 862 errors 0
+HOURLY (bucket 0h = newest 1800 blocks):
+  11h ago: n= 100 raw7702= 44.0% | nondust=  43 nd7702= 39.5%
+  10h ago: n=  65 raw7702= 24.6% | nondust=  13 nd7702= 23.1%
+  9h ago: n=  63 raw7702= 84.1% | nondust=  36 nd7702= 86.1%
+  8h ago: n=  97 raw7702= 74.2% | nondust=  66 nd7702= 72.7%
+  7h ago: n=  63 raw7702= 81.0% | nondust=  30 nd7702= 70.0%
+  6h ago: n=  36 raw7702= 50.0% | nondust=  14 nd7702= 42.9%
+  5h ago: n=  73 raw7702= 54.8% | nondust=  18 nd7702= 66.7%
+  4h ago: n=  63 raw7702= 77.8% | nondust=  22 nd7702= 63.6%
+  3h ago: n=  97 raw7702= 38.1% | nondust=  70 nd7702= 25.7%
+  2h ago: n=  74 raw7702= 35.1% | nondust=  29 nd7702= 27.6%
+  1h ago: n=  76 raw7702= 52.6% | nondust=  29 nd7702= 44.8%
+  0h ago: n=  55 raw7702= 74.5% | nondust=  28 nd7702= 64.3%
+SELECTED WINDOWS:
+  last 1h: n=  55 raw7702= 74.5% | nondust=  28 nd7702= 64.3%
+  last 2h: n= 131 raw7702= 61.8% | nondust=  57 nd7702= 54.4%
+  last 3h: n= 205 raw7702= 52.2% | nondust=  86 nd7702= 45.3%
+  last 4h: n= 302 raw7702= 47.7% | nondust= 156 nd7702= 36.5%
+  last 6h: n= 438 raw7702= 53.2% | nondust= 196 nd7702= 42.3%
+  last 8h: n= 537 raw7702= 56.2% | nondust= 240 nd7702= 45.8%
+  last 12h: n= 862 raw7702= 56.5% | nondust= 398 nd7702= 52.5%
+EXCLUDING the 15:30-16:40Z EOA burst window (blocks 53336000-53339900):
+  last 4h ex-burst: n= 177 raw7702= 55.4% | nondust=  64 nd7702= 54.7%
+  last 6h ex-burst: n= 276 raw7702= 58.3% | nondust=  89 nd7702= 60.7%
+  last 8h ex-burst: n= 375 raw7702= 61.3% | nondust= 133 nd7702= 60.9%
+  last 12h ex-burst: n= 700 raw7702= 59.3% | nondust= 291 nd7702= 61.9%
+EXCLUDING ALL pure-EOA 18.915x cluster wallets (0x29bd74e4/0xcdea5c53/0xf4144d5d):
+  last 4h ex-cluster: n= 273 raw7702= 52.7% | nondust= 131 nd7702= 43.5%
+  last 12h ex-cluster: n= 829 raw7702= 58.7% | nondust= 369 nd7702= 56.6%
+FLEET 0x0915deb3 MOI count by hour (re-arm check):
+   11h ago: 29
+   10h ago: 12
+   9h ago: 19
+   8h ago: 32
+   7h ago: 20
+   6h ago: 11
+   5h ago: 21
+   4h ago: 16
+   3h ago: 17
+   2h ago: 14
+   1h ago: 26
+   0h ago: 28
