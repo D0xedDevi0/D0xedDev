@@ -317,7 +317,12 @@ def fetch_search_mentions(count=40):
 # parent post returned it immediately. So: read each of our own recent posts'
 # conversations directly and pick up other people's replies.
 SWEEP_H = 48.0
-SWEEP_MAX_POSTS = 10
+# 2026-11-01: at our posting volume (10+ posts/day) a 10-post cap only
+# reached back ~9h, so replies to slightly older posts never entered the
+# sweep at all (two real mentions, 8h and 9.7h old, were missed and only
+# appeared via SearchTimeline). 30 posts still keeps this bounded to one
+# GQL read per post, newest-first, and SWEEP_H caps the age anyway.
+SWEEP_MAX_POSTS = 30
 
 
 def fetch_own_reply_sweep(hours=SWEEP_H, max_posts=SWEEP_MAX_POSTS):
@@ -790,7 +795,14 @@ def main():
     for t in got:
         t["author"] = handles.get(str(t.get("author_id")), t.get("author_id"))
 
-    newest_age_h = (time.time() - ts(got[0])) / 3600.0 if got else 999.0
+    # Freshness must reflect the NEWEST mention from ANY author. `got` is
+    # owner-first sorted for output (owner tags rank first regardless of
+    # age), so got[0] is merely the newest @d0xb00m tag -- using it here
+    # made every quiet stretch where the owner had not tagged us in >3h
+    # report STALE even while newer human mentions sat in the pool
+    # (observed 2026-11-01: got[0] owner tag 16.8h vs real newest 7.9h).
+    newest_age_h = ((time.time() - max((ts(t) for t in got), default=0.0))
+                    / 3600.0 if got else 999.0)
 
     if args.source_health:
         try:
@@ -836,6 +848,11 @@ def main():
 
     if args.self_test:
         staleness = "STALE" if newest_age_h > STALE_H else "FRESH"
+        # 2026-11-01: an absolute age > STALE_H is NOT a lag. The probe below
+        # answers the only question that matters -- does an independent endpoint
+        # know about a mention the feed has not shown? Exit 2 is reserved for
+        # that (or a dead probe); a quiet feed returns 0 with verdict QUIET so a
+        # monitor never files a bogus "source lagging" report on a quiet night.
         # STALE_H is an absolute threshold, so it fires every quiet night
         # (auto-posts stop 00:30Z). Add a *relative* verdict: is the feed far
         # behind our own newest post? Extra SSR read, no dev-API credits.
@@ -857,17 +874,25 @@ def main():
             }
         except Exception as e:
             rel = {"relative_verdict": "UNKNOWN", "relative_error": str(e)}
+        relv = rel.get("relative_verdict")
+        if staleness == "FRESH":
+            verdict_out, code = "FRESH", 0
+        elif relv == "QUIET_OK":
+            verdict_out, code = "QUIET", 0     # quiet feed, probe agrees
+        else:
+            verdict_out, code = "STALE", 2     # probe proven lag, or probe dead
         print(json.dumps({
             "all_timeline_items": len(fresh),
             "mentions_timeline_items": len(secondary),
             "self_mentions_found": len(got),
             "newest_mention_age_h": round(newest_age_h, 2),
-            "verdict": staleness,
+            "verdict": verdict_out,
+            "stale_absolute": staleness == "STALE",
             **rel,
             "newest": [{"id": t["id"], "at": t.get("created_at"),
                         "text": (t.get("text") or "")[:80]} for t in got[:3]],
         }, indent=1))
-        return 0 if staleness == "FRESH" else 2
+        return code
 
     state = load_state()
     seen = set(state.get("seen") or [])
