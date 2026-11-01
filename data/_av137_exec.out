@@ -1,0 +1,94 @@
+TIP 53354822 02:09:52Z
+MOI 12h 1518
+=== 0x66d5d2ef1a  n=17 sum=48855.89
+    exec 0xdd3f9a65c81c93db2c2ce1e6f337d35d93a68776 n=3 nonce=28625 PURE_EOA
+    exec 0x4a2c4b0c6993f843a9ccf2e35778d7f1b27ced5c n=1 nonce=28515 PURE_EOA
+    exec 0xf86b67e8a07fc4638755edf5da412c6c9ed2e71f n=1 nonce=72102 PURE_EOA
+    exec 0x0bfbf50f666a86c000a084e2ebc5f049a51d8e1c n=1 nonce=72059 PURE_EOA
+    exec 0x97dfa706d308d6d1d29fdcf25c7f18a6a4a82096 n=1 nonce=43053 PURE_EOA
+    pairs=[0] levs=[3.0, 3.9, 4.0, 17.5, 18.1, 23.2]
+      blk 53354234 01:50:15Z  5000.00 pair0 LONG lev17.46
+      blk 53354545 02:00:37Z  4965.58 pair0 SHORT lev18.12
+      blk 53354579 02:01:45Z   495.60 pair0 SHORT lev23.20
+      blk 53354638 02:03:43Z  5000.00 pair0 LONG lev17.46
+      blk 53354662 02:04:31Z  4965.58 pair0 SHORT lev18.12
+      blk 53354769 02:08:05Z  5000.00 pair0 LONG lev17.46
+=== 0xe624c60896  n=25 sum=15598.54
+    exec 0x88762cd6074a57c65a281e10a2579ba6aac76d32 n=2 nonce=28574 PURE_EOA
+    exec 0x1db0514191e05c0952eb691b963b278ee4583189 n=2 nonce=46959 PURE_EOA
+    exec 0xf92984853d9a8eb9984458df23f44e0327cc3eb5 n=1 nonce=28615 PURE_EOA
+    exec 0xaf9b5be54500b62e5a3ad6ba5d4e6feb7a636066 n=1 nonce=28607 PURE_EOA
+    exec 0x7c54364bed434189ec7089eeb661e14315b0d4d4 n=1 nonce=28634 PURE_EOA
+    pairs=[0, 1] levs=[18.9, 23.2]
+      blk 53352591 00:55:29Z   566.74 pair0 LONG lev18.91
+      blk 53352714 00:59:35Z   537.57 pair1 LONG lev18.91
+      blk 53352794 01:02:15Z   366.63 pair1 LONG lev18.91
+      blk 53353222 01:16:31Z   562.26 pair1 LONG lev18.91
+      blk 53353397 01:22:21Z   224.54 pair0 LONG lev18.91
+      blk 53353949 01:40:45Z   127.37 pair0 LONG lev18.91
+=== 0x314ba0212a  n=12 sum=4733.33
+    exec 0x0a26ab696d5c8515a00cb7977339348d67b145d2 n=2 nonce=43113 PURE_EOA
+    exec 0x20f22d99b3689f795b6697d5dff689b0314ae576 n=1 nonce=28559 PURE_EOA
+    exec 0x2200ee0c43707aad7d2a5215a2bc9b97e3ef38cd n=1 nonce=53550 PURE_EOA
+    exec 0x7c54364bed434189ec7089eeb661e14315b0d4d4 n=1 nonce=28634 PURE_EOA
+    exec 0xa661c5415270b0c280b861d82d9ec237fb9e6aa1 n=1 nonce=28645 PURE_EOA
+    pairs=[0, 1] levs=[18.9]
+      blk 53352145 00:40:37Z   260.97 pair0 LONG lev18.91
+      blk 53352419 00:49:45Z   459.57 pair1 LONG lev18.91
+      blk 53352884 01:05:15Z   258.70 pair0 LONG lev18.91
+      blk 53353579 01:28:25Z   156.82 pair0 LONG lev18.91
+      blk 53354712 02:06:11Z  1057.90 pair1 LONG lev18.91
+      blk 53354822 02:09:51Z   306.96 pair0 LONG lev18.91
+=== 0xfaf56088c4  n=64 sum=8071.07
+    exec 0x8c7a12781cf3346cea746177af1fa970bc36c54e n=4 nonce=72243 PURE_EOA
+    exec 0x49a96ae21261a79faa711c745f42fa5ec19d1984 n=4 nonce=72060 PURE_EOA
+    exec 0x20f22d99b3689f795b6697d5dff689b0314ae576 n=4 nonce=28559 PURE_EOA
+    exec 0xaa6542b6c101c3ca621b206dc0e30d2dd606b5e1 n=3 nonce=53616 PURE_EOA
+    exec 0xd076a121e18e2cef329ae2407227dac3d63bb881 n=3 nonce=28642 PURE_EOA
+    pairs=[0, 1] levs=[100.0, 981.9, 987.4, 992.8, 994.2, 999.8]
+      blk 53354258 01:51:03Z    76.04 pair0 SHORT lev1011.23
+      blk 53354367 01:54:41Z    66.43 pair0 SHORT lev1011.23
+      blk 53354455 01:57:37Z    65.45 pair0 SHORT lev1011.23
+      blk 53354480 01:58:27Z    59.76 pair0 SHORT lev1011.23
+      blk 53354578 02:01:43Z    53.30 pair0 SHORT lev1011.23
+      blk 53354703 02:05:53Z    47.45 pair0 SHORT lev1011.23
+=== 0x4b5560f4ed  n=21 sum=10343.54
+    exec 0x020aa2d4a798a011367cbf3cbc044e4930c2ebb6 n=2 nonce=28662 PURE_EOA
+    exec 0xf86b67e8a07fc4638755edf5da412c6c9ed2e71f n=2 nonce=72102 PURE_EOA
+    exec 0xb2c7d88364eb367a1160bce835141bd902a2677c n=1 nonce=28536 PURE_EOA
+    exec 0xd332beaf2dddef53b186f19d300070c4435a4cf4 n=1 nonce=28613 PURE_EOA
+    exec 0x2455d67c6124b4d3fdb7210b7545c8eb84c00e23 n=1 nonce=32284 PURE_EOA
+    pairs=[37, 115] levs=[9.4, 9.7, 470.0]
+      blk 53348748 22:47:23Z   250.00 pair115 LONG lev470.00
+      blk 53348817 22:49:41Z   250.00 pair115 LONG lev470.00
+      blk 53348904 22:52:35Z   250.00 pair115 LONG lev470.00
+      blk 53348996 22:55:39Z   250.00 pair115 LONG lev470.00
+      blk 53349157 23:01:01Z   250.00 pair115 LONG lev470.00
+      blk 53349283 23:05:13Z  2106.67 pair37 LONG lev9.40
+=== 0x7c4e8cdee3  n=24 sum=2796.40
+    exec 0x9398c47a9188201ddae2f607bcbdab5e856d011a n=3 nonce=57318 PURE_EOA
+    exec 0x20f22d99b3689f795b6697d5dff689b0314ae576 n=2 nonce=28559 PURE_EOA
+    exec 0xf30d737255c8994e8fd3f2d5d752197232f24932 n=2 nonce=32217 PURE_EOA
+    exec 0x2455d67c6124b4d3fdb7210b7545c8eb84c00e23 n=2 nonce=32284 PURE_EOA
+    exec 0x76a2045f84c39c2a930cfb5cfa91c99d5c22a982 n=2 nonce=72204 PURE_EOA
+    pairs=[116] levs=[60.0, 339.5, 350.0, 470.0, 485.0]
+      blk 53353201 01:15:49Z    42.20 pair116 SHORT lev485.00
+      blk 53353206 01:15:59Z    36.17 pair116 LONG lev470.00
+      blk 53353741 01:33:49Z   111.96 pair116 LONG lev470.00
+      blk 53353807 01:36:01Z   111.96 pair116 SHORT lev485.00
+      blk 53353808 01:36:03Z    36.17 pair116 SHORT lev485.00
+      blk 53354748 02:07:23Z   275.48 pair116 LONG lev470.00
+=== 0xf009af0a5f  n=13 sum=1212.81
+    exec 0x7c97dcf0d82006c959bc1fa27d3a5bc57d420aaa n=1 nonce=43166 PURE_EOA
+    exec 0x2200ee0c43707aad7d2a5215a2bc9b97e3ef38cd n=1 nonce=53550 PURE_EOA
+    exec 0x2b705a61bba80983558e4f91f507b8980ebafce5 n=1 nonce=53531 PURE_EOA
+    exec 0x0bfbf50f666a86c000a084e2ebc5f049a51d8e1c n=1 nonce=72060 PURE_EOA
+    exec 0xe36e1dff64ee5f55eab496895496f5873797f93d n=1 nonce=72144 PURE_EOA
+    pairs=[0, 115] levs=[1.9, 2.0, 400.0, 470.0, 485.0, 500.0]
+      blk 53352989 01:08:45Z    80.92 pair115 LONG lev470.00
+      blk 53353792 01:35:31Z    80.92 pair115 SHORT lev484.99
+      blk 53353801 01:35:49Z   155.11 pair0 LONG lev1.94
+      blk 53353811 01:36:09Z   155.08 pair0 SHORT lev2.00
+      blk 53353830 01:36:47Z   154.91 pair115 LONG lev470.00
+      blk 53354042 01:43:51Z   154.91 pair115 SHORT lev485.00
+EXEC EXIT 0
