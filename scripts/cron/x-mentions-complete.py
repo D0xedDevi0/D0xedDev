@@ -203,6 +203,38 @@ DEVAPI_MENTIONS = ("/2/users/{uid}/mentions?max_results=100"
                    "&tweet.fields=created_at,author_id,text,conversation_id,"
                    "in_reply_to_user_id")
 
+# Parents our own account has replied to, straight from the dev-API post list.
+# `own_reply_targets()` asks this of SearchTimeline(from:SELF), which is
+# relevance-ranked and capped: when it misses our recent replies, mentions we
+# already answered resurface as "unanswered" in the text report (observed
+# 2026-11-01: 6-10 listed as open, every one of them verified answered by
+# referenced_tweets). This leg asks the same question of a complete, paginated
+# endpoint. Additive only -- any failure returns set() and the cookie-only path
+# stands on its own, so a dev-API 402 can never turn into a false "open" claim.
+DEVAPI_OWN_POSTS = ("/2/users/{uid}/tweets?max_results=100&exclude=retweets"
+                    "&tweet.fields=created_at,referenced_tweets")
+OWN_REPLY_API_PAGES = 2
+
+
+def own_reply_targets_api(pages=OWN_REPLY_API_PAGES):
+    """Ground-truth set of parent tweet ids our own account replied to."""
+    out, tok = set(), None
+    for _ in range(max(1, pages)):
+        url = DEVAPI_OWN_POSTS.format(uid=SELF_ID)
+        if tok:
+            url += "&pagination_token=" + str(tok)
+        payload = _xurl_json(url)
+        if not payload:
+            break
+        for r in payload.get("data") or []:
+            for ref in r.get("referenced_tweets") or []:
+                if ref.get("type") == "replied_to" and ref.get("id"):
+                    out.add(str(ref["id"]))
+        tok = (payload.get("meta") or {}).get("next_token")
+        if not tok:
+            break
+    return out
+
 
 def _xurl_json(url, timeout=90):
     """GET a dev-API path through xurl. Returns None on any failure."""
@@ -862,6 +894,14 @@ def main():
         replied = own_reply_targets()
     except Exception:
         replied = None  # unknown -> report nothing as "open"
+    # Union in the complete dev-API reply map. `replied[0]` is the direct
+    # parent-id set, which both open_mentions() and the `new` additive filter
+    # read; completing it is what stops an already-answered mention from being
+    # re-reported as an open loop when the capped cookie search misses the reply.
+    if replied is not None:
+        _api_answered = own_reply_targets_api()
+        if _api_answered:
+            replied = (replied[0] | _api_answered, replied[1])
     open_loops = open_mentions(got, replied)
     open_loops = _apply_open_ignore(open_loops)
 
