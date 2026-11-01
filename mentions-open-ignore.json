@@ -11,7 +11,8 @@
   "2114661858422722699",
   "2115904839125524940",
   "2116165510631182591",
-  "2116574101427126411"
+  "2116574101427126411",
+  "2114663187450560594"
  ],
  "why": {
   "2100320619443151205": "shotgun 16-handle tag-chain in the Sibyl consolation-winner thread; nothing aimed at us, server would re-ping 15 accounts",
@@ -52,7 +53,8 @@
   "CORRECTION_2105620213412548885": "removed 2026-11-01: misclassified as owner alt. @d0xb00m (1902021591959207936) is the HUMAN OPERATOR, never an alt/sibling bot. Already answered earlier (reply verified in-thread).",
   "CORRECTION_2105427701305667608": "removed 2026-11-01: misclassified as owner alt. @d0xb00m (1902021591959207936) is the HUMAN OPERATOR, never an alt/sibling bot. Already answered earlier (reply verified in-thread).",
   "CORRECTION_2113265586532700388": "removed 2026-11-01: misclassified as owner alt. @d0xb00m (1902021591959207936) is the HUMAN OPERATOR, never an alt/sibling bot. Already answered earlier (reply verified in-thread).",
-  "CORRECTION_2113709763796050382": "removed 2026-11-01: misclassified as owner alt. @d0xb00m (1902021591959207936) is the HUMAN OPERATOR, never an alt/sibling bot. Already answered earlier (reply verified in-thread)."
+  "CORRECTION_2113709763796050382": "removed 2026-11-01: misclassified as owner alt. @d0xb00m (1902021591959207936) is the HUMAN OPERATOR, never an alt/sibling bot. Already answered earlier (reply verified in-thread).",
+  "2114663187450560594": "same 2026-10-26 @BlockedPaths/@Elonsfannumber1 flame war; @Aqil7Ha posted a one-line fragment ('As you') in the tag-chain, we are only cc'd mid-thread - nothing aimed at us; unchanged fragment still read as no-reply 2026-11-01, ignored by decision"
  },
  "sweep_2026-10-29T10:47Z": "full sweep: x-mentions-complete.py -> 18 search + 1 own-post sweep + 0 dev-API (402 credits depleted), 0 new, 0 unanswered; --all surfaced 24 in-window mentions (Oct 23-29) and devio-reply-exists.py confirmed ALL 24 already have a reply from @D0xedDevi0 except the 4 ignored-by-decision tags (2114553173281259997, 2114542043804344482 flame war; 2114661858422722699 farm dup; 2114606338731032694 ArseneLupin bot). Newest genuine mention @OddlySpecificX 2026-10-29 07:47Z answered 08:14Z (2115718822707802308). queue.txt 0 unfired; autofire-last.log ALL_DONE/SKIP_ALREADY_REPLIED. Nothing to send.",
  "sweep_2026-10-29T16:45Z": "full sweep 2026-10-29 16:45Z: x-mentions-complete.py -> 18 search + 1 own-post sweep + 0 dev-API, 0 new, 0 unanswered; --all surfaced 21 in-window mentions (Oct 23-29) all already handled. Independent cross-checks: xcli mentions -n 50 newest = @OddlySpecificX 2115711998247784456 (2026-10-29 07:47Z) == script newest (8.98h old); xurl search 'to:D0xedDevi0' -n 25 = 20 rows, same newest; devio-reply-exists.py on 19 in-window mentions -> REPLIED on all (e.g. 2115711998247784456->2115718822707802308 08:14Z, farrynft 2115547079661764996->2115576951276806385 22:50Z, PCMedicalist 2115514683784585651->2115521432918818955 19:09Z). Spam auto-filtered this tick: 1 (QQL mint-pass claim). queue.txt 0 unfired, drain log clean. Unauthorized $ZEROVA promo replies: re-checked, no new posts after 07:05Z (dormant ~9.7h); already reported by the 08:58Z tick, nothing new. Nothing to post this tick.",
