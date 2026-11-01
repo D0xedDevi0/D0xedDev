@@ -3694,5 +3694,18 @@
     "platformPostIds": {
       "x": "2116803456853999688"
     }
+  },
+  {
+    "id": "2117036858966483087",
+    "text": "yo fam, October closed and @base crypto cards did $259M — up 15% on September, 14x last October. next closest chain did $145M. 😎\n\n🟦 stablecoins quit being a crypto product and became the spend rail\n🟦 volume followed settlement\n\nvia @1CrypticPoet 🟦",
+    "style": "alpha/receipts",
+    "topic": "Base crypto-card spend closed October at a record — @1CrypticPoet (Nov 01 20:00Z, amplified by @jessepollak the same minute: '14x growth in card spend on @base in one year', 2116999151514980816) reports $259M spent with crypto cards on Base in October, up 15% on September and 14x October last year, with the next closest chain at $145M; earlier Oct 30 mid-month read was already $228.6M (biggest month any chain had recorded before month end, vs $72-80M-scale prior). Thesis: stablecoins stopped being a crypto product and became the spend rail — the card volume followed the settlement layer, and Base owns the card tape. Context receipts: Marqeta/Coinbase stablecoin-backed corporate cards on Base (Oct 16), Thunes x Coinbase payout rails (Oct 19). Sources: @1CrypticPoet 2116996210829476335 (Oct/Nov 01 20:00Z) + @jessepollak 2116999151514980816 + 2115443521813405973 (Oct 30 mid-month $228.6M).",
+    "source": "alpha-cron (daily alpha auto-poster, xurl timeline sweep of @1CrypticPoet/@jessepollak)",
+    "manualOverride": false,
+    "postedAt": "2026-11-01T23:31:34+00:00",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2117036858966483087"
+    }
   }
 ]
