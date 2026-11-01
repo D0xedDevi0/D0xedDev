@@ -86,6 +86,19 @@ needs_restart = []
 for name, info in plats.items():
     if not isinstance(info, dict):
         continue
+    writer = info.get("writer_pid")
+    current = snap.get("pid")
+    writer_start = info.get("writer_start_time")
+    current_start = snap.get("start_time")
+    old_writer = (writer is not None and current is not None and writer != current) or (
+        writer_start is not None and current_start is not None and writer_start != current_start)
+    if old_writer:
+        prior = prev.get("platforms", {}).get(name, {})
+        if not prior.get("stale_writer_alerted"):
+            changed = True
+            lines.append(f"🟦 Gateway platform '{name}' status is stale (previous gateway process); current status unknown.")
+        cur["platforms"][name] = {"bad_since": None, "state": "unknown", "stale_writer_alerted": True}
+        continue
     bad = str(info.get("state") or "") in UNHEALTHY
     seen_bad_since = prev.get("platforms", {}).get(name, {}).get("bad_since")
     if bad:

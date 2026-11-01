@@ -41,6 +41,30 @@ class WatchdogRestartSafety(unittest.TestCase):
             self.assertFalse((root / 'RESTARTED').exists(), 'bad email restarted a healthy gateway')
             self.assertNotIn('Auto-restarted', run.stdout)
 
+    def test_old_process_platform_is_reported_as_stale_not_current_failure(self):
+        with tempfile.TemporaryDirectory(dir='/opt/data/cache/scratch') as td:
+            root = Path(td)
+            now = int(datetime.datetime.now(datetime.timezone.utc).timestamp())
+            snapshot = {'pid': 100, 'updated_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                        'platforms': {'email': {'state': 'retrying', 'writer_pid': 99}}}
+            prior = {'platforms': {'email': {'bad_since': now - 3600}}, 'stale': False}
+            (root / 'gateway.json').write_text(json.dumps(snapshot))
+            (root / 'previous.json').write_text(json.dumps(prior))
+            (root / 'db').touch()
+            script = WATCHDOG.read_text()
+            for old, new in [('STATE=/opt/data/gateway_state.json', 'STATE=' + str(root / 'gateway.json')),
+                             ('SCRATCH=/opt/data/cache/scratch', 'SCRATCH=' + str(root)),
+                             ('SSTATE=$SCRATCH/gw-health-watchdog.state', 'SSTATE=' + str(root / 'previous.json')),
+                             ('DB=/opt/data/state.db', 'DB=' + str(root / 'db'))]:
+                script = script.replace(old, new, 1)
+            fixture = root / 'watchdog.sh'
+            fixture.write_text(script)
+            result = subprocess.run(['/bin/sh', str(fixture)], capture_output=True, text=True, timeout=20)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertNotIn("unhealthy for", result.stdout)
+            self.assertNotIn("recovered", result.stdout)
+            self.assertIn('stale', result.stdout.lower())
+
 
 if __name__ == '__main__':
     unittest.main()
