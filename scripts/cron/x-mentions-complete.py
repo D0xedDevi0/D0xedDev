@@ -24,6 +24,7 @@ USAGE
   x-mentions-complete.py --all           # include already-seen
   x-mentions-complete.py --bootstrap     # mark current set seen, print nothing
   x-mentions-complete.py --self-test     # prove the source returns the live feed
+  x-mentions-complete.py --check ID..    # authoritative open-loop verdict for tweet ids
 
 Exit codes: 0 ok (incl. idle), 2 source looks stale/empty, 1 hard error.
 """
@@ -478,8 +479,27 @@ def own_reply_targets(limit=ANSWERED_WINDOW_LIMIT):
     return out, pairs
 
 
-def answered_in_thread(session, mention):
-    """Authoritative open-loop check: did we already reply in this thread?
+# Read-health counters. A transient GQL failure must never masquerade as a
+# verdict: `find_answer` returning None means "no answer found", which is only
+# trustworthy when the underlying reads actually succeeded. `--check` reads
+# these to label a failed read UNKNOWN instead of OPEN.
+READ_HEALTH = {"tweetdetail_fail": 0, "search_fail": 0}
+
+
+def reset_read_health():
+    READ_HEALTH["tweetdetail_fail"] = 0
+    READ_HEALTH["search_fail"] = 0
+
+
+def find_answer(session, mention):
+    """The tweet id that answers this mention, or None if it is still open.
+
+    This is the ONE authoritative oracle for "did we answer this?". Never
+    re-derive open loops from `from:{SELF_HANDLE}`: SearchTimeline caps that
+    window at ~20 relevance-ranked rows, so it misses every reply older than
+    our last ~20 posts and reports ANSWERED mentions as open (2026-11-02: an
+    agent cross-check on that basis double-replied to 8 already-answered
+    mentions, 3 of them owner tags). Use `--check <id>` instead.
 
     ``own_reply_targets`` asks SearchTimeline for our own posts, which caps at
     20 rows no matter what ``count`` says -- so any reply older than our last
@@ -509,7 +529,8 @@ def answered_in_thread(session, mention):
             break
         time.sleep(2 + 2 * _attempt)
     if code != 200 or not data:
-        return False  # unknown -> stay conservative and still report it
+        READ_HEALTH["tweetdetail_fail"] += 1
+        return None   # unknown -> caller keeps reporting it (conservative)
     who = (mention.get("author") or "").lower()
     nodes = []
     node_at = {}   # tweet id -> created_at, to order our reply against the mention
@@ -536,7 +557,7 @@ def answered_in_thread(session, mention):
 
     walk(data)
     if not nodes:
-        return False
+        return None
     cid = str(mention.get("conversation_id") or "")
     peer_ids = {n[0] for n in nodes
                 if who and not who.isdigit() and n[2] == who}
@@ -557,15 +578,15 @@ def answered_in_thread(session, mention):
         if uid != SELF_ID or not rt:
             continue
         if str(rt) == str(mention["id"]):          # direct answer
-            return True
+            return nid
         if str(rt) in peer_ids:                    # answer to the same author
             if _answers_mention(nid):
-                return True
+                return nid
         if cid and ncid == cid and who and not who.isdigit():
             # same thread and the reply targets a tweet in this conversation
             if any(str(rt) == n[0] and n[2] == who for n in nodes):
                 if _answers_mention(nid):
-                    return True
+                    return nid
 
     # Fallback: TweetDetail returns the focal tweet plus its *ancestors* only,
     # so a reply we posted below the mention (thread tail) is invisible here.
@@ -579,9 +600,11 @@ def answered_in_thread(session, mention):
                 "rawQuery": f"from:{SELF_HANDLE} to:{who}", "count": 20,
                 "product": "Latest", "querySource": "typed_query"}, method="POST")
         except Exception:
-            return False
+            READ_HEALTH["search_fail"] += 1
+            return None
         if code != 200:
-            return False
+            READ_HEALTH["search_fail"] += 1
+            return None
         known = {n[0] for n in nodes}
         mine = []
 
@@ -592,7 +615,8 @@ def answered_in_thread(session, mention):
                     if str(l.get("user_id_str") or "") == SELF_ID:
                         mine.append((str(l.get("in_reply_to_status_id_str") or ""),
                                      str(l.get("conversation_id_str") or ""),
-                                     l.get("created_at") or ""))
+                                     l.get("created_at") or "",
+                                     str(l.get("id_str") or o["rest_id"])))
                 for v in o.values():
                     walk_own(v)
             elif isinstance(o, list):
@@ -600,15 +624,63 @@ def answered_in_thread(session, mention):
                     walk_own(v)
 
         walk_own(data)
-        for rt, ncid, at in mine:
+        for rt, ncid, at, rid in mine:
             our_time = ts({"created_at": at})
             if m_time and our_time < m_time:
                 continue                     # older than the mention -> not an answer
             if rt and (rt == str(mention["id"]) or rt in known):
-                return True
+                return rid
             if ncid and ncid == cid:
-                return True
-    return False
+                return rid
+    return None
+
+
+def answered_in_thread(session, mention):
+    """Back-compat boolean wrapper around :func:`find_answer`."""
+    return find_answer(session, mention) is not None
+
+
+def mention_meta(session, tid):
+    """Normalised mention dict for one tweet id (author, time, conversation)."""
+    code, data = None, None
+    for _attempt in range(3):          # 429/5xx are transient -- retry first
+        try:
+            code, data = session.gql("TweetDetail", extra_vars={
+                "focalTweetId": str(tid), "with_rux_injections": False,
+                "rankingMode": "Relevance", "includePromotedContent": False,
+                "withCommunity": True, "withQuickPromoteEligibilityTweetFields": True,
+                "withBirdwatchNotes": True, "withVoice": True})
+        except Exception:
+            code, data = None, None
+        if code == 200 and data:
+            break
+        time.sleep(2 + 2 * _attempt)
+    if code != 200 or not data:
+        READ_HEALTH["tweetdetail_fail"] += 1
+        return None
+    found = {}
+
+    def walk(o):
+        if isinstance(o, dict):
+            if (not found and o.get("__typename") == "Tweet"
+                    and str(o.get("rest_id")) == str(tid)):
+                l = o.get("legacy") or {}
+                try:
+                    sn = o["core"]["user_results"]["result"]["core"]["screen_name"]
+                except Exception:
+                    sn = ""
+                found.update({"id": str(tid), "author": sn,
+                              "author_id": str(l.get("user_id_str") or ""),
+                              "created_at": l.get("created_at") or "",
+                              "conversation_id": str(l.get("conversation_id_str") or ""),
+                              "text": l.get("full_text") or ""})
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(data)
+    return found or None
 
 
 def conversation_ids(raw):
@@ -726,7 +798,55 @@ def main():
     ap.add_argument("--no-mark", action="store_true",
                     help="read-only consumer: do NOT write the seen-state")
     ap.add_argument("--count", type=int, default=80)
+    ap.add_argument("--check", nargs="+", metavar="TWEET_ID",
+                    help="authoritative open-loop verdict for mention ids: did we "
+                         "already reply in-thread? Use this instead of re-deriving "
+                         "open loops from the capped `xurl search from:` window")
     args = ap.parse_args()
+
+    if args.check:
+        # Diagnostic path: answers the ONE question a consumer must not guess,
+        # using the same in-thread oracle the sweep itself uses. Read-only --
+        # never touches the seen-state, never posts anything.
+        try:
+            session = xcli.XSession(
+                cookies=json.load(open("/opt/data/.secrets/x-cookies.json")))
+        except Exception as e:
+            print(json.dumps({"status": "error", "reason": f"session: {e}"}))
+            return 1
+        try:
+            api_targets = own_reply_targets_api()
+        except Exception:
+            api_targets = set()
+        checks = []
+        for tid in args.check:
+            tid = str(tid)
+            meta = mention_meta(session, tid)
+            if not meta:
+                checks.append({"id": tid, "verdict": "unknown",
+                               "reason": "TweetDetail unavailable"})
+                continue
+            reset_read_health()
+            ans = find_answer(session, meta)
+            if ans:
+                verdict, reason = "ANSWERED", None
+            elif READ_HEALTH["tweetdetail_fail"] and READ_HEALTH["search_fail"]:
+                # Both oracles failed -> we do NOT know. Never call that OPEN:
+                # an "OPEN" verdict is what makes an agent post a reply.
+                verdict, reason = "unknown", "reads failed (retry later)"
+            else:
+                verdict, reason = "OPEN", None
+            rec = {"id": tid, "verdict": verdict,
+                   "author": meta.get("author"), "at": meta.get("created_at"),
+                   "answered_by": ans}
+            if reason:
+                rec["reason"] = reason
+            if not ans and tid in api_targets:
+                rec["devapi_direct_reply"] = True
+            checks.append(rec)
+            time.sleep(1)
+        print(json.dumps({"status": "ok", "checks": checks}, indent=1))
+        return 0
 
     try:
         fresh, fresh_raw = fetch("All", args.count)          # primary: stays fresh
