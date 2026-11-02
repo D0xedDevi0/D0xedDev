@@ -1,0 +1,3 @@
+🟦 a Coinbase Smart Wallet is now trading Veranta like a bot.
+🟦 0x74b2cb12 fired 157 market orders in 4h via rotating EIP-7702 delegate keys — all delegated to the same unnamed impl the venue's busiest account runs on.
+@verantaxyz @base 🟦😎

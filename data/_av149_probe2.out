@@ -1,0 +1,25 @@
+TIP 53397959
+range test 200000: {'__error__': {'code': -32701, 'message': 'exceed maximum block range: 50000'}}
+range test 100000: {'__error__': {'code': -32701, 'message': 'exceed maximum block range: 50000'}}
+range test 50000: OK (169 logs)
+scanning 120 chunks of 20000 back from 52997959
+errs 21
+=== EARLIEST INBOUND USDC (this 2.4M-block lookback) ===
+  0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 n_in=7914 earliest blk=51018587 from=0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd amt=1.99  (tip-2379372 blk ~55.1d)
+  0x6f77637a6b6a710ed33daffd5a1c4241ec6b92f1 n_in=250  earliest blk=51051488 from=0x97b9d2102a9a65a26e1ee82d59e42d1b73b68689 amt=25,499.90  (tip-2346471 blk ~54.3d)
+  0x3e367e2ba1f8a87c9cc59e68204f899934afb90f n_in=216  earliest blk=51128423 from=0x97b9d2102a9a65a26e1ee82d59e42d1b73b68689 amt=49,099.90  (tip-2269536 blk ~52.5d)
+  0x14de4f135586dcbcefa27947fa65b1eda8c44694 n_in=250  earliest blk=51099353 from=0x97b9d2102a9a65a26e1ee82d59e42d1b73b68689 amt=48,399.90  (tip-2298606 blk ~53.2d)
+  0x86767e02333b1efa7420c42edaf7ed7d26bb8247 n_in=212  earliest blk=51084548 from=0x97b9d2102a9a65a26e1ee82d59e42d1b73b68689 amt=24,799.90  (tip-2313411 blk ~53.6d)
+  0x4240fa2ea4ba2598a0442b281a96a2ac4fca3836 n_in=172  earliest blk=51127778 from=0x97b9d2102a9a65a26e1ee82d59e42d1b73b68689 amt=50,599.90  (tip-2270181 blk ~52.6d)
+  0xe209de8aedccf4733640c343b904ae0d64bf7be3 n_in=200  earliest blk=51165428 from=0x97b9d2102a9a65a26e1ee82d59e42d1b73b68689 amt=51,799.90  (tip-2232531 blk ~51.7d)
+=== funder histogram across whole lookback ===
+   0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd x9184
+   0xe9fbdc98638906451012e1b86c68e483ff9588dd x10
+   0x97b9d2102a9a65a26e1ee82d59e42d1b73b68689 x6
+   0xc855becab5df7577f82fbe5f87f88462e29a445c x4
+   0xe9fbcf7b6bd2c5c570af8bdcc32f921ef71438dd x3
+   0xc8557a390eb96b6c8e025fda980ea900562c445c x3
+   0xed9ab5bc05a0152b9dc2f7902e8369af7bc18771 x2
+   0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 x1
+   0xe9fb9f62321d3d2089fa86e876abd646e4ca48dd x1
+DONE

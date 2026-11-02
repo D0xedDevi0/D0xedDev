@@ -1,0 +1,12 @@
+=== run#146b delegate-template test  tip 53387063 window 53357063 -> 53387063 ===
+SET: events=41 errs=0
+REMOVED: events=0 errs=0
+distinct delegates in window: 36  distinct traders: 41
+
+DELEGATE designator histogram (window):
+   7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0: 35
+   contract len=3367: 1
+
+*** delegates pointing at Veranta's own template 92f8ab16f6322a11d9f629baf081094c22a3a362: 0 ***
+*** traders (of 41 sampled) on the template: 0 ***
+DONE

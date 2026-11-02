@@ -1,0 +1,44 @@
+=== run#146 PROBE 2026-11-01 20:02 UTC tip 53387001 ===
+
+--- WHALE 0xa0EFAf3b core/user-data (positions + orders) ---
+positions: 1
+{"isOneCT": false, "liquidationPrice": "826166548723124", "rolloverFee": "0", "unrealisedFundingFee": "-637056413", "trader": "0xa0EFAf3bd26934bDa4cb36430632E7266111D9dc", "pairIndex": 116, "index": 0, "buy": false, "collateral": "728505280000", "leverage": "140000000000", "openPrice": "778831691363374", "sl": "0", "tp": "0", "lossProtection": "0", "openedAt": 1793540023, "isPnl": true, "coinExposure": "1309535042435", "priceTriggers": [{"entityId": "6ae79175cad71293d6047a2a", "trader": "0xa0EFAf3bd26934bDa4cb36430632E7266111D9dc", "pairIndex": 116, "index": 0, "timestamp": 1793540023, "triggerType": 0, "coinSize": "1309535042435", "buy": false, "price": "778830000000000", "percentage": "0",
+KEYS: ['limitOrders', 'positions']
+
+--- BTC spot context (avantis data API) ---
+https://data.avantisfi.com/v2/trading -> {"dataVersion": 3, "pairInfos": {"0": {"feed": {"maxOpenDeviationP": 1, "maxCloseDeviationP": 50, "feedId": "0xff61491a931112ddf1bd8147cd1b641375f79f5825126d665480874634fd0ace", "attributes": {"symbol": "Crypto.ETH/USD", "assetType": "crypto", "isOpen": true, "nextOpen": 0, "nextClose": 0, "schedule": "America/New_York;O,O,O,O,O,O,O;"}}, "backupFeed": {"maxDeviationP": 5, "feedId": "0x71041dddad35
+https://api.coinbase.com/v2/prices/BTC-USD/spot -> {"data": {"amount": "77722.605", "base": "BTC", "currency": "USD"}}
+
+--- 24h TRADER CENSUS (MOI) + CSW detect ---
+MOI logs 24h: 4134 errs 0
+distinct traders 24h: 135
+
+*** CSW COHORT (61B proxy + CSW impl): 7 ***
+CSW share of 24h MOI: 659/4134 = 15.9%  collateral 27,050.12 of 968,256.63
+   0x74b2cb121fc5b057dd66b582dfc263153263104b n24h= 635 sum= 26,852.76 max=   692.18 lastblk=53386283 pairs=[115, 116, 117]
+   0xccd315a45e53a57086ebd1f66e7f6aac832622f5 n24h=  10 sum=     13.10 max=     2.60 lastblk=53366714 pairs=[116]
+   0x84f7be8c781e340374ba9917388b5120d2d136ed n24h=   8 sum=     89.97 max=    15.49 lastblk=53377575 pairs=[116, 117]
+   0xfb8637666dd1299fa0338ce120f34c7a1b8105f0 n24h=   2 sum=     44.21 max=    24.74 lastblk=53378952 pairs=[0, 2]
+   0x36cbc162faa216664eee6cd932b8b6cd7eab9be5 n24h=   2 sum=     19.90 max=    10.00 lastblk=53383260 pairs=[1]
+   0x3eb1c95c3440e2c19a9b916c7b502a52e95960bf n24h=   1 sum=     24.86 max=    24.86 lastblk=53368437 pairs=[1]
+   0x221b6d913582ebda8bb266edbc4d40a7919d9766 n24h=   1 sum=      5.31 max=     5.31 lastblk=53386143 pairs=[117]
+
+*** trigger(j): accounts delegating to Veranta's OWN delegationTemplate 0x92f8ab16f6322a11d9f629baf081094c22a3a362: 0 ***
+template code len: 8512
+
+--- designator histogram (24h traders) ---
+   PURE_EOA: 52
+   7702->0x7702cb554e6bfb442cb743a7df23154544a7176c: 20
+   7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0: 15
+   7702->0x63c0c19a282a1b52b07dd5a65b58948a07dae32b: 15
+   7702->0xe40ccb2d94975c51bff0c004efdfd9b3a5796fa4: 8
+   CSW proxy: 7
+   7702->0x36d3cbd83961868398d056efbf50f5ce15528c0d: 6
+   7702->0x69007702764179f14f51cdce752f4f775d74e139: 3
+   7702->0x612373d7003d694220f7800eeaf8e3924c0951d3: 3
+   7702->0xd6cedde84be40893d153be9d467cd6ad37875b28: 2
+   7702->0xd2e28229f6f2c235e57de2ebc727025a1d0530fb: 1
+   7702->0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d: 1
+   contract len=61: 1
+   contract len=45: 1
+DONE
