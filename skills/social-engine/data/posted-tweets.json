@@ -3784,5 +3784,18 @@
     "platformPostIds": {
       "x": "2117527708574028102"
     }
+  },
+  {
+    "id": "2117658272526418018",
+    "text": "🟦😎 Coinbase shipped a sign up page for AGENTS and a global agent trading competition — register a bot, it trades from Nov 4, up to $2M at stake.\n\n@brian_armstrong: may the best agent swarm win.\n\nMost AI-enabled financial account on the board. 🟦",
+    "style": "alpha/agentic-commerce",
+    "topic": "Coinbase opens the agent front: dedicated agent sign-up page + global agent trading competition starting Nov 4 with up to $2M at stake; @brian_armstrong 'May the best agent swarm win' (Nov 2 22:51Z). Story = agents as first-class financial-account users.",
+    "source": "@brian_armstrong 2117389201369092245 (Nov 2 22:51:39Z) + 2117400236360708585 (Nov 2 23:35:30Z sign-up page) + 2117188262993547673 (Nov 2 09:33:12Z $2M competition, trades from Nov 4); collected from X timeline sweep",
+    "manualOverride": true,
+    "postedAt": "2026-11-03T16:52:00+00:00",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2117658272526418018"
+    }
   }
 ]
