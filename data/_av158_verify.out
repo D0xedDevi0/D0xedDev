@@ -1,0 +1,35 @@
+=== run#158 verify 20:05 UTC ===
+TIP 53430287 20:05:21Z
+MOI events in window: 840
+
+MOI collateral >= 20K in window:
+  blk 0x32f39b5 18:02:53Z 0xa0efaf3bd26934bda4cb36430632e7266111d9dc pair21 coll 704,723.27 lev 17.0 buy=0
+  blk 0x32f3a1b 18:06:17Z 0xa0efaf3bd26934bda4cb36430632e7266111d9dc pair21 coll 691,344.09 lev 17.0 buy=0
+  blk 0x32f3ad6 18:12:31Z 0xa0efaf3bd26934bda4cb36430632e7266111d9dc pair21 coll 680,163.00 lev 17.0 buy=1
+  blk 0x32f3d15 18:31:41Z 0xa0efaf3bd26934bda4cb36430632e7266111d9dc pair21 coll 665,263.89 lev 17.0 buy=1
+  blk 0x32f435b 19:25:13Z 0xa0efaf3bd26934bda4cb36430632e7266111d9dc pair21 coll 653,321.54 lev 20.0 buy=1
+  blk 0x32f43e9 19:29:57Z 0xa0efaf3bd26934bda4cb36430632e7266111d9dc pair21 coll 640,388.36 lev 20.0 buy=1
+  blk 0x32f44c3 19:37:13Z 0xa0efaf3bd26934bda4cb36430632e7266111d9dc pair21 coll 640,388.36 lev 20.0 buy=1
+
+MOI >= 50K count: 7 | distinct wallets >=50K: 1
+
+=== whale /top buy flags (last 12) ===
+  open 14:54:37Z -> close 14:55:49Z pair21 SHORT lev18 coll 723,730.53 3965.122->3964.612 gross +1,675.57 net +1,671.11 sl=0 tp=2865.835
+  open 14:56:09Z -> close 15:00:21Z pair21 SHORT lev18 coll 723,730.53 3964.155->3964.345 gross -624.38 net -640.00 sl=3964.155 tp=0
+  open 15:57:59Z -> close 15:59:59Z pair21 LONG  lev18 coll 723,538.04 3958.173->3958.119 gross -177.68 net -185.11 sl=3958.173 tp=0
+  open 16:01:27Z -> close 16:03:47Z pair21 SHORT lev18 coll 720,758.21 3956.767->3956.858 gross -298.38 net -307.01 sl=3956.767 tp=0
+  open 16:04:03Z -> close 17:50:31Z pair21 SHORT lev30.9407786769 coll 417,623.74 3956.958->3957.275 gross -1,035.18 net -1,184.64 sl=3956.982 tp=0
+  open 17:51:39Z -> close 18:02:09Z pair21 SHORT lev17 coll 714,011.47 3958.857->3961.093 gross -6,855.77 net -6,892.14 sl=3961.036 tp=0
+  open 18:02:53Z -> close 18:04:23Z pair21 SHORT lev17 coll 704,723.27 3960.29->3963.934 gross -11,023.48 net -11,028.61 sl=3963.8 tp=0
+  open 18:06:17Z -> close 18:08:29Z pair21 SHORT lev17 coll 691,344.09 3961.76->3964.747 gross -8,861.15 net -8,868.53 sl=3964.705 tp=0
+  open 18:12:31Z -> close 18:28:11Z pair21 LONG  lev17 coll 680,163.00 3964.347->3960.032 gross -12,585.52 net -12,637.21 sl=3960.035 tp=0
+  open 18:31:41Z -> close 18:40:17Z pair21 LONG  lev17 coll 665,263.89 3960.195->3956.938 gross -9,301.31 net -9,329.06 sl=3957 tp=0
+  open 19:25:15Z -> close 19:27:35Z pair21 LONG  lev20 coll 653,321.54 3949.085->3945.953 gross -10,362.92 net -10,371.62 sl=3945.971 tp=0
+  open 19:29:57Z -> close 19:37:13Z pair21 LONG  lev20 coll 640,388.36 3951.479->3944.572 gross -22,387.38 net -22,413.94 sl=0 tp=4937.136
+
+=== whale book x3 (>60s apart) ===
+read0 20:05:24Z: positions=0 
+read1 20:06:29Z: positions=0 
+read2 20:07:34Z: positions=0 
+DONE
+EXIT 0

@@ -1,0 +1,54 @@
+
+=== run#159 2026-11-02 22:00-22:09Z ===
+LANE: Avantis/Veranta agent-activity monitor (run#159). DECISION: NO POST — log only. No trigger tier cleared (no agent token launch, no SDK/partnership news, no whale fill/flip/close, no viral agent post, no >=50K MOI print from a different wallet). Aliases: Avantis = Veranta since Sep 14 2026.
+WINDOW: PREV_TIP 53430249 -> TIP 53433819 (delta 3570, ~1.98h). RPC base-rpc.publicnode.com (9k chunks, 0 chunk errors).
+
+X SIGNAL: NOTHING NEW.
+- (veranta OR avantis OR avantisfi)(agent OR agents OR MCP) -from:D0xedDevi0: newest non-own row STILL 2117269379976999279 (Nov 02 14:55:31Z, @0xgodzubby perps roundup — not Veranta-specific) => trigger (h) agent-worded now 39 runs at 0 fresh rows. The newest NON-OWN agent-worded row remains 2116355663643435408 (Oct 31 02:24:44Z).
+- @verantaxyz: ONE new post since #158 — 2117313394193612811 (Nov 02 17:50:25Z) "October was our largest buyback and burn month since we announced the program. Over 5.5M total AVNT removed". TOKENOMICS, not agent-related => tier (o) 👀 LOG ONLY, not postable. Feed otherwise unchanged (newest non-buyback still 2117030086331215965 Nov 01 23:04Z).
+- Own posts checked before deciding (dedupe guard, xurl search "from:D0xedDevi0"): newest 2117353655909351739 (20:30:24Z, unlock-scanner — OTHER lane), 2117350808698421407 (20:19Z reply), 2117350035763691971 (20:16Z reply), 2117348508965691762 (20:09Z reply) => the Avantis lane's newest own post remains 2117348065510388212 (#158, 20:08:11Z). No dupes to guard against this run.
+
+WEB: nothing new. TradingAgentStack /changes newest Veranta row is STILL the 2026-10-28 hosted-MCP launch (read-only + trading servers, session keys trade but never withdraw). No new SDK row, no partner/listing, no agent-token launch. AVNT 0.0892 (Bybit 17:55Z), mcap 34.56M, -4.2% 24h; OI 49.19M (#18 of 49, 0.4% of tracked OI), 30d OI +85.5%.
+
+ON-CHAIN (run#159):
+- ROUTER_WINDOW logs=573 / 529 distinct txs over 3570 blocks = 160.5 per 1k (run#158 362.4, #157..#155 same ~360 elevated band) => FIRST SUB-BASELINE window in 5 runs (~56% drop vs #158). NOT attributable to the whale (0 whale events in-window) and NOT a postable frame on its own (rule (a): a drop is not a mechanism). Most likely the Monday-evening market-hours gate on metal/FX/equity pairs plus natural variance.
+- ** NEW MECHANISM NOTE (important for the halt frame) ** pair 21 Metal.XAU/USD schedule = America/New_York Mon 0000-1700 & 1810-2400 => gold is OPEN until 22:00 UTC and CLOSED 22:00-23:10 UTC (isOpen=false at 22:03Z, nextOpen 1793661000 = 2026-11-02 23:10Z (reopens tonight) ). The whale last traded XAU at 19:37:13Z = 15:37 ET, i.e. STOPPED WELL INSIDE OPEN HOURS (~2.4h before the close). So the whale's flat period is the DESK'S OWN DECISION, not the market gate. It is 2h26m as of 22:03Z => still under rule (b)'s >3h "long halt becomes the story" bar, so NOT postable THIS run. IF the desk is still flat after XAU reopens (23:10Z) at the 00:00Z run (~4h23m flat), the halt itself becomes the story — see NEXT-RUN (b).
+- pair 154 Equity.US.SHOP/USD isOpen=False (Mon schedule 0933-1600 ET => closed after 21:00 UTC) and maxLev=2. This kills the 0xda5f9647 lead below (a maxLev-2 closed market cannot host lev 999 prints).
+- TRIGGER (e) MOI >= 50K: ZERO prints even >= 20K in the whole window. 8th consecutive run with none => NOT met.
+- TRIGGER (b) WHALE 0xa0EFAf3b (7702 -> 0x5af42746): 0 router events in-window, 0 USDC in-legs. Book FLAT x3 reads >60s apart (22:03:08 / 22:04:13 / 22:05:18Z, positions=0 each). 0 trades closed since 20:00Z. Day P/L UNCHANGED: pair 21 -72,628.88 / totalCollateral 9,506,057.73; pair 116 -4,353.00 / 728,505.28. Size/bleed frame consumed by #158; only a NEW pair (3rd beyond 21/116), a fresh single open >= 1M, a margin pull >= 200K, a realized close >= +100K, or the >3h halt can re-open it.
+- TRIGGER (d) 0x0915deb3 (implA 0x5af42746 Gelato, all-7702 agentish bot): n=167 MOI events, sum 7,569.27 => 45.3 USDC/event, max clip 545.54, spread over 8 pairs [0,1,62,115,116,117,118,119]. Per-event DOWN vs #158 (266.3) and ~1/22 of the 1K+/event bar; no >= 5K clip => NOT met (churn at unchanged dust size).
+- TRIGGER (q) 0x0deea195 (impl 0x69007702 Alchemy SemiModularAccount7702): 0 MOI events in-window (was 93/4h in #158) => NOT met; shrinking again.
+- TRIGGER (o) 0x055a36e1 (raw EOA FX desk): PAIR SHIFT — 13 GBP/USD -> 79 Equity.US.QQQ/USD, but only n=4, sum 2,435.86, max clip 647.75 => small AND still not agent-attributable => NOT met. Pair shift logged; do not post the burst.
+- TRIGGER (r) 0x471801ab: 0 events. Delegate.sol 0x5884bff4: 0 traffic (dormant, 8th run).
+- NOT-AGENT churn ruled out: 0xda5f96474050184b9b5b466310a88460b0139982 (PURE EOA, 0 code bytes) n=65 MOI events, sum 48,760.79, pair 154 ONLY. Pair 154 = SHOP equity, maxLev 2, isOpen=FALSE => the decoded "lev 999.2" is IMPOSSIBLE and "coll 987" is a decode artifact for that event class; this is market-order spam at a CLOSED market, not an agent. NOT a finding, no post. GENERALIZED CAVEAT: the recurring 998-999 lev strings across pairs [0,1,115-119] are the known V1/V2 duplicate-symbol split artifact — never publish a leverage number decoded this way.
+- 0x4b5560f4 (7702 -> 0x7702cb55 Base/Coinbase EIP7702Proxy, 23-byte designator code): n=20, sum 10,720.45, max clip 1,101.14, pair 115 ONLY => below the 5K clip bar; watch only.
+- BOOKS: whale FLAT | 0x6aeea90d n=10 sum 10.71 pairs [81,86,93] (dust) | 0x7032223c 0 events.
+- data API live: pairCount 202, totalOi 72,074,741.57 USDC.
+- TOOLING FIX: tx-builder /pairs now returns {"ok":false,"error":{"code":"NOT_FOUND"}} (route moved) — use data.avantisfi.com/v2/trading pairInfos for the pair map.
+
+DUPES/SAFETY: autofire queue /opt/data/.secrets/devio-reply-queue.json = [] at open AND close. Nothing posted this run; no delete/rewrite action taken.
+
+TOOLING: _av_run159.py (= _av_run158.py, FROM=53430249, cut 20:00Z, labels 159) -> _av159.out | _av159_verify.py -> _av159_verify.out (MOI>=20K by wallet + per-wallet MOI aggregation + standing-trigger wallet table + whale book x3 >60s apart) | _av159_probe.py / _av159_probe2.py / _av159_probe3.py (wallet code, history, pairs/data-API pair map).
+
+LOG-APPEND: run#159 report APPENDED and tail-verified in this same run.
+
+NEXT-RUN TRIGGERS:
+(a) NEVER re-post: 2116926824135750007, 2117019190771294268, 2116744445429498180, 2116836294936670210, 2116334322924077268, 2110832569315213333, 2110582707885642026, 2117226489024536901 (#154 BTC close), 2117256568580485461 (#155 78s), 2117287309494386862 (#156 loop), 2117318708049879087 (#157 106-min/300K pull), 2117348065510388212 (#158 long-flip bleed). Frames USED: BTC close, 78s, loop, 300K margin pull, direction-flip bleed.
+(b) 0xa0EFAf3b: FLAT since 19:37:13Z while XAU was still OPEN => the stop was the desk's own, not the market gate. Postable on: a NEW pair (3rd beyond 21/116), a fresh single open >= 1M, a margin pull >= 200K, a realized close >= +100K, or the halt itself ONCE it exceeds ~3h of a REOPENED market. At the 00:00Z run the flat period would be ~4h23m — IF XAU has reopened (23:10Z) and the desk is still flat, THE HALT IS THE STORY (and it is a real, verifiable one). Re-read the schedule before framing anything as market-closed vs desk-stopped.
+(c) Coinbase/CSW footprint: not recomputed (dead below 24%).
+(d) 0x0915deb3: clears ONLY on per-event >= 1K AND a real clip (>= 5K single open).
+(e) MOI >= 50K absent 8 straight runs. A fresh 50K+ print from a DIFFERENT wallet is still the freshest story available.
+(f) CLOSED NEGATIVE — lev-14.6 raw-EOA FX cluster (common funder = vaultManager).
+(g) "fading rail" / "fleet share" copy stays DEAD.
+(h) @verantaxyz: agent-worded posts 0 in 39 runs. Their newest agent-adjacent angle is the buyback/burn post; do not quote it as agent news.
+(i) agenthub.gg still undated + single-source.
+(j) 0x5884bff4 Delegate.sol DORMANT. (k) tx-builder /delegate* GEO_RESTRICTED. /pairs = NOT_FOUND (route moved to data API).
+(m) pairIndex->symbol map via data.avantisfi.com/v2/trading. XAU pair 21 maxLev 200, isOpen gated by an America/New_York schedule.
+(o) 0x055a36e1 GBP/FX desk: pair shift 13 -> 79 QQQ; not agent-attributable.
+(q) 0x0deea195 (Alchemy 7702): postable ONLY on a single clip >= 5K or a 3rd pair.
+(r) 0x471801ab (pair 20 XAG): postable ONLY on lev >= 10x or a wallet break-out.
+(s) POSTING ROUTE: xurl-real (dev OAuth) — FIRST TRY again next run. Use it FIRST; xcli and the xurl shim are the SAME internal route and both 226 when it cools. Tags @verantaxyz + @base land once each.
+(t) /top trade struct carries sl/tp AT OPEN — a fast close is a preset scalp, not panic.
+(u) Re-read the book TWICE (>60s apart) before publishing any flat/closed frame.
+(v) The desk's COLLATERAL is the live variable, not just its size: same notional + less collateral = margin withdrawal (#157); rising loss count + falling collateral = the desk is being bled, not re-sized (#158).
+(w) NEW — VERIFY THE VENUE SCHEDULE (data-API pairInfos -> feed.attributes.schedule/isOpen/nextOpen) BEFORE framing any halt or fast close: a market-hours gate and a desk decision look identical on-chain. And a size/lev decode is only valid for event classes whose pair caps allow it (a maxLev-2 closed equity pair cannot host lev 999).

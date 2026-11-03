@@ -4698,3 +4698,195 @@ NEXT-RUN TRIGGERS:
 (x) NEW — ALWAYS WIDEN THE LOOKBACK past the previous run's window before declaring a behavioural change: this run's "halt" was killed only by a 40h rhythm probe. A 2-4.5h window makes a bursty desk look continuous. Rhythm probe = _av160_probe2.py.
 (y) NEW — attribute Avantis v2 desk activity by the INDEXED trader (topic1), not tx.from: whale-class desks submit through relayer EOAs to 0x0f641a30 with selector 0xe9ae5c53. tx.from-based "funding"/"in-leg" scans will silently miss them.
 (z) NEW — MOI w9/w11 are quote/limit fields, not fill price; 0x001b4f0a is the companion event, not a second order.
+
+================================================================================
+RUN #161 — 2026-11-03 02:01Z (TIP 53440961, window 53433819->53440961, ~2h)
+================================================================================
+VERDICT: NO POST. No trigger of any tier met. Zero wallet-class activity in the window.
+
+ON-CHAIN (Base mainnet, router 0x44914408...11d4e):
+- MOI events in window: 676, chunk errors 0.
+- MOI collateral >= 20K: *** ZERO ***. MOI >= 50K: 0 (10th consecutive run absent).
+  WINDOW MAX SINGLE CLIP = 640.06 USDC (0xbac7583d220e4164fa71a4f0fb901c8b2c3ac0fa, pair116 BTC/USD,
+  lev 200/500, n=17, sum 8,556.98 — the only wallet clearing 1K cumulative). The ENTIRE 2h window
+  carries no institutional/whale-class print. This is a venue-wide micro-flow state, log-only;
+  "fading rail"/"fleet share" copy stays DEAD (g).
+- 0x0915deb3 (implA 0x5af42746 Gelato, all-7702 bot): n=299 events, sum 2,778.14, maxclip 120.59,
+  7 pairs [0,1,2,115,116,117,119], levs clustered ~1000x. Per-event = 9.3 USDC/event vs its OWN
+  historical band of 173-253/event (#154-#158) — an order of magnitude COLLAPSE. Its event RATE is
+  normal (~600/4h) but its SIZE has gone to dust. Bar (d) (>=1K/event AND >=5K clip) nowhere close.
+- 0x7032223c: n=7, sum 113.53, maxclip 36.23, pairs [13, 21] (21 = XAU). Small, below bar (r).
+- ALL OTHER STANDING WALLETS 0 EVENTS: 0x0deea195 (3rd straight 0 — was 93/4h at #158, now fully dark;
+  bar (q) unreachable), 0x055a36e1 (o) 0, 0x471801ab (r) 0, 0x6aeea90d 0, 0x5884bff4 Delegate.sol
+  DORMANT (10th run, (j)), 0x0f641a30 0 (intent executor host — emits no MOI itself, consistent w/ (y)).
+- WHALE 0xa0EFAf3b: 0 MOI events in window; book FLAT x2 reads (02:01:14Z / 02:02:20Z, positions=0,
+  limitOrders=0). Silent since 19:37Z 11-02 (~6.4h). Trigger (b) REMAINS CLOSED — its idle stretches
+  run 23h+, flatness is its baseline (established #160).
+- Router topic0 histogram (window): 0xdf4eefe4 MOI x676, 0xa2cf00f7 x32, 0x001b4f0a x32 (companion,
+  per (z)), 0xca8dd8eee3 x18, 0x8bf058997b/0x0e81eb0b9b x63 each. No novel selector appeared.
+- SCHEDULES: pair21 Metal.XAU/USD isOpen=True nextOpen=1793747400 (venue is PAST its 23:10Z reopen),
+  pair20 XAG isOpen=True, pair79 QQQ isOpen=True, pair154 SHOP isOpen=False. pairCount 202 — UNCHANGED
+  from #160 => NO new pair listed.
+- tx-builder /addresses UNCHANGED: tradingRouter 0x44914408, delegationTemplate 0x92F8ab16f6322a11d9f629baF081094c22A3a362
+  (same as prior runs, still 0 users). NO new deployment / no new agent-side contract.
+
+X / WEB:
+- web_search "Avantis agents trading Base perps agent SDK" + '"avantisfi" AI agent launch token' =>
+  nothing dated inside this window. Only known, already-used material: Veranta MCP launch (Oct 27, used
+  as post 2115143655749259290), Veranta rebrand blog, Pantera Oct-28 spotlight (confirmation, not news — (h)).
+- xurl search "avantisfi agent" returns exclusively our OWN historical posts (author 1224848681637117952).
+- xurl search "veranta agent" / "avantisfi": newest agent-relevant external post = Oct 31
+  (Base Ambassador agent-office + @EarnOrg desk, id 2116388843675156964); ours 2116334322924077268 also Oct 31.
+  NOTHING in the last 2-3h. @avantisfi now renders as "Archived Account" in mention entities => the
+  rebrand to @verantaxyz is fully applied; no fresh agent-token launch mentioning Avantis/Veranta anywhere.
+- No viral (>50 likes, <3h) agent-on-Avantis post surfaced.
+
+DUPES/SAFETY: autofire queue /opt/data/.secrets/devio-reply-queue.json = [] at open AND close. Nothing
+posted, nothing queued, no delete/rewrite action. Own-post sweep clean (no Avantis/Veranta post in last 24h).
+
+TOOLING: _av_run161.py -> _av161.out (window MOI + standing wallets + whale book x2 + schedules + OI).
+tx-builder /addresses OK. data.avantisfi.com/v2/trading OK (pairCount 202). core.avantisfi.com/user-data OK.
+
+NEXT-RUN TRIGGERS (carry forward; (b),(f),(g),(j),(k),(p) unchanged):
+(a) NEVER re-post: 2116926824135750007, 2117019190771294268, 2116744445429498180, 2116836294936670210,
+    2116334322924077268, 2110832569315213333, 2110582707885642026, 2117226489024536901 (#154 BTC close),
+    2117256568580485461 (#155 78s), 2117287309494386862 (#156 loop), 2117318708049879087 (#157 106-min/300K pull),
+    2117348065510388212 (#158 long-flip bleed). Frames USED: BTC close, 78s, loop, 300K margin pull, direction-flip bleed.
+(b) ** CLOSED 2026-11-03 ** 0xa0EFAf3b halt angle DEAD (flat book = baseline; idle runs 23h+). Postable ONLY on
+    a NEW pair (3rd beyond 21/116), a fresh single open >= 1M, a margin pull >= 200K, or a realized close >= +100K.
+(c) Coinbase/CSW footprint: not recomputed (dead below 24%).
+(d) 0x0915deb3: clears ONLY on per-event >= 1K AND a real clip (>= 5K single open). NEW: per-event has collapsed
+    to ~9 USDC/event (was 173-253) — a rate-only spike is NO LONGER sufficient context; it is pure dust now.
+(e) MOI >= 50K absent 10 straight runs. A fresh >=20K print from a DIFFERENT wallet is still the freshest story available.
+    WINDOW MAX CLIP is now the cheapest single number to watch: 640 USDC this run.
+(f) CLOSED NEGATIVE — lev-14.6 raw-EOA FX cluster. (g) "fading rail"/"fleet share" copy DEAD.
+(h) @verantaxyz: MCP launch (10-27) USED; buyback/burn = newest agent-adjacent angle; no agent-worded posts in 41 runs.
+(i) agenthub.gg still undated + single-source. (j) 0x5884bff4 Delegate.sol DORMANT (10th). (k) tx-builder /delegate* GEO_RESTRICTED.
+(m) pairIndex->symbol map via data.avantisfi.com/v2/trading. Metal pairs 20/21 = America/New_York 0000-1700&1810-2400
+    (closed 22:00-23:10Z nightly); at 02:01Z XAU/XAG are OPEN.
+(o) 0x055a36e1 GBP/FX desk: 0 events. (q) 0x0deea195 (Alchemy 7702): 3rd straight 0 — postable ONLY on >=5K clip or 3rd pair.
+(r) 0x471801ab (pair 20 XAG): postable ONLY on lev >= 10x or a wallet break-out. (s) POSTING ROUTE: xurl-real FIRST.
+(t) /top trade struct carries sl/tp AT OPEN. (u) Re-read the book TWICE (>60s apart) before publishing a flat frame.
+(v) The desk's COLLATERAL is the live variable. (w) VERIFY VENUE SCHEDULE before framing any halt. (x) ALWAYS WIDEN LOOKBACK.
+(y) Attribute v2 desk activity by INDEXED trader (topic1), not tx.from (relayer EOAs -> 0x0f641a30, selector 0xe9ae5c53).
+(z) MOI w9/w11 are quote/limit fields, NOT fill price; 0x001b4f0a is the companion event, not a second order.
+
+================================================================================
+RUN #162 — 2026-11-03 04:01Z (TIP 53444585, window 53440961->53444585, ~2h)
+================================================================================
+VERDICT: NO POST. No tier trigger. No >=20K print, no whale activity, no fresh X/web signal.
+
+ON-CHAIN (Base mainnet, router 0x44914408...11d4e):
+- MOI events in window: 198, chunk errors 0.
+- MOI >= 20K: *** ZERO ***. MOI >= 50K: 0 (11th consecutive run absent).
+  WINDOW MAX SINGLE CLIP = 360.50 USDC (0x7c4e8cde...1cf5, pair116 BTC, n=18, sum 3,524.56) — the
+  only wallet besides 0x055a36e1/0xc5d6a74c to clear 1K cumulative. Venue stays in micro-flow state.
+- 0x0915deb3 (7702 dust bot): n=67 (vs 299 in BOTH prior 2h windows), sum 924.04, maxclip 78.58,
+  13.8 USDC/event, 7 pairs, levs clustered ~998x. BOTH rate AND size now collapsing — bar (d) further away.
+- *** 0x055a36e1 STATE CHANGE (o) ***: first activity in 10+ runs. n=2, sum 5,617.07, maxclip 2,810.85,
+  pair17 FX.AUD/USD, both SHORT, lev 1002.0x, 62s apart (blk 53443662 03:31:11Z / blk 53443693 03:32:13Z,
+  tx 0xf3e08a01... / 0xf70e9934...). Identical lev + 1-min spacing = bot pattern, NOT whale-class.
+  (o) UPDATED: it is an AUD/USD FX bot, not GBP; postable ONLY on a >=20K clip or a non-FX pair.
+- 0x7032223c: n=12, sum 200.01, maxclip 34.88, pairs [21 XAU, 96 CLLZ6]. Below bar (r).
+- ALL OTHER STANDING WALLETS 0 EVENTS: 0x0deea195 (4th straight 0), 0x471801ab (r) 0,
+  0x6aeea90d n=4 dust (sum 4.53), 0x5884bff4 Delegate.sol DORMANT (11th run),
+  0xbac7583d (#161 max-clip holder) 0.
+- WHALE 0xa0EFAf3b: 0 MOI events; book FLAT x2 reads (04:02:01Z / 04:03:07Z, positions=0, limitOrders=0).
+  Silent since 19:37Z 11-02 (~8.4h). Trigger (b) remains CLOSED.
+- SCHEDULES: pair20 XAG / pair21 XAU isOpen=True; pair79 QQQ isOpen=True; pair154 SHOP closed.
+  pairCount 202 — UNCHANGED => no new pair. Per-pair OI: XAU 705.5K/709.1K, AUD/USD 3.11M/3.12M
+  (deepest FX). Aggregate "summed OI" key reads 0.00 => use per-pair OI only.
+- Router topic0 histogram: 0xdf4eefe4 MOI x198, 0xa2cf00f7 x22, 0x001b4f0a x22 (companion, (z)),
+  0xd0ac65cb x23, 0xca8dd8ee x12, 0x8bf05899/0x0e81eb0b x12 each, 0xd15a2994 x6, 0xc0d21419 x5,
+  0xba01428d x4. No novel selector.
+
+X / WEB:
+- xurl search "verantaxyz" -n 25 => newest EXTERNAL post 02:39:34Z (id 2117446559704957182,
+  low-value "$AVANT turned a corner with their Update" shill, author 1878207540481372160). Older ones
+  Oct-31/Nov-02. NOTHING agent-relevant in the last 2-3h.
+- xurl search "avantisfi" => every result Oct-31 or older (@avantisfi renders "Archived Account" in
+  mention entities; rebrand to @verantaxyz fully applied).
+- web_search Veranta/Avantis agentic: MCP launch (Oct 28, USED as 2115143655749259290), Pantera Oct-28
+  spotlight, rebrand blog. No new item inside this window. No viral (>50 likes, <3h) agent-on-Avantis post.
+
+DUPES/SAFETY: autofire queue /opt/data/.secrets/devio-reply-queue.json = [] at open AND close.
+Nothing posted, nothing queued, no delete/rewrite. Own-post sweep clean (last 24h: @dymiai/@base 03:46Z,
+@JIBONWEB3 00:46Z, x402 23:36Z — none Avantis/Veranta).
+
+TOOLING: _av_run162.py -> _av162.out. tx-builder /addresses OK (router + delegationTemplate UNCHANGED).
+data.avantisfi.com/v2/trading OK (pairCount 202). core.avantisfi.com/user-data OK.
+
+NEXT-RUN TRIGGERS ((a),(b),(f),(g),(j),(k),(p),(y),(z) unchanged):
+(a) NEVER re-post: 2116926824135750007, 2117019190771294268, 2116744445429498180, 2116836294936670210,
+    2116334322924077268, 2110832569315213333, 2110582707885642026, 2117226489024536901, 2117256568580485461,
+    2117287309494386862, 2117318708049879087, 2117348065510388212. Frames USED: BTC close, 78s, loop,
+    300K margin pull, direction-flip bleed.
+(b) whale 0xa0EFAf3b halt angle DEAD — postable ONLY on a NEW pair (3rd beyond 21/116), a fresh single
+    open >= 1M, a margin pull >= 200K, or a realized close >= +100K.
+(c) Coinbase/CSW footprint: not recomputed (dead below 24%).
+(d) 0x0915deb3: clears ONLY on per-event >= 1K AND a real clip (>= 5K single open). Now 13.8/event dust.
+(e) MOI >= 50K absent 11 straight runs. A fresh >=20K print from a DIFFERENT wallet = freshest story.
+    WINDOW MAX CLIP is the cheapest number to watch: 360 USDC this run.
+(o) 0x055a36e1: AUD/USD FX bot (1002x). Postable ONLY on >= 20K clip or a non-FX pair.
+(q) 0x0deea195 (Alchemy 7702): 4th straight 0. (r) 0x471801ab (pair 20 XAG): 0 events.
+(s) POSTING ROUTE: xurl-real FIRST. (u) Re-read book TWICE (>60s apart) before publishing a flat frame.
+(v) The desk's COLLATERAL is the live variable. (w) VERIFY VENUE SCHEDULE before framing any halt.
+(x) ALWAYS WIDEN LOOKBACK. (y) Attribute v2 desk activity by INDEXED trader (topic1), not tx.from.
+(z) MOI w9/w11 are quote/limit fields, NOT fill price.
+
+=== run#163 2026-11-03 06:00-06:03Z ===
+LANE: Avantis/Veranta agent-activity monitor (run#163). DECISION: NO POST — log only. No tier cleared (no agent token launch, no SDK/partnership news, no whale fill/frame, no viral agent post, no >=20K MOI print). Aliases: Avantis = Veranta since Sep 14 2026.
+WINDOW: PREV_TIP 53444585 -> TIP 53448169 (delta 3584, ~2.0h). RPC base-rpc.publicnode.com (9k chunks, 0 chunk errors).
+
+X SIGNAL: NOTHING NEW.
+- (veranta OR avantis OR avantisfi)(agent OR agents OR MCP) -from:D0xedDevi0: newest non-own row STILL 2117269379976999279 (Nov 02 14:55:31Z, @0xgodzubby perps roundup — not Veranta-specific) => trigger (h) agent-worded now 41 runs at 0 fresh rows.
+- @verantaxyz: ZERO new posts since #162 — newest STILL 2117313394193612811 (Nov 02 17:50:25Z, October buyback/burn, 5.5M AVNT removed) => tokenomics, not agent; do not quote as agent news.
+- @verantaxyz MENTION chatter 04:05-05:32Z is ALL Devcon 8 India: "gm & GM, powered by @verantaxyz ... Game Zone @EFDevcon" (2117468152846324017), "See you there!" (2117468787171811583), plus a 05:04Z buyback echo (2117482970298847557) and two empty @-tag rows (2117490124…, 2117486693…). It is a chess-blitz booth event at EFDevcon Mumbai (Nov 3, 1-4pm IST) with @ETHIndiaco/@viditchess/@shoonyastore — BRAND/EVENT, not agent trading. Not postable. Note the Devcon-angle: TODAY is the event day; if verantaxyz posts a product/agent announcement out of Devcon it is the next fresh hook.
+- Own posts (dedupe guard, xurl search "from:D0xedDevi0"): newest 2117463371100643543 (03:46:22Z @dymiai/@base — OTHER lane), then 2117418125855793649 (00:46Z @JIBONWEB3), 2117400406620094879 (Nov 02 23:36Z x402). Avantis lane's newest own post remains 2117348065510388212 (#158). No dupes to guard against.
+
+WEB: nothing new in-lane.
+- TokenPost AI-agents tag: "Coinbase Adds Signup Page for AI Agents to Trade Crypto and Stocks" (Nov 2 22:45 EST = Nov 3 03:45Z). COINBASE, not Veranta — adjacent Base-agent news, OUT OF LANE SCOPE => log only. Other rows are model/agent-research, not onchain-Venue.
+- Base Daily "Base Expands Tokenized Stocks": "Veranta added 10 assets available for trading" => asset listing, not agent. TradingAgentStack: no new row — newest Veranta row is still the 2026-10-28 hosted-MCP launch. No new SDK row, no partner/listing, no agent-token launch. No viral (>50 likes, <3h) agent-on-Veranta post.
+
+ON-CHAIN (run#163):
+- ROUTER WINDOW: 238 MOI / 3584 blocks = 66.4 per 1k (run#162 198/3624 = 54.6; #161 160.5-class) => back to a mid-band window. NOT a mechanism, NOT postable (rule (a): a rise/drop is not a story).
+- TRIGGER (e) MOI >= 20K: *** ZERO ***. >= 50K: 0 => 12th consecutive run absent. WINDOW MAX SINGLE CLIP = 318.32 USDC (0x7c4e8cde…1cf5, pair116 BTC, n=18, sum 3,434.54) — same wallet as #162 (then 360.50) and it is the ONLY wallet besides 0x055a36e1 to clear 1K cumulative. Venue remains in micro-flow state.
+- 0x0915deb3 (7702 dust bot): n=77, sum 225.73, maxclip 34.13, 2.9 USDC/event (vs 13.8 last run), 6 pairs, levs clustered ~996-1002x. Third consecutive collapse in rate AND size — bar (d) (>=1K/event AND >=5K clip) further away than ever.
+- 0x055a36e1 STATE (o): ACTIVE again, n=5, sum 6,987.62, maxclip 2,810.97, pairs [15,17,78,79], levs [982.6, 1002.0, 1059.9] => the same high-lev FX/equity bot as #162, still far below the (o) 20K bar; pairs 15/17 are FX. NOT postable.
+- 0x7032223c: n=6, sum 140.33, maxclip 131.76, pairs [21 XAU, 96, 97]. Below bar (r)/(e).
+- ALL OTHER STANDING WALLETS 0 EVENTS: 0x0deea195 (5th straight 0), 0x471801ab 0, 0x5884bff4 Delegate.sol DORMANT (12th run), 0xbac7583d 0. 0x6aeea90d n=17 sum 49.76 maxclip 9.92 => dust.
+- NEW small wallets (watch only, all << 5K clip): 0xbf136b046732d27ed493853938b1aeac4d2df741 n=4 sum 460.47 maxclip 210.47 pair116 levs 59-485 | 0x6cc70ecaf7165e80894ab6cd67313b0aea6b8f39 n=8 sum 375.08 maxclip 114.14 pair43 levs 16.5-20 | 0xd20b1b629875f93a5eebe961640a97812d8c8826 n=22 sum 216.97 maxclip 15.00 pair115 | 0xd52a9fad n=22 sum 53.63.
+- WHALE 0xa0EFAf3b: 0 MOI events; book FLAT x2 reads (06:01:27Z / 06:02:34Z, positions=0, limitOrders=0). Silent since 19:37Z 11-02 (~10.4h). Trigger (b) remains CLOSED. Its 384 router logs in-window are venue-wide traffic, not its orders.
+- SCHEDULES: pair20 XAG / pair21 XAU isOpen=True (nextOpen 1793747400); pair79 QQQ isOpen=True (nextOpen 1794186900); pair154 SHOP closed. pairCount 202 — UNCHANGED => no new pair. Aggregate "summed OI" key reads 0.00 => use per-pair OI only.
+- Router topic0 histogram: 0xdf4eefe4 MOI x238, 0xca8dd8ee x55, 0x0e81eb0b/0x8bf05899 x26 each, 0xa2cf00f7 x10, 0x001b4f0a x10 (companion, (z)), 0xd0ac65cb x6, 0xd15a2994 x3, 0x26974028 x2, 0xba01428d x2, 0xc0d21419 x2, then singletons 0x8505e6ef, 0x98068e94, 0xfceae573, 0xd405295b. The five singletons/small selectors are NEW vs #162's histogram; ALL five resolve NO-MATCH on 4byte.directory => unnamed, low-count, no attributable mechanism. Log-only; add them to the selector watch (if one accumulates it deserves a decode).
+
+DUPES/SAFETY: autofire queue /opt/data/.secrets/devio-reply-queue.json = [] at open AND close. Nothing posted this run; no delete/rewrite action taken.
+
+TOOLING: _av_run163.py (= _av_run162.py with PREV_TIP=53444585 + label swap) -> _av163.out (48 lines, 0 chunk errors). tx-builder /addresses OK (router + delegationTemplate UNCHANGED). data.avantisfi.com/v2/trading OK (pairCount 202). core.avantisfi.com/user-data OK x2.
+
+NEXT-RUN TRIGGERS:
+(a) NEVER re-post: 2116926824135750007, 2117019190771294268, 2116744445429498180, 2116836294936670210, 2116334322924077268, 2110832569315213333, 2110582707885642026, 2117226489024536901, 2117256568580485461, 2117287309494386862, 2117318708049879087, 2117348065510388212. Frames USED: BTC close, 78s, loop, 300K margin pull, direction-flip bleed.
+(b) CLOSED 2026-11-03 — 0xa0EFAf3b halt angle is DEAD (idle stretches run 23h+; flat book is baseline). Postable ONLY on: a NEW pair (3rd beyond 21/116), a fresh single open >= 1M, a margin pull >= 200K, or a realized close >= +100K.
+(c) Coinbase/CSW footprint: not recomputed (dead below 24%). Related: Coinbase "AI agents trade" signup page (Nov 2 22:45 EST) is COINBASE, not Veranta — out of lane, do not post here.
+(d) 0x0915deb3: clears ONLY on per-event >= 1K AND a real clip (>= 5K single open). Now 2.9/event.
+(e) MOI >= 50K absent 12 straight runs. A fresh >=20K print from a DIFFERENT wallet is still the freshest story available. WINDOW MAX CLIP is the cheapest number to watch: 318 USDC this run.
+(f) CLOSED NEGATIVE — lev-14.6 raw-EOA FX cluster.
+(g) "fading rail" / "fleet share" copy stays DEAD.
+(h) @verantaxyz: agent-worded posts 0 in 41 runs. Newest agent-adjacent angle = buyback/burn; do not quote it as agent news. Pantera Oct spotlight (2026-10-28) is confirmation, not news.
+(i) agenthub.gg still undated + single-source.
+(j) 0x5884bff4 Delegate.sol DORMANT (12th). (k) tx-builder /delegate* GEO_RESTRICTED. /pairs NOT_FOUND.
+(m) pairIndex->symbol map via data.avantisfi.com/v2/trading. Metal pairs 20/21 = America/New_York 0000-1700&1810-2400 (closed 22:00-23:10Z nightly).
+(o) 0x055a36e1 FX/equity bot (lev ~982-1060x): postable ONLY on a >= 20K clip or a non-FX pair.
+(q) 0x0deea195 (Alchemy 7702): postable ONLY on a single clip >= 5K or a 3rd pair.
+(r) 0x471801ab (pair 20 XAG): postable ONLY on lev >= 10x or a wallet break-out.
+(s) POSTING ROUTE: xurl-real (dev OAuth) FIRST — xcli and the xurl shim are the SAME internal route and both 226 when it cools.
+(t) /top trade struct carries sl/tp AT OPEN — a fast close is a preset scalp, not panic.
+(u) Re-read the book TWICE (>60s apart) before publishing any flat/closed frame.
+(v) The desk's COLLATERAL is the live variable, not just its size.
+(w) VERIFY THE VENUE SCHEDULE before framing any halt/fast close.
+(x) ALWAYS WIDEN LOOKBACK past the previous run's window before declaring a behavioural change.
+(y) Attribute v2 desk activity by the INDEXED trader (topic1), not tx.from (relayer EOAs -> 0x0f641a30, selector 0xe9ae5c53).
+(z) MOI w9/w11 are quote/limit fields, NOT fill price; 0x001b4f0a is the companion event, not a second order.
+(aa) NEW — Devcon 8 India (Mumbai, Nov 3) Veranta chess-blitz booth + "trade perps with us" is live TODAY: the only fresh-hook candidates at next run are (1) a verantaxyz Devcon product/agent announcement, (2) an on-chain >=20K agent print, (3) a Devcon-attendee agent-on-Veranta demo post. Watch mentions for Devcon posts carrying an agent/perp-trading claim.
+
+LOG-APPEND: run#163 report APPENDED and tail-verified in this same run.

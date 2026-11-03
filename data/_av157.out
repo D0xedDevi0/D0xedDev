@@ -1,0 +1,43 @@
+=== run#157 2026-11-02 18:01 UTC ===
+TIP 53426583
+
+=== WHALE /top (60) ===
+rows 8
+RAW[0]: {"_id": "6ae8978893ce540a18d9ce90", "event": {"args": {"t": {"index": 0, "initialPosToken": 723730.53, "leverage": 18, "openPrice": 3939.031, "pairIndex": 21, "positionSizeUSDC": 0, "sl": 3936, "tp": 0, "trader": "0xa0EFAf3bd26934bDa4cb36430632E7266111D9dc", "buy": false, "timestamp": 1793627961}, "price": 3936.025, "positionSizeUSDC": 723730.53, "usdcSentToTrader": 733667.136122, "_feeInfo": {"closingFee": 0, "r": 4.826558, "funding": 0, "lossProtectionPSum": 0, "lossProtection": 0, "liquidationFee": 0, "keeperFee": 0, "actualCloseFee": 0}}}, "_mapped_netPnl": 9936.606122000027, "_grossPnl": 9941.432680000027, "timeStamp": "2026-11-02T14:00:39.000Z"}
+  close 11-02 11:40:13Z (open 13:33:43Z) pair116 SHORT lev14 coll 728505.28 77883.1691363374->77916.4099683251 gross    -4353.0 net   -2169.32
+  close 11-02 14:00:39Z (open 13:59:21Z) pair21 SHORT lev18 coll 723730.53 3939.031->3936.025 gross    9941.43 net    9936.61
+  close 11-02 14:53:51Z (open 14:52:07Z) pair21 SHORT lev18 coll 723730.53 3964.637->3964.86 gross    -732.74 net    -739.18
+  close 11-02 14:55:49Z (open 14:54:37Z) pair21 SHORT lev18 coll 723730.53 3965.122->3964.612 gross    1675.57 net    1671.11
+  close 11-02 15:00:21Z (open 14:56:09Z) pair21 SHORT lev18 coll 723730.53 3964.155->3964.345 gross    -624.38 net     -640.0
+  close 11-02 15:59:59Z (open 15:57:59Z) pair21 LONG  lev18 coll 723538.04 3958.173->3958.119 gross    -177.68 net    -185.11
+  close 11-02 16:03:47Z (open 16:01:27Z) pair21 SHORT lev18 coll 720758.21 3956.767->3956.858 gross    -298.38 net    -307.01
+  close 11-02 17:50:31Z (open 16:04:03Z) pair21 SHORT lev30.9407786769 coll 417623.738398 3956.958->3957.275 gross   -1035.18 net   -1184.64
+
+--- trades closed since 16:00Z: 2 ---
+  16:01:27Z -> 16:03:47Z     140s  pair21 SHORT lev18 coll 720,758.21 3956.767->3956.858 gross -298.38 net -307.01 sl=3956.767 tp=0
+  16:04:03Z -> 17:50:31Z    6388s  pair21 SHORT lev30.9407786769 coll 417,623.74 3956.958->3957.275 gross -1,035.18 net -1,184.64 sl=3956.982 tp=0
+  TOTALS: coll cycled 1,138,381.95 | gross -1,333.55 | net -1,491.65 | avg hold 3264s
+
+=== grouped PL (today) ===
+{"data": [{"total": 8748.65, "totalCollateral": 4756842.11, "pairIndex": 21}, {"total": -4353, "totalCollateral": 728505.28, "pairIndex": 116}], "success": true}
+
+=== WHALE live book (2 reads, 20s apart) ===
+read0: positions=1
+   POS {"pairIndex": 21, "index": 0, "buy": false, "collateral": "714011470000", "leverage": "170000000000", "openPrice": "39588570000000", "sl": "0", "tp": "27944872941177", "openedAt": 1793641899}
+     openedAt UTC: 17:51:39Z | triggers: [('27944872941177', 0), ('39610360000000', 5)]
+read1: positions=0
+
+=== ROUTER logs window 53421200 -> 53426583 ===
+router logs: 1799
+distinct txs: 1685
+  topic0 0xdf4eefe414d2dc9d6c031eb82661052d92b0a4f41e6b8a291d45045a000b90a3 x1091
+  topic0 0xca8dd8eee3a23e5897937aab3e6b92e8484502e4edcd4e4c24571a30c4a15b4a x264
+  topic0 0xd0ac65cbccd4e7062356a9be37735153d991bdc4de08f024a8fffc0600f70488 x195
+  topic0 0x0e81eb0b9b7fc647560aa37f95212e9a576ae39d2ddc79246186b81dbf67f382 x73
+  topic0 0x8bf058997b307e03a787dbfaa1bb3bd64dac2642c0808c8f8d3472546b42491d x73
+  topic0 0xa2cf00f7fcc0fcd3fa24dd373e9d5ea2af242ff9e4dfbf8ab0f289c66d8b556a x41
+  topic0 0x001b4f0a0777f62a0f1b70e958fbbf0f2465ea20b25e5809b18a72a685905fe3 x41
+  topic0 0xd15a2994a2be5b325d8cf542ec472b0d5ad99afd2a4ad83fccf716de4e4c2816 x14
+  topic0 0xba01428df926e7985ce9ea864854311888230af3154a3b78b30b8c91cc32932b x5
+  topic0 0xc0d21419ea09a9aa590cd216d4ed976b34616f5af180583d0db470fc5db1f87f x1
+  topic0 0x0386905d526b7c2545651918b2661db0ec68fc26bea0915e882f88484d1aff65 x1

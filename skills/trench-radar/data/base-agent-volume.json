@@ -1,28 +1,24 @@
 {
-  "fetchedAt": "2026-10-31T20:57:09.469Z",
+  "fetchedAt": "2026-11-03T03:57:09.117Z",
   "network": "base",
-  "agentPoolCount": 7,
-  "agentPoolVol24hUsd": 52399926,
+  "agentPoolCount": 4,
+  "agentPoolVol24hUsd": 30757457,
   "topAgentPools": [
     {
-      "name": "ELON / VIRTUAL 0.3%",
-      "vol24h": 30848031
+      "name": "SI / VIRTUAL 0.3%",
+      "vol24h": 20044824
     },
     {
-      "name": "SI / VIRTUAL 0.3%",
-      "vol24h": 9588550
+      "name": "MUSE / VIRTUAL",
+      "vol24h": 7640168
     },
     {
       "name": "VIRTUAL / WETH 0.04%",
-      "vol24h": 3867161
+      "vol24h": 1561752
     },
     {
-      "name": "VIRTUAL / WETH 1%",
-      "vol24h": 3049564
-    },
-    {
-      "name": "VIRTUAL / WETH 0.05%",
-      "vol24h": 2250478
+      "name": "ANT / VIRTUAL",
+      "vol24h": 1510713
     }
   ],
   "scannedPools": 100

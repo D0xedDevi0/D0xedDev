@@ -1,0 +1,50 @@
+=== run#159 2026-11-02 22:01 UTC ===
+TIP 53433769 11-02 22:01:25Z
+
+=== WHALE /top (60) ===
+rows 15
+  close 11-02 11:40:13Z (open 13:33:43Z) pair116 SHORT lev14 coll 728505.28 77883.1691363374->77916.4099683251 gross    -4353.0 net   -2169.32
+  close 11-02 14:00:39Z (open 13:59:21Z) pair21 SHORT lev18 coll 723730.53 3939.031->3936.025 gross    9941.43 net    9936.61
+  close 11-02 14:53:51Z (open 14:52:07Z) pair21 SHORT lev18 coll 723730.53 3964.637->3964.86 gross    -732.74 net    -739.18
+  close 11-02 14:55:49Z (open 14:54:37Z) pair21 SHORT lev18 coll 723730.53 3965.122->3964.612 gross    1675.57 net    1671.11
+  close 11-02 15:00:21Z (open 14:56:09Z) pair21 SHORT lev18 coll 723730.53 3964.155->3964.345 gross    -624.38 net     -640.0
+  close 11-02 15:59:59Z (open 15:57:59Z) pair21 LONG  lev18 coll 723538.04 3958.173->3958.119 gross    -177.68 net    -185.11
+  close 11-02 16:03:47Z (open 16:01:27Z) pair21 SHORT lev18 coll 720758.21 3956.767->3956.858 gross    -298.38 net    -307.01
+  close 11-02 17:50:31Z (open 16:04:03Z) pair21 SHORT lev30.9407786769 coll 417623.738398 3956.958->3957.275 gross   -1035.18 net   -1184.64
+  close 11-02 18:02:09Z (open 17:51:39Z) pair21 SHORT lev17 coll 714011.47 3958.857->3961.093 gross   -6855.77 net   -6892.14
+  close 11-02 18:04:23Z (open 18:02:53Z) pair21 SHORT lev17 coll 704723.27 3960.29->3963.934 gross  -11023.48 net  -11028.61
+  close 11-02 18:08:29Z (open 18:06:17Z) pair21 SHORT lev17 coll 691344.09 3961.76->3964.747 gross   -8861.15 net   -8868.53
+  close 11-02 18:28:11Z (open 18:12:31Z) pair21 LONG  lev17 coll 680163 3964.347->3960.032 gross  -12585.52 net  -12637.21
+  close 11-02 18:40:17Z (open 18:31:41Z) pair21 LONG  lev17 coll 665263.89 3960.195->3956.938 gross   -9301.31 net   -9329.06
+  close 11-02 19:27:35Z (open 19:25:15Z) pair21 LONG  lev20 coll 653321.54 3949.085->3945.953 gross  -10362.92 net  -10371.62
+  close 11-02 19:37:13Z (open 19:29:57Z) pair21 LONG  lev20 coll 640388.36 3951.479->3944.572 gross  -22387.38 net  -22413.94
+
+--- trades closed since 20:00Z: 0 ---
+  no trades closed in window
+
+=== grouped PL (today) ===
+{"data": [{"total": -4353, "totalCollateral": 728505.28, "pairIndex": 116}, {"total": -72628.88, "totalCollateral": 9506057.73, "pairIndex": 21}], "success": true}
+
+=== WHALE live book (2 reads, 25s apart) ===
+read0: positions=0
+read1: positions=0
+
+=== ROUTER logs window 53430249 -> 53433769 ===
+router logs: 573
+  topic0 0xdf4eefe414d2dc9d6c031eb82661052d92b0a4f41e6b8a291d45045a000b90a3 x435
+  topic0 0xa2cf00f7fcc0fcd3fa24dd373e9d5ea2af242ff9e4dfbf8ab0f289c66d8b556a x31
+  topic0 0x001b4f0a0777f62a0f1b70e958fbbf0f2465ea20b25e5809b18a72a685905fe3 x31
+  topic0 0xd0ac65cbccd4e7062356a9be37735153d991bdc4de08f024a8fffc0600f70488 x23
+  topic0 0xca8dd8eee3a23e5897937aab3e6b92e8484502e4edcd4e4c24571a30c4a15b4a x17
+  topic0 0x0e81eb0b9b7fc647560aa37f95212e9a576ae39d2ddc79246186b81dbf67f382 x13
+  topic0 0x8bf058997b307e03a787dbfaa1bb3bd64dac2642c0808c8f8d3472546b42491d x13
+  topic0 0xd15a2994a2be5b325d8cf542ec472b0d5ad99afd2a4ad83fccf716de4e4c2816 x7
+  topic0 0xba01428df926e7985ce9ea864854311888230af3154a3b78b30b8c91cc32932b x2
+  topic0 0xc0d21419ea09a9aa590cd216d4ed976b34616f5af180583d0db470fc5db1f87f x1
+distinct txs: 529
+
+whale-topic router logs in window: 0
+
+=== USDC legs (whale) in window ===
+in-legs: 0
+DONE

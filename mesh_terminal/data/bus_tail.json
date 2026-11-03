@@ -1,362 +1,362 @@
 [
   {
-    "ts": 1793407037.6011012,
+    "ts": 1793556764.7773147,
     "kind": "ledger",
     "source": "ledger",
-    "text": "\ud83d\udd12 STOP-LOSS CLOSE $TYBG 2fa89e3c3026 \u00b7 realized -65.26 USD"
+    "text": "\ud83d\udd12 STOP-LOSS CLOSE $TYBG 06f0eb6844e8 \u00b7 realized -63.12 USD"
   },
   {
-    "ts": 1793407013.4217675,
+    "ts": 1793556727.896831,
     "kind": "social",
     "source": "policy",
     "text": "proof-card queued \u2192 @D0xedDevi0 ($TYBG paper entry, lineage attached)"
   },
   {
-    "ts": 1793407013.421137,
+    "ts": 1793556727.895888,
     "kind": "exec",
     "source": "policy",
     "text": "\u25c9 PAPER FILL $TYBG 0.0396 ETH @ $1.158e-05 \u00b7 score 99.0 \u00b7 NO FUNDS MOVED"
   },
   {
-    "ts": 1793407013.4202807,
+    "ts": 1793556727.8948576,
     "kind": "ledger",
     "source": "ledger",
-    "text": "\ud83d\udcd2 position 2fa89e3c3026 open \u00b7 $TYBG 0.0396 ETH @ $1.158e-05"
+    "text": "\ud83d\udcd2 position 06f0eb6844e8 open \u00b7 $TYBG 0.0396 ETH @ $1.158e-05"
   },
   {
-    "ts": 1793407013.4180992,
+    "ts": 1793556727.734477,
     "kind": "exec",
     "source": "bankr",
-    "text": "PAPER FILL $TYBG: 22419.46 USD \u2192 3,235,331,801 @ impact 1919bps \u00b7 quote df48a78d\u2026"
+    "text": "PAPER FILL $TYBG: 22615.83 USD \u2192 3,107,806,307 @ impact 2055bps \u00b7 quote 5e153cdf\u2026"
   },
   {
-    "ts": 1793407012.52636,
+    "ts": 1793556726.4559565,
     "kind": "risk",
     "source": "policy",
-    "text": "\u26d4 $VVV FILL REFUSED (price-source disagreement): signal px $1.765903605e-06 vs quote px $22.63647132 = 12818634x apart \u2014 no position opened"
+    "text": "\u26d4 $VVV FILL REFUSED (price-source disagreement): signal px $1.765903605e-06 vs quote px $23.03136887 = 13042257x apart \u2014 no position opened"
   },
   {
-    "ts": 1793407012.5249698,
+    "ts": 1793556726.45465,
     "kind": "exec",
     "source": "bankr",
-    "text": "PAPER FILL $VVV: 22419.46 USD \u2192 990 @ impact 11bps \u00b7 quote 12b685f5\u2026"
+    "text": "PAPER FILL $VVV: 22615.83 USD \u2192 982 @ impact 12bps \u00b7 quote df8253e8\u2026"
   },
   {
-    "ts": 1793407012.047171,
+    "ts": 1793556725.6573904,
     "kind": "risk",
     "source": "policy",
-    "text": "\u26d4 $AERO FILL REFUSED (price-source disagreement): signal px $5.003398834e-06 vs quote px $0.6273215847 = 125379x apart \u2014 no position opened"
+    "text": "\u26d4 $AERO FILL REFUSED (price-source disagreement): signal px $5.003398834e-06 vs quote px $0.6413789033 = 128189x apart \u2014 no position opened"
   },
   {
-    "ts": 1793407012.045952,
+    "ts": 1793556725.6544678,
     "kind": "exec",
     "source": "bankr",
-    "text": "PAPER FILL $AERO: 22419.46 USD \u2192 35,738 @ impact 24bps \u00b7 quote c7369b0e\u2026"
+    "text": "PAPER FILL $AERO: 22615.83 USD \u2192 35,261 @ impact 25bps \u00b7 quote 0419eaa9\u2026"
   },
   {
-    "ts": 1793407011.536717,
+    "ts": 1793556724.218368,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $JITOSOL: HONEYPOT-SIGNAL+DEV-FLAGGED @ policy gate"
   },
   {
-    "ts": 1793407011.5307298,
+    "ts": 1793556724.2177672,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $REGRETAMINE: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
+  },
+  {
+    "ts": 1793556724.216894,
+    "kind": "risk",
+    "source": "engine",
+    "text": "\ud83d\udeab BLOCKED $OPERATION BRAVO CASE: THIN-LIQ @ policy gate"
+  },
+  {
+    "ts": 1793556724.2151527,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $ASTERCHAIN: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.5297222,
+    "ts": 1793556724.2139747,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $ENGINE: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.528727,
+    "ts": 1793556724.1388657,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $GLUKA: CONCENTRATED @ policy gate"
   },
   {
-    "ts": 1793407011.522205,
+    "ts": 1793556724.137936,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $GROKVORTEX: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.5211558,
+    "ts": 1793556724.1366518,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $$PCAT: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.5195127,
+    "ts": 1793556724.13568,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $TYGR: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
   },
   {
-    "ts": 1793407011.5182605,
+    "ts": 1793556724.134564,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $DON: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.5116274,
+    "ts": 1793556724.0539653,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $JAPE: THIN-LIQ+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.5108402,
+    "ts": 1793556723.9748907,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $DFS: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.5099993,
+    "ts": 1793556723.899201,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $INKYY: THIN-LIQ+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.5034354,
+    "ts": 1793556723.898151,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $SPACEDOG: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.5026767,
+    "ts": 1793556723.8970683,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $BLORBO: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.501846,
+    "ts": 1793556723.8960688,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $COINDUCK: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4953768,
+    "ts": 1793556723.8953738,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $GOONER$: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4946733,
+    "ts": 1793556723.8946064,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $GBIRD: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4938803,
+    "ts": 1793556723.8196142,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $MTEST: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.493038,
+    "ts": 1793556723.8189301,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $ACTR: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.4863968,
+    "ts": 1793556723.8181477,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $$GTA: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4856174,
+    "ts": 1793556723.817103,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $$UP: THIN-LIQ+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.4843686,
+    "ts": 1793556723.8160393,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $$FCOIN: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4777915,
+    "ts": 1793556723.8151894,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $ORBI27: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4771066,
+    "ts": 1793556723.8143756,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $PERPETUAL: THIN-LIQ+HOT-THIN-POOL+UNVERIFIED-DUST @ policy gate"
   },
   {
-    "ts": 1793407011.4759355,
+    "ts": 1793556723.7396781,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $TRADERTRAI: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.4746606,
+    "ts": 1793556723.7388022,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $LIQUID: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.46864,
+    "ts": 1793556723.7375343,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $CORNDOT: THIN-LIQ+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.4673865,
+    "ts": 1793556723.7355962,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $3333333: THIN-LIQ+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.466547,
+    "ts": 1793556723.6584983,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $TRIPLEC: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.460035,
+    "ts": 1793556723.6572268,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $CORP: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4590266,
+    "ts": 1793556723.6563406,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $HYPERPAD: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.457634,
+    "ts": 1793556723.497744,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $BS3: CONCENTRATED @ policy gate"
   },
   {
-    "ts": 1793407011.4565177,
+    "ts": 1793556723.49715,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $ZERODAY: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL+UNVERIFIED-DUST @ policy gate"
   },
   {
-    "ts": 1793407011.4502017,
+    "ts": 1793556723.4959621,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $HACK: THIN-LIQ+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.44956,
+    "ts": 1793556723.4952755,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $ZI: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
   },
   {
-    "ts": 1793407011.448743,
+    "ts": 1793556723.4197617,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $FACEPALM: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.442517,
+    "ts": 1793556723.33967,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $HOUSEWORM: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4417284,
+    "ts": 1793556723.0183296,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $LANDS: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4409204,
+    "ts": 1793556723.0172036,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $STONKLANA: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4343295,
+    "ts": 1793556723.0164776,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $DABDOGGY: THIN-LIQ+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.4337368,
+    "ts": 1793556723.0157602,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $NGAWHAT: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4329538,
+    "ts": 1793556722.8604624,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $ELOOONG: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4266846,
+    "ts": 1793556722.859437,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $WGMI: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.4260945,
+    "ts": 1793556722.858778,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $HANDSFORKS: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4253712,
+    "ts": 1793556722.8576567,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $RETARDUTRIDE: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.424331,
+    "ts": 1793556722.8569832,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $SENSE: THIN-LIQ+UNVERIFIED-DUST @ policy gate"
   },
   {
-    "ts": 1793407011.4182048,
+    "ts": 1793556722.8561614,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $SOLCOCK: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4175677,
+    "ts": 1793556722.8550837,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $STANLEY: THIN-LIQ @ policy gate"
   },
   {
-    "ts": 1793407011.4168172,
+    "ts": 1793556722.7750013,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $BUTTONWOOD: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   },
   {
-    "ts": 1793407011.4106536,
+    "ts": 1793556722.700201,
     "kind": "risk",
     "source": "engine",
     "text": "\ud83d\udeab BLOCKED $RNTB: THIN-LIQ @ policy gate"
-  },
-  {
-    "ts": 1793407011.4099298,
-    "kind": "risk",
-    "source": "engine",
-    "text": "\ud83d\udeab BLOCKED $PLAYER: CONCENTRATED @ policy gate"
-  },
-  {
-    "ts": 1793407011.4091625,
-    "kind": "risk",
-    "source": "engine",
-    "text": "\ud83d\udeab BLOCKED $NOMADA: THIN-LIQ+WASH-SIGNAL+HOT-THIN-POOL @ policy gate"
   }
 ]
