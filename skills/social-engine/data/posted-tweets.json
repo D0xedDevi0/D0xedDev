@@ -3810,5 +3810,18 @@
   "platformPostIds": {
    "x": "2117761770077225120"
   }
+ },
+ {
+  "id": "2117814605384929453",
+  "text": "yo fam, US desk fading and the machines still clocking in 😎\n\n🟦 wallet to first x402 payment: 73 days in 2025 → 18 minutes in Q3 2026\n🟦 196M machine payments lifetime, @base carries ~45%\n\nsetup latency went to zero. NFA/DYOR 🚀",
+  "style": "alpha/agent-economy",
+  "topic": "US-evening prime-time (03:00 UTC) late-session energy beat — x402 setup latency collapsed: median wallet age at first x402 payment fell from 73 days in late 2025 to 18 minutes in Q3 2026 (2 in 3 wallets spend within an hour of funding); 196M lifetime x402 transactions with Base carrying ~45% (Solana ~34%, >99% of Base x402 value settles in USDC). Thesis: the onboarding ramp for machine money went to ~zero — agents clock in faster than humans.",
+  "source": "Fireblocks 'Agent Economy by the Numbers' (Nov 3 2026) + Chainalysis 2026 North America study via ground.news + agenteconomy.to/stats (both as of Nov 3 2026)",
+  "manualOverride": true,
+  "postedAt": "2026-11-04T03:02:03+00:00",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2117814605384929453"
+  }
  }
 ]
