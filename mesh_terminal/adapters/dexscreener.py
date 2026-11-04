@@ -158,8 +158,11 @@ class DexScreenerAdapter:
                 self.bus.publish(BusEvent("ingest", "dexscreener", f"{addr[:10]}… no pair (skipped)", ))
                 continue
             out.append(sig)
+            price = f"${sig.price_usd:.8f}" if sig.price_usd is not None else "N/A"
+            liquidity = f"${sig.liquidity_usd:,.0f}" if sig.liquidity_usd is not None else "N/A"
+            volume = f"${sig.vol24h:,.0f}" if sig.vol24h is not None else "N/A"
             self.bus.publish(BusEvent(
                 "ingest", "dexscreener",
-                f"${sig.token} px ${sig.price_usd:.8f} · liq ${sig.liquidity_usd:,.0f} · vol24h ${sig.vol24h or 0:,.0f}",
+                f"${sig.token} px {price} · liq {liquidity} · vol24h {volume}",
             ))
         return out

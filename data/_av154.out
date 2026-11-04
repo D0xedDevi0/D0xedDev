@@ -1,0 +1,92 @@
+=== run#154 2026-11-02 12:00 UTC ===
+PREV_TIP 53412146 TIP 53415744 delta 3598
+ROUTER_WINDOW logs=1037 per1k=288.1 chunk_errors=0
+TOP_SENDERS(topic1 = trader):
+    0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 338 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+    0x0deea195d2fc0c2f0226fdbbb0755164be888bd5 101 7702->0x69007702764179f14f51cdce752f4f775d74e139
+    0x5c112c51feda2856b7abc1bccbdb77e0161ff89a 50 7702->0x7702cb554e6bfb442cb743a7df23154544a7176c
+    0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 46 PURE_EOA
+    0x4385fb6db326ec442b45511ae28739f0a35039c3 16 PURE_EOA
+    0xeda96db64f2981471918280ad51b05979fc8f2bf 15 PURE_EOA
+    0xd20b1b629875f93a5eebe961640a97812d8c8826 14 7702->0xd2e28229f6f2c235e57de2ebc727025a1d0530fb
+    0x85e07c06ef1108053304642d686b58bc11ed369d 13 PURE_EOA
+    0x7032223c02a92d36c6da93c3d4fef41c38f7494c 12 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+    0x796994c45e5e6afa256c44f13351ff74854d49f2 12 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+    0x784c9f25e85998325f7357ebd7b85c40398810e6 11 PURE_EOA
+    0x6aeea90d8e4bd8148188d649f313eb2d897d5667 9 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+    0x2a67653c91f397cd7e6a48885be283a637a380bd 8 PURE_EOA
+IMPL_A(top5af42746) share of top14 = 57.5%  (371/645)
+DESIGNATORS(top14): ['7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0', '7702->0x69007702764179f14f51cdce752f4f775d74e139', '7702->0x7702cb554e6bfb442cb743a7df23154544a7176c', '7702->0xd2e28229f6f2c235e57de2ebc727025a1d0530fb']
+IMPL CODE PROBE (designator targets this window + Delegate.sol impl):
+   0x5af42746a8af42d8a4708df238c53f1f71abf0e0 6792 bytes
+   0x69007702764179f14f51cdce752f4f775d74e139 23741 bytes
+   0x7702cb554e6bfb442cb743a7df23154544a7176c 3318 bytes
+   0xd2e28229f6f2c235e57de2ebc727025a1d0530fb 6905 bytes
+DELEG_IMPL 0x5884bff4876c979271e65d2fea8d0cf3bf6e6ccc
+   code bytes=4784
+   direct-log hits(window)=0 chunk_errors=0
+   designator-with-this-impl in top14 events=0
+MOI_12h 3469 chunk_errors 0
+VENUE 12h HOURLY (blocks/1800=1h):
+   11h ago: n= 277 coll_sum=     47,501.29 maxcoll=    5,821.93
+   10h ago: n= 485 coll_sum=     93,727.93 maxcoll=    7,000.00
+   9h ago: n= 191 coll_sum=     46,020.60 maxcoll=    8,324.74
+   8h ago: n= 241 coll_sum=     19,289.96 maxcoll=    4,948.12
+   7h ago: n= 243 coll_sum=      7,351.25 maxcoll=      450.00
+   6h ago: n= 188 coll_sum=     33,875.03 maxcoll=    5,915.32
+   5h ago: n= 250 coll_sum=    123,322.54 maxcoll=    3,204.50
+   4h ago: n= 258 coll_sum=     85,013.88 maxcoll=    2,000.00
+   3h ago: n= 284 coll_sum=    144,050.93 maxcoll=    3,200.97
+   2h ago: n= 459 coll_sum=    371,392.20 maxcoll=    5,930.21
+   1h ago: n= 297 coll_sum=    222,325.81 maxcoll=    7,324.74
+   0h ago: n= 296 coll_sum=    855,666.45 maxcoll=  728,505.28
+ROBUSTNESS 7702 share by window:
+  1h: tot=296 7702=82.4% | non-dust(>5 USDC)=227 of which 7702=78.4%
+  2h: tot=595 7702=75.8% | non-dust(>5 USDC)=486 of which 7702=72.6%
+  4h: tot=1336 7702=69.3% | non-dust(>5 USDC)=1144 of which 7702=66.0%
+  8h: tot=2275 7702=74.0% | non-dust(>5 USDC)=1791 of which 7702=72.3%
+  12h: tot=3469 7702=67.3% | non-dust(>5 USDC)=2456 of which 7702=62.1%
+MOI OPENS >= 50000 collateral (12h):
+   blk 53415132 11:40:11Z |   728,505.28 | pair 116 | SHORT | lev 14 | 0xa0efaf3bd26934bda4cb36430632e7266111d9dc | 0x5c099e0e47eba4801902
+MOI OPENS 5000-50000 collateral (12h):
+   blk 53394249 00:04:05Z |   5,821.93 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0xce4d991190f4ea4a77cf
+   blk 53394264 00:04:35Z |   5,806.36 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0x5cf375431d5e9d307a3e
+   blk 53397682 01:58:31Z |   7,000.00 | pair 20 | SHORT | lev 4.00038 | 0x471801ab22320f594318ceca39d0946fa6dc4ef9 | 0x816629fa0acd0ea36904
+   blk 53397890 02:05:27Z |   8,324.74 | pair 20 | LONG | lev 2.91 | 0x471801ab22320f594318ceca39d0946fa6dc4ef9 | 0x24ceed95db6a2d8c85ca
+   blk 53397964 02:07:55Z |   6,244.60 | pair 20 | LONG | lev 3.88 | 0x471801ab22320f594318ceca39d0946fa6dc4ef9 | 0x3f536b708a6b15bf2cd9
+   blk 53403632 05:16:51Z |   5,915.32 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0x3817a6f6e3d63688ab8e
+   blk 53404400 05:42:27Z |   5,900.07 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0xed98b6b4b81c7c9c8792
+   blk 53410630 09:10:07Z |   5,930.21 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0x7eb5b82ad0e25bfdf240
+   blk 53410677 09:11:41Z |   5,856.18 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0xc6428293a43f69bd448e
+   blk 53411125 09:26:37Z |   5,804.42 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0x9550f7e48942d15b5531
+   blk 53411164 09:27:55Z |   5,791.39 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0x6832eccae669eb60f74a
+   blk 53411192 09:28:51Z |   5,786.45 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0xab9d4d06d2a47afb6fc0
+   blk 53411265 09:31:17Z |   5,728.61 | pair 13 | SHORT | lev 1002.01 | 0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 | 0x1035486c4fdfd0256ab0
+   blk 53412806 10:22:39Z |   7,244.60 | pair 20 | SHORT | lev 3.44786 | 0x471801ab22320f594318ceca39d0946fa6dc4ef9 | 0x1a7ea0138eeab1f981f1
+   blk 53412815 10:22:57Z |   7,324.74 | pair 20 | SHORT | lev 3.40908 | 0x471801ab22320f594318ceca39d0946fa6dc4ef9 | 0x15083d55a244ab69d9fe
+TOP 4h TRADERS by count:
+   0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 n=694 sum=176,050.25 max=   500.04 lastblk=53415744 pairs=[0, 1, 2, 62, 115, 116, 117, 118] levs=[1.0, 993.1, 996.4, 996.7, 997.2, 997.3, 997.7, 998.0] 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 n=146 sum=388,337.12 max= 5,930.21 lastblk=53415673 pairs=[11, 12, 13, 14, 15, 17, 18, 20, 21] levs=[100.0, 997.9, 998.1, 998.3, 1002.0, 1002.2, 1002.3] PURE_EOA
+   0x0deea195d2fc0c2f0226fdbbb0755164be888bd5 n= 86 sum=155,219.80 max= 3,000.00 lastblk=53415739 pairs=[116] levs=[470.0, 485.0] 7702->0x69007702764179f14f51cdce752f4f775d74e139
+   0xd20b1b629875f93a5eebe961640a97812d8c8826 n= 32 sum=    320.40 max=    16.00 lastblk=53415690 pairs=[115] levs=[141.6, 146.0, 171.7, 177.0, 184.3, 190.0, 195.9, 202.7] 7702->0xd2e28229f6f2c235e57de2ebc727025a1d0530fb
+   0x85e07c06ef1108053304642d686b58bc11ed369d n= 27 sum= 20,008.94 max= 1,976.87 lastblk=53415380 pairs=[11, 12, 14, 15, 18] levs=[14.6] PURE_EOA
+   0x2a67653c91f397cd7e6a48885be283a637a380bd n= 21 sum= 13,964.49 max= 1,880.88 lastblk=53413826 pairs=[11, 12, 14, 15, 18] levs=[14.6] PURE_EOA
+   0x7032223c02a92d36c6da93c3d4fef41c38f7494c n= 17 sum=    222.60 max=    34.47 lastblk=53414863 pairs=[13, 20, 21] levs=[1.0, 922.3, 953.5, 954.5, 962.1, 969.5, 970.0, 1002.3] 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x6aeea90d8e4bd8148188d649f313eb2d897d5667 n= 17 sum=     79.92 max=    13.27 lastblk=53415325 pairs=[30, 39, 43, 60, 85, 88] levs=[1.0, 876.1, 940.0, 943.0, 946.1, 978.0, 978.3, 986.2] 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x52e499617ff1ef62b05b31edf01679c3e8c6fcc5 n= 16 sum= 11,124.30 max= 1,534.57 lastblk=53415453 pairs=[11, 12, 13, 14, 15, 17] levs=[14.6, 25.2, 40.0, 44.0, 47.0] PURE_EOA
+   0x905621494acfd3da07ec482a612bac7757769ebb n= 15 sum=  8,579.27 max= 2,087.75 lastblk=53415265 pairs=[11, 12, 14, 15, 17, 18] levs=[14.6] PURE_EOA
+   0x6b5ced07c8c041325d511f6b43373304c25f14e3 n= 15 sum=  9,262.64 max= 2,121.94 lastblk=53413682 pairs=[11, 12, 13, 14, 17, 18] levs=[14.6, 25.2] PURE_EOA
+   0xeda96db64f2981471918280ad51b05979fc8f2bf n= 15 sum=  9,601.66 max= 1,468.21 lastblk=53415713 pairs=[11, 12, 14] levs=[14.6] PURE_EOA
+   0xf009af0a5fe6d7825b7a4969d6e77ff7773210ed n= 14 sum=    852.92 max=   193.05 lastblk=53411508 pairs=[115] levs=[470.0, 485.0, 485.1] PURE_EOA
+   0x86767e02333b1efa7420c42edaf7ed7d26bb8247 n= 14 sum=  4,254.79 max= 1,066.29 lastblk=53412263 pairs=[11, 13, 17, 18] levs=[14.6, 25.2, 48.0] PURE_EOA
+   0xc7a1a3121e5861375a0a341fb046dd8a92af51f1 n= 11 sum=  5,164.20 max= 2,074.20 lastblk=53413615 pairs=[11, 13, 14, 15, 18] levs=[14.6, 39.9, 45.0] PURE_EOA
+   0x6794c4220791d85f640274b9391d4c70cd92c1b4 n= 11 sum=     33.00 max=     3.00 lastblk=53411255 pairs=[116] levs=[470.0, 485.0] 7702->0x612373d7003d694220f7800eeaf8e3924c0951d3
+MOI_4h total=1336 from_7702=926 (69.3%)
+WHALE(GOLD DESK) ROUTER EVENTS(window) 1
+   blk 53415132 11:40:11Z topic0=0xdf4eefe414d2 tx=0x5c099e0e47eba4801902
+WHALE_USDC out=0 in=1 rowner=1
+BOOK 0x6aeea90d pos=111 coll=417.43 pairs=[3, 5, 6, 7, 9, 10, 26, 30, 31, 36, 37, 38, 39, 41]
+BOOK 0x7032223c pos=15 coll=271.60 pairs=[11, 12, 13, 15, 19, 20, 21, 96]
+BOOK 0x0915deb3 pos=28 coll=336.97 pairs=[0, 1, 2, 59, 62, 95, 115, 116, 117, 118]
+BOOK 0xa0EFAf3b pos=0 coll=0.00 pairs=[]
+DONE

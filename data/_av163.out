@@ -1,0 +1,51 @@
+=== run#163 verify 06:01:25Z ===
+TIP 53448169 11-03T06:01:25Z | scan from 53444585 (delta 3584)
+MOI events in window: 238 chunkErrors: 0
+
+MOI collateral >= 20K in window:
+MOI >= 50K count: 0 | distinct >=50K wallets: 0
+
+TOP wallets by MOI count (window):
+  0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 n=77 sum=225.73 max=34.13 pairs=[0, 1, 62, 115, 116, 117] levs=[1.0, 996.6, 997.9, 998.0, 998.1, 998.3, 998.4, 998.5, 998.6, 998.7, 998.8, 998.9, 999.1, 999.2, 999.3, 999.6, 1000.0, 1001.1, 1002.3]
+  0xd20b1b629875f93a5eebe961640a97812d8c8826 n=22 sum=216.97 max=15.00 pairs=[115] levs=[150.0, 199.0, 229.9, 235.5, 250.0, 267.7, 268.3, 270.9, 296.5, 328.8, 330.8, 339.0, 341.0, 360.8, 366.0, 406.4, 419.0]
+  0xd52a9faddcd2bbc19c210fe8c9f877d6f724e5c9 n=22 sum=53.63 max=8.00 pairs=[0, 115, 116] levs=[15.0, 40.0, 47.7, 49.0, 50.0, 71.0, 106.0]
+  0x7c4e8cdee3f6a4a3704528b4cf706b4d4c811cf5 n=18 sum=3,434.54 max=318.32 pairs=[116] levs=[339.5, 350.0, 388.0, 400.0, 470.0, 485.0]
+  0x6aeea90d8e4bd8148188d649f313eb2d897d5667 n=17 sum=49.76 max=9.92 pairs=[41, 43, 81, 84] levs=[1.0, 892.4, 893.9, 894.3, 923.2, 1010.1, 1010.2, 1010.3]
+  0x6cc70ecaf7165e80894ab6cd67313b0aea6b8f39 n=8 sum=375.08 max=114.14 pairs=[43] levs=[16.5, 18.8, 19.6, 20.0]
+  0x1e5c9d98aa6e2518caf62ebd68a9b311a9e748b7 n=8 sum=26.10 max=8.00 pairs=[0, 115, 116] levs=[15.0, 50.0, 71.0]
+  0x7032223c02a92d36c6da93c3d4fef41c38f7494c n=6 sum=140.33 max=131.76 pairs=[21, 96, 97] levs=[1.0, 968.6, 1009.8, 1011.7, 1022.4]
+  0xdc5c873b66003970295c42df67ae57865c8678c5 n=6 sum=21.95 max=8.00 pairs=[0, 115, 116] levs=[15.0, 71.0]
+  0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4 n=5 sum=6,987.62 max=2,810.97 pairs=[15, 17, 78, 79] levs=[982.6, 1002.0, 1059.9]
+  0xbf136b046732d27ed493853938b1aeac4d2df741 n=4 sum=460.47 max=210.47 pairs=[116] levs=[59.2, 470.0, 485.0]
+  0x0725257ec563c5e0ca74750af7ac15857f0dcd4b n=4 sum=9.46 max=2.63 pairs=[117] levs=[101.8, 105.0, 128.0]
+
+=== standing-trigger wallets (window) ===
+  0x0915deb3: n=77 sum=225.73 maxclip=34.13 pairs=[0, 1, 62, 115, 116, 117]
+  0x0deea195: 0 MOI events
+  0x055a36e1: n=5 sum=6,987.62 maxclip=2,810.97 pairs=[15, 17, 78, 79]
+  0x471801ab: 0 MOI events
+  0x6aeea90d: n=17 sum=49.76 maxclip=9.92 pairs=[41, 43, 81, 84]
+  0x7032223c: n=6 sum=140.33 maxclip=131.76 pairs=[21, 96, 97]
+  0x5884bff4: 0 MOI events
+  0xbac7583d: 0 MOI events
+
+=== WHALE router activity since blk 53444585 ===
+whale router logs: 384 errs: 0
+topic0 histogram: {'0xd15a2994a2be5b32': 3, '0xca8dd8eee3a23e58': 55, '0xdf4eefe414d2dc9d': 238, '0xa2cf00f7fcc0fcd3': 10, '0x001b4f0a0777f62a': 10, '0xd0ac65cbccd4e706': 6, '0x0e81eb0b9b7fc647': 26, '0x8bf058997b307e03': 26, '0x8505e6ef1814e991': 1, '0x98068e9421ffcc0f': 1, '0x2697402827c3ec74': 2, '0xfceae5737285d210': 1, '0xd405295b1968f6fa': 1, '0xba01428df926e798': 2, '0xc0d21419ea09a9aa': 2}
+(no MATCH lines above = whale silent in-window)
+
+=== pair schedules ===
+  pair1 Crypto.BTC/USD isOpen=True nextOpen=0 maxLev=None sched=America/New_York;O,O,O,O,O,O,O;
+  pair20 Metal.XAG/USD isOpen=True nextOpen=1793747400 maxLev=None sched=America/New_York;0000-1700&1810-2400,0000-1700&1810-2400,0000-1700&1810-2400,0000-1700&1810-2400,0000-1700,C,1815-2400;1126/0000-1430&1810-2400,1127/0000-1445,1224/0000-1345,1225/C,1231/0000-1700,0101/C,0118/0000-1430&1810-2400,0215/0000-1430&1810-2400,0325/0000-1700,0326/C,0531/0000-1430&1810-2400,0618/0000-1300,0705/0000-1430&1810-2400,0907/0000-1430&1810-2400
+  pair21 Metal.XAU/USD isOpen=True nextOpen=1793747400 maxLev=None sched=America/New_York;0000-1700&1810-2400,0000-1700&1810-2400,0000-1700&1810-2400,0000-1700&1810-2400,0000-1700,C,1815-2400;1126/0000-1430&1810-2400,1127/0000-1445,1224/0000-1345,1225/C,1231/0000-1700,0101/C,0118/0000-1430&1810-2400,0215/0000-1430&1810-2400,0325/0000-1700,0326/C,0531/0000-1430&1810-2400,0618/0000-1300,0705/0000-1430&1810-2400,0907/0000-1430&1810-2400
+  pair79 Equity.US.QQQ/USD isOpen=True nextOpen=1794186900 maxLev=None sched=America/New_York;O,O,O,O,0000-2000,C,2015-2400;1125/0000-2000,1126/2003-2400,1127/0000-1700,1224/0000-1700,1225/C,1231/0000-2000,0101/C,0117/C,0118/2015-2400,0214/C,0215/2015-2400,0325/0000-2000,0326/C,0530/C,0531/2015-2400,0617/0000-2000,0618/C,0704/C,0705/2015-2400,0906/0403-2000,0907/2003-2400
+  pair116 Crypto.BTC/USD isOpen=True nextOpen=0 maxLev=None sched=America/New_York;O,O,O,O,O,O,O;
+  pair154 Equity.US.SHOP/USD isOpen=False nextOpen=1793716380 maxLev=None sched=America/New_York;0945-1600,0933-1600,0933-1600,0933-1600,0933-1600,C,C;1126/C,1127/0933-1300,1224/0933-1300,1225/C,0101/C,0118/C,0119/0945-1600,0215/C,0216/0945-1600,0326/C,0531/C,0601/0945-1600,0618/C,0705/C,0706/0945-1600,0907/C
+  pairCount 202
+  summed OI (long+short over pairs): 0.00
+
+=== WHALE book (x2) ===
+  read1 06:01:27Z positions=0 limitOrders=0
+  read2 06:02:34Z positions=0 limitOrders=0
+DONE 06:02:34Z
+EXIT 0

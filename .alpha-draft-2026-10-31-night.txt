@@ -1,0 +1,6 @@
+🟦😎 THE FRONT DOOR HANDED OUT ROOT.
+
+🟦 3 Ivanti Connect Secure flaws chain to unauthenticated root. no login, no creds
+🟦 UTA0576 lifted AD creds off patched boxes. all 3 sit in CISA KEV, due Nov 2
+🟦 reset, patch, rotate every secret
+via @PCMedicalist

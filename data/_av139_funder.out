@@ -1,0 +1,26 @@
+ROUTER impl: 0x4a0d70ec00b708879530eeeaef2bb161551fdadc
+IMPL fn count 60
+   FN __deprecated_delegations
+   FN cancelOpenLimitOrder
+   FN delegateModule
+   FN delegatedAction
+   FN executeOpenRfqSlice
+   FN executeOpenTwapSlice
+   FN multipleDelegations
+   FN openRfq
+   FN openTrade
+   FN openTradeWithCoinExposure
+   FN openTwap
+   FN removeDelegate
+   FN setDelegate
+   FN setDelegateWithSig
+   FN updateOpenLimitOrder
+TIP 53362081
+OP 0x30556a3dcc70231ef98401884979a3c329a7bbc3 first_funded_blk 34713535
+    funder ('direct', '0x69de6e2c142b55bc450a628b6ef4cf971814930f', 20000000000000000)
+OP 0x248252caf5b1ee97351a09d1c7aa725d0d57b4ba first_funded_blk 34713545
+    funder ('direct', '0x69de6e2c142b55bc450a628b6ef4cf971814930f', 20000000000000000)
+OP 0x7c97dcf0d82006c959bc1fa27d3a5bc57d420aaa first_funded_blk 34359955
+    funder ('direct', '0x69de6e2c142b55bc450a628b6ef4cf971814930f', 20000000000000000)
+OP 0x387a30c267e6f7ca9262ca12cd7ee7e48ffbb769 first_funded_blk 34359977
+    funder ('direct', '0x69de6e2c142b55bc450a628b6ef4cf971814930f', 20000000000000000)

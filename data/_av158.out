@@ -1,0 +1,80 @@
+=== run#158 2026-11-02 20:04 UTC ===
+TIP 53430249 11-02 20:04:05Z
+
+=== WHALE /top (60) ===
+rows 15
+  close 11-02 11:40:13Z (open 13:33:43Z) pair116 SHORT lev14 coll 728505.28 77883.1691363374->77916.4099683251 gross    -4353.0 net   -2169.32
+  close 11-02 14:00:39Z (open 13:59:21Z) pair21 SHORT lev18 coll 723730.53 3939.031->3936.025 gross    9941.43 net    9936.61
+  close 11-02 14:53:51Z (open 14:52:07Z) pair21 SHORT lev18 coll 723730.53 3964.637->3964.86 gross    -732.74 net    -739.18
+  close 11-02 14:55:49Z (open 14:54:37Z) pair21 SHORT lev18 coll 723730.53 3965.122->3964.612 gross    1675.57 net    1671.11
+  close 11-02 15:00:21Z (open 14:56:09Z) pair21 SHORT lev18 coll 723730.53 3964.155->3964.345 gross    -624.38 net     -640.0
+  close 11-02 15:59:59Z (open 15:57:59Z) pair21 LONG  lev18 coll 723538.04 3958.173->3958.119 gross    -177.68 net    -185.11
+  close 11-02 16:03:47Z (open 16:01:27Z) pair21 SHORT lev18 coll 720758.21 3956.767->3956.858 gross    -298.38 net    -307.01
+  close 11-02 17:50:31Z (open 16:04:03Z) pair21 SHORT lev30.9407786769 coll 417623.738398 3956.958->3957.275 gross   -1035.18 net   -1184.64
+  close 11-02 18:02:09Z (open 17:51:39Z) pair21 SHORT lev17 coll 714011.47 3958.857->3961.093 gross   -6855.77 net   -6892.14
+  close 11-02 18:04:23Z (open 18:02:53Z) pair21 SHORT lev17 coll 704723.27 3960.29->3963.934 gross  -11023.48 net  -11028.61
+  close 11-02 18:08:29Z (open 18:06:17Z) pair21 SHORT lev17 coll 691344.09 3961.76->3964.747 gross   -8861.15 net   -8868.53
+  close 11-02 18:28:11Z (open 18:12:31Z) pair21 LONG  lev17 coll 680163 3964.347->3960.032 gross  -12585.52 net  -12637.21
+  close 11-02 18:40:17Z (open 18:31:41Z) pair21 LONG  lev17 coll 665263.89 3960.195->3956.938 gross   -9301.31 net   -9329.06
+  close 11-02 19:27:35Z (open 19:25:15Z) pair21 LONG  lev20 coll 653321.54 3949.085->3945.953 gross  -10362.92 net  -10371.62
+  close 11-02 19:37:13Z (open 19:29:57Z) pair21 LONG  lev20 coll 640388.36 3951.479->3944.572 gross  -22387.38 net  -22413.94
+
+--- trades closed since 18:00Z: 7 ---
+  17:51:39Z -> 18:02:09Z      630s  pair21 SHORT lev17 coll 714,011.47 3958.857->3961.093 gross -6,855.77 net -6,892.14 sl=3961.036 tp=0
+  18:02:53Z -> 18:04:23Z       90s  pair21 SHORT lev17 coll 704,723.27 3960.29->3963.934 gross -11,023.48 net -11,028.61 sl=3963.8 tp=0
+  18:06:17Z -> 18:08:29Z      132s  pair21 SHORT lev17 coll 691,344.09 3961.76->3964.747 gross -8,861.15 net -8,868.53 sl=3964.705 tp=0
+  18:12:31Z -> 18:28:11Z      940s  pair21 LONG lev17 coll 680,163.00 3964.347->3960.032 gross -12,585.52 net -12,637.21 sl=3960.035 tp=0
+  18:31:41Z -> 18:40:17Z      516s  pair21 LONG lev17 coll 665,263.89 3960.195->3956.938 gross -9,301.31 net -9,329.06 sl=3957 tp=0
+  19:25:15Z -> 19:27:35Z      140s  pair21 LONG lev20 coll 653,321.54 3949.085->3945.953 gross -10,362.92 net -10,371.62 sl=3945.971 tp=0
+  19:29:57Z -> 19:37:13Z      436s  pair21 LONG lev20 coll 640,388.36 3951.479->3944.572 gross -22,387.38 net -22,413.94 sl=0 tp=4937.136
+  TOTALS: coll cycled 4,749,215.62 | gross -81,377.53 | net -81,541.12 | avg hold 412s | pairs {21: 7}
+
+=== grouped PL (today) ===
+{"data": [{"total": -4353, "totalCollateral": 728505.28, "pairIndex": 116}, {"total": -72628.88, "totalCollateral": 9506057.73, "pairIndex": 21}], "success": true}
+
+=== WHALE live book (2 reads, 25s apart) ===
+read0: positions=0
+read1: positions=0
+
+=== ROUTER logs window 53426583 -> 53430249 ===
+router logs: 1328
+  topic0 0xdf4eefe414d2dc9d6c031eb82661052d92b0a4f41e6b8a291d45045a000b90a3 x827
+  topic0 0xca8dd8eee3a23e5897937aab3e6b92e8484502e4edcd4e4c24571a30c4a15b4a x128
+  topic0 0xd0ac65cbccd4e7062356a9be37735153d991bdc4de08f024a8fffc0600f70488 x120
+  topic0 0xa2cf00f7fcc0fcd3fa24dd373e9d5ea2af242ff9e4dfbf8ab0f289c66d8b556a x60
+  topic0 0x001b4f0a0777f62a0f1b70e958fbbf0f2465ea20b25e5809b18a72a685905fe3 x60
+  topic0 0x0e81eb0b9b7fc647560aa37f95212e9a576ae39d2ddc79246186b81dbf67f382 x53
+  topic0 0x8bf058997b307e03a787dbfaa1bb3bd64dac2642c0808c8f8d3472546b42491d x53
+  topic0 0xd15a2994a2be5b325d8cf542ec472b0d5ad99afd2a4ad83fccf716de4e4c2816 x6
+  topic0 0xba01428df926e7985ce9ea864854311888230af3154a3b78b30b8c91cc32932b x5
+  topic0 0x2697402827c3ec740dfd40fb07147c72ff55474849fd98939d99848dbdaf06be x4
+  topic0 0xc0d21419ea09a9aa590cd216d4ed976b34616f5af180583d0db470fc5db1f87f x4
+  topic0 0x8505e6ef1814e99145e93b02ae2236d8c3a249263a8a2c13c2b381e529adc88a x2
+distinct txs: 1215
+
+whale-topic router logs in window: 13
+  blk 0x32f399f 11-02 18:02:09Z t0 0x001b4f0a07 tx 0x4121204f2ba4
+  blk 0x32f39b5 11-02 18:02:53Z t0 0xdf4eefe414 tx 0x915b60a8d4c2
+  blk 0x32f39e2 11-02 18:04:23Z t0 0x001b4f0a07 tx 0xf963b1624094
+  blk 0x32f3a1b 11-02 18:06:17Z t0 0xdf4eefe414 tx 0xe86ba5802566
+  blk 0x32f3a5d 11-02 18:08:29Z t0 0x001b4f0a07 tx 0x78a4959483c3
+  blk 0x32f3ad6 11-02 18:12:31Z t0 0xdf4eefe414 tx 0x9c781b84e0f1
+  blk 0x32f3cac 11-02 18:28:11Z t0 0x001b4f0a07 tx 0x29d43b68fdaf
+  blk 0x32f3d15 11-02 18:31:41Z t0 0xdf4eefe414 tx 0x2013433afa93
+  blk 0x32f3e17 11-02 18:40:17Z t0 0x001b4f0a07 tx 0x50c7e10c2f7a
+  blk 0x32f435b 11-02 19:25:13Z t0 0xdf4eefe414 tx 0xc8077c835e23
+  blk 0x32f43a2 11-02 19:27:35Z t0 0x001b4f0a07 tx 0xabc5e4da7cb5
+  blk 0x32f43e9 11-02 19:29:57Z t0 0xdf4eefe414 tx 0x6aab388da333
+  blk 0x32f44c3 11-02 19:37:13Z t0 0xdf4eefe414 tx 0x45240d5da6d3
+
+=== USDC legs (whale) in window ===
+in-legs: 7
+  blk 0x32f399f 11-02 18:02:09Z from 0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd 707,119.33 USDC
+  blk 0x32f39e2 11-02 18:04:23Z from 0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd 693,694.66 USDC
+  blk 0x32f3a5d 11-02 18:08:29Z from 0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd 682,475.56 USDC
+  blk 0x32f3cac 11-02 18:28:11Z from 0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd 667,525.79 USDC
+  blk 0x32f3e17 11-02 18:40:17Z from 0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd 655,934.83 USDC
+  blk 0x32f43a2 11-02 19:27:35Z from 0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd 642,949.92 USDC
+  blk 0x32f44c3 11-02 19:37:13Z from 0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd 617,974.42 USDC
+DONE
+EXIT 0

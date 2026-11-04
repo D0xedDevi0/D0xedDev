@@ -1,1 +1,7 @@
-🟦😎 CVSS 10.0 on Azure AI Foundry. Missing auth = remote privilege escalation, zero prior access. Microsoft just shipped the patch. The AI stack is the new attack surface — patch it before it patches you. intel: @PCMedicalist
+🟦😎 x402 gained a refund path.
+
+🟦 auth-capture on EVM: escrowed payments + refunds
+🟦 batch-settlement vouchers: stateless servers settle once
+🟦 your agent paying a stranger now has an escrow 💪
+
+via @jessepollak

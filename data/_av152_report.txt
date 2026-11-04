@@ -1,0 +1,53 @@
+
+=== run#152 2026-11-02 08:00-08:05Z ===
+LANE: Avantis/Veranta agent-activity monitor (run#152). DECISION: NO POST — log only. No trigger tier cleared; nothing cleared 🔵🔥/🟦📡.
+WINDOW: PREV_TIP 53404945 -> TIP 53408577 (delta 3632, ~2.02h). RPC base-rpc.publicnode.com (9k chunks, 0 errs).
+
+X SIGNAL: NOTHING NEW in last 3h.
+- (veranta OR avantis OR avantisfi)(agent OR agents) newest non-own row is STILL 2116821514167185523 (Nov 01 09:15:52Z, @XTrendTrackerX on @agenticscredit — not Veranta) => trigger (h) agent-worded now 32 runs at 0 fresh rows.
+- Newest ANY Veranta row (recency sort, 40 rows): 2117104411868619152 (Nov 02 04:00:00Z, perp-DEX 30d volume chart, DefiLlama, 13 likes) — volume chart, NOT agent-related => 👀 LOG ONLY.
+- @verantaxyz feed: NO new posts. Newest = 2117030086331215965 (Nov 01 23:04:39Z "Opening Print w/ @HamerCrypto"), then 2117008513671274766 (21:38Z Devcon chess), 2116950066548379926 / 2116949806493192433 (17:45-17:46Z Korean-equities push), 2116873746011353280 (12:43Z chess). Zero agent-worded rows => trigger (h) holds.
+- Own posts checked before deciding (dedupe guard, xurl search "from:D0xedDevi0"): newest 2117075336911536242 (02:04:28Z memport — OTHER lane), 2117055496259813396 (00:45Z), 2117051781603831852 (00:30Z Sunday reset). Newest Avantis-LANE own post remains 2116836294936670210 (Nov 01 10:14Z CSW bot) / 2116744445429498180 (04:09Z record hour) => lane frame set unchanged.
+
+WEB: nothing new. TradingAgentStack exchange page now reads "Checked against each exchange's docs 2026-11-02" (site-wide recheck) but its newest Avantis/Veranta ROW is STILL the 2026-10-28 hosted-MCP launch (36 tools, read-only mcp.veranta.xyz/mcp + trading /mcp/trade, wallet-signed 30d session keys, signed policy caps 3x / $250 / $100 daily loss, safety 75/risk 83). npm veranta-sdk latest = 0.3.1 (2026-09-16); PyPI avantis-trader-sdk 2.1.2 = rename compat shim (2026-09-14) => no new SDK release, no new listing, no new partner row.
+
+ON-CHAIN (run#152):
+- ROUTER_WINDOW logs=772 per1k=212.5 (run#151 178.3, #150 181.9, #149 401.8) => mild uptick off the #146-#151 baseline, well below the Oct 31 ~3x spike. MOI_12h 3299.
+- VENUE 12h HOURLY (n / coll_sum / maxcoll): 11h 168/696.55 | 10h 204/5,224.76 | 9h 356/110,311.45 max 5,000 | 8h 436/55,213.67 max 4,000 | 7h 275/46,532.86 max 5,821.93 | 6h 488/94,787.26 max 7,000 | 5h 196/45,369.89 max 8,324.74 | 4h 243/19,307.00 max 4,948.12 | 3h 235/7,102.82 max 450 | 2h 184/33,677.80 max 5,915.32 | 1h 262/127,888.55 max 3,204.50 | 0h 252/84,123.33 max 2,000 (partial). The 1-2h bucket (127,888.55) is the biggest collateral hour inside this 12h lookback — but that is a BIGGER NUMBER of an already-shipped frame, so rule (a) keeps it unpostable.
+- MOI >= 50K (12h): ZERO prints. 6th consecutive run with none => trigger (e) still absent. The freshest available story line (a 50K+ print from a DIFFERENT wallet) did not appear.
+- MOI 5-50K band: 8 prints, ALL pre-window (blk <= 53404400): 5,000.00 (22:36:01Z pair 0 LONG) 0x66d5d2ef; 5,821.93 + 5,806.36 (00:04Z pair 13 GBP/USD SHORT) and 5,915.32 + 5,900.07 (05:16/05:42Z pair 13 SHORT) from 0x055a36e1; 7,000.00 + 8,324.74 + 6,244.60 (01:58-02:08Z pair 20 XAG) from 0x471801ab. => ZERO new 5K+ single opens inside this 3632-block window.
+- TOP 4h TRADERS: 0x0915deb3 559 ev / 103,805.98 / max 500.01 / 9 pairs / levs 1.0-997.7 (implA 0x5af42746); 0x0deea195 52 ev / 98,640.70 / max 3,000 / pairs 115,116 / levs 470,485 (impl 0x69007702); 0x7c4e8cde 31 ev / 6,814.79 (PURE_EOA, pair 116 only); 0x055a36e1 9 ev / 27,838.88 / max 5,915.32 (PURE_EOA, pairs 13/15/17/20); 0x6aeea90d 25 ev / 130.65.
+- TRIGGER (d) 0x0915deb3 — LARGEST MOVER, STILL NOT MET: 4h n=559 sum=103,805.98 = 185.7 USDC/event (run#151 15.1/event, #150 5.45/event => 12x step up) with max clip 500.01, spread over 9 pairs, book pos=40 / 7,671.79 (run#151 45 / 8,882.30). Size escalation is real but per-event is still an order of magnitude below the 1K+ AND real-clip condition, and the book SHRANK. Treat as churn at higher size; NOT postable.
+- NEW CATALOGUE (q) 0x0deea195d2fc0c2f0226fdbbb0755164be888bd5 — SIZE BREAKOUT for a KNOWN delegate class: 52 ev / 4h, sum 98,640.70, max clip 3,000.00, pair 115 + 116 at 470-485x. Its 7702 impl 0x69007702 = Alchemy SemiModularAccount7702, already named in the run#113 census (3.7-4.0% of the impl histogram) and already observed with 19.21 USDC collateral on pair 116 (Oct 19). So: new in SIZE, not new in mechanism/name => watch only, not a named-agent claim.
+- implA (0x5af42746 = src/Delegation.sol, Gelato) share of top14 = 65.1% (382/587) — highest observed in this lane (run#151 46.0%, #150 43.6%). Per rule (g) the share/rail frame stays DEAD at any value; note it and move on.
+- 7702 SHARE: 1h 90.1% / 2h 91.8% / 4h 81.0% / 8h 66.2% / 12h 60.7%. NON-DUST(>5 USDC): 1h 90.7% / 2h 91.8% / 4h 83.7% / 8h 59.0% / 12h 50.3%. MOI_4h total 933, from_7702 756 (81.0%). The Oct 31 "9 in 10 orders are 7702" post remains accurate at 1-2h; no new angle.
+- DESIGNATORS (top14): 4 impls, all carry code — 0x5af42746 6,792 B | 0x69007702 23,741 B | 0x7702cb55 3,318 B | 0x63c0c19a 11,185 B. No new impl class appeared this window.
+- TRIGGER (b) WHALE 0xa0EFAf3b (GOLD DESK, pair 116): 0 router events in-window, 0 USDC in/out, book static pos=1 / 728,505.28. 10th consecutive untouched run.
+- TRIGGER (j) Delegate.sol impl 0x5884bff4876c979271e65d2fea8d0cf3bf6e6ccc: code 4,784 B, 0 direct-log events, 0 designator usage in top14 => 4th DORMANT run. delegationTemplate 0x92f8ab16 still 0 users. Veranta's own template rail remains unused.
+- 0x74b2cb12 (CSW passkey class, contract len=61 — the wallet we posted as a CSW bot Nov 01): 6 ev in-window; today's top-14 skews Gelato/Alchemy, CSW share not measured this run.
+- BOOKS: 0x6aeea90d pos=110/403.98 | 0x7032223c pos=13/319.41 | 0x0915deb3 pos=40/7,671.79 | 0xa0EFAf3b pos=1/728,505.28.
+- tx-builder /addresses LIVE this run and UNCHANGED: 13 entries (tradingRouter 0x44914408…e11d4e, tradingStorage 0x8a311D70…422d, vaultManager 0xe9fB8C70…348DD, delegationTemplate 0x92F8ab16…a362).
+
+DUPES/SAFETY: autofire queue /opt/data/.secrets/devio-reply-queue.json = [] at open and close. Nothing posted this run. No delete/rewrite action taken.
+
+TOOLING: _av_run152.py (= _av_run151.py with PREV_TIP=53404945 + run#151->#152 label swap) -> _av152.out (0 chunk errors, 83 lines). Cosmetic note: the script docstring still carries "Window = run#150 tip (53397791)" — stale tip reference carried over from #149->#150; the PREV_TIP constant is what matters and is correct.
+
+LOG-APPEND: run#152 report APPENDED and tail-verified in this same run.
+
+NEXT-RUN TRIGGERS:
+(a) NEVER re-post: 2116926824135750007 (728,505 all-in), 2117019190771294268 (Gelato unmask), 2116744445429498180 (record hour), 2116836294936670210 (CSW bot), 2116334322924077268 (9-in-10 7702), 2110832569315213333 + 2110582707885642026 (Oct 15 agent-rail/7702 frames). A volume post needs a NEW mechanism or NEW named family, not a bigger number.
+(b) 0xa0EFAf3b: 10 runs untouched, ZERO events. Re-postable whale frames ONLY: a fill, a flip, or a close with a real PnL number.
+(c) Coinbase/CSW footprint: not recomputed this run — before any "one in N" CSW claim, rebuild a deduped windowed figure (dead below 24%).
+(d) 0x0915deb3: now 559 ev/4h at 185.7 USDC/event, max clip 500.01, book 40/7,671.79. Clears ONLY on per-event >= 1K AND a real clip (>= 5K single open) — the 12x per-event step this run is the closest it has come; keep watching rather than posting the step.
+(e) MOI>=50K absent 6 straight runs. A fresh 50K+ print from a DIFFERENT wallet is still the freshest story available.
+(f) FX COHORT — CLOSED NEGATIVE (vaultManager 0xe9fB8C70…348DD-funded, non-independent). Do not reopen without a NON-vault shared funder.
+(g) "fading rail" / "fleet share" copy stays DEAD. fleetA 65.1% of top14 (highest seen), all-7702 81.0% (4h) / 90.1% (1h) — band, and rule (a) bars bigger-number posts.
+(h) @verantaxyz: agent-worded posts 0 in 32 runs. Watch their NEXT post before ever considering a quote.
+(i) agenthub.gg still undated + single-source.
+(j) 0x5884bff4 Delegate.sol DORMANT 4th run (0 traffic); delegationTemplate 0x92f8ab16 still 0 users.
+(k) tx-builder /delegate* is GEO_RESTRICTED from this container.
+(l) RESOLVED — "impls WITHOUT code" was a probe artifact. No longer a finding.
+(m) RESOLVED — pairIndex=>symbol map obtained; V1/V2 duplicate-symbol split explains the leverage gap. Still resolve cap per pairIndex before publishing any leverage number.
+(o) 0x055a36e1 GBP/USD SHORT desk — NO new opens in this window (its 4 opens are pre-window); nonce-flat gasless intent route. Watch for a NEXT pair/venue shift; still NOT agent-attributable.
+(p) 0x7c4e8cde (pair 116 only, 470-485x) — 31 ev/4h sum 6,814.79 max 356.84, still ramping; watch for a size breakout or a second pair.
+(q) 0x0deea195 (Alchemy SemiModularAccount7702 delegate) — SIZE BREAKOUT: 52 ev/4h, 98,640.70, max 3,000, pairs 115/116. Postable ONLY if a single clip >= 5K lands or it grows a 3rd pair — and even then it is a known named delegate class, not a named agent.

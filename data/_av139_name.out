@@ -1,0 +1,114 @@
+T 0x74b2cb121fc5b057dd66b582dfc263153263104b
+IMPL 0x00000110dcdedc9581cb5ecb8467282f2926534d
+  IMPL storage[EIP1967_impl] = 0x0000000000000000000000000000000000000000000000000000000000000000
+  PROXY storage[EIP1967_impl] = 0x00000000000000000000000000000110dcdedc9581cb5ecb8467282f2926534d
+  IMPL storage[EIP1967_admin] = 0x0000000000000000000000000000000000000000000000000000000000000000
+  PROXY storage[EIP1967_admin] = 0x0000000000000000000000000000000000000000000000000000000000000000
+  IMPL storage[EIP1967_beacon] = 0x0000000000000000000000000000000000000000000000000000000000000000
+  PROXY storage[EIP1967_beacon] = 0x0000000000000000000000000000000000000000000000000000000000000000
+  IMPL storage[Ownable_slot] = 0x0000000000000000000000000000000000000000000000000000000000000000
+  PROXY storage[Ownable_slot] = 0x0000000000000000000000000000000000000000000000000000000000000000
+IMPL codelen 17694
+ASCII strings in impl code:
+    eWV[4a
+    eW`$5g
+    lW`@RV[a
+    lW`@RV[``
+    lW`@RV[
+    lW`@RV[`@Q
+    qV[V[g
+    3V[0a#
+    V[`D5s_
+    7W[P`@Q
+    V[`$5g
+    g(/)&SM
+    zW` `@Q
+    VV[Q`@Q
+    VV[Qa 
+    V[P`@a
+    R` ``Q
+    eW` `@Qa!
+    a%gV[`
+    eW` `@Qs_
+    Pa%gV[`$
+    5a'#V[4a
+    a'#V[a"%V[a
+    WPPPV[`
+    ` `@Qa
+    WPPPPPPPV[
+    WPPPV[
+    a"%V[a
+    yW[PPPa
+    jV[_R` 
+    _W[PPPa
+    qV[_5`
+    WPV[` R` `<
+    WPPV[_
+    ,WPPPV[a
+    _R` _ 
+    ` R`@_ 
+    a EWPPP
+    a!w`@Q
+    a!SV[` 
+    lW`@R_
+    WPV[` 
+    a#`V[`@Qa#
+    Coinbase Smart Wallet
+    a%"WPPV[
+    a%3WPUV[
+    V[UUV[
+    UV[a&Ya&T
+    a%VV[a
+    a$zV[`@Q
+    lW`@RQ
+    a(kW[_``R
+    "challenge":"
+    V[`@Q=_
+    a,/W` 
+    a,$Wa*qa*v
+    Qa+0`@Q
+    a-7V[`
+    V[PPPPPP_
+    V[PPPPPPP_
+    V[PPPPP_
+    a,_WPPPV[
+    P_a,RV[
+    a,IV[`@Q
+    ghijklmnopqrstuvwxyz0123456789-_`@
+    ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef` 
+    W[a,/Wa-a
+    a,/W`@Q
+    a-SV[P
+    a-LV[P
+    a/rWa/
+    a/&WPPPPR
+    V[PPP_
+    W[a,$Wa0O
+    aABW[`
+    aA3W[`
+    WPPPPPPPPPP`@Q
+    a0_WPPPPPPPPP_
+    a0ZV[P
+    aC*V[P
+    aBwV[PP
+    dipfsX"
+    ,dsolcC
+  OTHER 0x5af42746a8 codelen=6792 head=0x6080604052600436106100e9575f3560e01c8063
+  OTHER 0x36d3cbd839 codelen=23615 head=0x608060405260043610610288575f3560e01c8063
+  OTHER 0x7702cb554e codelen=3318 head=0x608060405260043610610a7e575f3560e01c8063
+  OTHER 0x612373d700 codelen=24504 head=0x60806040526004361015610015575b3661288157
+PROXY nonce 1
+IMPL nonce 1
+OPERATOR EOAs sampled: 42
+   0x30556a3dcc70231ef98401884979a3c329a7bbc3 nonce=42059 EOA
+   0x248252caf5b1ee97351a09d1c7aa725d0d57b4ba nonce=42195 EOA
+   0xb3f9e39b2984da2ef3b898e0d3bff911dbb772b8 nonce=42103 EOA
+   0x7c97dcf0d82006c959bc1fa27d3a5bc57d420aaa nonce=43183 EOA
+   0x387a30c267e6f7ca9262ca12cd7ee7e48ffbb769 nonce=43256 EOA
+   0x97dfa706d308d6d1d29fdcf25c7f18a6a4a82096 nonce=43069 EOA
+   0xf30d737255c8994e8fd3f2d5d752197232f24932 nonce=32233 EOA
+   0xb2c7d88364eb367a1160bce835141bd902a2677c nonce=28552 EOA
+   0xaf9b5be54500b62e5a3ad6ba5d4e6feb7a636066 nonce=28624 EOA
+   0xf86b67e8a07fc4638755edf5da412c6c9ed2e71f nonce=72119 EOA
+   0x1e68c3311e8c2b65a707e15a5b184dc5d2490c26 nonce=72101 EOA
+   0x00e0827fb137a4ad0f35ebb1eb146b90d7052ad9 nonce=726 EOA

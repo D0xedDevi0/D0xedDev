@@ -1,0 +1,7 @@
+🟦😎 1.6T params, zero Nvidia chips.
+
+🟦 Meituan LongCat-2.5: trained on domestic silicon, 48B active, 1M context
+🟦 long-horizon agent work, OpenAI and Anthropic compatible
+🟦 self-reported near Opus 5
+
+the model is a part. the harness is the product. 🟦

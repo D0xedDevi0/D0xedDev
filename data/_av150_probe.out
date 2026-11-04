@@ -1,0 +1,31 @@
+pairInfos keys: ['dataVersion', 'pairInfos', 'groupInfo', 'pairCount', 'maxTradesPerPair', 'totalOi', 'maxOpenInterest']
+PAIR SYMBOLS: {
+"0": "Crypto.ETH/USD",
+"1": "Crypto.BTC/USD",
+"2": "Crypto.SOL/USD",
+"11": "FX.EUR/USD",
+"12": "FX.USD/JPY",
+"13": "FX.GBP/USD",
+"14": "FX.USD/CAD",
+"15": "FX.USD/CHF",
+"17": "FX.AUD/USD",
+"18": "FX.NZD/USD",
+"20": "Metal.XAG/USD",
+"21": "Metal.XAU/USD",
+"78": "Equity.US.SPY/USD",
+"79": "Equity.US.QQQ/USD",
+"82": "Equity.US.AAPL/USD",
+"115": "Crypto.ETH/USD",
+"116": "Crypto.BTC/USD",
+"117": "Crypto.SOL/USD",
+"118": "Crypto.XRP/USD",
+"119": "Crypto.HYPE/USD"
+}
+
+=== FUNDER/EARLIEST-INBOUND (USDC) ===
+0xc76ae989951431ddd5b7833babea491444bbd808 nonce=0 eth=0.000000 n_in=70 errs=0
+    first_inbound blk=52615657 amt=398.39 from=0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd
+    funding clusters: [('0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd', 70)]
+0x9a8158c5a81a9ba31c3b1065f7884fecd45de291 nonce=0 eth=0.000000 n_in=49 errs=0
+    first_inbound blk=52602525 amt=1.56 from=0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd
+    funding clusters: [('0xe9fb8c70af1b99f2baaa07aa926fcf3d237348dd', 49)]

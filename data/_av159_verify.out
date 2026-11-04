@@ -1,0 +1,35 @@
+=== run#159 verify 22:03 UTC ===
+TIP 53433819 22:03:05Z
+MOI events in window: 439
+
+MOI collateral >= 20K in window:
+
+MOI >= 50K count: 0 | distinct wallets >=50K: 0
+
+TOP wallets by MOI count (window):
+  0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 n=167 sum=7,569.27 max=545.54 pairs=[0, 1, 62, 115, 116, 117, 118, 119] levs=[1.0, 998.3, 998.4, 998.5, 998.6, 998.7, 998.8, 998.9, 999.0, 999.1, 999.2, 999.3]
+  0xda5f96474050184b9b5b466310a88460b0139982 n=65 sum=48,760.79 max=987.33 pairs=[154] levs=[999.2]
+  0xd20b1b629875f93a5eebe961640a97812d8c8826 n=25 sum=243.12 max=14.12 pairs=[115] levs=[158.6, 178.5, 184.0, 195.9, 197.9, 199.8, 202.0, 203.7, 204.0, 206.0, 210.0, 217.3, 236.7, 242.5, 244.0, 245.0, 247.9, 250.0, 274.5, 283.0, 298.8]
+  0x4b5560f4edf8d2b1a9265f6e6e655278aeab0691 n=20 sum=10,720.45 max=1,101.14 pairs=[115] levs=[242.5, 470.0]
+  0x796994c45e5e6afa256c44f13351ff74854d49f2 n=19 sum=26.27 max=3.00 pairs=[116, 117] levs=[102.0, 172.7, 178.0, 470.0, 499.0]
+  0xff020680284f9e941aba0cbafcd57de78e01c828 n=15 sum=609.85 max=68.06 pairs=[43, 115] levs=[18.8, 19.6, 19.7, 19.9, 179.4, 185.0, 191.9, 192.8, 198.0]
+  0x575b2507e1ee8532ba7ba7a6ecc8308cef714fe3 n=11 sum=285.37 max=33.20 pairs=[1, 21, 115] levs=[43.6, 45.9, 47.0, 49.5, 53.4, 55.0, 66.9, 69.0]
+  0x6aeea90d8e4bd8148188d649f313eb2d897d5667 n=10 sum=10.71 max=2.84 pairs=[81, 86, 93] levs=[1.0, 971.5, 1011.8, 1020.0, 1033.3, 1033.6]
+  0x448474b3e4fe3ecd5e60dea9bca9fefc81fa2d8f n=9 sum=340.82 max=55.90 pairs=[115] levs=[200.8, 207.0, 470.0]
+  0x85c2a81bfa76b4d5f0b4e27eaa6a40ce95071162 n=8 sum=80.00 max=10.00 pairs=[117] levs=[470.0, 485.0, 485.1]
+  0xd7dabd5f354e4fdc84a201952de7e7ecff8a60fe n=6 sum=246.92 max=51.31 pairs=[116] levs=[251.2, 259.0, 289.1, 298.0, 429.7, 443.0]
+  0x8fd6f3e852aee457ce927116fc9a3cd5083ef3d0 n=6 sum=241.08 max=50.77 pairs=[116] levs=[470.0, 484.9, 485.1]
+
+=== standing-trigger wallets ===
+  0x0915deb3: n=167 sum=7,569.27 max=545.54 pairs=[0, 1, 62, 115, 116, 117, 118, 119]
+  0x0deea195: 0 MOI events
+  0x055a36e1: n=4 sum=2,435.86 max=647.75 pairs=[79]
+  0x471801ab: 0 MOI events
+  0x6aeea90d: n=10 sum=10.71 max=2.84 pairs=[81, 86, 93]
+  0x7032223c: 0 MOI events
+
+=== whale book x3 (>60s apart) ===
+read0 22:03:08Z: positions=0 
+read1 22:04:13Z: positions=0 
+read2 22:05:18Z: positions=0 
+DONE

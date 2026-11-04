@@ -1,0 +1,87 @@
+BN 53397840 | router 0x44914408af82bC9983bbb330e3578E1105e11d4e | 24 windows x 1800 blk (~1h)
+
+=== TRADER census (topics[1], code-resolved; share = delegation impl) ===
+window                     logs  w/top1  traders     implA    implA%
+53396040..53397840          885     644       93       197     30.6%
+53394240..53396040          570     328       57       107     32.6%
+53392440..53394240          788     540       67       158     29.3%
+53390640..53392440          625     403       47        98     24.3%
+53388840..53390640          241     235       24        87     37.0%
+53387040..53388840          259     246       27        81     32.9%
+53385240..53387040          169     142       31        61     43.0%
+53383440..53385240          207     164       18        57     34.8%
+53381640..53383440          197     162       25        45     27.8%
+53379840..53381640          134     122       17        42     34.4%
+53378040..53379840          236     231       30        88     38.1%
+53376240..53378040           59      52       16        22     42.3%
+53374440..53376240          161     135       20        96     71.1%
+53372640..53374440          273     227       30       110     48.5%
+53370840..53372640          110      94       26        31     33.0%
+53369040..53370840          132     126       30        67     53.2%
+53367240..53369040          471     433       31       243     56.1%
+53365440..53367240          481     381       21       186     48.8%
+53363640..53365440          147     127       25        76     59.8%
+53361840..53363640          351     289       26       147     50.9%
+53360040..53361840          421     315       13       203     64.4%
+53358240..53360040          158     117        6        71     60.7%
+53356440..53358240          337     275       14       153     55.6%
+53354640..53356440          394     289       21       138     47.8%
+
+top traders in newest window:
+  0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421  175  7702      0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+  0x19296e08d2f8d83d771666a679ae84f95fefa0cc   46  EOA       
+  0xd52a9faddcd2bbc19c210fe8c9f877d6f724e5c9   42  EOA       
+  0x055a36e1b88b05c6c20abeb222a0cdc823cfadc4   33  EOA       
+  0xd4865e4dbf70206f128658a1ec000826cec79af4   30  7702      0x7702cb554e6bfb442cb743a7df23154544a7176c
+  0x3df19f663ff3dc4b0d6b2ad3bdc96bfdd6fe6ac8   23  7702      0x612373d7003d694220f7800eeaf8e3924c0951d3
+  0xf009af0a5fe6d7825b7a4969d6e77ff7773210ed   21  EOA       
+  0x739980a74cc4a3e4b621911a1356f7db4ec316df   12  EOA       
+  0xdc5c873b66003970295c42df67ae57865c8678c5   10  EOA       
+  0x0725257ec563c5e0ca74750af7ac15857f0dcd4b   10  7702      0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+  0xa253edc26a98d6f410b5e099d33d8afb529f73e1   10  EOA       
+  0x8e44ed0127a793dae5983c6e798a681af5b7c6f7   10  EOA       
+  0x8ba19fd5b85c62cdd8c55996a0239930d8d554b5   10  EOA       
+  0x4998fb6e94e3b2a70947d13c29ae47dac1f1e1c1    9  7702      0x7702cb554e6bfb442cb743a7df23154544a7176c
+
+=== 4-window aggregate by class (trader metric, 6077 events) ===
+  0x5af42746a8af42d8a4708df238c53f1f71abf0e0      2564  42.2%
+  EOA                                             1524  25.1%
+  CONTRACT:0x363d3d373d                            721  11.9%
+  0x7702cb554e6bfb442cb743a7df23154544a7176c       494  8.1%
+  0x69007702764179f14f51cdce752f4f775d74e139       242  4.0%
+  0xd2e28229f6f2c235e57de2ebc727025a1d0530fb       212  3.5%
+  0x63c0c19a282a1b52b07dd5a65b58948a07dae32b       112  1.8%
+  0x612373d7003d694220f7800eeaf8e3924c0951d3        82  1.3%
+  0x36d3cbd83961868398d056efbf50f5ce15528c0d        66  1.1%
+  0xe40ccb2d94975c51bff0c004efdfd9b3a5796fa4        28  0.5%
+  0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d        14  0.2%
+  0xd6cedde84be40893d153be9d467cd6ad37875b28        10  0.2%
+
+=== SENDER census (tx.from = relayer EOAs) ===
+  53396040..53397840  txs=830  senders=120  {'EOA': 830}
+  53394240..53396040  txs=95  senders=57  {'EOA': 95}
+  53392440..53394240  txs=0  senders=0  {}
+  53390640..53392440  txs=0  senders=0  {}
+  53388840..53390640  txs=0  senders=0  {}
+  53387040..53388840  txs=0  senders=0  {}
+  53385240..53387040  txs=0  senders=0  {}
+  53383440..53385240  txs=0  senders=0  {}
+  53381640..53383440  txs=0  senders=0  {}
+  53379840..53381640  txs=0  senders=0  {}
+  53378040..53379840  txs=0  senders=0  {}
+  53376240..53378040  txs=0  senders=0  {}
+  53374440..53376240  txs=0  senders=0  {}
+  53372640..53374440  txs=0  senders=0  {}
+  53370840..53372640  txs=0  senders=0  {}
+  53369040..53370840  txs=0  senders=0  {}
+  53367240..53369040  txs=0  senders=0  {}
+  53365440..53367240  txs=0  senders=0  {}
+  53363640..53365440  txs=0  senders=0  {}
+  53361840..53363640  txs=0  senders=0  {}
+  53360040..53361840  txs=0  senders=0  {}
+  53358240..53360040  txs=0  senders=0  {}
+  53356440..53358240  txs=0  senders=0  {}
+  53354640..53356440  txs=0  senders=0  {}
+
+7702 impls seen: 11 | impls WITHOUT code: ['0x36d3cbd83961868398d056efbf50f5ce15528c0d', '0x5884bff4876c979271e65d2fea8d0cf3bf6e6ccc', '0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d', '0x5af42746a8af42d8a4708df238c53f1f71abf0e0', '0x612373d7003d694220f7800eeaf8e3924c0951d3', '0x63c0c19a282a1b52b07dd5a65b58948a07dae32b', '0x69007702764179f14f51cdce752f4f775d74e139', '0x7702cb554e6bfb442cb743a7df23154544a7176c', '0xd2e28229f6f2c235e57de2ebc727025a1d0530fb', '0xd6cedde84be40893d153be9d467cd6ad37875b28', '0xe40ccb2d94975c51bff0c004efdfd9b3a5796fa4']
+impls: 0x36d3cbd83961868398d056efbf50f5ce15528c0d, 0x5884bff4876c979271e65d2fea8d0cf3bf6e6ccc, 0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d, 0x5af42746a8af42d8a4708df238c53f1f71abf0e0, 0x612373d7003d694220f7800eeaf8e3924c0951d3, 0x63c0c19a282a1b52b07dd5a65b58948a07dae32b, 0x69007702764179f14f51cdce752f4f775d74e139, 0x7702cb554e6bfb442cb743a7df23154544a7176c, 0xd2e28229f6f2c235e57de2ebc727025a1d0530fb, 0xd6cedde84be40893d153be9d467cd6ad37875b28, 0xe40ccb2d94975c51bff0c004efdfd9b3a5796fa4

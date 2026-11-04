@@ -1,0 +1,39 @@
+=== run#140 naming probe 2026-11-01 08:08 UTC ===
+TIP 53365571
+DelegateSet topic0 0xd15a2994a2be5b325d8cf542ec472b0d5ad99afd2a4ad83fccf716de4e4c2816 | DelegateRemoved topic0 0xe8514dd4be968431135580c26314ec35afafc8178268603f99625584960d9c16
+MODULE DelegateSet last 100k: ERR {"jsonrpc": "2.0", "error": {"code": -32701, "message": "exceed maximum block range: 50000"}, "id": 1}
+ROUTER DelegateSet last 100k: ERR {"jsonrpc": "2.0", "error": {"code": -32701, "message": "exceed maximum block range: 50000"}, "id": 1}
+multipleDelegations(T, delegate):
+  0x30556a3dcc -> [
+  false,
+  0
+]
+  0x248252caf5 -> [
+  false,
+  0
+]
+  0x7c97dcf0d8 -> [
+  false,
+  0
+]
+  0x387a30c267 -> [
+  false,
+  0
+]
+ROUTER DelegateSet for T: n=15 distinct_delegates=15 errs=360
+     earliest delegate 0x5ea742588b6add448cb607197d35748e38da08d1 blk 51136455
+     earliest delegate 0x99f8a9887c48c50354c915745b45dd4013887d1f blk 51139394
+     earliest delegate 0x2acf8d00bdc152731bff0dfa5d6ee0e6b02d2d5d blk 51154015
+     earliest delegate 0xff0a12bf7221659848c380e7147bcdfb7b51583f blk 51178395
+     earliest delegate 0xbf89c607a360fd2d4624a9b4c457573ee9327709 blk 51269026
+     earliest delegate 0xd44fcd7fbb4161c78865614ea108fcf2b2c7bb21 blk 51270535
+     latest   delegate 0x0cb8bede6b1c740387635c29eaccd9fc6529a749 blk 51995192
+     latest   delegate 0x49ddef855a840b25a5e1db29c8a3a8d216b53172 blk 52608843
+     latest   delegate 0x80c8910cb8ee9359e6a423677ca8559cf012e9d2 blk 53157597
+     latest   delegate 0x4464d0f3d15d54747ac47ff9f5ba338adeb93971 blk 53343946
+trace_filter (fromAddress=funder, last 5k):
+  https://base.meowrpc.com -> {'code': -32601, 'message': 'The method trace_filter does not exist/is not available'}
+  https://base.drpc.org -> {'code': -32602, 'message': 'Block range too large; currently limited to 100 blocks'}
+  https://gateway.tenderly.co/public/base -> {'code': -32005, 'message': 'rate limit exceeded'}
+  https://base-pokt.nodies.app -> {'code': -32601, 'message': 'Method not available on this plan: trace_filter. Upgrade your subscript
+DONE

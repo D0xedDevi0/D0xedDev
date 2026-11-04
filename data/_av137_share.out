@@ -1,0 +1,64 @@
+TIP 53354669 02:04 UTC
+MOI_12h 1502 errors 0
+HOURLY (bucket 0h = newest 1800 blocks):
+  11h ago: n=  64 raw7702= 70.3% | nondust=  19 nd7702= 73.7%
+  10h ago: n=  61 raw7702= 63.9% | nondust=  13 nd7702= 92.3%
+  9h ago: n= 108 raw7702= 37.0% | nondust=  72 nd7702= 20.8%
+  8h ago: n=  63 raw7702= 41.3% | nondust=  37 nd7702= 35.1%
+  7h ago: n=  97 raw7702= 48.5% | nondust=  29 nd7702= 44.8%
+  6h ago: n=  50 raw7702= 78.0% | nondust=  26 nd7702= 65.4%
+  5h ago: n=  71 raw7702= 42.3% | nondust=  34 nd7702= 38.2%
+  4h ago: n= 129 raw7702= 61.2% | nondust=  83 nd7702= 49.4%
+  3h ago: n= 200 raw7702= 86.5% | nondust= 125 nd7702= 79.2%
+  2h ago: n=  82 raw7702= 67.1% | nondust=  41 nd7702= 34.1%
+  1h ago: n= 158 raw7702= 72.2% | nondust=  62 nd7702= 33.9%
+  0h ago: n= 419 raw7702= 66.6% | nondust= 270 nd7702= 48.9%
+SELECTED WINDOWS:
+  last 1h: n= 419 raw7702= 66.6% | nondust= 270 nd7702= 48.9%
+  last 2h: n= 577 raw7702= 68.1% | nondust= 332 nd7702= 46.1%
+  last 3h: n= 659 raw7702= 68.0% | nondust= 373 nd7702= 44.8%
+  last 4h: n= 859 raw7702= 72.3% | nondust= 498 nd7702= 53.4%
+  last 6h: n=1059 raw7702= 68.9% | nondust= 615 nd7702= 52.0%
+  last 8h: n=1206 raw7702= 67.7% | nondust= 670 nd7702= 52.2%
+  last 12h: n=1502 raw7702= 64.3% | nondust= 811 nd7702= 49.8%
+EXCLUDING the 15:30-16:40Z EOA burst window (blocks 53336000-53339900):
+  last 4h ex-burst: n= 859 raw7702= 72.3% | nondust= 498 nd7702= 53.4%
+  last 6h ex-burst: n=1059 raw7702= 68.9% | nondust= 615 nd7702= 52.0%
+  last 8h ex-burst: n=1206 raw7702= 67.7% | nondust= 670 nd7702= 52.2%
+  last 12h ex-burst: n=1340 raw7702= 66.7% | nondust= 704 nd7702= 53.3%
+EXCLUDING ALL pure-EOA 18.915x cluster wallets (0x29bd74e4/0xcdea5c53/0xf4144d5d):
+  last 4h ex-cluster: n= 858 raw7702= 72.4% | nondust= 497 nd7702= 53.5%
+  last 12h ex-cluster: n=1468 raw7702= 65.8% | nondust= 781 nd7702= 51.7%
+FLEET 0x0915deb3 MOI count by hour (re-arm check):
+   11h ago: 25
+   10h ago: 10
+   9h ago: 17
+   8h ago: 13
+   7h ago: 33
+   6h ago: 26
+   5h ago: 15
+   4h ago: 55
+   3h ago: 120
+   2h ago: 19
+   1h ago: 41
+   0h ago: 241
+NEW SENDER INSPECTION 0x74b2cb121fc5b057dd66b582dfc263153263104b:
+  code: 0x363d3d373d3d363d7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc545af43d6000803e6038573d6000fd5b3d6000f3
+  nonce: 0x1 = 1
+  eth balance wei: 0x1d443c7111c24
+TOP 12h MOI SENDERS (count):
+   0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 n= 615 sum=   7,976.65 per_event=   12.97 max=   141.07 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x74b2cb121fc5b057dd66b582dfc263153263104b n= 175 sum=   4,334.38 per_event=   24.77 max=   349.24 contract
+   0xfaf56088c426c48e4b3a0b71efdd8fea5b9f9aaf n=  63 sum=   8,023.62 per_event=  127.36 max=   613.28 PURE_EOA
+   0x6aeea90d8e4bd8148188d649f313eb2d897d5667 n=  61 sum=     180.73 per_event=    2.96 max=     9.64 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0xc4daedef71cf99c3bcc10393071a8b1084827fd7 n=  54 sum=     112.95 per_event=    2.09 max=     2.20 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x6794c4220791d85f640274b9391d4c70cd92c1b4 n=  42 sum=     109.91 per_event=    2.62 max=     5.67 7702->0x612373d7003d694220f7800eeaf8e3924c0951d3
+   0x63fa0a1dcbcc27c99a224131f3509b141e82b526 n=  32 sum=      32.00 per_event=    1.00 max=     1.00 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x6cc70ecaf7165e80894ab6cd67313b0aea6b8f39 n=  28 sum=   4,362.05 per_event=  155.79 max=   205.40 7702->0x7702cb554e6bfb442cb743a7df23154544a7176c
+   0xd20b1b629875f93a5eebe961640a97812d8c8826 n=  28 sum=     239.66 per_event=    8.56 max=    11.48 7702->0xd2e28229f6f2c235e57de2ebc727025a1d0530fb
+   0xe624c6089641c922b769f804bc5c8f1590378893 n=  25 sum=  15,598.54 per_event=  623.94 max= 2,015.84 PURE_EOA
+   0x7c4e8cdee3f6a4a3704528b4cf706b4d4c811cf5 n=  23 sum=   2,520.92 per_event=  109.61 max=   243.18 PURE_EOA
+   0xd52a9faddcd2bbc19c210fe8c9f877d6f724e5c9 n=  22 sum=      53.76 per_event=    2.44 max=     8.00 PURE_EOA
+FLEET 4h: n=421 sum=5,926.92 per_event=14.08
+FLEET 12h: n=615 sum=7,976.65 per_event=12.97
+SHARE EXIT 0

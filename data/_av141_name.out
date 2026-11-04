@@ -1,0 +1,33 @@
+=== run#141 naming probe 2026-11-01 10:05 UTC ===
+TIP 53369097 via https://base.meowrpc.com
+
+[1] harvesting 7702 impls from router callers over 53269097..53369097 (50k chunks)
+   distinct callers in 100k blocks: 1
+   IMPLS seen (full 7702 designators):
+      0x5af42746a8af42d8a4708df238c53f1f71abf0e0  callers=1
+
+[2] characterizing 1 impls
+   0x5af42746a8af42d8a4708df238c53f1f71abf0e0 len=6792 via=https://base.meowrpc.com
+      strings: ['V[`@Q', 'PPPPPV[`@Q`', 'V[`@Q', '` R`@', 'FV[`@Qa', '[P`@QsC7', 'PPPPPPPPV[4', 'PPPPPPV[_`', 'PPV[_`A', 'V[_6_a', '0_Q` a', 'h_9_Q', '` R`@', 'lW`@Qc', '[`@Qc', 'V[` `@Q', 'W=__>=_', '[PPPP`@Q=`', 'PPPP[', 'PPPV[_3sC7', 'W`@QcH', 'lW`@Q_', 'bW`@Q', 'R=_` ', 'gV[``', 'P[PPPP[a', 'V[_[`', '_Q` a', 'h_9_Q', '` R`@']
+      sourcify match=None sources=[]
+
+[3] bisecting deployment block for 0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+      deployment block ~32290106 (1970-01-01)
+
+[4] trace_block 32290106 -> find CREATE of 0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   trace_block unavailable
+
+[5] DelegateSet census for T (50k chunks, retries)
+   ...30 chunks, 0 cands, 30 errs
+   ...60 chunks, 0 cands, 60 errs
+   ...90 chunks, 0 cands, 90 errs
+   ...120 chunks, 0 cands, 120 errs
+   ...150 chunks, 0 cands, 150 errs
+   ...180 chunks, 0 cands, 180 errs
+   ...210 chunks, 0 cands, 210 errs
+   ...240 chunks, 0 cands, 240 errs
+   ...270 chunks, 0 cands, 270 errs
+   ...300 chunks, 0 cands, 300 errs
+   ...330 chunks, 0 cands, 330 errs
+   ...360 chunks, 0 cands, 360 errs
+   ...390 chunks, 0 cands, 390 errs

@@ -1,0 +1,182 @@
+=== run#113 2026-10-29 22:06 UTC ===
+PREV_TIP 53257341 TIP 53261125 delta 3784
+ROUTER_WINDOW logs=1806 per1k=477.1 chunk_errors=0
+TOP_SENDERS(topic1 = trader):
+    0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 529 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+    0xd20b1b629875f93a5eebe961640a97812d8c8826 114 7702->0xd2e28229f6f2c235e57de2ebc727025a1d0530fb
+    0x58df7970864ef6cce2c0a22d68f50120be618032 114 7702->0x7702cb554e6bfb442cb743a7df23154544a7176c
+    0x6aeea90d8e4bd8148188d649f313eb2d897d5667 87 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+    0x4b5560f4edf8d2b1a9265f6e6e655278aeab0691 53 7702->0x7702cb554e6bfb442cb743a7df23154544a7176c
+    0x7032223c02a92d36c6da93c3d4fef41c38f7494c 36 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+    0xd52a9faddcd2bbc19c210fe8c9f877d6f724e5c9 35 PURE_EOA
+    0xf1e0c20ae26fde2fd9499168f5ef9fefae6a8ff2 32 PURE_EOA
+    0x4385fb6db326ec442b45511ae28739f0a35039c3 27 PURE_EOA
+    0xfec14b8b6137eec2a1b26ab7a12d4b10870d8e79 25 7702->0x63c0c19a282a1b52b07dd5a65b58948a07dae32b
+    0x85c2a81bfa76b4d5f0b4e27eaa6a40ce95071162 21 7702->0x7702cb554e6bfb442cb743a7df23154544a7176c
+    0xf8f8fcf30d608c06f6c7cb8ad1bd13a67c4f5b18 18 PURE_EOA
+    0xcdea5c53911724e602c5c3557f313e14b7dbb31c 18 PURE_EOA
+IMPL_A(top5af42746) share of top14 = 58.8%  (652/1109)
+DESIGNATORS(top14): ['7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0', '7702->0x63c0c19a282a1b52b07dd5a65b58948a07dae32b', '7702->0x7702cb554e6bfb442cb743a7df23154544a7176c', '7702->0xd2e28229f6f2c235e57de2ebc727025a1d0530fb']
+MOI_COUNT_4h 1705
+MOI OPENS >= 50000 collateral, newest last:
+   blk 53257720 20:13:07Z |   809,929.11 | pair 21 | LONG | lev 15 | entry 4029.39 | 0xa0efaf3bd26934bda4cb36430632e7266111d9dc | 0xbb57d01c81869e87d427
+   blk 53257780 20:15:07Z |   809,929.11 | pair 21 | SHORT | lev 15 | entry 0 | 0xa0efaf3bd26934bda4cb36430632e7266111d9dc | 0x7a022be213d3e3c81254
+   blk 53257893 20:18:53Z |   809,929.11 | pair 21 | LONG | lev 15 | entry 4025.75 | 0xa0efaf3bd26934bda4cb36430632e7266111d9dc | 0x7a1b38235f99c667167a
+   blk 53258722 20:46:31Z |   809,929.11 | pair 21 | SHORT | lev 15 | entry 0 | 0xa0efaf3bd26934bda4cb36430632e7266111d9dc | 0x237562c73eaaeb809159
+   blk 53258905 20:52:37Z |   809,929.11 | pair 21 | LONG | lev 15 | entry 4019.95 | 0xa0efaf3bd26934bda4cb36430632e7266111d9dc | 0xfd3622eb5f5b88acefc9
+ALL MOI by trader over 4h (count, max coll):
+   0xa0efaf3bd26934bda4cb36430632e7266111d9dc n=5 max=  809,929.11 lastblk=53258905 pairs=[21] levs=[15.0]
+   0x4c13d3bbeb1c1bb4be5a76f9c61287742fa21282 n=6 max=   17,974.11 lastblk=53261081 pairs=[1, 62] levs=[4.0, 7.0, 10.0]
+   0xdce95463e2f3f778bbebea3bf01d80fcf5736e14 n=2 max=    4,396.04 lastblk=53257500 pairs=[83] levs=[2.0]
+   0xf009af0a5fe6d7825b7a4969d6e77ff7773210ed n=19 max=    2,120.81 lastblk=53260774 pairs=[115] levs=[151.3, 156.0, 232.8, 233.8, 240.0, 241.0, 290.0, 299.0, 327.9, 328.8, 338.9, 339.0, 384.1, 395.9, 435.5, 449.0]
+   0x66d5d2ef1a9855ecb7817732d87b5f230fc0dbc4 n=4 max=    2,000.00 lastblk=53259429 pairs=[0] levs=[3.9, 4.0, 4.8]
+   0xb7293a5cb94ed35c4c3a9d2c91442fb2c69eb0c5 n=5 max=    1,900.00 lastblk=53257539 pairs=[83, 87] levs=[2.0]
+   0x7b25dda458cfe1268adf4871a812983a12df32e7 n=2 max=    1,615.82 lastblk=53258616 pairs=[36, 116] levs=[18.8, 470.0]
+   0x1a1654065b161f0bceaa7b19849c8fde279912d7 n=3 max=    1,173.28 lastblk=53258154 pairs=[0] levs=[34.0, 35.6, 47.0]
+   0x1981040f5742fa6fc70226f2d7f84efcd4314dda n=1 max=    1,154.28 lastblk=53256338 pairs=[15] levs=[100.0]
+   0x29bd74e454fa5f589c26c739348fd39cd1a9a724 n=11 max=    1,139.60 lastblk=53258754 pairs=[0, 1] levs=[21.0, 21.8, 22.2, 23.0, 23.8, 24.0, 25.3, 26.0, 26.3, 29.7]
+   0xbac7583d220e4164fa71a4f0fb901c8b2c3ac0fa n=34 max=    1,111.07 lastblk=53257359 pairs=[115, 116] levs=[360.0]
+   0xefb5b0d0c3fb222487dd6d443115b7e2839d108c n=12 max=    1,009.00 lastblk=53258805 pairs=[1, 11, 21, 96] levs=[24.3, 35.4, 38.8, 47.0, 100.0, 194.0, 200.0, 242.0, 288.1, 306.0, 312.0]
+   0x7032223c02a92d36c6da93c3d4fef41c38f7494c n=52 max=    1,007.43 lastblk=53258945 pairs=[11, 15, 20, 21, 96] levs=[1.0, 960.7, 961.8, 988.5, 989.8, 990.0, 990.4, 990.7, 991.2, 991.3, 992.0, 995.6, 996.1, 999.9, 1000.2, 1000.4, 1000.5, 1000.6, 1000.7, 1008.6, 1021.7, 1025.6]
+   0xcdea5c53911724e602c5c3557f313e14b7dbb31c n=17 max=      847.26 lastblk=53258755 pairs=[0, 1] levs=[20.2, 21.5, 23.0, 23.3, 23.4, 24.0, 24.1, 24.3, 24.4, 24.6, 24.7, 24.8, 26.6, 27.3, 28.4]
+   0xa28f0fdc271d3404f4f1477731a5c6e4054f059f n=14 max=      800.00 lastblk=53260274 pairs=[0, 1, 2, 62, 92] levs=[7.8, 8.0, 14.6, 15.1, 17.5, 19.4, 20.1, 20.4, 24.2, 25.3]
+   0xa9cfe857070ff1b7a7995a61e6a5e3735f7a5673 n=1 max=      538.20 lastblk=53258720 pairs=[1] levs=[16.5]
+   0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 n=683 max=      500.06 lastblk=53261125 pairs=[0, 1, 2, 59, 62, 95, 115, 116, 117, 118, 119] levs=[1.0, 996.0, 996.8, 997.5, 997.8, 998.4, 998.5, 998.6, 998.7, 998.8, 998.9, 999.0, 999.1, 999.2, 999.3, 999.4, 999.5, 999.6, 999.7, 999.8, 999.9, 1000.0, 1000.1, 1000.2, 1000.3, 1000.4, 1000.6, 1000.7, 1000.9, 1001.3, 1001.4, 1009.5]
+   0xfec14b8b6137eec2a1b26ab7a12d4b10870d8e79 n=15 max=      494.00 lastblk=53260803 pairs=[116] levs=[49.5, 53.4, 66.0, 170.7, 176.5, 470.0, 485.6]
+   0x4b5560f4edf8d2b1a9265f6e6e655278aeab0691 n=27 max=      474.22 lastblk=53261106 pairs=[115] levs=[470.0, 485.0]
+   0x3819f68b2a023a77b9b3fd7e05cf0607a836b62b n=2 max=      458.82 lastblk=53260047 pairs=[1] levs=[50.0]
+   0x51696dd0594dada51e2ad9880b6ecf9dd798c9cc n=3 max=      431.73 lastblk=53261088 pairs=[0] levs=[9.7, 10.0, 19.4]
+   0xf4144d5dba2f66140c7022b44dbbe20699be0fb0 n=3 max=      377.66 lastblk=53258633 pairs=[0] levs=[24.3, 25.5, 28.4]
+   0xc8d346326c391381cd62c7dfe070dff174ff8362 n=2 max=      313.60 lastblk=53258714 pairs=[1, 116] levs=[29.1, 50.9]
+   0x5da68351bd082abda73e42ac981db51d9364fe69 n=22 max=      232.91 lastblk=53261087 pairs=[117] levs=[268.7, 470.0, 485.0, 485.3]
+   0xff020680284f9e941aba0cbafcd57de78e01c828 n=3 max=      222.00 lastblk=53261054 pairs=[115] levs=[150.3, 269.7]
+   0xd7b4e5e07f3750b85d92a763ffc0ad19703d9e18 n=4 max=      200.00 lastblk=53257613 pairs=[88, 95] levs=[9.4, 9.7]
+   0x23ea57a6e5ca0159139a9999bfd87c08dac3f05a n=13 max=      200.00 lastblk=53261044 pairs=[1, 62, 93, 116] levs=[9.4, 9.7, 15.5, 16.1, 29.1, 145.5, 470.0, 485.0, 485.1]
+   0x1040ca9b2fcfb45684e9a49719dd83558937f3f5 n=2 max=      193.70 lastblk=53258441 pairs=[21, 116] levs=[69.0, 85.4]
+   0xdd7d3d4fa061ff6ff3638791877b685c1a1e22ed n=1 max=      180.22 lastblk=53259711 pairs=[0] levs=[3.0]
+   0xe582fd700c2b5bfc3d366fb294bf10a3e1c72c48 n=1 max=      163.94 lastblk=53257639 pairs=[0] levs=[6.0]
+   0xc4fa9334c10107032f5a7342a6abaac074e788aa n=2 max=      154.47 lastblk=53259555 pairs=[36] levs=[14.6]
+   0x314ba0212a95635763cfc6986ee207cc47f06271 n=3 max=      153.33 lastblk=53258754 pairs=[0, 1] levs=[20.0, 25.8, 27.1]
+   0x226deb2ddd8ddf1711049894f66c03221d2d3e1b n=1 max=      152.72 lastblk=53260469 pairs=[36] levs=[2.9]
+   0xaa611dc57a7ec29af8863f134cb97f2821f8a4d6 n=1 max=      150.00 lastblk=53259109 pairs=[2] levs=[10.7]
+   0x4fba0859b57c43b3482082ec685ffcfa72eaaf8b n=3 max=      148.32 lastblk=53260986 pairs=[1] levs=[24.2, 26.5, 39.8]
+   0x2758095f27b208c73682008b976f42a8e4f0226f n=5 max=      147.33 lastblk=53259184 pairs=[62] levs=[9.7, 10.0]
+   0x395df190fcabd1061cc223df01e7683a12e7ca6d n=9 max=      133.61 lastblk=53261111 pairs=[0, 1, 116] levs=[2.2, 4.0, 7.0, 20.0, 25.0, 30.0, 50.0]
+   0xafd8d5347c3189a237d4697a49f1f8b65d07783b n=6 max=      126.05 lastblk=53261090 pairs=[115] levs=[121.2, 125.0, 140.7, 237.7, 243.5, 298.8]
+   0xfaf56088c426c48e4b3a0b71efdd8fea5b9f9aaf n=15 max=      121.44 lastblk=53258773 pairs=[0, 1] levs=[100.0, 906.9, 996.0, 997.2, 1744.8]
+   0xc5fae2068ce762c98098558ec2b0402faca57791 n=3 max=      111.35 lastblk=53259881 pairs=[1] levs=[24.4, 33.3]
+   0xcbd9179ce3c82d14f2e26d5448ae9d5f452af3e9 n=1 max=      110.00 lastblk=53261005 pairs=[116] levs=[98.0]
+   0xfd842d938cff9af28c0f3928e10dacd286987dac n=1 max=      109.50 lastblk=53260108 pairs=[1] levs=[1.9]
+   0x833adf2d97a72565d63ea42eb4af0a1bad6accfb n=11 max=      107.23 lastblk=53259762 pairs=[3, 116, 117] levs=[37.6, 146.5, 351.1, 361.8, 470.0, 484.9]
+   0xdd7304ee97da450a47fe15038b1bca2cffd679d9 n=1 max=      103.88 lastblk=53259426 pairs=[1] levs=[1.9]
+   0x5029fe4e74c4fc2d1580e108a70ec079182b4000 n=1 max=      102.73 lastblk=53260170 pairs=[1] levs=[1.9]
+   0x6cc70ecaf7165e80894ab6cd67313b0aea6b8f39 n=5 max=      100.99 lastblk=53260058 pairs=[49] levs=[18.8, 19.6]
+   0x11041676c7fd86e98904470263667f9ac60daa03 n=1 max=      100.69 lastblk=53259311 pairs=[30] levs=[3.0]
+   0x8efa288e557d3c6c4d7b304b1cee3ea4313480dd n=1 max=      100.00 lastblk=53255492 pairs=[101] levs=[1.9]
+   0xf8f8fcf30d608c06f6c7cb8ad1bd13a67c4f5b18 n=18 max=      100.00 lastblk=53259704 pairs=[1, 59, 62] levs=[2.9, 3.0, 3.9, 4.0, 4.8, 5.0]
+   0x82451e186ffd91afbef2c669c30b751d8084ba9f n=1 max=      100.00 lastblk=53257679 pairs=[43] levs=[4.8]
+   0xa740c79268a651be6e1d157a4504256516deb9e8 n=3 max=      100.00 lastblk=53260586 pairs=[26, 30, 31] levs=[5.8, 6.8, 9.4]
+   0x297752bd8eab0242644e5be9e3a82a875eba7adf n=2 max=      100.00 lastblk=53260899 pairs=[0, 43] levs=[4.8, 13.6]
+   0xcb49a5ef36be96de37b9318b65a02420e25b171c n=6 max=       99.95 lastblk=53258631 pairs=[0, 1, 3, 6] levs=[2.0, 4.7, 4.8, 5.0, 7.3]
+   0x57667864875b260b158ceb72532401f2388a8daf n=1 max=       99.58 lastblk=53254973 pairs=[1] levs=[42.2]
+   0x552a8e738a349a739e7f529dd21d7199b623b027 n=3 max=       94.73 lastblk=53260960 pairs=[3] levs=[37.6, 39.5]
+   0xec56625aacb13a4dc2dfb7fabe9bc6c8def2f859 n=1 max=       90.26 lastblk=53259347 pairs=[1] levs=[2.9]
+   0xdc9edac44077fcc869f4b4e58b5d52a5b1a9545f n=2 max=       89.46 lastblk=53258600 pairs=[62] levs=[14.1, 16.1]
+   0x8e1c4e0a7e85b2490f6d811824515d6fad3115a6 n=7 max=       81.00 lastblk=53257658 pairs=[0, 2, 5, 12, 25, 59, 62] levs=[10.0]
+   0xac03d606153ecb609251b7fd57a5e27bd0882856 n=1 max=       77.78 lastblk=53260256 pairs=[1] levs=[1.9]
+   0x45a9190fccea6aba2d268e5add73306a54fb89f6 n=1 max=       77.68 lastblk=53260330 pairs=[1] levs=[1.9]
+   0x2f59caef56feda882514fc8696a3468646e14a72 n=8 max=       75.51 lastblk=53260194 pairs=[3, 115, 116, 117] levs=[37.6, 39.4, 470.0, 484.7, 485.0]
+   0xcc59f57318c1a7979f57e3e76d511804a8a99ad0 n=1 max=       73.36 lastblk=53260135 pairs=[1] levs=[1.9]
+   0xd84bc56befce7eb18398b25c9e4b4935a942f4f0 n=1 max=       72.72 lastblk=53258261 pairs=[119] levs=[50.0]
+   0x20911a64d3d0e21c93e6bea878fd96512f7b30bc n=1 max=       71.51 lastblk=53256482 pairs=[81] levs=[22.0]
+   0xdb20b7f3b6e1c4772a19ad8fa1134fa62392002d n=1 max=       70.57 lastblk=53255668 pairs=[82] levs=[12.0]
+   0x095cf21a5cfcf836bee242d15a52a099e8a8f980 n=1 max=       68.53 lastblk=53260036 pairs=[1] levs=[1.9]
+   0x368ba8fcf312b557ee9944235993fb2e0a505be0 n=1 max=       68.40 lastblk=53256475 pairs=[81] levs=[23.0]
+   0x64f1cffdb82a684d84dcdd7429271132b44e67b4 n=1 max=       66.56 lastblk=53260205 pairs=[1] levs=[1.9]
+   0xb77a278b8d87c4bcaa7f617d52ec449f7a177a98 n=11 max=       66.17 lastblk=53258514 pairs=[20, 117] levs=[70.5, 72.7, 75.0, 470.0, 485.0]
+   0x10e2a863b7f17855cffddfbc41850b9c88f788c0 n=1 max=       60.00 lastblk=53258936 pairs=[72] levs=[2.0]
+   0xc67b63729509ede80731250893852f145ab7a3c2 n=1 max=       59.45 lastblk=53260286 pairs=[1] levs=[1.9]
+   0x7f0177d89884e558d9ec14627941ad97ebc349b9 n=1 max=       58.24 lastblk=53256486 pairs=[86] levs=[10.0]
+   0xe25df58a03d4f1fd81fb4327ce6e27df2317ec68 n=1 max=       57.01 lastblk=53260073 pairs=[1] levs=[1.9]
+   0xa6fe5f696c9ffcc63c3659ea0e2843930cb56188 n=6 max=       50.65 lastblk=53261076 pairs=[1, 116] levs=[1.9, 2.0, 470.0]
+   0x387a980b6da3ac1674d7b28f13fe95db94a37944 n=3 max=       50.24 lastblk=53256879 pairs=[86] levs=[5.0, 10.0]
+   0x216df2093d652a4d667745538a2e8ef21d95378c n=2 max=       49.23 lastblk=53256565 pairs=[86] levs=[12.0]
+   0xba176e04ef4233cb1ce1bc42b4b9c291bda339ac n=1 max=       48.42 lastblk=53260445 pairs=[2] levs=[3.0]
+   0x09c9ba553f78debf3c2ae8f25959c8b19adf1f8a n=2 max=       46.68 lastblk=53256511 pairs=[82] levs=[10.0]
+   0x006ee0921c9eac91223889c3423f48bc8c3bf57b n=1 max=       44.72 lastblk=53259455 pairs=[1] levs=[30.0]
+   0x43a72a2bba2d976f666115d1c71323ffa7c90d70 n=1 max=       43.77 lastblk=53256488 pairs=[81] levs=[11.0]
+   0x33c35e25bcf3a378797eeaebd065eac37e01908f n=1 max=       43.36 lastblk=53259943 pairs=[1] levs=[2.9]
+   0xb7813fe4e0734b4416d0d266cb8ede895458ee09 n=2 max=       41.86 lastblk=53256497 pairs=[86] levs=[12.0]
+   0xa5542d2ee07e2c375384328af3e8a473c41f64bb n=2 max=       40.82 lastblk=53256518 pairs=[86] levs=[14.0]
+   0x6820ee36f9ff461be60117751a5a849fff63d058 n=1 max=       40.33 lastblk=53255642 pairs=[82] levs=[21.0]
+   0xb7da22023219654c366d4583e4eb135e782eec37 n=2 max=       39.39 lastblk=53256508 pairs=[86] levs=[15.0]
+   0x58df7970864ef6cce2c0a22d68f50120be618032 n=99 max=       34.16 lastblk=53261124 pairs=[115, 116, 117] levs=[212.4, 218.9, 249.9, 273.8, 274.1, 274.2, 274.3, 277.3, 301.8, 327.9, 328.8, 335.1, 338.9, 339.0, 340.0, 342.4, 347.7, 366.6, 371.7, 371.8, 397.0, 404.8, 405.1, 420.0, 433.0, 455.6, 470.0, 470.6, 484.9, 485.0, 485.2]
+   0x4998fb6e94e3b2a70947d13c29ae47dac1f1e1c1 n=13 max=       33.88 lastblk=53260561 pairs=[117] levs=[21.3, 22.0, 24.2, 25.0, 31.0, 32.0, 34.0, 35.0, 47.5, 48.5, 49.0, 50.0, 52.4]
+   0x9defc4dbe25ffde31a8c9fc4ab48c02ab0c12638 n=3 max=       33.10 lastblk=53256916 pairs=[86] levs=[5.0, 19.0]
+   0x6aeea90d8e4bd8148188d649f313eb2d897d5667 n=119 max=       31.50 lastblk=53261096 pairs=[3, 4, 6, 9, 10, 26, 27, 30, 31, 36, 44, 49] levs=[1.0, 892.6, 897.1, 905.3, 910.6, 914.9, 917.4, 928.7, 929.8, 933.8, 936.5, 940.8, 943.1, 946.5, 947.4, 952.9, 954.9, 955.5, 961.4, 961.8, 964.5, 968.4, 980.3, 985.7, 986.0, 991.3, 992.2, 992.3, 993.5, 994.4, 994.6, 994.7, 994.9, 995.0, 995.8, 996.5, 997.3, 998.5, 1000.6, 1000.7, 1001.0, 1006.0, 1008.7, 1009.0, 1009.6, 1011.9, 1016.0, 1020.3, 1020.8, 1031.2, 1048.3, 1052.1, 1071.5]
+   0x68e61484f67f01b3264ec67c73de6396a1f6cf6e n=1 max=       29.12 lastblk=53256558 pairs=[86] levs=[20.0]
+   0x7d82de6d4483e30b9263dff6124575b48be7d1bd n=5 max=       27.36 lastblk=53256485 pairs=[115] levs=[470.0, 473.5, 475.5, 485.0, 485.1]
+   0xd053f8bb07f74424789a4bd72ceded42eb0d9803 n=4 max=       25.00 lastblk=53256059 pairs=[9, 43] levs=[10.0]
+   0xaf0b2c96a3beb3f73b1cb86904a9708caf154ecc n=3 max=       25.00 lastblk=53256224 pairs=[4, 95] levs=[10.0]
+   0x63297fc5c61f5082e1cbbf52662b88cf250d6bdc n=2 max=       25.00 lastblk=53256452 pairs=[27] levs=[10.0]
+   0x3e3811a722edca16cfc9aca9f1ac1909e5ffb1a8 n=3 max=       25.00 lastblk=53256900 pairs=[44, 95] levs=[10.0]
+   0x98296b3a445893c194f459d486d7d0f9818a8cdf n=2 max=       25.00 lastblk=53256949 pairs=[60] levs=[10.0]
+   0x6fd511da6665dba94c3b101382a3fd9576a92449 n=2 max=       25.00 lastblk=53256945 pairs=[6] levs=[10.0]
+   0x12b58832ff9c3b3b2d341e0e7b047bf05094a02f n=1 max=       25.00 lastblk=53256979 pairs=[95] levs=[10.0]
+   0x33f2755e75a57639c0e3a781ae0fb566476b6f25 n=1 max=       25.00 lastblk=53259016 pairs=[116] levs=[48.5]
+   0xd20b1b629875f93a5eebe961640a97812d8c8826 n=59 max=       21.99 lastblk=53261121 pairs=[115] levs=[119.4, 137.4, 141.6, 146.0, 149.1, 152.3, 158.0, 159.1, 160.0, 168.4, 173.0, 175.6, 178.5, 181.0, 182.7, 190.0, 192.1, 195.0, 195.9, 197.9, 201.0, 202.0, 203.7, 204.0, 204.1, 207.6, 210.0, 217.3, 223.9, 224.0, 224.1, 249.3]
+   0x5ba7ac2a65ddb3e69df7f6529ee425c69b8611fb n=1 max=       20.06 lastblk=53256493 pairs=[81] levs=[24.0]
+   0x1988c3fbdee5c08ad67598d0db273247c5ae5f0b n=3 max=       20.00 lastblk=53259929 pairs=[1, 116] levs=[47.0, 104.8, 127.1]
+   0x85c2a81bfa76b4d5f0b4e27eaa6a40ce95071162 n=15 max=       20.00 lastblk=53259587 pairs=[117] levs=[470.0, 485.0]
+   0x9343a17abe54288cce83e5ce58500db0e5ea09e3 n=2 max=       19.45 lastblk=53256570 pairs=[82] levs=[24.0]
+   0xe624c6089641c922b769f804bc5c8f1590378893 n=2 max=       15.01 lastblk=53258638 pairs=[1] levs=[20.2, 26.3]
+   0xa024f576a29f711de0a506e7cb86b8d1d17f8927 n=3 max=       15.00 lastblk=53259359 pairs=[116, 117] levs=[58.2, 77.6, 122.2]
+   0xc4da129e6be5134420d48523922a66f9c8ef1c51 n=5 max=       13.20 lastblk=53260708 pairs=[115, 116] levs=[470.0, 485.0]
+   0x6dc8092dcc04878e51bd18e862343abd9c3aa572 n=1 max=       13.00 lastblk=53260976 pairs=[0] levs=[32.0]
+   0x5a59ff9a7b9fc7745c20b085551e6606e5b226b1 n=3 max=       12.59 lastblk=53255670 pairs=[116] levs=[219.2, 226.0, 425.8]
+   0xb0bf1e6e7c90bbccf479242b10911e39f2d9adeb n=1 max=       10.45 lastblk=53256239 pairs=[116] levs=[500.0]
+   0xf1e0c20ae26fde2fd9499168f5ef9fefae6a8ff2 n=26 max=       10.00 lastblk=53260801 pairs=[116] levs=[470.0, 485.0, 485.2]
+   0xd4865e4dbf70206f128658a1ec000826cec79af4 n=10 max=       10.00 lastblk=53257785 pairs=[116, 119] levs=[66.9, 69.0, 420.0, 431.6, 432.9, 433.0, 445.0]
+   0xd2593eeb0236ebfbbb0dc270dbe3a1dcc2435607 n=7 max=       10.00 lastblk=53261084 pairs=[1] levs=[10.0, 49.5, 50.0]
+   0x50fb2dcdc5c3412375f096860da0c72cee210787 n=2 max=       10.00 lastblk=53261122 pairs=[1] levs=[47.0, 49.3]
+   0x74fc662b2ee24f5ab45eaf4a1860bc8dcaaa7bd2 n=2 max=       10.00 lastblk=53258874 pairs=[115] levs=[200.8, 206.9]
+   0x0f84c431121f3b786b24fe309c00e75c47001c8c n=1 max=       10.00 lastblk=53259247 pairs=[1] levs=[24.2]
+   0xd3411a5549363769742eaaefeb3c0b9302d8ab38 n=4 max=       10.00 lastblk=53260607 pairs=[1] levs=[24.2, 47.0, 49.6]
+   0xdbca2729bb4435b58f179e85d10b0d751bf7a9ec n=1 max=        9.94 lastblk=53257212 pairs=[62] levs=[19.5]
+   0x7c4900698dce401d506d47b905397a66bad87fa4 n=1 max=        9.88 lastblk=53258944 pairs=[1] levs=[26.3]
+   0xa29eb7ecb974bafe72795234144c94e395b713f7 n=1 max=        8.30 lastblk=53256860 pairs=[1] levs=[50.0]
+   0x19296e08d2f8d83d771666a679ae84f95fefa0cc n=22 max=        8.00 lastblk=53254475 pairs=[0, 115, 116] levs=[15.0, 40.0, 47.4, 49.0, 50.0, 71.0, 106.0]
+   0x739980a74cc4a3e4b621911a1356f7db4ec316df n=8 max=        8.00 lastblk=53254410 pairs=[0, 115, 116] levs=[15.0, 50.0, 71.0]
+   0x8ba19fd5b85c62cdd8c55996a0239930d8d554b5 n=6 max=        8.00 lastblk=53254541 pairs=[0, 115, 116] levs=[15.0, 71.0]
+   0x1e5c9d98aa6e2518caf62ebd68a9b311a9e748b7 n=17 max=        8.00 lastblk=53261086 pairs=[0, 115, 116] levs=[15.0, 50.0, 71.0]
+   0xd52a9faddcd2bbc19c210fe8c9f877d6f724e5c9 n=46 max=        8.00 lastblk=53261086 pairs=[0, 115, 116] levs=[15.0, 40.0, 47.4, 47.8, 49.0, 50.0, 71.0, 106.0]
+   0xdc5c873b66003970295c42df67ae57865c8678c5 n=12 max=        8.00 lastblk=53261122 pairs=[0, 115, 116] levs=[15.0, 71.0]
+   0x5eadc7b7c89f8f5b9831d0c9b2f568d0e07fe381 n=7 max=        7.19 lastblk=53258570 pairs=[116] levs=[427.0, 500.0]
+   0x1aa9e4cd8c5762f57fcdd14769ee472c377bc3f4 n=2 max=        6.22 lastblk=53258839 pairs=[1] levs=[45.0, 50.0]
+   0xaa3f00614ad0a4f84875230aa9c5eb6f2c699b87 n=4 max=        6.22 lastblk=53260463 pairs=[1, 116, 117] levs=[38.8, 50.0, 77.6, 80.0]
+   0x78c86597df7a2cbe0cd8a27b40b599c4fab6cbbd n=3 max=        5.01 lastblk=53261058 pairs=[116] levs=[500.0]
+   0x55d54c0f15dbe80f7a2dd489f9764adea82eb446 n=5 max=        5.00 lastblk=53259763 pairs=[20, 116, 118] levs=[48.5, 60.0, 70.5, 72.7, 77.6]
+   0x74eefb23638b0cd8f8ecdafe5ed4911cdc58298b n=4 max=        5.00 lastblk=53260596 pairs=[1] levs=[47.0, 49.6]
+   0xcc2f8a9725aa6682478ccb62d9f0dcbed34daad3 n=1 max=        5.00 lastblk=53260827 pairs=[1] levs=[47.0]
+   0xeeecdf9946583e1624244df5fc399121dfb4604e n=1 max=        3.27 lastblk=53257859 pairs=[119] levs=[70.5]
+   0x4385fb6db326ec442b45511ae28739f0a35039c3 n=14 max=        2.36 lastblk=53260856 pairs=[115] levs=[360.8, 470.0]
+   0xdaedf1205d5438f086854ba49086c22099b1ff46 n=6 max=        2.00 lastblk=53255648 pairs=[116] levs=[470.0, 485.0]
+WHALE_ROUTER_EVENTS(window) 5
+   blk 53257720 20:13:07Z topic0=0xdf4eefe414d2 tx=0xbb57d01c81869e87d427
+   blk 53257780 20:15:07Z topic0=0xdf4eefe414d2 tx=0x7a022be213d3e3c81254
+   blk 53257893 20:18:53Z topic0=0xdf4eefe414d2 tx=0x7a1b38235f99c667167a
+   blk 53258722 20:46:31Z topic0=0xdf4eefe414d2 tx=0x237562c73eaaeb809159
+   blk 53258905 20:52:37Z topic0=0xdf4eefe414d2 tx=0xfd3622eb5f5b88acefc9
+WHALE_USDC out=6 in=2 rowner=8
+    53257720 20:13:07Z 809929.11 0xbb57d01c81869e87d427
+    53257720 20:13:07Z 2429.79 0xbb57d01c81869e87d427
+    53257893 20:18:53Z 809929.11 0x7a1b38235f99c667167a
+    53257893 20:18:53Z 2429.79 0x7a1b38235f99c667167a
+    53258905 20:52:37Z 809929.11 0xfd3622eb5f5b88acefc9
+    53258905 20:52:37Z 2429.79 0xfd3622eb5f5b88acefc9
+    53257782 20:15:11Z 815771.72 0x1d25f47e2f054ea5938d
+    53258724 20:46:35Z 815135.42 0x2901a0c226778e8066a3
+BOOK 0x6aeea90d pos=105 coll=480.70 pairs=[3, 5, 6, 7, 9, 26, 27, 30, 31, 36, 37, 41, 42, 43]
+BOOK 0x7032223c pos=17 coll=3,607.96 pairs=[11, 12, 14, 15, 19, 20, 21, 96, 97]
+BOOK 0x0915deb3 pos=20 coll=314.78 pairs=[0, 1, 2, 59, 62, 95, 115, 116, 117, 118]
+BOOK whale pos=1 coll=809,929.11 pairs=[21]

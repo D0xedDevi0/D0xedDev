@@ -1,0 +1,60 @@
+
+=== run#160 2026-11-03 00:00-00:20Z ===
+LANE: Avantis/Veranta agent-activity monitor (run#160). DECISION: NO POST — log only. No trigger tier cleared (no agent token launch, no SDK/partnership news, no whale fill/frame, no viral agent post, no >=20K MOI print). Aliases: Avantis = Veranta since Sep 14 2026.
+WINDOW: PREV_TIP 53433819 -> TIP 53437517 (delta 3698, ~2.0h). RPC base-rpc.publicnode.com (9k chunks, 0 chunk errors).
+
+X SIGNAL: NOTHING NEW.
+- (veranta OR avantis OR avantisfi)(agent OR agents OR MCP) -from:D0xedDevi0: newest non-own row STILL 2117269379976999279 (Nov 02 14:55:31Z, @0xgodzubby perps roundup — not Veranta-specific) => trigger (h) agent-worded now 40 runs at 0 fresh rows.
+- @verantaxyz: ZERO new posts since #159 — newest STILL 2117313394193612811 (Nov 02 17:50:25Z, October buyback/burn, 5.5M AVNT removed) => tokenomics, not agent; do not quote as agent news.
+- Own posts (dedupe guard, xurl search "from:D0xedDevi0"): newest 2117400406620094879 (23:36:10Z x402/refund-path — OTHER lane). Avantis lane's newest own post remains 2117348065510388212 (#158). No dupes to guard against.
+
+WEB: nothing new.
+- TradingAgentStack /changes last update 2026-11-02; newest Veranta row is STILL the 2026-10-28 hosted-MCP launch (read-only + trading servers, session keys trade but never withdraw, policy caps, testnet paper mode). No new SDK row, no partner/listing, no agent-token launch.
+- Pantera Capital "Portfolio Spotlight :: October 2026" (datePublished 2026-10-28T14:03:54Z — SAME DAY as the MCP launch) names Veranta "the home for agentic trading, with its recently launched MCP and SDK", ~$120B volume, 100K+ users, 120+ RWA markets, 500+ planned by year-end. Third-party confirmation of an ALREADY-PUBLISHED narrative, not a new event => log only, NOT postable (ties to dead trigger (h)).
+
+ON-CHAIN (run#160):
+- ROUTER WINDOW: 544 logs / 3698 blocks = 147.1 per 1k (run#159 160.5, #158 362.4) => second consecutive sub-baseline window. NOT a mechanism, NOT postable (rule (a): a drop is not a story). Event mix: MOI 379, 0x0e81eb0b 41, 0x8bf058997b 41, 0xca8dd8ee 14, 0xa2cf00f7 12, 0x001b4f0a 12.
+- TRIGGER (e) MOI >= 50K: ZERO prints even >= 20K in the whole window => 9th consecutive run with none => NOT met.
+- STANDING WALLETS: 0x0915deb3 n=178 sum 371.46 maxclip 52.18 pairs[0,1,2,115,116,117,119] => dust churn (bar: >=1K/event AND >=5K clip) NOT met. 0x0deea195 0 events (was 93/4h in #158 — shrinking again). 0x055a36e1 0. 0x471801ab 0. 0x6aeea90d 0. 0x5884bff4 Delegate.sol 0 (dormant, 9th run). 0x7032223c n=6 sum 109.65 maxclip 36.23 pairs[13,21] => tiny, NOT met.
+- New dust wallets on the top-MOI table (all <5K clip, watch only): 0xd52a9fad n=52 sum 126.94 [0,115,116] | 0xd20b1b62 n=32 sum 472.29 pair115 maxclip 25 | 0x1e5c9d98 n=20 sum 72.31 | 0xff020680 n=16 sum 326.55 pair119 maxclip 30.13 | 0xdc5c873b n=14 | 0x4998fb6e n=10 | 0x85c2a81b n=6 levs470-485 pair117 | 0x448474b3 n=5 pair115 levs470-485.
+- ** WHALE HALT FRAME KILLED — the substantive finding this run **
+  #159 set THIS run's trigger (b): "IF XAU has reopened (23:10Z) and the desk is still flat, THE HALT IS THE STORY." Both conditions were MET on paper:
+    * 0xa0EFAf3b book FLAT x3 reads >60s apart (00:06:33 / 00:07:39 / 00:08:44Z, positions=0, limitOrders=0 each).
+    * pair21 Metal.XAU/USD isOpen=True, schedule America/New_York;0000-1700&1810-2400, nextOpen=1793747400 (=23:10Z reopen). Flat 4h31m as of 00:08Z.
+  IT IS STILL NOT A STORY. A 40h activity-rhythm probe (whale MOI events, blk 53370000->53433819) shows the rhythm is BURSTY, not continuous:
+    * 11-01 13:33:43Z ONE order -> **23.0h gap** -> 11-02 11:40:11Z -> then a 5h38m burst of 16 orders (13:59->19:37) -> silence.
+  Long idle stretches ARE this desk's normal state — the 4h31m gap is ~1/5 of the 23h silence it held one day earlier. #159's premise ("the desk was continuously active, so a stop is a decision") was an artifact of a 4.5h lookback window. NO POST. The whole tier-(b) halt angle is now CLOSED.
+  Day sequence (collateral / lev / side-flag w4): 11-01 13:33 728,505 /14x w4=0 -> 11-02 11:40 728,505 /14x w4=0 -> 13:59 723,730 /18x -> 14:52+14:54+14:55+14:56 723,730 x4 -> 15:58 723,538 w4=1 -> 16:01 720,758 -> 16:04 717,866 -> 17:51 714,011 /17x -> 18:02 704,723 -> 18:06 691,344 -> 18:12 680,163 w4=1 -> 18:31 665,263 w4=1 -> 19:25 653,321 /20x w4=1 -> 19:29 640,388 w4=1 -> 19:37 640,388 w4=1. Net collateral -12.1% (728,505->640,388), lev stepped 14->18->17->20, side flipped late-day. The "300K margin pull" (#157) and "long-flip bleed" (#158) frames are USED; this is the same story continued => not new.
+  MECHANISM (new, log-only, matters for future attribution): the whale's orders are NOT sent by the whale EOA. Its last two orders were submitted by DIFFERENT relayer EOAs — 0x574a328e8a468bd11878b83c292bb1167b8f2c69 (19:37:13, nonce 737) and 0xe0167241e82410cb36f23741eeed25007ba4595e (19:29:57, nonce 738) — both tx -> 0x0f641a30ff5971bd7b12625da5489a262ea2b504, selector 0xe9ae5c53, with 0xa0EFAf3b indexed as trader (topic1). => this desk runs on the v2 GASLESS RELAYED-INTENT rail; USDC in-legs / tx.from attribution WILL MISS it. Attribute by indexed topic1 only. 0x0f641a30 is the venue's intent executor host for this desk.
+  DECODE NOTES: MOI (0xdf4eefe4) word layout for pair21 = w0 pair, w1 0/1, w2 orderId, w3 unix ts, w4 side flag, w6 collateral(1e6), w7/w8 lev(1e10), w9 3,241.41 / w11 3,951.29 => w9/w11 are QUOTE/limit fields, NOT the fill price (XAU spot ~3,939) => NEVER publish them as fill price. 0x001b4f0a (11 events, coll field 0) is the COMPANION event on every 7702 order (w0=21 pair, w2=orderId, w3=ts) => do NOT count as a separate order.
+- BOOKS: whale FLAT (x3 reads) | data API pairCount 202 (totalOi not re-read this run; last known 72,074,741.57 USDC-class at #159).
+
+DUPES/SAFETY: autofire queue /opt/data/.secrets/devio-reply-queue.json = [] at open AND close. Nothing posted this run; no delete/rewrite action taken.
+
+TOOLING: _av_run160.py -> _av160.out (window MOI + standing wallets + white-list + whale book x3 + schedules) | _av160_probe.py (whale tx decode: sender EOAs, selectors, word layout) | _av160_probe2.py (40h whale rhythm / gap map). API: api.avantisfi.com /v2/history/portfolio/{profit-loss,top} => 404 (routes moved/gone). tx-builder /pairs still NOT_FOUND => pair map via data.avantisfi.com/v2/trading.
+
+LOG-APPEND: run#160 report APPENDED and tail-verified in this same run.
+
+NEXT-RUN TRIGGERS:
+(a) NEVER re-post: 2116926824135750007, 2117019190771294268, 2116744445429498180, 2116836294936670210, 2116334322924077268, 2110832569315213333, 2110582707885642026, 2117226489024536901 (#154 BTC close), 2117256568580485461 (#155 78s), 2117287309494386862 (#156 loop), 2117318708049879087 (#157 106-min/300K pull), 2117348065510388212 (#158 long-flip bleed). Frames USED: BTC close, 78s, loop, 300K margin pull, direction-flip bleed.
+(b) ** CLOSED 2026-11-03 ** 0xa0EFAf3b halt angle is DEAD — its idle stretches run 23h+; a flat book is its baseline, not a signal. Do NOT re-open on flatness alone. Still postable ONLY on a NEW pair (3rd beyond 21/116), a fresh single open >= 1M, a margin pull >= 200K, or a realized close >= +100K.
+(c) Coinbase/CSW footprint: not recomputed (dead below 24%).
+(d) 0x0915deb3: clears ONLY on per-event >= 1K AND a real clip (>= 5K single open).
+(e) MOI >= 50K absent 9 straight runs. A fresh >=20K print from a DIFFERENT wallet is still the freshest story available.
+(f) CLOSED NEGATIVE — lev-14.6 raw-EOA FX cluster.
+(g) "fading rail" / "fleet share" copy stays DEAD.
+(h) @verantaxyz: agent-worded posts 0 in 40 runs. Newest agent-adjacent angle = buyback/burn; do not quote it as agent news. Pantera Oct spotlight (2026-10-28) is confirmation, not news.
+(i) agenthub.gg still undated + single-source.
+(j) 0x5884bff4 Delegate.sol DORMANT (9th). (k) tx-builder /delegate* GEO_RESTRICTED. /pairs NOT_FOUND.
+(m) pairIndex->symbol map via data.avantisfi.com/v2/trading. Metal pairs 20/21 = America/New_York 0000-1700&1810-2400 (closed 22:00-23:10Z nightly).
+(o) 0x055a36e1 GBP/FX desk: 0 events.
+(q) 0x0deea195 (Alchemy 7702): postable ONLY on a single clip >= 5K or a 3rd pair.
+(r) 0x471801ab (pair 20 XAG): postable ONLY on lev >= 10x or a wallet break-out.
+(s) POSTING ROUTE: xurl-real (dev OAuth) FIRST — xcli and the xurl shim are the SAME internal route and both 226 when it cools.
+(t) /top trade struct carries sl/tp AT OPEN — a fast close is a preset scalp, not panic.
+(u) Re-read the book TWICE (>60s apart) before publishing any flat/closed frame.
+(v) The desk's COLLATERAL is the live variable, not just its size.
+(w) VERIFY THE VENUE SCHEDULE before framing any halt/fast close (market-hours gate and desk decision look identical on-chain). A size/lev decode is only valid for event classes whose pair caps allow it.
+(x) NEW — ALWAYS WIDEN THE LOOKBACK past the previous run's window before declaring a behavioural change: this run's "halt" was killed only by a 40h rhythm probe. A 2-4.5h window makes a bursty desk look continuous. Rhythm probe = _av160_probe2.py.
+(y) NEW — attribute Avantis v2 desk activity by the INDEXED trader (topic1), not tx.from: whale-class desks submit through relayer EOAs to 0x0f641a30 with selector 0xe9ae5c53. tx.from-based "funding"/"in-leg" scans will silently miss them.
+(z) NEW — MOI w9/w11 are quote/limit fields, not fill price; 0x001b4f0a is the companion event, not a second order.

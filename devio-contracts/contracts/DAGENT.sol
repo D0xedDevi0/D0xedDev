@@ -179,7 +179,10 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
         uint256 tokenId = _nextTokenId();
         _mint(to, 1);
 
-        uint256 seed = uint256(keccak256(abi.encodePacked("genesis", tokenId, to, block.prevrandao)));
+        // Genesis mints are owner-curated, so this seed is deliberately
+        // deterministic instead of random: there is no adversarial minter to
+        // grind it, and it must never depend on a validator-influenced value.
+        uint256 seed = uint256(keccak256(abi.encodePacked("genesis", tokenId, to)));
         traitSeed[tokenId] = seed;
         tokenTier[tokenId] = uint8(Tier.Genesis);
         tokenRole[tokenId] = role;
@@ -522,9 +525,16 @@ contract DAGENT is ERC721A, ERC721AQueryable, Ownable, ReentrancyGuard, IERC2981
 
     // ─────────────────────────── Internal mint helper ───────────────
 
+    /// @dev Seed is derived from the PREVIOUS block hash, which the minter
+    ///      cannot know at signing time (they cannot tell which block will
+    ///      include the transaction). This raises the cost of trait grinding.
+    ///      It does NOT eliminate it: a block proposer, or anyone simulating
+    ///      against a known block, can still influence the result.
+    ///      If traits ever gate monetary rarity, replace this with
+    ///      commit-reveal or a VRF. This is not verifiable randomness.
     function _rollAndMint(uint256 tokenId) internal {
         uint256 seed = uint256(keccak256(abi.encodePacked(
-            block.prevrandao, block.timestamp, tokenId, msg.sender
+            blockhash(block.number - 1), tokenId, msg.sender
         )));
         traitSeed[tokenId] = seed;
 

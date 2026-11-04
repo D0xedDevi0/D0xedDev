@@ -60,6 +60,8 @@ contract BaseLINETokenFactory is Ownable, ReentrancyGuard {
     error InvalidLpBps();
     error NoEthForLP();
     error LPCreationFailed();
+    error NothingToClaim();
+    error RefundTransferFailed();
 
     // ── Events ────────────────────────────────────────────────────────
     event TokenDeployed(
@@ -81,6 +83,10 @@ contract BaseLINETokenFactory is Ownable, ReentrancyGuard {
     event MaxTokensPerCreatorUpdated(uint256 oldMax, uint256 newMax);
     event LpLockDurationUpdated(uint256 oldDuration, uint256 newDuration);
     event Paused(bool paused);
+
+    /// @notice Emitted when a caller's ETH refund could not be delivered
+    ///         and was escrowed for a later claimRefund().
+    event RefundEscrowed(address indexed to, uint256 amount);
 
     // ── Constants ─────────────────────────────────────────────────────
 
@@ -120,6 +126,10 @@ contract BaseLINETokenFactory is Ownable, ReentrancyGuard {
 
     /// @notice Tokens deployed by a specific creator
     mapping(address => address[]) public tokensByCreator;
+
+    /// @notice ETH owed to callers whose best-effort refund failed.
+    ///         Never lost — claimable at any time via claimRefund().
+    mapping(address => uint256) public pendingRefunds;
 
     /// @notice LP lock contract for each deployed token
     mapping(address => address) public lpLocks;
@@ -234,9 +244,15 @@ contract BaseLINETokenFactory is Ownable, ReentrancyGuard {
         // ── Refund excess ETH if router didn't use it all ─────────────
         uint256 ethRefund = ethForLP - amountETH;
         if (ethRefund > 0) {
-            // Best-effort refund — not reverting on failure since LP is already created
+            // Never revert: the LP is already created, so failing the whole
+            // transaction would be strictly worse for the caller. But a failed
+            // refund must not silently destroy their ETH either — the old
+            // `sent;` statement discarded that failure. Escrow it instead.
             (bool sent, ) = msg.sender.call{value: ethRefund}("");
-            sent; // silence unused variable warning
+            if (!sent) {
+                pendingRefunds[msg.sender] += ethRefund;
+                emit RefundEscrowed(msg.sender, ethRefund);
+            }
         }
 
         // ── Bookkeeping ───────────────────────────────────────────────
@@ -245,6 +261,20 @@ contract BaseLINETokenFactory is Ownable, ReentrancyGuard {
 
         emit TokenDeployed(msg.sender, tokenAddress, name_, symbol_, totalMinted);
         emit LiquidityAdded(tokenAddress, lpLockAddress, amountToken, amountETH, liquidity, unlockTime);
+    }
+
+    /// @notice Claim ETH that could not be delivered during createToken().
+    /// @dev A failed refund is escrowed, never lost. Deliberately not
+    ///      owner-gated: this ETH belongs to the caller, not the protocol.
+    function claimRefund() external nonReentrant {
+        uint256 amount = pendingRefunds[msg.sender];
+        if (amount == 0) revert NothingToClaim();
+
+        // Effects before interaction.
+        pendingRefunds[msg.sender] = 0;
+
+        (bool ok, ) = msg.sender.call{value: amount}("");
+        if (!ok) revert RefundTransferFailed();
     }
 
     // ── Views ─────────────────────────────────────────────────────────

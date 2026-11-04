@@ -1,0 +1,63 @@
+TIP 53347455 22:04 UTC
+MOI_12h 893 errors 0
+HOURLY (bucket 0h = newest 1800 blocks):
+  11h ago: n=  62 raw7702= 82.3% | nondust=  34 nd7702= 85.3%
+  10h ago: n=  91 raw7702= 75.8% | nondust=  63 nd7702= 74.6%
+  9h ago: n=  64 raw7702= 76.6% | nondust=  33 nd7702= 63.6%
+  8h ago: n=  35 raw7702= 60.0% | nondust=  15 nd7702= 46.7%
+  7h ago: n=  64 raw7702= 70.3% | nondust=  19 nd7702= 73.7%
+  6h ago: n=  61 raw7702= 63.9% | nondust=  13 nd7702= 92.3%
+  5h ago: n= 107 raw7702= 36.4% | nondust=  71 nd7702= 19.7%
+  4h ago: n=  62 raw7702= 43.5% | nondust=  38 nd7702= 36.8%
+  3h ago: n=  99 raw7702= 47.5% | nondust=  29 nd7702= 44.8%
+  2h ago: n=  49 raw7702= 77.6% | nondust=  25 nd7702= 64.0%
+  1h ago: n=  72 raw7702= 43.1% | nondust=  35 nd7702= 40.0%
+  0h ago: n= 127 raw7702= 60.6% | nondust=  81 nd7702= 48.1%
+SELECTED WINDOWS:
+  last 1h: n= 127 raw7702= 60.6% | nondust=  81 nd7702= 48.1%
+  last 2h: n= 199 raw7702= 54.3% | nondust= 116 nd7702= 45.7%
+  last 3h: n= 248 raw7702= 58.9% | nondust= 141 nd7702= 48.9%
+  last 4h: n= 347 raw7702= 55.6% | nondust= 170 nd7702= 48.2%
+  last 6h: n= 516 raw7702= 50.2% | nondust= 279 nd7702= 39.4%
+  last 8h: n= 641 raw7702= 53.5% | nondust= 311 nd7702= 43.7%
+  last 12h: n= 893 raw7702= 59.7% | nondust= 456 nd7702= 52.6%
+EXCLUDING the 15:30-16:40Z EOA burst window (blocks 53336000-53339900):
+  last 4h ex-burst: n= 347 raw7702= 55.6% | nondust= 170 nd7702= 48.2%
+  last 6h ex-burst: n= 370 raw7702= 54.9% | nondust= 177 nd7702= 48.6%
+  last 8h ex-burst: n= 479 raw7702= 56.6% | nondust= 204 nd7702= 52.5%
+  last 12h ex-burst: n= 731 raw7702= 63.1% | nondust= 349 nd7702= 60.5%
+EXCLUDING ALL pure-EOA 18.915x cluster wallets (0x29bd74e4/0xcdea5c53/0xf4144d5d):
+  last 4h ex-cluster: n= 347 raw7702= 55.6% | nondust= 170 nd7702= 48.2%
+  last 12h ex-cluster: n= 860 raw7702= 62.0% | nondust= 427 nd7702= 56.2%
+FLEET 0x0915deb3 MOI count by hour (re-arm check):
+   11h ago: 19
+   10h ago: 27
+   9h ago: 24
+   8h ago: 9
+   7h ago: 25
+   6h ago: 10
+   5h ago: 17
+   4h ago: 13
+   3h ago: 33
+   2h ago: 26
+   1h ago: 15
+   0h ago: 54
+NEW SENDER INSPECTION 0x74b2cb121fc5b057dd66b582dfc263153263104b:
+  code: 0x363d3d373d3d363d7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc545af43d6000803e6038573d6000fd5b3d6000f3
+  nonce: 0x1 = 1
+  eth balance wei: 0x1d443c7111c24
+TOP 12h MOI SENDERS (count):
+   0x0915deb3ad5b7ca1c7e8b4d4074463a82eac3421 n= 272 sum=   2,410.04 per_event=    8.86 max=   141.07 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x6aeea90d8e4bd8148188d649f313eb2d897d5667 n=  71 sum=     169.19 per_event=    2.38 max=     9.59 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0x74b2cb121fc5b057dd66b582dfc263153263104b n=  68 sum=     805.16 per_event=   11.84 max=    46.42 contract
+   0xfaf56088c426c48e4b3a0b71efdd8fea5b9f9aaf n=  31 sum=   3,401.75 per_event=  109.73 max=   243.47 PURE_EOA
+   0x6cc70ecaf7165e80894ab6cd67313b0aea6b8f39 n=  25 sum=   3,512.51 per_event=  140.50 max=   185.75 7702->0x7702cb554e6bfb442cb743a7df23154544a7176c
+   0x9ac313114511b28a10e0da0e9e160d3008482b59 n=  24 sum=     287.67 per_event=   11.99 max=    12.00 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0xd52a9faddcd2bbc19c210fe8c9f877d6f724e5c9 n=  22 sum=      53.76 per_event=    2.44 max=     8.00 PURE_EOA
+   0x7c4e8cdee3f6a4a3704528b4cf706b4d4c811cf5 n=  17 sum=   2,875.61 per_event=  169.15 max=   243.18 PURE_EOA
+   0x474d7d70207fc6e133551927dd3cb212b086018f n=  16 sum=      31.73 per_event=    1.98 max=     3.33 PURE_EOA
+   0xc4daedef71cf99c3bcc10393071a8b1084827fd7 n=  16 sum=      34.30 per_event=    2.14 max=     2.20 7702->0x5af42746a8af42d8a4708df238c53f1f71abf0e0
+   0xccd315a45e53a57086ebd1f66e7f6aac832622f5 n=  15 sum=      40.32 per_event=    2.69 max=     4.48 contract
+   0x29bd74e454fa5f589c26c739348fd39cd1a9a724 n=  15 sum=   9,640.72 per_event=  642.71 max= 5,006.98 PURE_EOA
+FLEET 4h: n=128 sum=1,616.58 per_event=12.63
+FLEET 12h: n=272 sum=2,410.04 per_event=8.86
