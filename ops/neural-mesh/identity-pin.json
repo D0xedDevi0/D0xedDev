@@ -1,0 +1,28 @@
+{
+  "what": "NEURAL_MESH external agent-identity registry head pin",
+  "independent_channel": "Hermes agent host filesystem (/opt/data) — a different machine from the registry host dev-vps",
+  "registry_host": "dev-vps",
+  "registry_path": "/var/lib/neural-mesh/identities.jsonl",
+  "ledger_genesis": "a5edd377c43122894b3dc613f5dc359d56a156baad27262ef01127c752c13452",
+  "current_head": "842ee2619fa67bb267f137474f4c21b277cb9afdde420e425e84cda961dcdb56",
+  "entries": 2,
+  "pins": [
+    {
+      "agent_id": "d0xeddev",
+      "address": "0xa58981d352d6ace9e7fec8f0cf4027876d189ab6",
+      "revision": 1,
+      "record_hash": "e20b204d8d66999f03ade7c241d83b2af8bd49aaba73f0aee30b4349397d9aac",
+      "pinned_at_utc": "2026-11-21T05:21:00Z"
+    },
+    {
+      "agent_id": "self",
+      "address": "0xa58981d352d6ace9e7fec8f0cf4027876d189ab6",
+      "revision": 1,
+      "record_hash": "842ee2619fa67bb267f137474f4c21b277cb9afdde420e425e84cda961dcdb56",
+      "pinned_at_utc": "2026-11-21T05:27:00Z"
+    }
+  ],
+  "note": "Both labels are bound to the mesh ledger signer key (/var/lib/neural-mesh/ledger-signer.key). Forward-looking only: ledger rows 1-4027 are UNSIGNED and must not be retroactively attributed to this address; only seq 4028+ carry a signature.",
+  "verify_now": "python3 scripts/verify_identity_registry.py /var/lib/neural-mesh/identities.jsonl a5edd377c43122894b3dc613f5dc359d56a156baad27262ef01127c752c13452 842ee2619fa67bb267f137474f4c21b277cb9afdde420e425e84cda961dcdb56",
+  "history_note": "The pin advances with every new binding. Keep each superseded record_hash in this list; never replace the current head with a hash read out of the registry under test."
+}
