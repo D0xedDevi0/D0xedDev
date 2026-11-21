@@ -93,4 +93,65 @@ say("ALERT: registry head does NOT match the independently retained pin.",
     "  Action   : investigate before accepting further bindings; never re-pin",
     "             from a hash read out of the registry under suspect.")
 PY
+
+# ── phase 2: is the deployed service actually consuming the registry? ─────────
+# A registry nothing reads is a document. The live report is what consumers read,
+# so assert on that rather than on the unit file: it catches both "the binding
+# was switched off" and "the ledger now fails for another reason".
+# The port comes from the service's own .env unless NEURAL_MESH_VERIFY_PORT
+# overrides it locally - the self-test uses that to exercise the failure path.
+VERIFY_PORT="${NEURAL_MESH_VERIFY_PORT:-\$NEURAL_MESH_PORT}"
+LIVE_OUT="$("$SSH" -F "$SSH_CFG" -o BatchMode=yes -o ConnectTimeout=15 "$SSH_HOST" \
+  "set -a; . $REPO/.env 2>/dev/null; set +a; curl -sS --max-time 10 http://127.0.0.1:$VERIFY_PORT/mesh/ledger/verify" 2>&1)"
+LIVE_RC=$?
+
+"$PY" - "$LIVE_RC" "$LIVE_OUT" "${PIN_DRIFT_ALWAYS:-}" "$REGISTRY" "$REPO" <<'PY'
+import json, sys
+rc, raw, always, registry, repo = (
+    int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
+banner = "🟦 NEURAL_MESH identity-registry drift check"
+
+def say(*lines):
+    print(banner)
+    for line in lines:
+        print(line)
+
+if rc != 0 and not raw.strip():
+    say("ALERT: could not read the live ledger verify report (ssh rc=%d)." % rc,
+        "  registry : %s" % registry,
+        "  So there is no evidence the deployed service enforces the binding at all.")
+    raise SystemExit(0)
+
+try:
+    live = json.loads(raw.strip().splitlines()[-1])
+except Exception:
+    say("ALERT: live ledger verify report unparseable - enforcement unproven.",
+        "  raw: %s" % raw.strip()[:300])
+    raise SystemExit(0)
+
+if not live.get("ok"):
+    say("ALERT: the live ledger verify report is FAILING.",
+        "  kind      : %s" % live.get("kind"),
+        "  broken_at : %s" % live.get("broken_at"),
+        "  reason    : %s" % (live.get("reason") or "")[:300])
+    raise SystemExit(0)
+
+src, bound = live.get("bindings_source") or "", live.get("bindings") or {}
+if src and bound:
+    if always:
+        say("OK: the live service enforces the registry binding.",
+            "  registry : %s" % src,
+            "  labels   : %s" % ", ".join(sorted(bound)),
+            "  pinned   : %s" % (live.get("bindings_pinned") or "(no independent head pinned)"),
+            "  unbound  : %s signed entries with no binding" % live.get("unbound_signed"))
+    raise SystemExit(0)
+
+say("ALERT: the deployed service is NOT enforcing identity bindings.",
+    "  registry expected: %s" % registry,
+    "  bindings_source  : %r" % src,
+    "  labels bound     : %s" % (", ".join(sorted(bound)) if bound else "none"),
+    "  Effect: a valid signature no longer proves which label it was written under.",
+    "  Action: confirm NEURAL_MESH_IDENTITY_REGISTRY and NEURAL_MESH_IDENTITY_HEAD",
+    "          are in %s/.env and that neural-mesh.service was restarted." % repo)
+PY
 exit 0
