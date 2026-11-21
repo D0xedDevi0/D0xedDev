@@ -86,7 +86,8 @@ if verdict.get("ok") and verdict.get("head") == pin:
 say("ALERT: registry head does NOT match the independently retained pin.",
     "  registry : %s" % registry,
     "  reason   : %s" % (verdict.get("reason") or "unknown"),
-    "  entries  : %s" % verdict.get("entries"),
+    "  entries  : %s walked from genesis before the mismatch" % (
+        verdict.get("entries") if verdict.get("entries") is not None else "?"),
     "  observed : %s" % verdict.get("head"),
     "  expected : %s" % pin,
     "  Action   : investigate before accepting further bindings; never re-pin",
