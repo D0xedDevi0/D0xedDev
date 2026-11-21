@@ -82,9 +82,11 @@ const socialFeed = normalizeSocialFeedResponse(
 assert.equal(socialFeed.status, "ready");
 assert.equal(socialFeed.posts.length, 2);
 assert.equal(socialFeed.stats.totalPosted, 9);
-assert.equal(socialFeed.stats.postingActive, false);
-assert.equal(socialFeed.stats.nextPostIn, "syncing");
-assert.equal(socialFeed.stats.dryRunMode, true);
+assert.deepEqual(socialFeed.stats, { totalPosted: 9 });
+assert.deepEqual(normalizeSocialFeedResponse({
+  status: "ready",
+  stats: { postingActive: true, dryRunMode: false, nextPostIn: "5m" },
+}, fixedNow).stats, { totalPosted: 0 });
 
 const missingFeed = normalizeSocialFeedResponse(null, fixedNow, "feed missing");
 assert.equal(missingFeed.status, "degraded");

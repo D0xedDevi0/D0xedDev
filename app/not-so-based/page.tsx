@@ -9,7 +9,6 @@ interface ListEntry {
   displayName: string;
   reason: string;
   evidence: string;
-  addedBy: string;
   addedAt: string;
 }
 
@@ -389,7 +388,7 @@ export default function NotSoBasedPage() {
                   <p className="mt-2 text-xs text-slate-500">{e.evidence}</p>
                 )}
                 <p className="mt-3 text-[10px] uppercase tracking-widest text-slate-600">
-                  added by {e.addedBy} · {new Date(e.addedAt).toISOString().slice(0, 10)}
+                  Listed {new Date(e.addedAt).toISOString().slice(0, 10)}
                 </p>
               </article>
             ))}

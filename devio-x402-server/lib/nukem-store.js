@@ -78,7 +78,6 @@ export async function getPublicList() {
       displayName: e.displayName,
       reason: e.reason,
       evidence: e.evidence || '',
-      addedBy: e.addedBy,
       addedAt: e.addedAt,
     }));
   return { version: list.version, updatedAt: list.updatedAt, count: verified.length, entries: verified };

@@ -15,7 +15,8 @@ export async function checkFrontDoor(base, network = 'eip155:84532') {
       let ok;
       if (index === 0) {
         const b = await json(r);
-        ok = b?.status === 'success' && Array.isArray(b.data?.entries) && b.data.count === b.data.entries.length;
+        ok = b?.status === 'success' && Array.isArray(b.data?.entries) && b.data.count === b.data.entries.length &&
+          b.data.entries.every(entry => entry && typeof entry === 'object' && !Object.hasOwn(entry, 'addedBy'));
       } else if (index === 1) {
         const b = await json(r);
         const n = ['pending', 'assigned', 'in_progress', 'completed', 'failed'].map(k => b?.data?.[k]);

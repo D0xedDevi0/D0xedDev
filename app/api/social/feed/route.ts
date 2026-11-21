@@ -12,8 +12,6 @@ const POSTED_TWEETS_PATH = resolve(
   "skills/social-engine/data/posted-tweets.json",
 );
 
-const INTERVAL_MINUTES = Number(process.env.SOCIAL_POST_INTERVAL_MINUTES ?? 60);
-
 export async function GET() {
   const updatedAt = new Date().toISOString();
   let posts: unknown[] = [];
@@ -38,25 +36,6 @@ export async function GET() {
     .reverse()
     .map(normalizePublicSocialPost);
 
-  const now = Date.now();
-
-  // Estimate next post time based on last post + interval
-  let nextPostIn = `${INTERVAL_MINUTES}m`;
-  if (recent.length > 0) {
-    const lastPostedAt = new Date(recent[0].postedAt ?? "").getTime();
-    if (Number.isFinite(lastPostedAt)) {
-      const nextPostAt = lastPostedAt + INTERVAL_MINUTES * 60 * 1000;
-      const diffMs = nextPostAt - now;
-      if (diffMs > 0) {
-        const diffMin = Math.round(diffMs / 60_000);
-        nextPostIn =
-          diffMin < 60 ? `${diffMin}m` : `${Math.round(diffMin / 60)}h`;
-      } else {
-        nextPostIn = "soon";
-      }
-    }
-  }
-
   const payload = normalizeSocialFeedResponse(
     {
       status: degradedReason ? "degraded" : "ready",
@@ -64,9 +43,6 @@ export async function GET() {
       posts: recent,
       stats: {
         totalPosted: posts.length,
-        postingActive: true,
-        nextPostIn,
-        dryRunMode: process.env.SOCIAL_DRY_RUN !== "false",
       },
     },
     updatedAt,

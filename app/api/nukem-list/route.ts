@@ -17,8 +17,15 @@ export async function GET() {
     if (body?.status !== 'success' || !Array.isArray(body.data?.entries) ||
         body.data.count !== body.data.entries.length) return unavailable();
     const { version, updatedAt, count, entries } = body.data;
-    const publicEntries = entries.map(({ id, type, value, displayName, reason, evidence, addedAt }: Record<string, unknown>) =>
-      ({ id, type, value, displayName, reason, evidence, addedAt }));
+    const publicEntries = [];
+    for (const entry of entries) {
+      if (!entry || typeof entry !== 'object') return unavailable();
+      const { id, type, value, displayName, reason, evidence, addedAt } = entry;
+      if (!['x-handle', 'wallet', 'token'].includes(type) ||
+          ![id, value, displayName, reason, evidence, addedAt].every(v => typeof v === 'string') ||
+          !Number.isFinite(Date.parse(addedAt))) return unavailable();
+      publicEntries.push({ id, type, value, displayName, reason, evidence, addedAt });
+    }
     return Response.json({ status: 'success', data: { version, updatedAt, count, entries: publicEntries } });
   } catch {
     return unavailable();

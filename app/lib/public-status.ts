@@ -103,9 +103,6 @@ export interface PublicSocialPost {
 
 export interface SocialFeedStats {
   totalPosted: number;
-  postingActive: boolean;
-  nextPostIn: string;
-  dryRunMode: boolean;
 }
 
 export interface SocialFeedResponse extends PublicStatusEnvelope {
@@ -479,12 +476,6 @@ export function normalizeSocialFeedResponse(
     posts,
     stats: {
       totalPosted: asNumber(stats.totalPosted, posts.length),
-      postingActive:
-        typeof stats.postingActive === "boolean" ? stats.postingActive : false,
-      nextPostIn:
-        typeof stats.nextPostIn === "string" ? stats.nextPostIn : "syncing",
-      dryRunMode:
-        typeof stats.dryRunMode === "boolean" ? stats.dryRunMode : true,
     },
   };
 }
