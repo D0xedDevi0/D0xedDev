@@ -54,27 +54,6 @@ function relativeTime(iso: string): string {
   return `${Math.floor(h / 24)}d ago`;
 }
 
-function StatusDot({ status }: { status: StatusResponse["mode"] | undefined }) {
-  if (!status)
-    return (
-      <span
-        className="w-2 h-2 rounded-full bg-gray-500 inline-block mr-2"
-        style={{ flexShrink: 0 }}
-      />
-    );
-  const colors: Record<string, string> = {
-    active: "#22c55e",
-    "dry-run": "#f97316",
-    offline: "#ef4444",
-  };
-  return (
-    <span
-      className="w-2 h-2 rounded-full inline-block mr-2 animate-pulse"
-      style={{ background: colors[status] ?? "#888", flexShrink: 0 }}
-    />
-  );
-}
-
 function visualMediaLabel(
   mode: StatusResponse["visualMedia"]["mode"] | undefined,
 ): string {
@@ -147,74 +126,19 @@ export default function SocialPage() {
           </p>
         </div>
 
-        {/* ── Status Bar ── */}
-        <div
-          className="rounded-2xl p-5 mb-8 flex flex-wrap gap-6 items-center"
-          style={{
-            background: "rgba(255,255,255,0.04)",
-            border: "1px solid rgba(255,255,255,0.08)",
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <StatusDot status={engineStatus?.mode} />
-            <span className="font-semibold text-sm">
-              {engineStatus?.mode
-                ? engineStatus.mode === "active"
-                  ? "Live Posting"
-                  : engineStatus.mode === "dry-run"
-                    ? "Dry Run Mode"
-                    : "Offline"
-                : "Loading…"}
-            </span>
-          </div>
-          {engineStatus?.lastPost && (
-            <div className="text-sm text-white/50">
-              Last post:{" "}
-              <span className="text-white/80">
-                {relativeTime(engineStatus.lastPost)}
-              </span>
-            </div>
-          )}
-          {stats?.nextPostIn && (
-            <div className="text-sm text-white/50">
-              Next post in:{" "}
-              <span className="text-white/80">{stats.nextPostIn}</span>
-            </div>
-          )}
-          {engineStatus && (
-            <div className="text-sm text-white/50">
-              Interval:{" "}
-              <span className="text-white/80">
-                {engineStatus.schedulerInterval}m
-              </span>
-            </div>
-          )}
+        <div className="mb-8 rounded-2xl border border-blue-300/20 bg-blue-400/10 p-4 text-sm text-white/80">
+          <strong>Receipt preview.</strong> This page shows only receipts available to the web app. It does not confirm whether the separate posting worker is live, dry-run, or offline.{" "}
+          <a className="underline" href="https://x.com/D0xedDevi0" target="_blank" rel="noopener noreferrer">See public posts on X</a>.
         </div>
-
-        {engineStatus?.status === "degraded" && (
-          <div className="rounded-2xl border border-orange-400/20 bg-orange-400/10 p-4 mb-8 text-sm text-orange-100">
-            Social cockpit is in degraded-safe mode:{" "}
-            {engineStatus.message ?? "local receipts are syncing."}
-          </div>
-        )}
 
         {/* ── Post Stats Grid ── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-10">
           {[
-            { label: "Total Posts", value: stats?.totalPosted ?? "—" },
-            { label: "Posts Today", value: postsToday },
+            { label: "Receipts available", value: stats?.totalPosted ?? "—" },
+            { label: "Receipts today", value: postsToday },
             {
               label: "Visuals 24h",
               value: engineStatus?.visualMedia?.receiptCount24h ?? 0,
-            },
-            {
-              label: "Mode",
-              value:
-                engineStatus?.mode === "offline"
-                  ? "Offline"
-                  : stats?.dryRunMode
-                    ? "Dry Run"
-                    : "Live",
             },
             { label: "Top Style", value: topStyle },
           ].map((s) => (

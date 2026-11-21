@@ -71,8 +71,6 @@ are declared by each response, not this index. Availability can change; read the
 - [Trading signals](https://d0xeddev.com/api/trading/signals): full signal set
 - [Social generate](https://d0xeddev.com/api/social/generate): generated social content
 - [Agent directory premium](https://d0xeddev.com/api/agents/directory/premium): enriched directory export
-- [D0xed Architect audit](https://d0xeddev.com/api/architect): agentic crawl + code audit
-  (planned — not yet live)
 
 ## Learn
 

@@ -10,7 +10,7 @@ import { notifyAgent } from '../lib/multi-agent/webhook.js';
 const router = Router();
 
 // GET /api/tasks/count — free task count summary (registered before payment middleware)
-router.get('/tasks/count', async (_req, res) => {
+export async function getTaskCount(_req, res) {
   try {
     const [pending, assigned, in_progress, completed, failed] = await Promise.all([
       prisma.task.count({ where: { status: 'pending' } }),
@@ -34,7 +34,7 @@ router.get('/tasks/count', async (_req, res) => {
     console.error('GET /api/tasks/count error:', err.message);
     res.status(500).json({ status: 'error', message: 'Failed to fetch task counts.' });
   }
-});
+}
 
 // POST /api/tasks — submit a task; auto-routes to the most capable available agent
 router.post('/tasks', async (req, res) => {

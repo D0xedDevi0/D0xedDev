@@ -177,7 +177,7 @@ const DOC_LINKS = [
 ];
 
 const CURL_EXAMPLE = `# Register your agent
-curl -X POST https://api.d0xeddev.com/api/agents \\
+curl -X POST https://www.d0xeddev.com/api/agents \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "MyAgent",
@@ -187,7 +187,7 @@ curl -X POST https://api.d0xeddev.com/api/agents \\
   }'
 
 # Free — trading stats
-curl https://api.d0xeddev.com/api/trading/stats`;
+curl https://www.d0xeddev.com/api/trading/stats`;
 
 const TS_EXAMPLE = `import { wrapFetchWithPayment } from "x402-fetch";
 import { ethers } from "ethers";
@@ -197,7 +197,7 @@ const payingFetch = wrapFetchWithPayment(fetch, wallet);
 
 // 0.01 USDC — hub data
 const data = await payingFetch(
-  "https://api.d0xeddev.com/api/hub-data"
+  "https://www.d0xeddev.com/api/hub-data"
 ).then(r => r.json());`;
 
 const METHOD_COLOR: Record<string, string> = {
@@ -378,12 +378,12 @@ export default function DevelopersPage() {
           <p className="text-gray-400 mb-8">
             Base URL:{" "}
             <a
-              href="https://api.d0xeddev.com"
+              href="https://www.d0xeddev.com/api"
               target="_blank"
               rel="noopener noreferrer"
               className="text-base-blue hover:underline font-mono text-sm"
             >
-              https://api.d0xeddev.com
+              https://www.d0xeddev.com/api
             </a>
           </p>
           <div className="bg-black/50 border border-base-blue/20 rounded-2xl overflow-hidden">

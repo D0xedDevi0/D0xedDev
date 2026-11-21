@@ -30,7 +30,7 @@ export async function GET() {
     }
   } catch {
     posts = [];
-    degradedReason = "Social feed is syncing from local receipts.";
+    degradedReason = "No local social receipt file was available.";
   }
 
   const recent: PublicSocialPost[] = posts
@@ -73,5 +73,10 @@ export async function GET() {
     degradedReason,
   );
 
-  return NextResponse.json(payload);
+  return NextResponse.json({
+    ...payload,
+    source: "web-receipt-preview",
+    postingModeConfirmed: false,
+    notice: "Posting mode is not confirmed by this feed.",
+  });
 }

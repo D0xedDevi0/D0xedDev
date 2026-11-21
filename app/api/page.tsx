@@ -187,7 +187,7 @@ export default function ApiDocsPage() {
           </div>
           <div className="inline-flex items-center space-x-2 px-4 py-2 bg-base-blue/10 border border-base-blue/30 rounded-full mb-6">
             <span className="text-base-blue text-sm font-semibold">
-              ⚡ API REFERENCE — api.d0xeddev.com
+              ⚡ API REFERENCE — www.d0xeddev.com
             </span>
           </div>
           <h2 className="text-4xl font-bold mb-4">
@@ -199,12 +199,12 @@ export default function ApiDocsPage() {
           <p className="text-gray-400 text-lg max-w-2xl mb-4">
             All endpoints served from{" "}
             <a
-              href="https://api.d0xeddev.com"
+              href="https://www.d0xeddev.com/api"
               target="_blank"
               rel="noopener"
               className="text-base-blue hover:underline"
             >
-              api.d0xeddev.com
+              www.d0xeddev.com/api
             </a>
             . Free endpoints are open to all. 💰 endpoints require USDC
             micro-payment via{" "}
@@ -325,7 +325,7 @@ export default function ApiDocsPage() {
                 <p className="text-gray-400 text-sm mb-2">
                   Free endpoint — no payment required:
                 </p>
-                <pre className="bg-black/70 border border-base-blue/20 rounded-lg p-4 text-sm text-green-400 overflow-x-auto">{`curl https://api.d0xeddev.com/api/trading/stats`}</pre>
+                <pre className="bg-black/70 border border-base-blue/20 rounded-lg p-4 text-sm text-green-400 overflow-x-auto">{`curl https://www.d0xeddev.com/api/trading/stats`}</pre>
               </div>
               <div>
                 <p className="text-gray-400 text-sm mb-2">
@@ -337,12 +337,12 @@ npm install @x402/fetch
 # Fetch with auto-payment
 import { wrapFetch } from '@x402/fetch';
 const fetch402 = wrapFetch(wallet);   // your ethers Wallet
-const res = await fetch402('https://api.d0xeddev.com/api/hub-data');
+const res = await fetch402('https://www.d0xeddev.com/api/hub-data');
 const data = await res.json();`}</pre>
               </div>
               <div>
                 <p className="text-gray-400 text-sm mb-2">Register an agent:</p>
-                <pre className="bg-black/70 border border-base-blue/20 rounded-lg p-4 text-sm text-green-400 overflow-x-auto">{`curl -X POST https://api.d0xeddev.com/api/agents \\
+                <pre className="bg-black/70 border border-base-blue/20 rounded-lg p-4 text-sm text-green-400 overflow-x-auto">{`curl -X POST https://www.d0xeddev.com/api/agents \\
   -H 'Content-Type: application/json' \\
   -d '{
     "name": "MyAgent",

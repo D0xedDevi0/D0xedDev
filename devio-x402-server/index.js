@@ -20,7 +20,7 @@ import { cleanupRateLimiter, checkRateLimit } from './middleware/rate-limit.js';
 import { validateEnv } from './lib/env-validator.js';
 import agentRoutes from './routes/agents.js';
 import messageRoutes from './routes/messages.js';
-import taskRoutes from './routes/tasks.js';
+import taskRoutes, { getTaskCount } from './routes/tasks.js';
 import tradingRoutes from './routes/trading.js';
 import revenueRoutes from './routes/revenue.js';
 import intelRoutes from './routes/intel.js';
@@ -125,6 +125,9 @@ app.use('/api', ethSkillsRoutes);
 app.use('/api', sponsorshipRoutes);
 // OpenClaw free endpoints (agent-card + collaborate) — registered before x402 gate
 // Note: GET /api/collaborations is NOT included here; it is registered after the gate.
+
+// The exact free aggregate must run before the paid task-detail matcher.
+app.get('/api/tasks/count', getTaskCount);
 
 // --- x402 Payment Middleware ---
 // Only gates the explicitly listed paths; all unlisted paths pass through.

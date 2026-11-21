@@ -210,19 +210,19 @@ export default function Home() {
                 className="mt-10 flex flex-wrap gap-4"
               >
                 <DevioAction
-                  href="/api"
+                  href="/studio"
                   className="devio-action--hero"
                   magnetic
                 >
-                  Explore the API
+                  Open Studio
                 </DevioAction>
                 <DevioAction
-                  href="/paraswarm"
+                  href="/api"
                   variant="ghost"
                   className="devio-action--hero"
                   magnetic
                 >
-                  Paraswarm Market
+                  Explore the API
                 </DevioAction>
                 <DevioAction
                   href="/social"

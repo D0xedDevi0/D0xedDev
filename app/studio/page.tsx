@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import EvidenceHandoff from "./EvidenceHandoff";
 import {
   LIVING_NETWORK_KEY,
   exportLivingNetworkDraft,
@@ -113,6 +114,7 @@ export default function StudioPage() {
             {notice && <p role="status" className="text-sm text-cyan-200">{notice}</p>}
           </section>
         </>}
+        <EvidenceHandoff />
       </div>
     </main>
   );

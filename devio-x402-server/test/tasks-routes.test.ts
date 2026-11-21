@@ -40,11 +40,12 @@ vi.mock('../lib/multi-agent/webhook.js', () => ({
 
 import { routeTask } from '../lib/multi-agent/router.js';
 import { createTask, applyHandoff } from '../lib/multi-agent/state-store.js';
-import tasksRoutes from '../routes/tasks.js';
+import tasksRoutes, { getTaskCount } from '../routes/tasks.js';
 
 function buildApp() {
   const app = express();
   app.use(express.json());
+  app.get('/api/tasks/count', getTaskCount);
   app.use('/api', tasksRoutes);
   return app;
 }
