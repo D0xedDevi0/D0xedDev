@@ -346,13 +346,11 @@ async function assertTopTierDigitalVisualHooks() {
     /\{HOME_TAGLINE\}/,
     "homepage hero should use the concise factual tagline constant",
   );
-  for (const cta of ["Explore the API", "Paraswarm Market", "Social Feed"]) {
-    assert.match(
-      page,
-      new RegExp(cta),
-      `homepage hero should include primary CTA: ${cta}`,
-    );
+  for (const [href, label] of [["/studio", "Open Studio"], ["/api", "Explore the API"], ["/social", "Social Feed"]]) {
+    assert.match(page, new RegExp(`<DevioAction\\s+href="${href}"[^>]*devio-action--hero[^>]*>\\s*${label}\\s*</DevioAction>`),
+      `homepage hero should link ${label} to ${href}`);
   }
+  assert.match(page, /<DevioAction\s+href="\/studio"\s+className="devio-action--hero"/, "Studio should remain the primary hero action");
   assert.doesNotMatch(
     page,
     /<DevioAction href="\/trading" className="devio-action--hero">\s*OPEN COCKPIT\s*<\/DevioAction>/,

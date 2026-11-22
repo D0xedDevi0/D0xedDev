@@ -50,14 +50,14 @@ export default function EvidenceHandoff() {
       <h2 id="studio-evidence" className="text-2xl font-bold">Share or check artifact evidence</h2>
       <p className="text-sm text-white/75">Files stay in this browser. The receipt contains only the title you enter, byte count and SHA-256 fingerprint. A match checks the bytes against the receipt; it does not prove authorship, time, or a Mesh checkpoint.</p>
       <fieldset disabled={busy} className="space-y-4">
-        <legend className="mb-2 font-semibold">Create a receipt</legend>
+        <legend id="studio-create" tabIndex={-1} className="mb-2 scroll-mt-28 font-semibold">Create a receipt</legend>
         <label className="block text-sm">Shareable title <input className={field} maxLength={100} value={title} onChange={e => { setTitle(e.target.value); changed(); }} /></label>
         <label className="block text-sm">Artifact to fingerprint (up to 16 MiB) <input type="file" className={field} onChange={e => { setArtifact(e.target.files?.[0]); changed(); }} /></label>
         <label className="flex gap-2 text-sm"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> I intend to share this title and fingerprint.</label>
         <button type="button" className={button} disabled={!artifact || !title.trim() || !consent || busy} onClick={exportReceipt}>Download artifact receipt</button>
       </fieldset>
       <fieldset disabled={busy} className="space-y-4 border-t border-cyan-300/15 pt-3">
-        <legend className="mb-2 font-semibold">Verify a receipt</legend>
+        <legend id="verify-receipt" tabIndex={-1} className="mb-2 scroll-mt-28 font-semibold">Verify a receipt</legend>
         <label className="block text-sm">Studio receipt <input type="file" accept=".json,application/json" className={field} onChange={e => { setReceiptFile(e.target.files?.[0]); setNotice(''); }} /></label>
         <label className="block text-sm">Artifact to verify <input type="file" className={field} onChange={e => { setCandidate(e.target.files?.[0]); setNotice(''); }} /></label>
         <button type="button" className={button} disabled={!receiptFile || !candidate || busy} onClick={checkReceipt}>Compare bytes</button>

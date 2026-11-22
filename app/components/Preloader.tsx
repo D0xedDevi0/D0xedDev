@@ -10,7 +10,6 @@ import {
 import Image from "next/image";
 import { LOGO_URL } from "@/app/lib/constants";
 
-const SESSION_KEY = "devio_preloaded";
 const PRELOADER_FORCE_QUERY = "devio-loader-preview";
 const BASE_BLUE = "#0000ff";
 const PRELOADER_DURATION_MS = 4_200;
@@ -77,11 +76,6 @@ export default function Preloader({ onComplete }: PreloaderProps) {
   const handleComplete = useCallback(() => {
     setExiting((wasExiting) => {
       if (wasExiting) return wasExiting;
-      try {
-        sessionStorage.setItem(SESSION_KEY, "1");
-      } catch {
-        // Storage can be unavailable in privacy/webview contexts. Still reveal app.
-      }
       window.setTimeout(() => onComplete(), 720);
       return true;
     });
@@ -200,14 +194,9 @@ export default function Preloader({ onComplete }: PreloaderProps) {
   );
 }
 
-/** Returns true if preloader should be shown (first visit this session). */
+/** Only explicit visual previews use the boot overlay. */
 export function shouldShowPreloader(): boolean {
   if (typeof window === "undefined") return false;
   const params = new URLSearchParams(window.location.search);
-  if (params.has(PRELOADER_FORCE_QUERY)) return true;
-  try {
-    return !sessionStorage.getItem(SESSION_KEY);
-  } catch {
-    return true;
-  }
+  return params.has(PRELOADER_FORCE_QUERY);
 }

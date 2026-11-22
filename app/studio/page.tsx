@@ -83,9 +83,15 @@ export default function StudioPage() {
         <Link href="/" className="text-sm text-cyan-200 hover:underline">← D0xedDev</Link>
         <header className="space-y-3">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-cyan-300">Living Network / Private Studio</p>
-          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Your Person. Your work. Your record.</h1>
-          <p className="max-w-2xl text-white/70">Make a private starting point for a Base build. This is a draft workspace—not an active agent, hosted service, funded escrow or public feed.</p>
+          <h1 className="text-4xl font-black tracking-tight sm:text-5xl">Build in private. Share what you choose.</h1>
+          <p className="max-w-2xl text-white/80">Draft a Base build or check that a file matches its receipt. No account or wallet needed. Your draft and files are not uploaded.</p>
+          <nav aria-label="Studio actions" className="grid gap-2 pt-2 sm:flex sm:flex-wrap">
+            <a href="#studio-draft" className="rounded-xl bg-cyan-200 px-5 py-3 text-center text-sm font-bold text-slate-950 hover:bg-white focus-visible:ring-2 focus-visible:ring-cyan-400">Start a private draft</a>
+            <a href="#studio-create" className={`${action} text-center`}>Create a receipt</a>
+            <a href="#verify-receipt" className={`${action} text-center`}>Verify a receipt</a>
+          </nav>
         </header>
+        <div id="studio-draft" tabIndex={-1} className="scroll-mt-28 space-y-8">
         {!ready ? <p role="status">Opening local draft…</p> : <>
           <section aria-labelledby="person-title" className="space-y-5 rounded-3xl border border-cyan-300/15 bg-white/[0.04] p-5 sm:p-8">
             <div><p className="text-xs uppercase tracking-widest text-cyan-300">01 / Identity</p><h2 id="person-title" className="mt-2 text-2xl font-bold">Create your Person</h2></div>
@@ -114,6 +120,7 @@ export default function StudioPage() {
             {notice && <p role="status" className="text-sm text-cyan-200">{notice}</p>}
           </section>
         </>}
+        </div>
         <EvidenceHandoff />
       </div>
     </main>
