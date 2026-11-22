@@ -61,6 +61,12 @@ export default function EvidenceHandoff() {
         <label className="block text-sm">Studio receipt <input type="file" accept=".json,application/json" className={field} onChange={e => { setReceiptFile(e.target.files?.[0]); setNotice(''); }} /></label>
         <label className="block text-sm">Artifact to verify <input type="file" className={field} onChange={e => { setCandidate(e.target.files?.[0]); setNotice(''); }} /></label>
         <button type="button" className={button} disabled={!receiptFile || !candidate || busy} onClick={checkReceipt}>Compare bytes</button>
+        <p className="text-xs leading-5 text-white/60">
+          No files handy? Download the{' '}
+          <a className="underline" href="/studio-pilot/sample-artifact.receipt.json" download>sample receipt</a> and the{' '}
+          <a className="underline" href="/studio-pilot/sample-artifact.txt" download>sample artifact</a>, then compare the{' '}
+          <a className="underline" href="/studio-pilot/sample-artifact-altered.txt" download>altered copy</a> against the same receipt.
+        </p>
       </fieldset>
       <p role="status" className="text-sm text-cyan-200">{notice}</p>
     </section>
