@@ -13,6 +13,7 @@ none of it is pending work that was forgotten.
 | `@sentry/nextjs` | 10.57 -> 10.78 | critical middleware tunnel bypass, vulnerable range ended 10.76.1 |
 | `@x402/core`, `evm`, `express`, `extensions` | 2.3.1/2.19.0 -> 2.32.0 | flagged only as *carriers* of vulnerable `zod`; 2.32.0 depends on `zod ^4.6.6` |
 | `axios` | 1.19.0 -> 1.21.1 | SSRF / header-injection / ReDoS advisories, all `<1.20.0` |
+| `express` | 5.2.1 -> 5.3.0 | `@x402/express@2.32.0` requires `^4.22.3 \|\| ^5.3.0`; the pinned 5.2.1 did not satisfy it (`npm ls express` reported it **invalid**). Also hoists the runtime `proxy-addr` 2.0.7 -> 2.0.8 |
 
 Verified by `npx next build` (exit 0) and the full 69-test suite (69/69), not by
 the audit tool.
@@ -43,7 +44,17 @@ the audit tool.
 
 ## Accepted residual - transitive only
 
-- **`proxy-addr`** (critical) - IP spoofing via IPv4-mapped IPv6 trust subnet.
+- **`proxy-addr`** (critical) - IP spoofing via IPv4-mapped IPv6 trust subnet. The
+  **runtime copy is patched**: the app's own `express@5.3.0` resolves `proxy-addr`
+  **2.0.8**. The advisory stays open only because of the **nested 2.0.7 inside
+  `utilia-solana-agent`** (-> `@modelcontextprotocol/sdk` -> `express@5.2.1`), which is not
+  on the deployed app's request path. Two remediations were tried and **both fail** -
+  record them so nobody re-runs them:
+  - a `package.json` `overrides` entry (`"proxy-addr": "^2.0.8"`) changes nothing: npm
+    reports "up to date" and leaves the bundled nested install at 2.0.7. The override was
+    **removed** rather than left in place as a false guarantee.
+  - `npm dedupe` hoists nothing for the same reason and reshuffles **72 unrelated
+    packages** while leaving 2.0.7 in place. Do not run it for this.
 - **`tar`** (critical) - reachable only through the `vercel` CLI devDependency;
   its sole fix is a **major** `vercel` bump.
 - **~30 high/critical in the `vercel` devDependency tree** (`@vercel/*`) - dev
