@@ -24,7 +24,7 @@
 
 import { execFile } from "child_process";
 import { mkdir, writeFile, rm, readFile } from "fs/promises";
-import { createWriteStream } from "fs";
+import { createWriteStream, existsSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import { promisify } from "util";
@@ -672,8 +672,7 @@ if (isMain) {
     console.error("usage: tsx media-vibe-analyzer.ts <media-url> [altText]");
     process.exit(2);
   }
-  const fs = await import("fs");
-  const isLocal = fs.existsSync(argUrl);
+  const isLocal = existsSync(argUrl);
   analyzeMediaVibe(isLocal ? { localPath: argUrl, altText: argAlt } : { url: argUrl, altText: argAlt })
     .then((r) => {
       console.log(JSON.stringify(r, null, 2));
