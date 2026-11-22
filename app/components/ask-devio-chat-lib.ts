@@ -53,9 +53,14 @@ export function appendMessage(
 ): ChatMessage[] {
   const trimmed = sanitizeChatInput(content);
   if (!trimmed) return history.slice(-ASK_DEVIO_LIMITS.maxMessages);
-  return history
-    .concat([{ role, content: trimmed, proofCards }])
-    .slice(-ASK_DEVIO_LIMITS.maxMessages);
+  // Carry the proofCards key only when there is something to carry. A key that
+  // is always present but undefined makes otherwise-equal messages compare
+  // unequal (deepStrictEqual, and any structural diff) for no benefit.
+  const message: ChatMessage =
+    proofCards && proofCards.length > 0
+      ? { role, content: trimmed, proofCards }
+      : { role, content: trimmed };
+  return history.concat([message]).slice(-ASK_DEVIO_LIMITS.maxMessages);
 }
 
 /** Build the request body for `POST /api/devio-chat`. */
@@ -117,7 +122,7 @@ export function parseChatReply(ok: boolean, payload: unknown): ParsedChatReply {
     if (proofCards.length === 0) proofCards = undefined;
   }
 
-  if (text) return { text, degraded, proofCards };
+  if (text) return proofCards ? { text, degraded, proofCards } : { text, degraded };
   if (error) return { text: error, degraded: true };
   return { text: FALLBACK_REPLY, degraded: true };
 }

@@ -677,10 +677,12 @@ export function resolveProviderOrder(
 /**
  * Call LLM with the full fallback chain.
  *
- * Default order: ollama(glm-5.2:cloud) → nous(Hermes-4) → groq → openrouter →
- *   ollama_local ($0 net) → anthropic (demoted) → xai (demoted)
- * Override via LLM_PROVIDER_ORDER env var (comma-separated), or pass
- * opts.profile ("social" | "alpha") for a task-tuned order.
+ * Order is Nous-first for every task profile (Nous Portal is the primary
+ *   brain): nous → groq → ollama_local → openrouter → ollama, with the premium
+ *   paid providers (anthropic, xai) demoted to the tail.
+ * Override via LLM_PROVIDER_ORDER env var (comma-separated), or per profile via
+ * LLM_PROVIDER_ORDER_SOCIAL / LLM_PROVIDER_ORDER_ALPHA; opts.profile selects
+ * which per-profile override applies.
  *
  * Includes:
  *  - Per-provider retry with exponential backoff
