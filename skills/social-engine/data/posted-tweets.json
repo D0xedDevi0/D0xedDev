@@ -3856,5 +3856,27 @@
     "postedAt": "2026-11-22T00:03:29+00:00",
     "dryRun": "False",
     "platformPostIds": "{'x': '2124292647045206480'}"
+  },
+  {
+    "id": "2124582062925689166",
+    "text": "🟦😎 THE TICKER WAS THE TRADE\n\n🟦 GTA VI shipped Nov 19, no official coin. the market made 23\n🟦 DacityCoin hit $10.8M, then the real ticker surfaced as DCTY: -92%\n🟦 DCTY coin $54K to $12M+; one wallet $307 into $202,278\n🟦 $58M launch week. the ticker is the trade. NFA/DYOR",
+    "style": "alpha/culture",
+    "topic": "GTA VI launch-week memecoin chaos — the whole trade was the ticker: DacityCoin ran to a $10.8M cap, then footage from a Brazilian creator showed the in-game symbol is DCTY, sending the first coin -92% to ~$800K while the DCTY-named coin went ~$54K to $12M+; one wallet that bought in October turned $307 into $202,278 (~66,000%); ~$58M traded across 23 GTA VI-themed tokens in the launch week (~+78% WoW); Rockstar backs none of them, and the fictional DacityCoin has no blockchain component",
+    "source": "fr.jpost.com/article-915547 (Decrypt/DEX Screener: $307 to $202,278, 66,000%) + crypto-economy.com GTA 6 memecoin write-up 2026-11-22 (DacityCoin $10.8M -> $800K, DCTY $54K -> $12M+, LAMBLE 23 tokens/$58M launch week) + radar.markreadfintech.com Cyberleek/DCTY 2026-11-21 + @CryptoGorilla memecoin roundup 2124301438792737227 (Nov 21) + ittimes.com 2026-11-22; posted 2026-11-22 19:13:31Z via xurl dev-API route on VPS (xcli cookie route returned 226 automated-flag x2 then 344 daily cap)",
+    "manualOverride": "True",
+    "postedAt": "2026-11-22T19:13:31+00:00",
+    "dryRun": "False",
+    "platformPostIds": "{'x': '2124582062925689166'}"
+  },
+  {
+    "id": "2124582089907638632",
+    "text": "🟦😎 THE KEY WAS THE PERIMETER\n\n🟦 @Chainflip drained ~$12M in BTC, ETH, USDC and USDT\n🟦 no contract bug: a VALID signature from the vault aggregate TSS key\n🟦 10% bounty to return 90% by Nov 23; full safe mode; FLIP -43%\n🟦 third hit in 4 months, no insurance fund. NFA/DYOR",
+    "style": "alpha/security",
+    "topic": "Chainflip — the signing key is the perimeter: Nov 21 07:10:59Z vault drain confirmed at ~$12M (122.86 BTC, 520.22 ETH, 3.25M USDC, 758,141 USDT), tripling the initial $4.86M estimate; authorized by a valid signature from the vault aggregate TSS signing key (Vault.transferBatch gated by KeyManager.consumeKeyNonce), not a contract bug; ~2,909 ETH routed to Tornado Cash within ~9 min; full safe mode, key rotated 1h42m later, FLIP -43% in 24h; Chainflip Labs offered 10% to the attacker to return 90% by Nov 23 18:38 UTC with white-hat terms and withdrawal of law-enforcement complaints; third incident in four months (Aug attempt contained; Sept 12 736,442 USDT on Tron, repaid); no insurance fund",
+    "source": "cointelegraph.com 2026-11-22 (confirms ~$12M + 10% bounty) + thedefiant.io (122.86 BTC scope, 110.575 BTC return ask, deadline 18:38 UTC Nov 23) + theblock.co (aggregate signing key, FLIP -34%) + cryptobriefing.com/ethnews.com/bitquery.io (transferBatch + consumeKeyNonce, 2,909 ETH to Tornado, ~9 min, key rotation) + coinotag.com (Aug contained attempt, Sept 12 Tron 736,442 USDT) + cryptotimes.io; posted 2026-11-22 19:13:37Z via xurl dev-API route on VPS (xcli cookie route 226/344 block)",
+    "manualOverride": "True",
+    "postedAt": "2026-11-22T19:13:37+00:00",
+    "dryRun": "False",
+    "platformPostIds": "{'x': '2124582089907638632'}"
   }
 ]
