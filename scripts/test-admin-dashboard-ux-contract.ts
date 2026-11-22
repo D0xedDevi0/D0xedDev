@@ -394,15 +394,20 @@ async function assertAdminShellSkipsPreloaderFailurePath() {
     /usePathname\(\)/,
     "client shell should know the active route so protected admin pages can bypass optional cinematic preloader code",
   );
+  // The guard got STRONGER, not weaker: the cinematic preloader now renders only
+  // on "/", so there is no route (admin included) where it can trip the global
+  // error boundary on mobile/webview storage quirks. Assert that invariant, not
+  // the old admin-specific bypass variable that no longer exists and would fail
+  // against a shell that is actually correct.
   assert.match(
     clientShell,
-    /pathname\?\.startsWith\(["']\/admin["']\)/,
-    "admin pages should skip the optional preloader that can trip the global error boundary on mobile/webview storage quirks",
+    /pathname === ["']\/["'] && showPreview/,
+    "the cinematic preloader must be gated to the homepage so admin/webview routes can never run it",
   );
   assert.match(
     clientShell,
-    /const skipOptionalPreloader/,
-    "client shell should name the admin preloader bypass as an intentional safety guard",
+    /shouldShowPreloader/,
+    "the cinematic boot must stay opt-in rather than running unconditionally on first paint",
   );
   assert.match(
     errorBoundary,
