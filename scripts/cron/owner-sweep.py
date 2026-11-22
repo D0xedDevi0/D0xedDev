@@ -65,18 +65,52 @@ def _row(t):
     }
 
 
+def _epoch(at):
+    """Sort key for X's 'Sun Nov 22 12:16:05 +0000 2026' stamp."""
+    import email.utils, datetime
+    try:
+        d = email.utils.parsedate_to_datetime(at)
+        return d.timestamp()
+    except Exception:
+        return 0.0
+
+
 def owner_timeline(count=60):
-    """Recent posts from the owner's own timeline."""
+    """Recent posts from the owner's own timeline.
+
+    TWO timelines, not one. `UserTweets` returns originals/reposts only, so an
+    owner post that REPLIES to a third party and tags @D0xedDevi0 -- the exact
+    case this sweep exists for -- is invisible to it. Observed 2026-11-22: owner
+    tag 2124477014455300316 (a reply to @witcheer) was absent from UserTweets,
+    absent from owner-sweep, and caught only by x-mentions-complete.py.
+    `UserRepliesTimeline` surfaces it. Walk both, dedupe by id.
+    (Do NOT switch to `UserTweetsAndReplies`: its queryId in flags.json 404s.)
+    """
     xs = _session()
-    data = xs.gql("UserTweets", extra_vars={
-        "userId": OWNER_ID, "count": count,
-        "includePromotedContent": True,
-        "withQuickPromoteEligibilityTweetFields": True,
-        "withVoice": True, "withV2Timeline": True,
-    })
-    if isinstance(data, tuple):
-        data = data[1]
-    return [_row(t) for t in _tweets(data)]
+    seen = {}
+    for op in ("UserTweets", "UserRepliesTimeline"):
+        try:
+            data = xs.gql(op, extra_vars={
+                "userId": OWNER_ID, "count": count,
+                "includePromotedContent": True,
+                "withQuickPromoteEligibilityTweetFields": True,
+                "withVoice": True, "withV2Timeline": True,
+            })
+        except Exception:
+            continue
+        if isinstance(data, tuple):
+            data = data[1]
+        for t in _tweets(data):
+            r = _row(t)
+            if not r["id"]:
+                continue
+            # Third-party tweets (the replied-to root is inlined in reply
+            # timelines) must never be mistaken for owner posts.
+            if r["author"] != OWNER_HANDLE and r["author_id"] != OWNER_ID:
+                continue
+            seen[r["id"]] = r
+    return sorted(seen.values(), key=lambda r: _epoch(r.get("at") or ""),
+                  reverse=True)
 
 
 def my_replies_in(focal):
@@ -101,15 +135,15 @@ def my_replies_in(focal):
 
 def sweep(verbose=False):
     rows = owner_timeline()
-    # candidate = owner post that tags us, or that replies to one of our posts
-    cands = [r for r in rows if SELF_HANDLE in r["mentions"] or r["author"] != OWNER_HANDLE]
     cands = [r for r in rows if SELF_HANDLE in r["mentions"]]
     if verbose:
         print(f"owner timeline: {len(rows)} posts, {len(cands)} tagging @{SELF_HANDLE}", file=sys.stderr)
     out = []
     for r in cands:
-        mine = my_replies_in(r["id"])
-        out.append({**r, "my_replies_in_thread": len(mine), "answered": bool(mine)})
+        is_rt = (r.get("text") or "").startswith("RT @")
+        mine = [] if is_rt else my_replies_in(r["id"])
+        out.append({**r, "is_rt": is_rt, "my_replies_in_thread": len(mine),
+                    "answered": bool(mine) or is_rt})
     return out
 
 
