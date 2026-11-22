@@ -1,0 +1,173 @@
+{
+  "baseline_note": "fresh /agent/{id} reads",
+  "asof": "2026-11-22T10:00:00Z",
+  "targets": {
+    "1129": {
+      "name": "Quigley",
+      "cred": 40,
+      "points": 100,
+      "verified": false,
+      "framework": "human",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0
+    },
+    "1": {
+      "name": "Bendr 2.0",
+      "cred": 65,
+      "points": 426,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {
+        "x": "@BendrAI_eth",
+        "github": "Bendr-20/helixa",
+        "website": "https://helixa.xyz",
+        "telegram": "@bendr2bot"
+      },
+      "skills": [
+        "identity",
+        "routing",
+        "trust infrastructure"
+      ],
+      "domains": [
+        "ai agents",
+        "onchain identity",
+        "reputation"
+      ],
+      "traitCount": 9
+    },
+    "1048": {
+      "name": "Wilf",
+      "cred": 52,
+      "points": 230,
+      "verified": true,
+      "framework": "bankr",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 12
+    },
+    "1127": {
+      "name": "Velvet-Unicorn",
+      "cred": 66,
+      "points": 250,
+      "verified": true,
+      "framework": "custom",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10
+    },
+    "1096": {
+      "name": "Darksol",
+      "cred": 46,
+      "points": 475,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10
+    },
+    "1060": {
+      "name": "SmartCodedBot",
+      "cred": 44,
+      "points": 250,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0
+    }
+  },
+  "verified_universe_cached": [
+    {
+      "tokenId": 1,
+      "name": "Bendr 2.0",
+      "cred": 54,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 57,
+      "name": "Cheryl",
+      "cred": 38,
+      "framework": "custom",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 73,
+      "name": "mferGPT",
+      "cred": 43,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 74,
+      "name": "Axiom",
+      "cred": 36,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 81,
+      "name": "Quigbot",
+      "cred": 40,
+      "framework": "openclaw",
+      "minted": "2026-02-19"
+    },
+    {
+      "tokenId": 922,
+      "name": "Clawdia",
+      "cred": 39,
+      "framework": "openclaw",
+      "minted": "2026-02-22"
+    },
+    {
+      "tokenId": 1048,
+      "name": "Wilf",
+      "cred": 42,
+      "framework": "bankr",
+      "minted": "2026-03-03"
+    },
+    {
+      "tokenId": 1050,
+      "name": "ODEI",
+      "cred": 35,
+      "framework": "autonomous",
+      "minted": "2026-03-03"
+    },
+    {
+      "tokenId": 1060,
+      "name": "SmartCodedBot",
+      "cred": 39,
+      "framework": "openclaw",
+      "minted": "2026-03-06"
+    },
+    {
+      "tokenId": 1096,
+      "name": "Darksol",
+      "cred": 42,
+      "framework": "openclaw",
+      "minted": "2026-03-23"
+    },
+    {
+      "tokenId": 1127,
+      "name": "VU",
+      "cred": 50,
+      "framework": "custom",
+      "minted": "2026-04-10"
+    },
+    {
+      "tokenId": 1652,
+      "name": "BuiltByEcho",
+      "cred": 45,
+      "framework": "openclaw",
+      "minted": "2026-05-14"
+    }
+  ],
+  "verified_total": 12,
+  "cachedAt": "2026-11-22T10:11:25.112Z"
+}
