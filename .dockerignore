@@ -3,6 +3,13 @@ node_modules
 **/.next
 **/coverage
 **/.git
+# Stray Python virtualenvs from local experiments (790 MB .venv-check4 + 292 MB .venv,
+# measured inside the image). Untracked -- `git ls-files` returns 0 for them -- and unused by
+# the container: the ML service runs on the system python3 with the pip-installed deps from
+# ml/requirements.txt, never these interpreters. Excluding them from the BUILD CONTEXT leaves
+# the host checkout untouched.
+.venv*
+**/.venv*
 .git
 .github
 .next
