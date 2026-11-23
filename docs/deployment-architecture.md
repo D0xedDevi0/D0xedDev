@@ -4,7 +4,10 @@
 If another document disagrees with this one, this one wins — and the drift should
 be fixed here rather than in a second place.
 
-Last verified against live infrastructure: **2026-11-23**.
+Last verified against live infrastructure: **2026-11-23**, deploy `f629d94` —
+the cached-ML-layer build was confirmed in production (`ML artifacts verified`),
+the app plane came up healthy on that image, and the duplicate-post ledger
+survived the checkout reset (306 entries).
 
 ---
 
@@ -141,7 +144,10 @@ Domains: `api`, `admin`, `mesh`. Full nginx map: `/etc/nginx/sites-enabled/`.
 # VPS path — is my commit live?
 ssh -F /opt/data/.ssh/config dev-vps 'tail -5 /var/log/d0xeddev-auto-deploy.log'
 ssh -F /opt/data/.ssh/config dev-vps "docker ps --format '{{.Names}} {{.Image}}'"
-#   → the running image tag IS the live commit on the app-plane
+#   → the running image tag IS the live commit on the app-plane, WITH ONE
+#     EXCEPTION: docs/metadata-only commits sync the checkout without rebuilding,
+#     so the tag intentionally lags. The log says "sync only, no rebuild" for
+#     those; the tag still identifies exactly which code is running.
 
 # Vercel path — is www actually served by Vercel?
 curl -sI https://www.d0xeddev.com/ | grep -i '^server\|x-vercel'
