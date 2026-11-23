@@ -47,6 +47,11 @@ Flow per run (fetch → compare SHA → deploy only if changed):
 1. **Preserve** VPS-local runtime artifacts into `/root/deploy-preserve`
    (`.env`, `.compose.runtime.env`, `config-patched.js` — **holds CDP JWT
    credentials, never commit it**, `docker-compose.yml`, `skills/social-engine/data`).
+   ⚠️ The `social-engine/data` preserve must copy **contents** (`cp -rf src/. "$dst/"`),
+   never the directory itself. `cp -rf src "$dst"` with `$dst` already present copies
+   *into* it, nesting one more `data/` level per run, and the restore carries that level
+   back into the checkout. Measured before removal (2026-11-23): **12 levels / 100,797
+   files / 433 MB allocated, 64.2 s per copy — twice per run.**
 2. `git reset --hard` + `git clean -fd` with explicit `-e` excludes protecting
    `.env*`, `secrets`, `config-patched.js`, `.compose.runtime.env`, `.cdp_*`.
    Ignored files (`node_modules`) survive.
@@ -55,6 +60,10 @@ Flow per run (fetch → compare SHA → deploy only if changed):
    is the duplicate-post ledger. The git-canonical copy and the preserved VPS
    snapshot are merged by union on entry key — they are never allowed to clobber
    each other. Never "simplify" this to a plain copy; it would cause duplicate posts.
+4b. **Self-heal recursive-copy artifacts** (added 2026-11-23): if
+   `skills/social-engine/data/data` or `$BK/social-data/data` exists, log a WARNING and
+   `rm -rf` it. This guards the whole class of `cp -rf src existing-dir` nesting bugs, not
+   one instance — the guards run after the ledger merge, in the deployer script.
 5. **Env preflight** — refuses to deploy if `.env` lacks any of
    `X402_PAYMENT_ADDRESS`, `ADMIN_WALLET`, `BASE_RPC_URL`, `DATABASE_URL`,
    `JWT_SECRET|SESSION_SECRET`. Guards the silent-config-loss failure mode.
@@ -194,7 +203,7 @@ Fixed items keep their evidence, so a later session does not "rediscover" them.
 |---|---|---|
 | 1 | `deploy-vps.yml` reads as live | 🟡 **BANNERED** — SUPERSEDED header in-file (2026-11-23); deletion still owed. |
 | 2 | `docker-compose.yml` is mutated on the VPS every deploy | ✅ **FIXED** — the `config-patched.js` mount is declared in the repo compose. Verified structurally identical to production once comments are ignored, so the runtime `awk` insert is now a no-op. |
-| 3 | `config-patched.js` is untracked, credential-bearing production state | 🟠 **PARTIAL** — repo-mount half fixed (3a). The secure **off-box backup** is still owed (3b): `/root/deploy-preserve` is its only copy, so losing that directory breaks CDP with no git recovery. **Never** fix this by tracking the file. |
+| 3 | `config-patched.js` is untracked, credential-bearing production state | 🟡 **INTERIM** — repo-mount half fixed (3a). Off-box half (3b) is covered by an **encrypted envelope** (gzip + AES-256-CBC/PBKDF2-300k, key = the existing Hermes-vault passphrase, no new secret) in two places: a host-side skill reference and `/opt/data/backups/deploy-preserve/config-patched.js.enc` (mode 600 on dev-vps). Hash-pinned: plaintext `77dc183118669ca17b6d7c47aac0f470a9178f3d55a2d0bed6bea8482e1e6c3b` / 9020 B, ciphertext `238d0ed104806959735d15d42b4446cf06a07d4f131b04cb29ac8c7c0dab089d` / 3184 B — both copies decode to that ciphertext and it round-trips to the plaintext hash. Import into the Hermes vault is **blocked, not skipped**: the vault is host-only and unreachable from every execution context the agent has (the sandbox has its own `/opt/data`; scripts written there are absent host-side). Owner accepted the interim state 2026-11-23. **Never** fix this by tracking the file. |
 | 4 | PM2-era deployment docs | 🟠 **PARTIAL** — redirect banners added; rewrite/removal still owed. `docs/DEPLOY.md` **cannot simply be deleted**: `scripts/test-trading-readiness-env-bridge.ts` asserts strings inside it. |
 | 5 | `uptime-monitor.yml` remediation named PM2 | ✅ **FIXED** — docker-native steps, plus a durable-rollback line (revert on `main`). |
 | 6 | `scripts/rollback.sh` was PM2-era, yet is the incident path | ✅ **FIXED** — rewritten docker-native: validates the SHA, stops the timer (which would otherwise silently undo the rollback within 10 min), builds/pins `APP_IMAGE` for that commit, delegates to the proven `deploy-compose.sh`. Requires `--yes`; `--dry-run` verified inert. Legacy archived. |
@@ -203,3 +212,4 @@ Fixed items keep their evidence, so a later session does not "rediscover" them.
 | 9 | `d0xeddev.xyz` nginx site is unreachable | ⬜ **OPEN** — DNS points at `2.57.91.91`, not this VPS. Confirm ownership or retire the site. |
 | 10 | ML port disagreement (`5001` in docs vs `5050` in compose) | ✅ **FIXED** — live check: `:5001` unreachable, `:5050` = 200 (container-published). Removed the dead 5001 probe from `scripts/health-check.ts`, defaulted `ML_PORT` to 5050 in `validate-deploy.sh`, and corrected every current-tense doc claim. `5001` remains only in the retired PM2-era guides. |
 | 11 | Secrets must stay untracked | ⬜ **PERMANENT** — `.env`, `.compose.runtime.env`, `devio-x402-server/.env`, `.env.github-actions-runtime`; the preflight gate (step A.5) is the guard against silent loss. |
+| 12 | Recursive `cp` nested the social-data preserve one level per run | ✅ **FIXED** — `cp -rf skills/social-engine/data "$BK/social-data"` against an existing target copied *into* it, and the restore carried the new `data/` level back into the checkout, so the tree deepened every run to **12 levels / 100,797 files / 433 MB allocated** (64.2 s per copy, twice per run). Removed 2026-11-23 after proving `unique_to_deep=0` — every lock id in the nest already existed at the top level, so no state was unique to it. The deployer now copies contents (`src/.`) and step 4b self-heals any recurrence. Checkout data dir: 433 MB → 7.9 MB, +850 MB filesystem. |
