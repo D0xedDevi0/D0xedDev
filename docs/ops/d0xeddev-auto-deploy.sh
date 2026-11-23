@@ -29,8 +29,28 @@ fi
 REMOTE_SHA="$(git rev-parse refs/remotes/origin/main)"
 LOCAL_SHA="$(git rev-parse HEAD)"
 
-if [[ "$REMOTE_SHA" == "$LOCAL_SHA" ]]; then
-  echo "[$(date -u +%FT%TZ)] up-to-date ${LOCAL_SHA:0:8}" >>"$LOG"
+# "Anything to do?" must NOT be "does the checkout match origin/main". Section 3 resets the
+# checkout to the new tip BEFORE the guards and the build run, so any failure after that
+# point (guard red, build red, health red) left LOCAL_SHA == REMOTE_SHA and every later run
+# logged "up-to-date" and silently stopped advancing the deployment until somebody pushed
+# again. Measured 2026-11-23: a red guard at 13:44 froze the box on 1bc4e012 while
+# origin/main was d4bffb73, and the 13:55 run reported "up-to-date d4bffb73" without ever
+# building it. The truth is a marker written only when a run finishes for real -- or, before
+# that marker exists, the SHA of the image the running container is actually on.
+DEPLOYED_MARKER="$BK/last-deployed-sha"
+running_image_sha() {
+  local cid img
+  cid="$(docker ps -q --filter 'name=app-plane-app' 2>/dev/null | head -1)"
+  [[ -n "$cid" ]] || return 1
+  img="$(docker inspect --format '{{.Config.Image}}' "$cid" 2>/dev/null)" || return 1
+  [[ -n "$img" ]] || return 1
+  printf '%s' "${img##*:}"
+}
+DEPLOYED_SHA="$(cat "$DEPLOYED_MARKER" 2>/dev/null || true)"
+[[ -n "$DEPLOYED_SHA" ]] || DEPLOYED_SHA="$(running_image_sha || true)"
+echo "[$(date -u +%FT%TZ)] deployed=${DEPLOYED_SHA:0:8} checkout=${LOCAL_SHA:0:8} remote=${REMOTE_SHA:0:8}" >>"$LOG"
+if [[ "$REMOTE_SHA" == "$DEPLOYED_SHA" ]]; then
+  echo "[$(date -u +%FT%TZ)] up-to-date ${REMOTE_SHA:0:8} (deployed marker)" >>"$LOG"
   exit 0
 fi
 
@@ -133,6 +153,9 @@ fi
 if [[ "$SKIP_IMAGE_BUILD" == "1" ]]; then
   echo "[$(date -u +%FT%TZ)] sync-only deploy ${LOCAL_SHA:0:8} -> ${REMOTE_SHA:0:8}" >>"$LOG"
   echo "[$(date -u +%FT%TZ)] DEPLOY OK (sync only, no rebuild) ${REMOTE_SHA:0:8}" >>"$LOG"
+  # The fast path still "handled" this SHA, so record it -- otherwise the next run would
+  # see remote != deployed and pay for a full image rebuild of an unchanged tree.
+  printf '%s\n' "$REMOTE_SHA" >"$DEPLOYED_MARKER.tmp" && mv -f "$DEPLOYED_MARKER.tmp" "$DEPLOYED_MARKER"
   exit 0
 fi
 
@@ -193,6 +216,16 @@ if ! APP_IMAGE="$IMAGE" \
   exit 1
 fi
 
+# ── 6b. Assert the container that is RUNNING is the image just built. "The compose command
+# ------ exited 0" is not the same claim: if the image reference never reached the compose
+# ------ env, compose happily recreates the old image and the health check still passes.
+RUNNING_IMAGE="$(docker inspect --format '{{.Config.Image}}' "$(docker ps -q --filter 'name=app-plane-app' 2>/dev/null | head -1)" 2>/dev/null || true)"
+if [[ "$RUNNING_IMAGE" != "$IMAGE" ]]; then
+  echo "[$(date -u +%FT%TZ)] ERROR: running container is '${RUNNING_IMAGE:-<none>}' but expected '$IMAGE' - NOT marking deployed" >>"$LOG"
+  exit 1
+fi
+echo "[$(date -u +%FT%TZ)] running container confirmed on ${IMAGE##*:}" >>"$LOG"
+
 # ── 7. Rebuild + restart the Next.js dashboard (:3000 — admin.d0xeddev.com,
 # ────── api /paraswarm-ui). The docker app-plane is separate; the systemd
 # ────── d0xeddev-dashboard.service runs `next start` from this SAME repo dir
@@ -215,4 +248,7 @@ else
   echo "[$(date -u +%FT%TZ)] WARN: dashboard next build failed — docker deploy unaffected (manual rebuild needed)" >>"$LOG"
 fi
 
-echo "[$(date -u +%FT%TZ)] DEPLOY OK ${REMOTE_SHA:0:8}" >>"$LOG"
+# ── 8. Mark this SHA deployed. Only here, only after the build, the compose deploy, the
+# ------ health check (inside deploy-compose.sh) and the running-image assertion above.
+printf '%s\n' "$REMOTE_SHA" >"$DEPLOYED_MARKER.tmp" && mv -f "$DEPLOYED_MARKER.tmp" "$DEPLOYED_MARKER"
+echo "[$(date -u +%FT%TZ)] DEPLOY OK ${REMOTE_SHA:0:8} (deployed marker -> ${REMOTE_SHA:0:8})" >>"$LOG"

@@ -183,12 +183,23 @@ assert.ok(
   'ssh-probe workflow must diagnose the configured SSH port before attempting remote deploy-path checks',
 );
 
+// The root package.json belongs to the Next.js dashboard and the host-side scripts, none
+// of which run in this container (see the Dockerfile comment + scripts/container/
+// trace-runtime-closure.mjs). Asserting the STRONGER invariant on purpose: the earlier
+// check only required the root install to be prod-only, so it could not tell a 1.8 GB
+// dead dependency tree from a needed one. A red guard here means somebody reintroduced
+// that install without re-deriving the closure -- update this assertion WITH the new
+// trace output, never by deleting it.
 assert.ok(
-  dockerfile.includes('npm ci --omit=dev')
+  !/^RUN npm ci /m.test(dockerfile)
     && dockerfile.includes('npm --prefix devio-x402-server ci --omit=dev')
+    && dockerfile.includes('trace-runtime-closure.mjs')
     && dockerfile.includes('npx --yes --package=prisma')
+    && dockerfile.includes('prisma generate --schema devio-x402-server/prisma/schema.prisma')
     && !dockerfile.includes('devio-x402-server/node_modules/.bin/prisma generate'),
-  'Dockerfile must avoid shipping dev-only Prisma CLI packages while still generating the Prisma client during build',
+  'Dockerfile must not install the root Next.js dependency tree, must generate the Prisma '
+  + 'client with an npx-provisioned CLI (never a dev-only local prisma binary) against the '
+  + 'x402 schema, and must document the runtime-closure trace that justifies the missing root install',
 );
 
 console.log('deploy regression checks passed');
