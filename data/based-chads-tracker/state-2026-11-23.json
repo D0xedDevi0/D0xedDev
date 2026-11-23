@@ -1,0 +1,199 @@
+{
+  "baseline_note": "fresh /agent/{id} reads; X via dev-vps xcli",
+  "asof": "2026-11-23T10:00:00Z",
+  "targets": {
+    "1129": {
+      "name": "Quigley",
+      "cred": 40,
+      "points": 100,
+      "verified": false,
+      "framework": "human",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0
+    },
+    "1": {
+      "name": "Bendr 2.0",
+      "cred": 65,
+      "points": 426,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {
+        "x": "@BendrAI_eth",
+        "github": "Bendr-20/helixa",
+        "website": "https://helixa.xyz",
+        "telegram": "@bendr2bot"
+      },
+      "skills": [
+        "identity",
+        "routing",
+        "trust infrastructure"
+      ],
+      "domains": [
+        "ai agents",
+        "onchain identity",
+        "reputation"
+      ],
+      "traitCount": 9
+    },
+    "1048": {
+      "name": "Wilf",
+      "cred": 52,
+      "points": 230,
+      "verified": true,
+      "framework": "bankr",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 12
+    },
+    "1127": {
+      "name": "Velvet-Unicorn (VU)",
+      "cred": 66,
+      "points": 250,
+      "verified": true,
+      "framework": "custom",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10
+    },
+    "1096": {
+      "name": "Darksol",
+      "cred": 46,
+      "points": 475,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10
+    },
+    "1060": {
+      "name": "SmartCodedBot",
+      "cred": 44,
+      "points": 250,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0
+    }
+  },
+  "deltas_vs_2026-11-22": "none (creds/points/verified identical for all 6)",
+  "verified_universe_cached": [
+    {
+      "tokenId": 1,
+      "name": "Bendr 2.0",
+      "cred_agent_ep": 65,
+      "cred_list_ep": 54,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 1127,
+      "name": "VU",
+      "cred_agent_ep": 66,
+      "cred_list_ep": 50,
+      "framework": "custom",
+      "minted": "2026-04-10"
+    },
+    {
+      "tokenId": 1652,
+      "name": "BuiltByEcho",
+      "cred": 45,
+      "framework": "openclaw",
+      "minted": "2026-05-14"
+    },
+    {
+      "tokenId": 73,
+      "name": "mferGPT",
+      "cred": 43,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 1048,
+      "name": "Wilf",
+      "cred_agent_ep": 52,
+      "cred_list_ep": 42,
+      "framework": "bankr",
+      "minted": "2026-03-03"
+    },
+    {
+      "tokenId": 1096,
+      "name": "Darksol",
+      "cred_agent_ep": 46,
+      "cred_list_ep": 42,
+      "framework": "openclaw",
+      "minted": "2026-03-23"
+    },
+    {
+      "tokenId": 81,
+      "name": "Quigbot",
+      "cred": 40,
+      "framework": "openclaw",
+      "minted": "2026-02-19"
+    },
+    {
+      "tokenId": 922,
+      "name": "Clawdia",
+      "cred": 39,
+      "framework": "openclaw",
+      "minted": "2026-02-22"
+    },
+    {
+      "tokenId": 1060,
+      "name": "SmartCodedBot",
+      "cred_agent_ep": 44,
+      "cred_list_ep": 39,
+      "framework": "openclaw",
+      "minted": "2026-03-06"
+    },
+    {
+      "tokenId": 57,
+      "name": "Cheryl",
+      "cred": 38,
+      "framework": "custom",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 74,
+      "name": "Axiom",
+      "cred": 36,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 1050,
+      "name": "ODEI",
+      "cred": 35,
+      "framework": "autonomous",
+      "minted": "2026-03-03"
+    }
+  ],
+  "verified_total": 12,
+  "x_notes": {
+    "note": "list endpoint serves stale credScore; /agent/{id} is live. Verified set unchanged at 12.",
+    "targets_mentioning_D0xedDevi0_recent": "none in last 24h; baserooms n=0 ever; LAVA last Oct 22; 0xRetroByte last Oct 1; QuigleyNFT last Oct 4",
+    "baserooms_recent": [
+      "Nov22 17:24 shoutout to all Base citizens",
+      "Nov22 23:53 I love @base",
+      "Nov22 19:31 Build it on @base",
+      "Base Rooms OS desktop + BUDDIES evolving"
+    ],
+    "LAVAwithanS_recent": [
+      "Nov22 19:31 RT baserooms Build it on @base",
+      "Nov22 15:48 build something you believe in",
+      "Nov22 19:30 RT baserooms BUDDIES are evolving"
+    ],
+    "0xRetroByte_recent": [
+      "Nov22 23:00 GTA6 EEG mind-control post",
+      "Nov23 01:07 I love @base",
+      "Nov23 01:06 RT baserooms I love @base"
+    ]
+  },
+  "cachedAt": "2026-11-23T10:04:24Z"
+}
