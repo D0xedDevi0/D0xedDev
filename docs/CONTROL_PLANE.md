@@ -56,7 +56,7 @@ order: nous → groq → ollama_local → openrouter → ollama → anthropic �
 1. Clone: `git clone https://github.com/D0xedDevi0/D0XEDDEV-private.git` (+ others as needed)
 2. Restore secrets: copy /opt/data/.secrets back (or decrypt backup with .key)
 3. Rebuild env: `cp .env.example .env && fill from .secrets refs` (never commit real values)
-4. Services: pm2 / scripts per docs/DEPLOY.md in D0XEDDEV-private
+4. Services: Docker Compose under systemd per docs/DEPLOY.md in D0XEDDEV-private (no PM2 - that path is retired)
 
 ## Health checks (brain runs these)
 - VPS ingest: curl -s api.d0xeddev.com/hermes-ops/health (or :8788 root)

@@ -1,595 +1,151 @@
 # 🚀 D0xedDev Agent Hub — Deployment Guide
 
-<!-- STALE-DOC BANNER 2026-11-23 -->
-> ⚠️ **STALE — DO NOT FOLLOW FOR PRODUCTION (flagged 2026-11-23).**
-> This guide describes the retired **PM2** deploy path (`scripts/deploy.sh`,
-> `ecosystem.config.js`). Production is the **docker + systemd-timer** path.
-> **Authoritative doc: [`docs/deployment-architecture.md`](deployment-architecture.md).**
-> The body is kept for PM2-era history until it is rewritten or deleted.
-
-> **Yo fam, this is THE deployment doc 🟦** — the one place you need to go to get D0xedDev running in production. Whether you're spinning up fresh or pushing an update, follow this guide and you'll be live in minutes. LFG 🔥
+> **Status: CURRENT (rewritten 2026-11-23).** Operational entry point for deploying
+> production. The authoritative map — verified host split, LIVE/SUPERSEDED/DEAD paths, the
+> deployer flow and the drift log — is
+> **[docs/deployment-architecture.md](deployment-architecture.md)**. Read that before
+> changing any deploy path, and update it rather than starting a second doc.
 >
-> *Note: `docs/DEPLOYMENT.md` still exists as a legacy reference. This doc supersedes it.*
+> Earlier revisions of this file described a **PM2** deploy (`scripts/deploy.sh`,
+> `ecosystem.config.js`, process-manager reloads). That path no longer exists on this host. The body was
+> replaced, not edited; git history keeps the old text. Any guide that manages production
+> processes with PM2 (an ecosystem config, zero-downtime reloads) describes a host that no
+> longer exists — Docker Compose under systemd is the only runtime here.
 
----
+## 1. What production actually is
 
-## 📋 Table of Contents
+| Surface | Host | Runs there | How it deploys |
+| --- | --- | --- | --- |
+| `d0xeddev.com`, `www.d0xeddev.com` | Vercel | Next.js UI | Vercel builds `main` on push |
+| `api.d0xeddev.com` | this VPS | mesh/brain (`127.0.0.1:4021`) + the x402 seller plane under `/x402-api/` (`127.0.0.1:4020`) | systemd timer → Docker Compose |
+| `admin.d0xeddev.com` | this VPS | admin UI | same app-plane container |
+| `mesh.d0xeddev.com` | this VPS | mesh/brain API | same host, own nginx site |
 
-- [Prerequisites](#-prerequisites)
-- [One-Command Deployment](#-one-command-deployment)
-- [Full Go-Live Sequence](#-full-go-live-sequence)
-- [Environment Setup](#-environment-setup)
-- [Frontend Deployment (Vercel)](#-frontend-deployment-vercel)
-- [API Server Deployment (VPS + PM2)](#-api-server-deployment-vps--pm2)
-- [ML Server Deployment](#-ml-server-deployment)
-- [Database Setup (Prisma)](#-database-setup-prisma)
-- [Nginx + SSL Configuration](#-nginx--ssl-configuration)
-- [PM2 Ecosystem Configuration](#-pm2-ecosystem-configuration)
-- [Post-Deploy Validation](#-post-deploy-validation)
-- [Rollback Procedures](#-rollback-procedures)
-- [Monitoring & Health Checks](#-monitoring--health-checks)
+The apex answers `307 → https://www.d0xeddev.com/`; `www` is the canonical 200.
 
----
+## 2. Deploy — normally you do nothing
 
-## 🛠️ Prerequisites
-
-Before you do anything, make sure you've got these on your VPS and local machine:
-
-| Requirement | Version | Check |
-|---|---|---|
-| Node.js | 22+ | `node --version` |
-| npm | 10+ | `npm --version` |
-| Python | 3.10+ | `python3 --version` |
-| PostgreSQL | 14+ | `psql --version` |
-| PM2 | 5+ | `pm2 --version` |
-| Nginx | latest | `nginx -v` |
-| Git | 2.x | `git --version` |
+`d0xeddev-auto-deploy.timer` runs on the VPS **every 10 minutes**:
 
 ```bash
-# Quick prereq check
-node --version && npm --version && python3 --version && pm2 --version && nginx -v
+systemctl list-timers d0xeddev-auto-deploy.timer   # NEXT / LAST
+tail -f /var/log/d0xeddev-auto-deploy.log
 ```
 
-You also need:
-- A **Vercel account** connected to GitHub (for frontend auto-deploys)
-- A **PostgreSQL database** — either local on VPS or a managed service
-- **Domain DNS** pointing to your VPS (`api.d0xeddev.com` → VPS IP)
-- All required **environment variables** set up (see [Environment Setup](#-environment-setup))
+Each run: fetch `origin/main` → compare it with the **deployed marker**
+(`/root/deploy-preserve/last-deployed-sha`, written only after a run actually finished) →
+preserve VPS-local artifacts → hard-sync the checkout → merge the social ledger → self-heal
+nested-copy artifacts → env preflight → **deploy-regression guards (fail closed)** → build
+the app image → `deploy-compose.sh` → assert the **running container is the image just
+built** → mark the SHA deployed. A red guard or a failed build aborts with the running
+containers untouched, and the next tick retries.
 
----
-
-## ⚡ One-Command Deployment
-
-Got everything set up already? Just run this from the repo root on your VPS:
+Trigger a run now:
 
 ```bash
-./scripts/deploy.sh
+systemctl start --no-block d0xeddev-auto-deploy.service   # oneshot: without --no-block it blocks
 ```
 
-This script handles:
-1. Pulling latest code from `main`
-2. Installing dependencies (root + server)
-3. Running Prisma migrations
-4. Building Next.js (if applicable)
-5. Restarting PM2 processes with zero-downtime reload
-6. Running smoke tests to verify everything's up
+⚠️ **Never `systemctl stop` that service.** The timer declares
+`Requires=d0xeddev-auto-deploy.service`, so stopping the service also disarms the timer and
+production silently loses its deploy cadence. Re-arm with
+`systemctl start d0xeddev-auto-deploy.timer` and confirm `list-timers` shows a NEXT line.
 
-> **First time?** Don't use this yet — read the full guide below first to get everything configured properly fr fr.
+**Docs-only commits skip the rebuild.** If every changed path is `docs/`, `*.md`,
+`.github/` or `skills/social-engine/data/`, the checkout syncs and no image is built
+(seconds instead of minutes). The image tag then intentionally names the last *built* tree
+while the marker names what was deployed — the running code is identical. `art/` is
+deliberately NOT on that list: the dashboard rebuild serves media.
 
----
+## 3. Rollback
 
-## 🟦 Full Go-Live Sequence
+The image tag is built **locally and never pushed to a registry** — there is no `docker
+pull` to fall back on. Two real options:
 
-For a full fresh deployment from scratch, use the go-live script:
+1. **Rebuild the known-good commit** (slow, always available): write that commit's SHA into
+   `/root/deploy-preserve/last-deployed-sha`, `git -C /root/.hermes/docker-data/D0XEDDEV
+   reset --hard <sha>` is *not* needed — the deployer will fetch and build it.
+2. **Reuse a kept tag** (fast): `APP_IMAGE=ghcr.io/d0xeddevi0/d0xeddev-app:<sha> docker
+   compose up -d` from the checkout. Keep at least one previous tag on the host for this.
+
+## 4. From-scratch VPS bring-up (new host or rebuilt box)
 
 ```bash
-./scripts/go-live.sh
+apt-get update
+apt-get install -y docker.io docker-compose-plugin git nginx
+ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable   # verified state: ufw active
+# SSH: password auth OFF, root key-only (PermitRootLogin without-password)
+
+# the checkout the deployer owns and hard-syncs
+git clone <repo> /root/.hermes/docker-data/D0XEDDEV
+
+# read-only deploy key used to fetch origin/main
+ssh-keygen -t ed25519 -f /root/.ssh/github_deploy_v2 -N ''   # add the .pub as a repo deploy key
+
+# the deployer itself lives OUTSIDE the repo (it must survive git clean):
+#   docs/ops/d0xeddev-auto-deploy.sh  ->  /root/scripts/d0xeddev-auto-deploy.sh
 ```
 
-This runs the complete setup sequence:
-1. Install all dependencies
-2. Set up PostgreSQL + run Prisma migrations
-3. Configure Nginx + SSL (Let's Encrypt)
-4. Start all PM2 processes
-5. Validate everything is working
-6. Output a deployment summary
+Units the host must have (verify with `systemctl list-units 'd0xeddev*'`):
+`d0xeddev-auto-deploy.service` + `d0xeddev-auto-deploy.timer` (the deployer),
+`d0xeddev-dashboard.service` (Next dashboard on `127.0.0.1:3000`),
+`d0xeddev-social-listener.service` (the social/mention lane).
 
----
+## 5. Environment
 
-## 🔐 Environment Setup
+`.env` lives **only on the VPS**, at `/root/.hermes/docker-data/D0XEDDEV/.env`, and is
+never committed. `.env.example` documents every name.
 
-All secrets and config go in `.env`. **Never commit this file.** ⚡
+Core keys the preflight refuses to deploy without: `X402_PAYMENT_ADDRESS`, `ADMIN_WALLET`,
+`BASE_RPC_URL`, `DATABASE_URL`, and `JWT_SECRET` (or `SESSION_SECRET`). The x402 plane also
+needs `X402_NETWORK`, `X402_SERVER_PORT`, `CDP_JWT_API_KEY_NAME`, `CDP_JWT_API_KEY_SECRET`.
+`APP_IMAGE` and `COMPOSE_PROJECT_NAME` are injected by the deployer — do not store them by hand.
+
+Validate config without touching production:
 
 ```bash
-# Copy the template
-cp .env.example .env
-
-# Fill in your values
-nano .env
+./scripts/env-check.sh                              # normal validation
+TRADING_READINESS_REQUIRED=true ./scripts/env-check.sh   # strict: non-zero unless trading is ready
 ```
 
-### Required Environment Variables
+## 6. Trading live-readiness gates
+
+Regular env validation is **not** live-trading approval. Before enabling live trading on the
+VPS, run the redacted readiness report:
 
 ```bash
-# ============================================================
-# API SERVER
-# ============================================================
-X402_SERVER_PORT=4020
-NODE_ENV=production
-
-# ============================================================
-# DATABASE
-# ============================================================
-DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE?schema=public
-
-# ============================================================
-# BLOCKCHAIN / BASE L2
-# ============================================================
-ALCHEMY_API_KEY=your_alchemy_api_key
-BASE_RPC_URL=https://base-mainnet.g.alchemy.com/v2/YOUR_KEY
-
-# Dedicated hot wallet signer material (NEVER your main wallet; set value only in host runtime env)
-TRADING_WALLET_PRIVATE_KEY=<runtime-only-redacted>
-TRADING_DRY_RUN=true
-TRADING_KILL_SWITCH=true
-
-# ============================================================
-# COINBASE / x402
-# ============================================================
-CDP_API_KEY_NAME=your_cdp_key_name
-CDP_API_KEY_PRIVATE_KEY=your_cdp_private_key
-X402_RECIPIENT_WALLET=0x...
-
-# ============================================================
-# LLM PROVIDERS
-# ============================================================
-OPENAI_API_KEY=sk-...
-ANTHROPIC_API_KEY=sk-ant-...
-GROQ_API_KEY=gsk_...
-
-# ============================================================
-# SOCIAL ENGINE
-# ============================================================
-TWITTER_API_KEY=...
-TWITTER_API_SECRET=...
-TWITTER_ACCESS_TOKEN=...
-TWITTER_ACCESS_TOKEN_SECRET=...
-TWITTER_BEARER_TOKEN=...
-
-# ============================================================
-# MONITORING
-# ============================================================
-SENTRY_DSN=https://...@sentry.io/...
-SENTRY_AUTH_TOKEN=...
-
-# ============================================================
-# RATE LIMITING
-# ============================================================
-RATE_LIMIT_WINDOW_MS=60000
-RATE_LIMIT_MAX_REQUESTS=100
-```
-
-### Pre-Deploy Env Check
-
-Before every deployment, run this to make sure all required vars are set:
-
-```bash
-./scripts/env-check.sh
 npm run trading:live:readiness
-```
-
-For final live-trading prep, make the readiness bridge strict so deploy validation fails unless the redacted report says `overallReady=true`:
-
-```bash
 TRADING_READINESS_REQUIRED=true ./scripts/env-check.sh
 ```
 
-`npm run trading:live:readiness` is non-mutating: it prints redacted blocker status for kill-switch, exact Cody+Scott approval, signer presence, wallet isolation, Base RPC/x402 env, and launch risk caps. It does **not** print signer values or submit transactions.
+Live trading stays blocked unless that report says `overallReady=true`. Defaults that must
+not be flipped casually: `TRADING_DRY_RUN=true`, `TRADING_KILL_SWITCH=true`, plus position
+and loss caps (`ETH_PER_TRADE`, `MAX_DAILY_LOSS_ETH`, `MAX_OPEN_POSITIONS`,
+`MIN_TRADE_SAFETY_SCORE`). The signer key (`TRADING_WALLET_PRIVATE_KEY`) never belongs in a
+doc, an example, or the repo. Full gate list:
+[docs/operations/trading-live-readiness-gates.md](operations/trading-live-readiness-gates.md).
 
-If it exits with errors, fix the missing vars before deploying. Scott's guardrail #1: **never deploy with missing secrets.** 🔒
-
----
-
-## 🌐 Frontend Deployment (Vercel)
-
-The frontend auto-deploys to Vercel on every push to `main`. Zero manual steps needed after initial setup.
-
-### Initial Vercel Setup
-
-**Option A: Vercel Dashboard (Recommended)**
-
-1. Go to [vercel.com/new](https://vercel.com/new)
-2. Import the GitHub repo (`D0xedDevi0/D0XEDDEV`)
-3. Configure:
-   - **Framework:** Next.js
-   - **Root Directory:** `./`
-   - **Build Command:** `npm run build`
-4. Add environment variables:
-   - `NEXT_PUBLIC_API_URL` = `https://api.d0xeddev.com`
-   - Any other `NEXT_PUBLIC_*` vars you need
-5. Add custom domain: `d0xeddev.com` (configure DNS as below)
-
-**DNS Configuration (for d0xeddev.com)**
-
-In your DNS provider (Hostinger), set:
-```
-A     @    76.76.21.21   (Vercel IP — confirm in Vercel dashboard)
-CNAME www  cname.vercel-dns.com
-```
-
-Vercel handles SSL automatically via Let's Encrypt. 🔐
-
-**Option B: Vercel CLI**
+## 7. Verify a deploy
 
 ```bash
-npm install -g vercel
-vercel login
-vercel --prod
+docker ps --format '{{.Names}} {{.Image}} {{.Status}}'      # app-plane-app-1 maps :4020 and :5050
+cat /root/deploy-preserve/last-deployed-sha                  # what the deployer treats as deployed
+curl -s -o /dev/null -w '%{http_code}\n' localhost:4020/health    # 200
+curl -s -o /dev/null -w '%{http_code}\n' localhost:5050/health    # 200 — ML sidecar, same container
+curl -s -o /dev/null -w '%{http_code}\n' localhost:4020/api/agents/analytics   # 402 = healthy + priced
+# the runtime closure is complete (a bad prune shows up here, NOT in /health):
+docker logs --since 15m d0xeddev-app-plane-app-1 2>&1 | grep -icE 'cannot find module|MODULE_NOT_FOUND'
+# public surface (allowlist: see docs/X402_DEPLOYMENT.md):
+curl -s -o /dev/null -w '%{http_code}\n' https://api.d0xeddev.com/x402-api/health
+curl -s -o /dev/null -w '%{http_code}\n' https://api.d0xeddev.com/x402-api/admin/dashboard   # 404 = correct
 ```
 
-### Manual Frontend Build (VPS, if needed)
-
-```bash
-# From repo root
-npm ci
-npm run build
-```
-
----
-
-## 🖥️ API Server Deployment (VPS + PM2)
-
-### First-Time VPS Setup
-
-```bash
-# 1. SSH into your VPS
-ssh root@YOUR_VPS_IP
-
-# 2. Install Node.js 22+
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
-apt-get install -y nodejs
-
-# 3. Install PM2 globally
-npm install -g pm2
-
-# 4. Install Python 3.11+
-apt install -y python3.11 python3-pip python3-venv
-
-# 5. Clone the repo
-git clone https://github.com/D0xedDevi0/D0XEDDEV.git
-cd D0XEDDEV
-
-# 6. Install dependencies
-npm ci
-cd devio-x402-server && npm ci && cd ..
-
-# 7. Set up .env
-cp .env.example .env
-nano .env   # Fill in all values
-
-# 8. Run Prisma migrations
-cd devio-x402-server && npx prisma migrate deploy && cd ..
-
-# 9. Start PM2 processes
-pm2 start ecosystem.config.js
-
-# 10. Save PM2 process list (auto-restart on reboot)
-pm2 save
-pm2 startup  # Follow the printed command
-```
-
-### Updating the Server
-
-```bash
-# Pull latest code
-git pull origin main
-
-# Install any new dependencies
-npm ci
-cd devio-x402-server && npm ci && cd ..
-
-# Run any new migrations
-cd devio-x402-server && npx prisma migrate deploy && cd ..
-
-# Reload PM2 with zero downtime
-pm2 reload ecosystem.config.js
-
-# Verify everything's running
-pm2 status
-```
-
----
-
-## 🧠 ML Server Deployment
-
-The ML inference pipeline runs as two PM2 processes:
-
-| Process | Port | What it does |
-|---|---|---|
-| `ml-server` | 5001 | Flask scam detection API (scikit-learn) |
-| `devio-ml-inference` | 5050 | TypeScript bridge for direct ML calls |
-
-### Setup
-
-```bash
-# Install Python dependencies
-pip3 install -r ml/requirements.txt
-
-# (Optional) Train the initial model if model.joblib doesn't exist
-npx tsx ml/scripts/train-model.ts
-
-# PM2 handles starting the servers — they're in ecosystem.config.js
-pm2 start ecosystem.config.js --only ml-server,devio-ml-inference
-
-# Verify
-curl http://localhost:5001/health
-curl http://localhost:5050/health
-```
-
-### Nightly Cron Jobs
-
-PM2 also manages the nightly ML pipeline jobs:
-- **`ml-data-pipeline`** — runs at 1 AM, collects new training data from Basescan
-- **`ml-retrain`** — runs at 2 AM, retrains the model on fresh data
-
-These are defined in `ecosystem.config.js` and auto-start with `pm2 start ecosystem.config.js`.
-
----
-
-## 🗄️ Database Setup (Prisma)
-
-### Initial Database Setup
-
-```bash
-# Create the database
-createdb d0xeddev_production
-
-# Run all migrations
-cd devio-x402-server
-npx prisma migrate deploy
-
-# Verify schema is correct
-npx prisma db pull
-```
-
-### Running Migrations (After Schema Changes)
-
-```bash
-cd devio-x402-server
-
-# In development — creates and runs a new migration
-npx prisma migrate dev --name your_migration_name
-
-# In production — runs all pending migrations
-npx prisma migrate deploy
-```
-
-### Database Backup
-
-```bash
-# Backup
-pg_dump d0xeddev_production > backup_$(date +%Y%m%d_%H%M%S).sql
-
-# Restore
-psql d0xeddev_production < backup_YYYYMMDD_HHMMSS.sql
-```
-
----
-
-## 🔒 Nginx + SSL Configuration
-
-Nginx sits in front of the API server, handles SSL termination, and routes traffic correctly.
-
-### Install Nginx + Certbot
-
-```bash
-apt install -y nginx certbot python3-certbot-nginx
-```
-
-### Nginx Config
-
-Create `/etc/nginx/sites-available/api.d0xeddev.com`:
-
-```nginx
-server {
-    server_name api.d0xeddev.com;
-
-    location / {
-        proxy_pass http://localhost:4020;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
-        proxy_read_timeout 60s;
-    }
-
-    # Let Certbot handle the SSL block below
-}
-```
-
-```bash
-# Enable the site
-ln -s /etc/nginx/sites-available/api.d0xeddev.com /etc/nginx/sites-enabled/
-nginx -t  # Test config
-
-# Get SSL certificate
-certbot --nginx -d api.d0xeddev.com
-
-# Auto-renewal check
-certbot renew --dry-run
-```
-
-### DNS for API Subdomain
-
-In your DNS provider:
-```
-A  api  YOUR_VPS_IP
-```
-
----
-
-## ⚙️ PM2 Ecosystem Configuration
-
-All processes are defined in `ecosystem.config.js` at the repo root.
-
-### Process Summary
-
-| Name | Script | Port | Schedule |
-|---|---|---|---|
-| `x402-server` | `devio-x402-server/index.js` | 4020 | Always on |
-| `ml-server` | `ml/server.py` | 5001 | Always on |
-| `devio-ml-inference` | `python3 -m ml.inference.predict` | 5050 | Always on |
-| `ml-data-pipeline` | ETL pipeline | - | Cron: 1 AM |
-| `ml-retrain` | Retrain pipeline | - | Cron: 2 AM |
-| `batch-payout-job` | Commission payouts | - | Cron: daily |
-| `anchor-handoff` | Chain anchoring | - | Event-driven |
-
-### Common PM2 Commands
-
-```bash
-pm2 status                          # View all process statuses
-pm2 logs x402-server                # Tail server logs
-pm2 logs ml-server                  # Tail ML server logs
-pm2 reload ecosystem.config.js      # Zero-downtime reload all
-pm2 restart x402-server             # Hard restart one process
-pm2 stop all                        # Stop everything
-pm2 start ecosystem.config.js       # Start everything
-pm2 monit                           # Live process monitor
-```
-
----
-
-## ✅ Post-Deploy Validation
-
-After any deployment, run the validation script:
-
-```bash
-./scripts/validate-deploy.sh
-```
-
-This checks:
-- All PM2 processes are running and healthy
-- API health endpoint responds (`/health`)
-- Database connection is live
-- ML inference endpoints respond
-- x402 payment middleware is active
-- SSL certificate is valid and not expiring soon
-
-### Manual Health Checks
-
-```bash
-# API server health
-curl https://api.d0xeddev.com/health
-
-# ML server health
-curl http://localhost:5001/health
-
-# PM2 status overview
-pm2 status
-
-# Check error logs for issues
-pm2 logs --err --lines 50
-```
-
----
-
-## 🔄 Rollback Procedures
-
-If a deployment breaks something, here's how to roll back fast ⚡
-
-### Code Rollback
-
-```bash
-# Find the last working commit
-git log --oneline -10
-
-# Roll back to it
-git checkout <commit-sha>
-
-# Reinstall deps + restart
-npm ci
-cd devio-x402-server && npm ci && cd ..
-pm2 reload ecosystem.config.js
-```
-
-### Database Rollback
-
-```bash
-# Roll back the last migration
-cd devio-x402-server
-npx prisma migrate resolve --rolled-back <migration-name>
-
-# Restore from backup if needed
-psql d0xeddev_production < backup_YYYYMMDD_HHMMSS.sql
-```
-
-### PM2 Rollback
-
-PM2 keeps a history of deployments if configured. For quick process restarts:
-
-```bash
-# If new code is bad, revert and reload
-git stash  # or git checkout
-pm2 reload ecosystem.config.js
-```
-
----
-
-## 📊 Monitoring & Health Checks
-
-### Sentry
-
-Sentry is configured for both frontend (Vercel) and backend (VPS). Check your Sentry dashboard for:
-- Error rates and new issues
-- Performance bottlenecks
-- Payment failure events
-
-### PM2 Monitoring
-
-```bash
-pm2 monit   # Real-time CPU, memory, logs
-pm2 status  # Process table with restart counts
-```
-
-### Server Resource Check
-
-```bash
-# Quick resource overview
-htop
-
-# Disk usage
-df -h
-
-# Check API logs
-pm2 logs x402-server --lines 100
-
-# Check for x402 payment errors
-pm2 logs x402-server --err --lines 50
-```
-
-### Wallet Balance Check
-
-```bash
-# Check trading/flywheel wallet balances
-npx tsx scripts/check-wallet-balance.ts
-```
-
----
-
-## 🔗 Related Docs
-
-| Doc | What It Covers |
-|---|---|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Full system architecture + data flows |
-| [PM2_ECOSYSTEM.md](PM2_ECOSYSTEM.md) | Detailed PM2 process documentation |
-| [MONITORING.md](MONITORING.md) | Sentry + PM2 monitoring setup |
-| [SECURITY.md](../SECURITY.md) | Security policy and reporting |
-| [CHAIN_ANCHORING.md](CHAIN_ANCHORING.md) | On-chain task anchoring details |
-
----
-
-*Code. Culture. Base. 🟦🚀*
+## 8. Troubleshooting
+
+| Symptom | Cause | Action |
+| --- | --- | --- |
+| Log says `up-to-date`, image tag looks old | docs-only deploy (expected) | `grep 'sync only' /var/log/d0xeddev-auto-deploy.log` |
+| Deployment stopped advancing entirely | decision ran on a stale signal | compare the marker with `origin/main`; see §2 of deployment-architecture.md |
+| Run aborted, containers untouched | a deploy guard failed (by design) | `npm run test:deploy-guards`, then read the log line |
+| Deploy never seems to fire | timer disarmed by a `systemctl stop` of the service | `systemctl start d0xeddev-auto-deploy.timer` |
+| Website 503s on a premium route while `:4020` is healthy | route missing from the nginx allowlist | add it to the `$x402_plane_ok` map, `nginx -t`, reload |

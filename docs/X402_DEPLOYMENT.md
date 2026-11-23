@@ -1,317 +1,114 @@
-# x402 Server Deployment Guide
+# x402 Seller Plane — Deployment & Operations
 
-<!-- STALE-DOC BANNER 2026-11-23 -->
-> ⚠️ **STALE — PM2-ERA (flagged 2026-11-23).** This guide still calls Docker
-> "coming soon" while Docker *is* production, and instructs `pm2 start` against
-> directories that have since moved.
-> **Authoritative doc: [`docs/deployment-architecture.md`](deployment-architecture.md).**
+> **Status: CURRENT (rewritten 2026-11-23).** The Express/x402 service is one half of the
+> app-plane container on the VPS. Host bring-up: [DEPLOY.md](DEPLOY.md) · topology + drift
+> log: [deployment-architecture.md](deployment-architecture.md) · the other half:
+> [DEPLOYMENT.md](DEPLOYMENT.md). The previous body documented a testnet-only flow and a
+> hand-run server; the plane now runs inside the deployed container.
 
-**D0xedDev Agent Hub - Monetized API Endpoints**
+## What it is
 
----
+An Express server (`devio-x402-server/`) that **sells API calls on Base** using x402. An
+unpaid request to a priced route answers **402** with payment requirements; the client pays,
+then retries carrying `x-payment` / `payment-signature`, which nginx forwards upstream
+untouched. Read the codes carefully: `200` = free/healthy, **`402` = healthy and priced**,
+`401` = auth required, `404` = not public (or not routed). A priced route that stops
+answering 402 is the interesting failure — not an outage of `/health`.
 
-## Overview
+## How it runs
 
-The x402 server provides payment-gated API endpoints on Base blockchain, allowing you to monetize your agent services. Clients pay in USDC to access premium data and intelligence.
+- Container `d0xeddev-app-plane-app-1`, Compose project `d0xeddev-app-plane`, single service
+  `app`, image `${APP_IMAGE:?…}` built **locally** by the deployer from `origin/main`.
+- Two processes in that one container: `node devio-x402-server/index.js` (`:4020`, this
+  plane) and `python3 -m ml.inference.predict` (`:5050`, the ML predictor).
+- Ports are published to **loopback only**; the public surface is nginx (below).
+- Postgres is shared infrastructure (`postgresql-kivj-postgresql-1`, `127.0.0.1:5432`).
+- The runtime dependency set is traced, not guessed: `npm run trace:runtime`
+  (`scripts/container/trace-runtime-closure.mjs`). The container does **not** need the repo's
+  root Next.js dependency tree.
 
-**Current Status:**
-- ✅ Base Sepolia (testnet): **WORKING**
-- ✅ Base Mainnet: **WORKING** (requires CDP JWT credentials)
+## Configuration
 
----
+All values live in the VPS `.env` (never in the repo). Names this plane needs:
+`X402_NETWORK`, `X402_SERVER_PORT`, `X402_PAYMENT_ADDRESS` (receives payments),
+`ADMIN_WALLET`, `BASE_RPC_URL`, `DATABASE_URL`, `JWT_SECRET`,
+`CDP_JWT_API_KEY_NAME` + `CDP_JWT_API_KEY_SECRET` (CDP auth for wallet/balance work),
+`ML_MODEL_SERVER_URL`. `.env.example` documents the exact formats (including the CDP key-name
+form the server expects); `./scripts/env-check.sh` validates, and the deployer's preflight
+refuses to ship a container without the core keys.
 
-## Quick Start (Testnet)
+## Public surface — the nginx allowlist
 
-### 1. Install Dependencies
+`api.d0xeddev.com` bridges **only** what the `$x402_plane_ok` map allows
+(`/etc/nginx/sites-enabled/api.d0xeddev.com`), prefix-stripped onto `127.0.0.1:4020`:
 
-```bash
-npm install
-```
+- `GET|HEAD /x402-api/health`
+- `GET|HEAD /x402-api/api/{hub-data, agent-intel, agents/analytics, agents/directory/premium, collaborations, ml/model-stats, social/analytics, social/generate, tasks, trading/positions, trading/signals}`
+- `GET|HEAD /x402-api/api/{tasks/count, nukem-list}`
+- `POST /x402-api/{api/agents/invoke, api/scam-score, scam-score}`
 
-### 2. Configure Environment
+Everything else — including `/x402-api/admin/*` and `/debug/jwt` on the Express side —
+returns **404 by design**. The Next.js app on Vercel proxies premium calls through its route
+handlers, so a route that works locally but 503s on the website is almost always missing from
+this map.
 
-Create or update `.env`:
+## Endpoint map (what the plane serves on `:4020`)
 
-```bash
-# Your wallet address (receives payments)
-X402_PAYMENT_ADDRESS=0x23129c0472172D75bEd1e6dd061301796760Ecd9
+`health` · `hub-data`, `hub/stats`, `agent-card`, `agent-intel` · `agents`, `agents/:id`
+(`/profile`, `/earnings`, `/messages`, `/messages/count`, `/social`), `agents/analytics`,
+`agents/directory/premium`, `agents/invoke`, `agents/status` · `pay`, `pricing/*endpoint`,
+`revenue` · `nukem-list`, `nukem-scan`, `nukem-report`, `nukem-appeal`,
+`nukem-submissions[/:id[/status]]`, `nukem-verify/:id`, `nukem-remove/:id` · `social/status`,
+`social/generate`, `social/kill`, `social/revive`, `social/analytics` · `trading/positions`,
+`trading/signals`, `trading/stats`, `trading/kill-switch` · `tasks[/:id]` · `learn/quests`,
+`learn/tools`, `learn/stats` · `ml/model-stats` · `governance/stats`, `staking/stats`,
+`staking/position`, `sponsorships`, `marketplace`, `messages`, `collaborations`,
+`collaborate`, `showcase`, `eth-skills[/:topic]`, `flywheel/stats`, `contract-registry`,
+`scam-score`.
 
-# Server configuration
-X402_SERVER_PORT=4020
-X402_NETWORK=testnet  # or 'mainnet' (requires CDP credentials)
+Routes under `admin` require wallet authentication (`401` unauthenticated) and are never
+bridged publicly.
 
-# Alchemy API (for wallet balance checks)
-ALCHEMY_API_KEY=your_alchemy_api_key_here
-```
+## Deploying a change
 
-### 3. Start the Server
+Push to `main`; the 10-minute timer builds and rolls the container ([DEPLOY.md §2](DEPLOY.md)).
+Two traps worth repeating: a lockfile regenerated with a newer npm than the image's
+(`node:20-bookworm-slim` ships npm 10.8.2) makes `npm ci` fail with `Missing: … from lock
+file`, and a red deploy guard aborts the run before anything is built — both leave the
+previous image serving, which is the intent.
 
-```bash
-npx tsx skills/x402-server/scripts/start-server.ts
-```
-
-The server will start on port 4020 (or your configured port).
-
----
-
-## Mainnet Setup (Base Mainnet with CDP Auth)
-
-Base Mainnet uses the Coinbase CDP facilitator, which requires JWT authentication.
-
-### 1. Get CDP API Credentials
-
-1. Visit [portal.cdp.coinbase.com](https://portal.cdp.coinbase.com)
-2. Create or select a project
-3. Generate an API key under **API Keys**
-4. Download the `CDP_API_KEY.json` file **or** copy the key name and private key
-
-### 2. Configure CDP Credentials
-
-**Option A: Environment variables (recommended for production)**
-
-```bash
-# Format: organizations/{org_id}/apiKeys/{key_id}
-CDP_JWT_API_KEY_NAME=organizations/YOUR_ORG_ID/apiKeys/YOUR_KEY_ID
-
-# Full EC private key — use literal \n for newlines in .env files
-CDP_JWT_API_KEY_SECRET=-----BEGIN EC PRIVATE KEY-----\nYOUR_BASE64_KEY_DATA\n-----END EC PRIVATE KEY-----\n
-```
-
-> **Important:** In `.env` files, EC private key newlines must be represented as literal `\n`
-> (backslash + n). The server automatically converts them to real newlines at startup.
-
-**Option B: JSON file (recommended for local dev)**
-
-Place `CDP_API_KEY.json` in the project root:
-
-```json
-{
-  "name": "organizations/YOUR_ORG_ID/apiKeys/YOUR_KEY_ID",
-  "privateKey": "-----BEGIN EC PRIVATE KEY-----\nYOUR_BASE64_KEY_DATA\n-----END EC PRIVATE KEY-----\n"
-}
-```
-
-### 3. Enable Mainnet Mode
+## Verifying a deploy
 
 ```bash
-X402_NETWORK=mainnet
+curl -s -o /dev/null -w '%{http_code}\n' localhost:4020/health                 # 200
+curl -s -o /dev/null -w '%{http_code}\n' localhost:5050/health                 # 200 (ML, same container)
+curl -s -o /dev/null -w '%{http_code}\n' localhost:4020/api/agents/analytics   # 402 = priced and healthy
+curl -s -o /dev/null -w '%{http_code}\n' localhost:4020/admin/dashboard        # 401 = auth enforced
+docker logs --since 15m d0xeddev-app-plane-app-1 2>&1 | grep -icE 'cannot find module|MODULE_NOT_FOUND'   # must be 0
+curl -s -o /dev/null -w '%{http_code}\n' https://api.d0xeddev.com/x402-api/health            # 200 through nginx
+curl -s -o /dev/null -w '%{http_code}\n' https://api.d0xeddev.com/x402-api/admin/dashboard   # 404 = allowlist working
 ```
 
-### 4. Validate Setup Before Deployment
+## Monitoring revenue and usage
 
-Run the CDP facilitator connectivity test to confirm everything is configured correctly:
+The plane exposes `revenue` and an authenticated admin surface (`admin/dashboard`,
+`admin/audit-log`, `admin/social/metrics`, `admin/tasks`, `admin/agents/health`);
+`AUDIT_LOG_LEVEL` controls audit verbosity. For request-level detail read the container log:
+`docker logs --tail 100 d0xeddev-app-plane-app-1`.
 
-```bash
-tsx scripts/test-cdp-facilitator.ts
-```
+## Testing payments
 
-This script will:
-- Load and validate your CDP credentials
-- Generate a test JWT and show its claims
-- Send a test request to the CDP facilitator
-- Report any 401/auth errors with specific troubleshooting guidance
-
-Example output on success:
-```
-STEP 2: Generate CDP JWT
-  ✅ JWT generated successfully
-  Header: {"alg":"ES256","kid":"organizations/...","typ":"JWT"}
-  Payload (iss): ...
-  Payload (exp): 2026-...
-
-STEP 3: Test facilitator connectivity
-  HTTP 400 (245ms)
-  ✅ Facilitator reachable and authenticated (400 = auth OK, probe body invalid — expected)
-```
-
-A `400` response from the facilitator means authentication succeeded — the probe body
-is intentionally minimal and not a valid x402 request.
-
----
-
-## Endpoints
-
-### Protected (Payment Required)
-
-**GET /api/hub-data** - 0.01 USDC
-- Real-time agent hub data feed
-- Active agents, trending tokens, hub status
-
-**GET /api/agent-intel** - 0.05 USDC  
-- Deep chain analysis and intelligence
-- Top agents, market signals, sentiment
-
-### Free
-
-**GET /** - Server info and endpoint list  
-**GET /health** - Health check  
-**GET /debug/jwt** - JWT auth diagnostics (mainnet mode only)
-
----
-
-## Testing Payments (Testnet)
-
-1. Start the server on testnet (default)
-2. Use an x402-compatible client to request a protected endpoint
-3. Pay the required amount in USDC on Base Sepolia
-4. x402 facilitator verifies payment on-chain
-5. Server returns protected data
-
----
-
-## Monitoring Revenue
-
-### Check Wallet Balance
-
-```bash
-npx tsx scripts/check-wallet-balance.ts
-```
-
-Shows current ETH and USDC balance on Base Mainnet.
-
-### Track x402 Revenue
-
-```bash
-# Last 24 hours
-npx tsx scripts/track-x402-revenue.ts 24
-
-# Last 5 hours
-npx tsx scripts/track-x402-revenue.ts 5
-```
-
-Scans blockchain for USDC transfers to your wallet and estimates which endpoint was paid for.
-
----
-
-## Production Deployment
-
-### Option A: VPS/Cloud Server
-
-1. **Provision Server**
-   - Ubuntu 22.04+ or similar
-   - At least 1GB RAM, 10GB storage
-   - Open port 4020 (or your configured port)
-
-2. **Install Node.js 22+**
-   ```bash
-   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   ```
-
-3. **Clone & Setup**
-   ```bash
-   git clone <your-repo>
-   cd d0xeddev-workspace
-   npm install
-   ```
-
-4. **Configure .env**
-   - Set `X402_PAYMENT_ADDRESS` to your wallet
-   - Set `X402_NETWORK=mainnet` (or `testnet`)
-   - Add `ALCHEMY_API_KEY`
-   - Add `CDP_JWT_API_KEY_NAME` and `CDP_JWT_API_KEY_SECRET` for mainnet
-
-5. **Validate CDP setup** (mainnet only)
-   ```bash
-   tsx scripts/test-cdp-facilitator.ts
-   ```
-
-6. **Run with PM2** (process manager)
-   ```bash
-   npm install -g pm2
-   pm2 start "npx tsx devio-x402-server/index.js" --name x402-server
-   pm2 save
-   pm2 startup  # Enable auto-start on reboot
-   ```
-
-### Option B: Docker (Future)
-
-Docker support coming soon!
-
----
-
-## Security Considerations
-
-### Environment Variables
-
-- **NEVER commit `.env` to version control**
-- Use secure environment variable management in production
-- Rotate API keys regularly
-
-### Wallet Security
-
-- Your `X402_PAYMENT_ADDRESS` is public (receives payments)
-- Keep private keys secure (not needed for x402 server operation)
-- Monitor wallet balance regularly
-
-### Rate Limiting
-
-- Consider adding rate limiting for free endpoints
-- Protected endpoints are naturally rate-limited by payment requirement
-
----
+Set `X402_NETWORK` for the target chain, request a priced route and read the 402 body — it
+carries the accepted payment requirements; then repeat the request with the payment header
+your client produces. Never test live payments from a key you would not risk, and keep the
+trading signer out of this plane entirely.
 
 ## Troubleshooting
 
-### Server won't start
-
-- Check Node.js version: `node --version` (need 22+)
-- Verify dependencies: `npm install`
-- Check port availability: `lsof -i :4020`
-
-### Mainnet 401 Unauthorized
-
-Run the diagnostic script first:
-```bash
-tsx scripts/test-cdp-facilitator.ts
-```
-
-Common causes and fixes:
-
-1. **Key format issue** — Private key newlines not properly escaped in `.env`:
-   - Private key must use literal `\n` (backslash-n) in `.env` files
-   - Example: `CDP_JWT_API_KEY_SECRET=-----BEGIN EC PRIVATE KEY-----\nABC...XYZ\n-----END EC PRIVATE KEY-----\n`
-
-2. **Wrong key name format** — `CDP_JWT_API_KEY_NAME` must be the full path:
-   - Correct: `organizations/{org_id}/apiKeys/{key_id}`
-   - Wrong: just the key ID, just the org ID, or a UUID alone
-
-3. **Key permissions** — Check the CDP portal to ensure the key has x402 facilitator access enabled
-
-4. **Clock skew** — JWT `nbf`/`exp` claims are checked; ensure server clock is accurate
-
-5. **Wrong key algorithm** — CDP API keys MUST be ECDSA P-256 (ES256). Ed25519 keys will generate JWTs that are cryptographically signed locally but **rejected by the CDP facilitator** because it expects ES256. This causes silent 401 errors that look identical to credential problems. Regenerate your key in the CDP portal at [portal.cdp.coinbase.com](https://portal.cdp.coinbase.com) and select **"ECDSA"** (not "Ed25519") when creating the API key.
-
-6. **View JWT diagnostics** at `/debug/jwt` endpoint while the server is running
-
-### Revenue not showing
-
-- Ensure you're checking the correct network (mainnet vs testnet)
-- USDC transfers might take a few blocks to confirm
-- Verify `ALCHEMY_API_KEY` is set correctly
-
----
-
-## Revenue Withdrawal
-
-To withdraw accumulated USDC:
-
-1. Import your wallet into MetaMask or similar
-2. Connect to Base Mainnet
-3. Send USDC to your preferred address
-4. Gas fees paid in ETH
-
-**Note:** Keep some ETH in the wallet for gas!
-
----
-
-## Next Steps
-
-- 📊 Build revenue dashboard UI
-- 🤖 Add more premium endpoints
-- 💰 Integrate `$DEVIO` token for payments
-- 🔐 Add API key authentication for high-volume clients
-
----
-
-**Built with 🟦 by D0xedDev on Base**
+| Symptom | Cause | Action |
+| --- | --- | --- |
+| 503 on the website, 200 on `:4020` locally | path missing from the nginx allowlist | add it to `$x402_plane_ok`, `nginx -t`, reload |
+| 404 for a route that works locally | allowlisted? or admin/debug (intended) | same as above when it should be public |
+| 402 where you expected 200 | pricing working as designed | the client pays, not an error |
+| `cannot find module` in the log | image missing a dependency (prune went too far) | rebuild; `/health` will still say 200 |
+| Deployment never moves | decision ran on a stale signal | compare the deployed marker with `origin/main` |
