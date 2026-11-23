@@ -11,6 +11,11 @@ services:
       ML_INFERENCE_PORT: 5050
       ML_MODEL_SERVER_URL: http://127.0.0.1:5050
       PYTHONUNBUFFERED: "1"
+    volumes:
+      # Declared in the repo (not injected at deploy time) so production compose and
+      # git agree. The file itself is VPS-local and carries CDP JWT credentials --
+      # untracked and never committed. See docs/deployment-architecture.md.
+      - ./config-patched.js:/app/devio-x402-server/config.js:ro
     ports:
       - "127.0.0.1:4020:4020"
       - "127.0.0.1:5050:5050"

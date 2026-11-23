@@ -9,3 +9,9 @@ coverage
 .env.*
 !.env.example
 secrets
+# Trained ML artifacts are produced INSIDE the image by the ml/ build layer. A stray
+# local copy must never shadow it through `COPY . .` (which merges rather than deletes).
+ml/models/*.joblib
+ml/models/*.pkl
+ml/models/evaluation.json
+ml/models/retrain_log.json

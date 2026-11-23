@@ -56,10 +56,18 @@ Flow per run (fetch → compare SHA → deploy only if changed):
    `X402_PAYMENT_ADDRESS`, `ADMIN_WALLET`, `BASE_RPC_URL`, `DATABASE_URL`,
    `JWT_SECRET|SESSION_SECRET`. Guards the silent-config-loss failure mode.
 6. **Re-apply the `config-patched.js` volume mount** into `docker-compose.yml`
-   via an inline `awk` insert, but only if absent (idempotent).
-7. `docker build -t ghcr.io/d0xeddevi0/d0xeddev-app:<sha> .`
-8. `APP_IMAGE=… COMPOSE_PROJECT_NAME=d0xeddev-app-plane bash scripts/deploy-compose.sh`
-9. Health check; rebuild + restart the systemd Next dashboard on `:3000`
+   via an inline `awk` insert, but only if absent (idempotent). The mount is now
+   declared in the repo's own compose file (drift 2, fixed), so this is a no-op on
+   current checkouts — it survives only as a safety net for older ones.
+7. **Classify the change.** If *every* changed path is docs/metadata only
+   (`docs/`, `*.md`, `.github/`, `skills/social-engine/data/`), stop here: the
+   checkout is synced but the rebuild and container restart are skipped. This is
+   what makes the frequent `log(social)` commits cost seconds instead of minutes.
+   Anything else falls through to a full build.
+8. `docker build -t ghcr.io/d0xeddevi0/d0xeddev-app:<sha> .` (the ML layer is
+   cached; see build economics below)
+9. `APP_IMAGE=… COMPOSE_PROJECT_NAME=d0xeddev-app-plane bash scripts/deploy-compose.sh`
+10. Health check; rebuild + restart the systemd Next dashboard on `:3000`
    (`d0xeddev-dashboard.service`) — **non-fatal**: a dashboard build failure logs
    a WARN and does not roll back the docker deploy.
 
@@ -67,6 +75,11 @@ Flow per run (fetch → compare SHA → deploy only if changed):
 > **locally and never pushed**. There is no registry copy. Rollback = rebuild from
 > the commit (the timer will do it), **not** `docker pull`. Any doc implying
 > GHCR-backed rollback is wrong.
+>
+> **Build economics:** the ML training step used to sit *after* `COPY . .`, so every
+> commit — docs-only included — retrained the model, costing roughly 9 of the
+> ~10–15 min deploy. It now runs in its own cacheable layer, and docs/metadata-only
+> commits skip the rebuild entirely (step A.7). A cold or `ml/` build is still slow.
 
 ---
 ## 3. LIVE path B — Vercel
@@ -82,6 +95,7 @@ Flow per run (fetch → compare SHA → deploy only if changed):
 | Path | Status | Why |
 |---|---|---|
 | `.github/workflows/deploy-vps.yml` | **SUPERSEDED** | Replaced by path A (its own successor says so). Self-hosted runner unit `actions.runner.d0xeddev.service` is **disabled** and the repo has no Actions deploy secrets, so it **cannot run**. If re-enabled it would push to GHCR, which nothing consumes. |
+| `scripts/rollback.sh` (PM2-era version) | **REPLACED 2026-11-23** | Reloaded PM2 processes and re-installed host dependencies. Now docker-native (pins `APP_IMAGE` to a commit and stops the timer). Legacy kept at `scripts/archive/rollback.pm2-legacy.sh`. |
 | `scripts/deploy.sh` + `ecosystem.config.js` | **SUPERSEDED** | Legacy PM2 deployer. Referenced only by the dead `deploy-vps.yml` (`use_compose=false`) and by stale docs. |
 | `scripts/deploy-with-sentry.sh` | **DUPLICATE** | Overlaps `sentry-release.yml` (both create Sentry releases). Pick one. |
 | `.github/workflows/probe-selfhosted.yml` | **DEAD** | Targets the disabled self-hosted runner. |
@@ -143,33 +157,20 @@ verifiable from this container — there is no Vercel token here. Live HTTP succ
 proves the site is up, not which commit it is. A dashboard glance settles it.
 
 ---
-## 7. Open drift to fix
+## 7. Drift log — status-bearing
 
-1. **`deploy-vps.yml` reads as live.** Marked SUPERSEDED in-file on 2026-11-23;
-   it should eventually be deleted rather than carried.
-2. **`docker-compose.yml` is mutated on the VPS at every deploy** (step A.6).
-   Production compose therefore differs from the repo's. The `config-patched.js`
-   volume mount belongs in the repo file.
-3. **`config-patched.js` is untracked production state — and must STAY untracked.**
-   It carries **CDP JWT credentials**, so committing it would leak secrets. It is a
-   CDP config patch mounted into the container, and it exists only in
-   `/root/deploy-preserve` — losing that directory breaks production with no git
-   recovery path. Correct fixes: (a) declare the volume mount in the repo
-   `docker-compose.yml` instead of the runtime `awk` insert, and (b) keep a secure
-   off-box backup of the file itself. **Never** solve this by tracking the file.
-4. **Stale docs.** `docs/DEPLOY.md` calls itself "THE deployment doc" but describes
-   the retired PM2 path; `docs/DEPLOYMENT.md` and `docs/X402_DEPLOYMENT.md` are
-   PM2-era too (`X402_DEPLOYMENT.md` still says "Docker (Future) — coming soon"
-   while Docker *is* production). Redirect banners added 2026-11-23; a real
-   rewrite is still owed.
-5. **`uptime-monitor.yml` remediation steps reference PM2** (`pm2 list`,
-   `pm2 restart`, `scripts/rollback.sh`) — wrong for the docker path.
-6. **`/root/deploy-preserve` holds non-essential weight** — a 130MB
-   `operator-main.bundle`, token tarballs, and stale nginx/env backups live
-   alongside the critical preserve files.
-7. **`d0xeddev.xyz` nginx site is unreachable** — DNS points to `2.57.91.91`,
-   not the VPS. Confirm whether that host serves it, or retire the site config.
-8. **ML port disagreement** — docs say `5001` (PM2 era), compose serves `5050`.
-9. **Secrets stay out of git by design** — `.env`, `.compose.runtime.env`,
-   `devio-x402-server/.env`, `.env.github-actions-runtime`. Do not commit them;
-   the preflight gate (step A.5) is the guard against silent loss.
+Fixed items keep their evidence, so a later session does not "rediscover" them.
+
+| # | Item | Status |
+|---|---|---|
+| 1 | `deploy-vps.yml` reads as live | 🟡 **BANNERED** — SUPERSEDED header in-file (2026-11-23); deletion still owed. |
+| 2 | `docker-compose.yml` is mutated on the VPS every deploy | ✅ **FIXED** — the `config-patched.js` mount is declared in the repo compose. Verified structurally identical to production once comments are ignored, so the runtime `awk` insert is now a no-op. |
+| 3 | `config-patched.js` is untracked, credential-bearing production state | 🟠 **PARTIAL** — repo-mount half fixed (3a). The secure **off-box backup** is still owed (3b): `/root/deploy-preserve` is its only copy, so losing that directory breaks CDP with no git recovery. **Never** fix this by tracking the file. |
+| 4 | PM2-era deployment docs | 🟠 **PARTIAL** — redirect banners added; rewrite/removal still owed. `docs/DEPLOY.md` **cannot simply be deleted**: `scripts/test-trading-readiness-env-bridge.ts` asserts strings inside it. |
+| 5 | `uptime-monitor.yml` remediation named PM2 | ✅ **FIXED** — docker-native steps, plus a durable-rollback line (revert on `main`). |
+| 6 | `scripts/rollback.sh` was PM2-era, yet is the incident path | ✅ **FIXED** — rewritten docker-native: validates the SHA, stops the timer (which would otherwise silently undo the rollback within 10 min), builds/pins `APP_IMAGE` for that commit, delegates to the proven `deploy-compose.sh`. Requires `--yes`; `--dry-run` verified inert. Legacy archived. |
+| 7 | Every commit paid a full rebuild **and** model retrain | ✅ **FIXED** — the train step ran after `COPY . .`, so `log(social)` commits retrained the model for ~9 min. It now runs in its own layer (`COPY ml/`): `ml/` is self-contained (verified — no imports or `sys.path` escapes) and model artifacts are in `.dockerignore` so a stray local file cannot shadow it. Docs/metadata-only commits skip the build and restart outright (step A.7). |
+| 8 | `/root/deploy-preserve` carries non-essential weight | ⬜ **OPEN** — a 130MB `operator-main.bundle`, token tarballs and stale nginx/env backups sit beside the critical files. Needs per-item classification before removal. |
+| 9 | `d0xeddev.xyz` nginx site is unreachable | ⬜ **OPEN** — DNS points at `2.57.91.91`, not this VPS. Confirm ownership or retire the site. |
+| 10 | ML port disagreement (`5001` in docs vs `5050` in compose) | ⬜ **OPEN** — doc-only; compose is authoritative. |
+| 11 | Secrets must stay untracked | ⬜ **PERMANENT** — `.env`, `.compose.runtime.env`, `devio-x402-server/.env`, `.env.github-actions-runtime`; the preflight gate (step A.5) is the guard against silent loss. |

@@ -1,224 +1,123 @@
 #!/usr/bin/env bash
-# ═══════════════════════════════════════════════════════════
-# D0xedDev Agent Hub — Emergency Rollback Script
-# ═══════════════════════════════════════════════════════════
+# ═══════════════════════════════════════════════════════════════════════════
+# D0xedDev Agent Hub — ROLLBACK (docker-native)
+# ═══════════════════════════════════════════════════════════════════════════
+# The PM2-era version of this script re-installed host dependencies and reloaded
+# PM2 processes via `ecosystem.config.js`. Neither exists in this architecture:
+# production runs an immutable per-commit image tag, driven by the systemd timer
+# d0xeddev-auto-deploy.timer. This script pins the app plane to the image built
+# from a chosen commit. Legacy copy: scripts/archive/rollback.pm2-legacy.sh
+# Authoritative map: docs/deployment-architecture.md
 #
 # Usage:
-#   ./scripts/rollback.sh                   # rolls back to HEAD~1
-#   ./scripts/rollback.sh <commit-sha>      # rolls back to specific SHA
-#   ./scripts/rollback.sh --list            # show recent commits to pick from
+#   ./scripts/rollback.sh --list              # recent commits + locally built images
+#   ./scripts/rollback.sh <sha> --dry-run     # print every command, change nothing
+#   ./scripts/rollback.sh <sha> --yes         # perform the rollback
 #
-# This script:
-#   1. Validates the target SHA
-#   2. Acquires deploy lock
-#   3. Checks out the target commit
-#   4. Re-installs dependencies
-#   5. Runs Prisma migrations if migration files differ
-#   6. Reloads PM2 processes
-#   7. Runs post-deploy verification
-#   8. Logs the rollback event
+# WHY --yes EXISTS: the auto-deploy timer would redeploy origin/main within 10
+# minutes and silently undo a pinned rollback, so this script stops the timer and
+# requires explicit confirmation. To make a rollback DURABLE, revert on main:
+#     git revert <bad-sha> && git push origin main     # timer then converges alone
+# ═══════════════════════════════════════════════════════════════════════════
+set -Eeuo pipefail
 
-set -euo pipefail
+# Re-exec from a private copy: step 2 runs `git reset --hard`, which would rewrite
+# this very file while bash is still reading it.
+if [[ "${ROLLBACK_SELF_COPY:-0}" != "1" ]]; then
+  _self="$(mktemp /tmp/d0xeddev-rollback.XXXXXX.sh)"
+  cp "$0" "$_self"; chmod +x "$_self"
+  ROLLBACK_SELF_COPY=1 exec bash "$_self" "$@"
+fi
+trap 'rm -f "$0"' EXIT
 
-# ── Colours ──────────────────────────────────────────────
-GREEN='\033[0;32m'; YELLOW='\033[1;33m'; RED='\033[0;31m'
-CYAN='\033[0;36m';  BOLD='\033[1m';      NC='\033[0m'
+REPO_PATH="${REPO_PATH:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+IMAGE_PREFIX="${IMAGE_PREFIX:-ghcr.io/d0xeddevi0/d0xeddev-app}"
+TIMER="${DEPLOY_TIMER:-d0xeddev-auto-deploy.timer}"
+APP_CONTAINER="${APP_CONTAINER:-d0xeddev-app-plane-app-1}"
+DRY_RUN=0; CONFIRMED=0; LIST=""; TARGET_SHA=""
 
-info()    { echo -e "${CYAN}[INFO]${NC}  $*"; }
-success() { echo -e "${GREEN}[OK]${NC}    $*"; }
-warn()    { echo -e "${YELLOW}[WARN]${NC}  $*"; }
-error()   { echo -e "${RED}[ERROR]${NC} $*" >&2; }
-step()    { echo -e "\n${BOLD}${CYAN}▶ $*${NC}"; }
+usage() {
+  cat <<'USAGE'
+Usage:
+  ./scripts/rollback.sh --list              recent commits + locally built images
+  ./scripts/rollback.sh <sha> --dry-run     print every command, change nothing
+  ./scripts/rollback.sh <sha> --yes         perform the rollback
+USAGE
+}
 
-# ── Paths ─────────────────────────────────────────────────
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-cd "$REPO_ROOT"
+run() {
+  if [[ "$DRY_RUN" == "1" ]]; then printf '  [dry-run] %s\n' "$*"; else printf '  $ %s\n' "$*"; "$@"; fi
+}
 
-# ── Source deploy lock ────────────────────────────────────
-# shellcheck source=scripts/deploy-lock.sh
-source "$SCRIPT_DIR/deploy-lock.sh"
-
-# ── Arguments ─────────────────────────────────────────────
-TARGET_SHA=""
-for arg in "$@"; do
-  case "$arg" in
-    --list)
-      echo ""
-      echo -e "${BOLD}Recent commits (most recent first):${NC}"
-      git --no-pager log --oneline -20
-      echo ""
-      echo "Usage: $0 <commit-sha>"
-      exit 0
-      ;;
-    --*)
-      warn "Unknown flag: $arg"
-      ;;
-    *)
-      TARGET_SHA="$arg"
-      ;;
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --help|-h) usage; exit 0 ;;
+    --dry-run) DRY_RUN=1 ;;
+    --yes|-y)  CONFIRMED=1 ;;
+    --list)    LIST=1 ;;
+    -*) echo "unknown flag: $1" >&2; usage >&2; exit 2 ;;
+    *)  TARGET_SHA="$1" ;;
   esac
+  shift
 done
 
-# Default: roll back to HEAD~1
-if [[ -z "$TARGET_SHA" ]]; then
-  TARGET_SHA="$(git rev-parse HEAD~1 2>/dev/null || "")"
-  if [[ -z "$TARGET_SHA" ]]; then
-    error "No previous commit found."
-    exit 1
-  fi
-  warn "No SHA provided — rolling back to HEAD~1: ${TARGET_SHA:0:12}"
+cd "$REPO_PATH"
+
+if [[ -n "$LIST" ]]; then
+  echo "Recent commits:"; git log --oneline -12
+  echo; echo "Locally built app images:"
+  docker images --format '{{.Tag}}  {{.CreatedSince}}  {{.Size}}' "$IMAGE_PREFIX" 2>/dev/null | head -12 \
+    || echo "  (none)"
+  exit 0
 fi
 
-# Validate the SHA resolves to a real commit
-if ! git rev-parse --verify "${TARGET_SHA}^{commit}" &>/dev/null; then
-  error "Invalid commit SHA: $TARGET_SHA"
-  error "Run '$0 --list' to see recent commits."
-  exit 1
+if [[ -z "$TARGET_SHA" ]]; then echo "❌ no target SHA given" >&2; usage >&2; exit 2; fi
+if ! git cat-file -e "${TARGET_SHA}^{commit}" 2>/dev/null; then
+  echo "❌ ${TARGET_SHA} is not a commit here (try: git fetch origin)" >&2; exit 2
 fi
 
-FULL_SHA="$(git rev-parse "${TARGET_SHA}^{commit}")"
-CURRENT_SHA="$(git rev-parse HEAD)"
-SHORT_SHA="${FULL_SHA:0:12}"
+FULL="$(git rev-parse "$TARGET_SHA")"
+IMAGE="${IMAGE_PREFIX}:${FULL}"
+echo "Target  : $(git rev-parse --short=12 "$TARGET_SHA")"
+echo "Image   : $IMAGE"
+echo "Running : $(docker inspect -f '{{.Config.Image}}' "$APP_CONTAINER" 2>/dev/null || echo 'unknown (container absent)')"
+echo
 
-# ── Logging ───────────────────────────────────────────────
-ROLLBACK_LOG_DIR="$REPO_ROOT/logs/deploy"
-mkdir -p "$ROLLBACK_LOG_DIR"
-LOG_FILE="${ROLLBACK_LOG_DIR}/rollback-$(date +%Y%m%d-%H%M%S).log"
-exec > >(tee -a "$LOG_FILE") 2>&1
-
-echo ""
-echo -e "${BOLD}${RED}╔══════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${RED}║  D0xedDev Agent Hub — Emergency Rollback ║${NC}"
-echo -e "${BOLD}${RED}╚══════════════════════════════════════════╝${NC}"
-echo "  Started:    $(date)"
-echo "  Current:    ${CURRENT_SHA:0:12}"
-echo "  Rolling to: ${SHORT_SHA}"
-echo "  Log:        $LOG_FILE"
-echo ""
-
-# Safety confirmation (skipped in CI)
-if [[ -t 0 && -z "${CI:-}" && -z "${GITHUB_ACTIONS:-}" ]]; then
-  echo -e "${YELLOW}⚠️  You are about to roll back the production deployment.${NC}"
-  echo -e "   Current SHA:  ${CURRENT_SHA:0:12}"
-  echo -e "   Target SHA:   ${SHORT_SHA}"
-  echo -n "   Type 'rollback' to confirm: "
-  read -r confirmation
-  if [[ "$confirmation" != "rollback" ]]; then
-    echo "Rollback cancelled."
-    exit 0
-  fi
+if [[ "$DRY_RUN" == "0" && "$CONFIRMED" == "0" ]]; then
+  echo "❌ refusing to touch production without --yes (or use --dry-run)" >&2; exit 2
 fi
 
-# ── Acquire deploy lock ───────────────────────────────────
-acquire_deploy_lock
-trap 'release_deploy_lock' EXIT
+echo "== 1. Stop the auto-deploy timer (it would rewrite this rollback) =="
+run systemctl stop "$TIMER"
 
-# ── Step 1: Checkout target commit ────────────────────────
-step "Step 1: Checking out ${SHORT_SHA}"
+echo; echo "== 2. Check out the target commit =="
+run git fetch origin --quiet
+run git reset --hard "$TARGET_SHA"
 
-# Ensure clean working tree
-if ! git diff --quiet || ! git diff --cached --quiet; then
-  warn "Working tree is dirty — stashing changes before rollback"
-  git stash push -m "rollback-stash-$(date +%s)"
-fi
-
-git checkout "$FULL_SHA"
-success "Checked out commit: ${SHORT_SHA}"
-
-# ── Step 2: Install dependencies ─────────────────────────
-step "Step 2: Re-installing dependencies"
-
-info "Installing root npm dependencies..."
-npm ci --prefer-offline || npm ci
-success "Root npm dependencies installed"
-
-info "Installing devio-x402-server dependencies..."
-(cd devio-x402-server && npm ci --prefer-offline || npm ci)
-success "x402 server dependencies installed"
-
-if command -v pip3 &>/dev/null; then
-  info "Installing Python ML dependencies..."
-  pip3 install -r ml/requirements.txt --quiet
-  success "Python ML dependencies installed"
-fi
-
-# ── Step 3: Prisma migrations (conditional) ──────────────
-step "Step 3: Prisma migrations check"
-
-if [[ -f "devio-x402-server/prisma/schema.prisma" ]]; then
-  MIGRATION_DIR="devio-x402-server/prisma/migrations"
-  if [[ -d "$MIGRATION_DIR" ]]; then
-    MIGRATION_FILES_CHANGED=$(git diff --name-only "${CURRENT_SHA}" "${FULL_SHA}" -- "$MIGRATION_DIR" 2>/dev/null | wc -l || echo 0)
-    if [[ "$MIGRATION_FILES_CHANGED" -gt 0 ]]; then
-      warn "${MIGRATION_FILES_CHANGED} migration file(s) differ between commits — running prisma migrate deploy"
-      (cd devio-x402-server && npx prisma migrate deploy) \
-        && success "Prisma migrations applied" \
-        || { error "Prisma migration failed — manual intervention required"; exit 1; }
-    else
-      info "No migration changes detected — skipping prisma migrate"
-    fi
-  fi
+echo; echo "== 3. Ensure an image exists for this commit =="
+if [[ "$DRY_RUN" == "0" ]] && docker image inspect "$IMAGE" >/dev/null 2>&1; then
+  echo "  ✅ already built: $IMAGE"
 else
-  info "No Prisma schema found — skipping migrations"
+  run docker build -t "$IMAGE" .
 fi
 
-# ── Step 4: Reload PM2 ────────────────────────────────────
-step "Step 4: Reload PM2 processes"
-
-if ! command -v pm2 &>/dev/null; then
-  error "pm2 not found. Install: npm install -g pm2"
-  exit 1
-fi
-
-pm2 reload ecosystem.config.js --env production \
-  && success "PM2 processes reloaded" \
-  || { error "PM2 reload failed — attempting restart"; pm2 restart ecosystem.config.js --env production; }
-
-pm2 save && success "PM2 process list saved"
-
-# Wait for processes to settle
-sleep 5
-
-# ── Step 5: Post-rollback verification ───────────────────
-step "Step 5: Running post-rollback verification"
-
-VERIFY_SCRIPT="$SCRIPT_DIR/verify-deploy.sh"
-if [[ -x "$VERIFY_SCRIPT" ]]; then
-  if "$VERIFY_SCRIPT" --expected-sha "$FULL_SHA"; then
-    success "Post-rollback verification passed"
-  else
-    verify_exit=$?
-    if [[ "$verify_exit" -eq 2 ]]; then
-      warn "Rollback verification passed with warnings — review above"
-    else
-      error "Post-rollback verification FAILED"
-      error "Manual intervention required!"
-      error "Current state: rolled back to ${SHORT_SHA}"
-    fi
-  fi
+echo; echo "== 4. Deploy the pinned image =="
+if [[ "$DRY_RUN" == "1" ]]; then
+  echo "  [dry-run] APP_IMAGE=$IMAGE EXPECTED_SHA=$FULL SKIP_CANONICAL_SYNC=true bash scripts/deploy-compose.sh"
 else
-  warn "verify-deploy.sh not found or not executable — skipping verification"
+  APP_IMAGE="$IMAGE" EXPECTED_SHA="$FULL" SKIP_CANONICAL_SYNC=true bash scripts/deploy-compose.sh
 fi
 
-# ── Step 6: Log rollback event ────────────────────────────
-ROLLBACK_EVENT_FILE="$REPO_ROOT/logs/deploy/rollback-history.log"
-{
-  echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') | FROM=${CURRENT_SHA:0:12} | TO=${SHORT_SHA} | USER=${USER:-ci} | RUN=${GITHUB_RUN_ID:-manual}"
-} >> "$ROLLBACK_EVENT_FILE"
+echo; echo "== 5. Verify =="
+run docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' "$APP_CONTAINER"
 
-echo ""
-echo -e "${BOLD}${CYAN}╔══════════════════════════════════════════╗${NC}"
-echo -e "${BOLD}${CYAN}║           Rollback Summary               ║${NC}"
-echo -e "${BOLD}${CYAN}╚══════════════════════════════════════════╝${NC}"
-echo "  Finished:   $(date)"
-echo "  Rolled to:  ${SHORT_SHA}"
-echo "  Log:        $LOG_FILE"
-echo ""
-echo -e "  ${GREEN}${BOLD}✅ Rollback complete — verify traffic is healthy${NC}"
-echo ""
-echo -e "  ${YELLOW}Next steps:${NC}"
-echo -e "  1. Monitor PM2 logs: pm2 logs --lines 50"
-echo -e "  2. Check error rates in Sentry"
-echo -e "  3. Investigate the failure in the reverted commit before re-deploying"
-echo ""
+cat <<EOF
+
+──────────────────────────────────────────────────────────────────────────
+Rollback pinned to $(git rev-parse --short=12 "$TARGET_SHA"). TIMER IS STOPPED.
+
+  make it durable :  git revert <bad-sha> && git push origin main
+                     sudo systemctl start $TIMER
+  undo rollback   :  sudo systemctl start $TIMER   (main redeploys within 10 min)
+──────────────────────────────────────────────────────────────────────────
+EOF
