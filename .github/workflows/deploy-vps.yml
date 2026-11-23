@@ -1,3 +1,10 @@
+# ⚠️ SUPERSEDED-WORKFLOW 2026-11-23 — DO NOT USE OR RE-ENABLE.
+# Replaced by the VPS-native systemd deployer
+# (/root/scripts/d0xeddev-auto-deploy.sh via d0xeddev-auto-deploy.timer).
+# It cannot run: the self-hosted runner unit actions.runner.d0xeddev.service
+# is disabled and this repo carries no Actions deploy secrets. Its GHCR push
+# step is also obsolete - production images are built locally, never pushed.
+# Authoritative doc: docs/deployment-architecture.md (section 4).
 name: Deploy — VPS Production
 
 on:

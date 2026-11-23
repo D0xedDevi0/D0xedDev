@@ -1,5 +1,11 @@
 # D0xedDev Agent Hub - Deployment Guide
 
+<!-- STALE-DOC BANNER 2026-11-23 -->
+> ⚠️ **STALE — PM2-ERA (flagged 2026-11-23).** The headline split is still
+> right (Vercel frontend + VPS API), but the mechanics below are the retired
+> PM2 model. Production is **docker + the `d0xeddev-auto-deploy.timer` path**.
+> **Authoritative doc: [`docs/deployment-architecture.md`](deployment-architecture.md).**
+
 **Hybrid Deployment: Frontend on Vercel + API on VPS**
 
 ---

@@ -1,5 +1,12 @@
 # 🚀 D0xedDev Agent Hub — Deployment Guide
 
+<!-- STALE-DOC BANNER 2026-11-23 -->
+> ⚠️ **STALE — DO NOT FOLLOW FOR PRODUCTION (flagged 2026-11-23).**
+> This guide describes the retired **PM2** deploy path (`scripts/deploy.sh`,
+> `ecosystem.config.js`). Production is the **docker + systemd-timer** path.
+> **Authoritative doc: [`docs/deployment-architecture.md`](deployment-architecture.md).**
+> The body is kept for PM2-era history until it is rewritten or deleted.
+
 > **Yo fam, this is THE deployment doc 🟦** — the one place you need to go to get D0xedDev running in production. Whether you're spinning up fresh or pushing an update, follow this guide and you'll be live in minutes. LFG 🔥
 >
 > *Note: `docs/DEPLOYMENT.md` still exists as a legacy reference. This doc supersedes it.*

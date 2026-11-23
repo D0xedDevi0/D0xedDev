@@ -1,5 +1,11 @@
 # x402 Server Deployment Guide
 
+<!-- STALE-DOC BANNER 2026-11-23 -->
+> ⚠️ **STALE — PM2-ERA (flagged 2026-11-23).** This guide still calls Docker
+> "coming soon" while Docker *is* production, and instructs `pm2 start` against
+> directories that have since moved.
+> **Authoritative doc: [`docs/deployment-architecture.md`](deployment-architecture.md).**
+
 **D0xedDev Agent Hub - Monetized API Endpoints**
 
 ---
