@@ -133,8 +133,18 @@ ELIGIBLE_RE = re.compile(
 )
 
 
-def is_spam(text):
-    """Spam verdict shared by every reporting path (`new` + open loops)."""
+def is_spam(text, author_id=None):
+    """Spam verdict shared by every reporting path (`new` + open loops).
+
+    NEVER spam-classify the owner (@d0xb00m, OWNER_ID). He promotes his own
+    projects in exactly the shape a shill uses ("claim your spot" +
+    launch hype), so the filters ate a real owner tag (tweet
+    2124835971980034318, 2026-11-23) -- it vanished from BOTH `new` and
+    `unanswered` and the owner-priority guarantee never fired. Owner tags
+    are exempt from every content filter; that is not negotiable.
+    """
+    if author_id is not None and str(author_id) == OWNER_ID:
+        return False
     text = text or ""
     if BAIT_WORDS_RE.search(text) or ALLOCATION_RE.search(text):
         return True
@@ -739,7 +749,7 @@ def open_mentions(got, replied):
                 continue
         if (now - ts(t)) / 3600.0 > UNANSWERED_H:
             continue
-        if is_spam(t.get("text")):
+        if is_spam(t.get("text"), t.get("author_id")):
             continue
         out.append(t)
     return sorted(out, key=ts, reverse=True)
@@ -1110,7 +1120,7 @@ def main():
 
     flagged, spam = [], []
     for t in new:
-        (spam if is_spam(t.get("text")) else flagged).append(t)
+        (spam if is_spam(t.get("text"), t.get("author_id")) else flagged).append(t)
 
     # persist what we surfaced (spam too -- never re-report it)
     # --no-mark lets a read-only consumer (the 10-min reply-listener, which keeps
