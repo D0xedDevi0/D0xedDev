@@ -110,6 +110,10 @@ Flow per run (fetch → compare against the *deployed* marker → deploy only if
    `/root/deploy-preserve/last-deployed-sha`. Only here, and only after steps 8–10 passed.
    To redeploy a SHA by hand: write it into the marker (or delete the file) and run the
    script.
+   A run that fails (red guard, failed build, unhealthy container) never writes the marker,
+   so the next tick retries it — that is the point. If a pushed head is genuinely broken
+   and the retry loop should stop, write that SHA into the marker: the deployer then
+   treats it as done and stays quiet until `origin/main` moves again.
 
 > **The image tag is a lie about provenance:** it is named `ghcr.io/…` but is built
 > **locally and never pushed**. There is no registry copy. Rollback = rebuild from
