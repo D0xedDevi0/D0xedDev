@@ -17,8 +17,13 @@ RUN apt-get update \
 
 COPY package.json package-lock.json .npmrc ./
 COPY devio-x402-server/package.json devio-x402-server/package-lock.json ./devio-x402-server/
-RUN npm ci --omit=dev
-RUN npm --prefix devio-x402-server ci --omit=dev
+# `npm cache clean` must run in the SAME layer as the install: the cache lives in
+# /root/.npm and a later RUN cannot shrink an earlier layer (~900 MB measured inside
+# the built image). The npm CLI is not needed at runtime; the deps stay.
+RUN npm ci --omit=dev \
+    && npm cache clean --force
+RUN npm --prefix devio-x402-server ci --omit=dev \
+    && npm cache clean --force
 
 COPY ml/requirements.txt ./ml/requirements.txt
 RUN pip3 install --no-cache-dir -r ml/requirements.txt
@@ -41,7 +46,10 @@ COPY . .
 # Generate the Prisma client without shipping the dev-only Prisma CLI package in the
 # runtime image. The generated client + engines remain in node_modules/.prisma and
 # @prisma/client; the bulky prisma CLI package is kept out of the final layer.
-RUN npx --yes --package=prisma@6.19.2 prisma generate --schema devio-x402-server/prisma/schema.prisma
+# npx --package downloads the Prisma CLI into /root/.npm/_npx; drop that cache too --
+# the generated client + engines in node_modules are what the runtime uses.
+RUN npx --yes --package=prisma@6.19.2 prisma generate --schema devio-x402-server/prisma/schema.prisma \
+    && rm -rf /root/.npm/_npx
 
 EXPOSE 4020 5050
 
