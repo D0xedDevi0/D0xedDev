@@ -163,7 +163,30 @@ verifiable from this container — there is no Vercel token here. Live HTTP succ
 proves the site is up, not which commit it is. A dashboard glance settles it.
 
 ---
-## 7. Drift log — status-bearing
+## 7. Measured deploy cost (real numbers, not estimates)
+
+Taken from `/var/log/d0xeddev-auto-deploy.log` for a **full build** (deploy `d832cfc2f`),
+total **15.3 min**:
+
+| Phase | Cost | Notes |
+|---|---|---|
+| pre-build: preserve + `git reset --hard` + `git clean -fd` + ledger union | 2.9 min | `git clean` dominates — drift #11 |
+| build: export image (`#18`) | 4.8 min | **largest single lever: image size** |
+| build: `COPY . .` (`#16`) | 2.4 min | build context size |
+| build: `COPY ml/` (`#14`) | 1.3 min | |
+| build: ML train + evaluate (`#15`) | 11.5 s | **not a bottleneck** |
+| `docker compose up -d` + health checks | 1.4 min | |
+| dashboard `next build` + restart | 1.2 min | |
+
+- **Docs-only commit = 3.4 min**, because it skips the image build entirely (sync only).
+- ⚠️ **Correction to an earlier claim.** ML training was described as "~9 of the ~13 min
+  deploy". That was an inference, not a measurement — it is **11.5 s**. The ML-layer hoist
+  still isolates `ml/` from app-code changes, but it is *not* the efficiency win; the
+  docs-only fast path is, and it saves ~12 min on the frequent data-log commits.
+- Untapped levers, in order of size: image size (export), build context (`COPY . .`),
+  pre-build `git clean` (drift #11).
+
+## 8. Drift log — status-bearing
 
 Fixed items keep their evidence, so a later session does not "rediscover" them.
 
