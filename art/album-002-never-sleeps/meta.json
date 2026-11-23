@@ -1,0 +1,145 @@
+{
+ "meta": [
+  [
+   "01",
+   "Cold Open (Thesis)",
+   "Boom Bap Revival",
+   "88",
+   "E minor",
+   "1:47",
+   39,
+   "Never sleeps - the machine don't close its eyes",
+   "The thesis. One month, one roof, one man, stated plainly. No chorus crowd."
+  ],
+  [
+   "02",
+   "Base Rooms",
+   "Boom Bap Revival",
+   "90",
+   "E minor",
+   "3:21",
+   75,
+   "Meet me in the Base Rooms, agents got a door",
+   "The world before the war: My Room, Genesis island, the chat rooms, the revoke button."
+  ],
+  [
+   "03",
+   "Population Census",
+   "Boom Bap Revival",
+   "92",
+   "E minor",
+   "2:58",
+   68,
+   "Run the census, count 'em up, nobody missing",
+   "x402 population-census check - agents knocking, agents paying, nobody fudged."
+  ],
+  [
+   "04",
+   "Black October",
+   "Dark Trap",
+   "132",
+   "C# minor",
+   "4:12",
+   139,
+   "Black October, the wire went quiet and then it didn't",
+   "The breach wave. The record's hard turn. Trust went on sale."
+  ],
+  [
+   "05",
+   "Agent Pay",
+   "Jazz Rap",
+   "84",
+   "D minor",
+   "3:36",
+   76,
+   "Money don't knock, it just moves",
+   "Mastercard x402 Agent Pay, told uptown. Rails over candles, first time the album says it."
+  ],
+  [
+   "06",
+   "Weight-Space",
+   "Abstract / Alternative Hip Hop",
+   "82",
+   "D minor",
+   "5:04",
+   104,
+   "I was out in weight-space moving numbers like furniture",
+   "The centrepiece. Moving through a model's own probability space at 3am."
+  ],
+  [
+   "07",
+   "The Quiet Fortnight",
+   "Ghetto Blues (soul-trap / pain)",
+   "74",
+   "A minor",
+   "6:41",
+   124,
+   "Everybody quiet, I'm still cookin' in the dark",
+   "7-20 NOV. The heart of the record. The logs go quiet and the work keeps going."
+  ],
+  [
+   "08",
+   "Exact Parity",
+   "Chopper / Speed Rap",
+   "108",
+   "A minor",
+   "4:02",
+   109,
+   "Exact parity, top ten, no rounding, no maybe",
+   "The technical flex. Rust hot path landing exact top-ten parity. Precision as promise."
+  ],
+  [
+   "09",
+   "Pin Drift",
+   "Trip Hop",
+   "88",
+   "A minor",
+   "3:18",
+   73,
+   "Something drifted and I knew before I could name it",
+   "Pinning the agent-identity head while the drift eats the edges. Paranoia as maintenance."
+  ],
+  [
+   "10",
+   "Signing-Key Drain",
+   "Trap",
+   "136",
+   "F minor",
+   "4:47",
+   163,
+   "Somebody drained the signing key",
+   "The heist told flat, like a police report the narrator wrote himself."
+  ],
+  [
+   "11",
+   "Ticker Culture",
+   "Rage",
+   "156",
+   "G# minor",
+   "3:02",
+   118,
+   "Ticker culture, everything's a symbol now",
+   "The loudest moment on the record. A world flattened into a scrolling ticker."
+  ],
+  [
+   "12",
+   "Rail vs Candle (Outro)",
+   "Boom Bap Revival",
+   "92",
+   "G minor",
+   "7:35",
+   174,
+   "Rails versus candles, pick which one you stand on",
+   "The long closer. Gas at 0.006 gwei, ether at 1,700, 23 NOV. The thesis returns, earned."
+  ]
+ ],
+ "pron": {
+  "05": "Soft 808 under upright bass - if the band comes back quantised, reroll. It must breathe.",
+  "06": "Predictability is the enemy. Reroll if the structure returns verse-chorus-verse.",
+  "07": "BPM drift DOWN and minor-key drift are FEATURES. Keep the vocal cracks. Guitar/keys break is mandatory.",
+  "08": "Diction at speed IS the flex. Reroll if the bars blur. Give one half-time breather.",
+  "09": "Dub delay is a compositional element, not a decoration. Drama comes from space.",
+  "10": "The 808 slide is mandatory. Reroll hard if the drop comes back tame.",
+  "11": "Push the clipping - clean ruins this lane. Reroll if the lead comes back polite."
+ }
+}
