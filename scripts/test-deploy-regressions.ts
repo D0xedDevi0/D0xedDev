@@ -86,9 +86,23 @@ assert.ok(
 );
 
 assert.ok(
-  deployCompose.includes('sources=(".env" "devio-x402-server/.env" ".env.github-actions-runtime")'),
-  'fresh GitHub Actions runtime env must override preserved host env values during compose merge',
+  deployCompose.includes('sources=(".env" "devio-x402-server/.env" ".env.github-actions-runtime" ".compose.runtime.env")'),
+  'compose merge must list the preserved host .env, the x402 env, the fresh GitHub Actions runtime env and the composed target in that order',
 );
+
+// Membership is not enough: the merge is last-value-wins, so the fresh GitHub Actions
+// runtime env must still be listed AFTER the preserved host .env for it to override a
+// stale placeholder (e.g. ADMIN_WALLET=your-wallet). The composed target is truncated
+// before the merge loop, so its presence in the list cannot resurrect stale values.
+{
+  const mergeLine = deployCompose.split('\n').find((line) => line.includes('local sources=(')) ?? '';
+  const hostIdx = mergeLine.indexOf('".env"');
+  const actionsIdx = mergeLine.indexOf('".env.github-actions-runtime"');
+  assert.ok(
+    hostIdx >= 0 && actionsIdx > hostIdx,
+    'fresh GitHub Actions runtime env must override preserved host env values during compose merge',
+  );
+}
 
 assert.ok(
   workflow.includes('DB-backed agent route is healthy')

@@ -15,12 +15,15 @@ the same commit and update the hash below; drift between the two is a real failu
 
 | file | live path | sha256 (mirror == live) |
 |---|---|---|
-| `d0xeddev-auto-deploy.sh` | `/root/scripts/d0xeddev-auto-deploy.sh` | `eab2679f29ffee963664e0431a9778766c69920c1f21a7151631d9cb11923c19` |
+| `d0xeddev-auto-deploy.sh` | `/root/scripts/d0xeddev-auto-deploy.sh` | `2963bc05ef3d0ff908e7a1309fb9b3c09b75018bbb33e93b882a02bf1821d114` |
 
 Recorded state at mirroring time (2026-11-23):
 - contains the recursive-copy fix: the social-data preserve copies **contents**
   (`cp -rf skills/social-engine/data/. "$BK/social-data/"`) and step 4b self-heals any
   `data/data` nesting with a WARNING + `rm -rf` (previously the tree deepened one level
   per run: 12 levels / 100,797 files / 433 MB, 64.2 s per copy, twice per run).
+- contains the fail-closed **deploy-regression gate** (section 4c, added 2026-11-23):
+  `npm run test:deploy-guards` runs against the freshly synced checkout right before any
+  build and aborts the run on failure, leaving the running containers untouched.
 - verified in production: run `12:01:21Z → 12:01:27Z` (6 s), guard fired on both sides,
   checkout advanced to `e1fd370f`, ledger intact (307 entries, 1,809 claim locks).

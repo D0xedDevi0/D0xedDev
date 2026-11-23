@@ -76,6 +76,14 @@ Flow per run (fetch → compare SHA → deploy only if changed):
    checkout is synced but the rebuild and container restart are skipped. This is
    what makes the frequent `log(social)` commits cost seconds instead of minutes.
    Anything else falls through to a full build.
+7b. **Deploy-regression guards** (added 2026-11-23) — before any build or container work,
+   run `npm run test:deploy-guards` (`scripts/test-deploy-regressions.ts` +
+   `scripts/test-compose-env-overlay.ts`) against the freshly synced checkout and **abort
+   the run if either fails** (fail closed; logs why). They are skipped with a WARNING only
+   when the checkout has no `node_modules/.bin/tsx`, so the gate can never brick a fresh
+   clone. Both guards had been RED on `main` with nothing running them — no
+   `package.json` entry, no CI job, no deployer step — which is how the deploy path lost
+   its test guard in the first place.
 8. `docker build -t ghcr.io/d0xeddevi0/d0xeddev-app:<sha> .` (the ML layer is
    cached; see build economics below)
 9. `APP_IMAGE=… COMPOSE_PROJECT_NAME=d0xeddev-app-plane bash scripts/deploy-compose.sh`
@@ -213,3 +221,4 @@ Fixed items keep their evidence, so a later session does not "rediscover" them.
 | 10 | ML port disagreement (`5001` in docs vs `5050` in compose) | ✅ **FIXED** — live check: `:5001` unreachable, `:5050` = 200 (container-published). Removed the dead 5001 probe from `scripts/health-check.ts`, defaulted `ML_PORT` to 5050 in `validate-deploy.sh`, and corrected every current-tense doc claim. `5001` remains only in the retired PM2-era guides. |
 | 11 | Secrets must stay untracked | ⬜ **PERMANENT** — `.env`, `.compose.runtime.env`, `devio-x402-server/.env`, `.env.github-actions-runtime`; the preflight gate (step A.5) is the guard against silent loss. |
 | 12 | Recursive `cp` nested the social-data preserve one level per run | ✅ **FIXED** — `cp -rf skills/social-engine/data "$BK/social-data"` against an existing target copied *into* it, and the restore carried the new `data/` level back into the checkout, so the tree deepened every run to **12 levels / 100,797 files / 433 MB allocated** (64.2 s per copy, twice per run). Removed 2026-11-23 after proving `unique_to_deep=0` — every lock id in the nest already existed at the top level, so no state was unique to it. The deployer now copies contents (`src/.`) and step 4b self-heals any recurrence. Checkout data dir: 433 MB → 7.9 MB, +850 MB filesystem. |
+| 13 | Deploy-regression guards were RED and **nothing ran them** | ✅ **FIXED** — `scripts/test-deploy-regressions.ts` failed on a stale `sources=(...)` literal (the array gained `.compose.runtime.env`; it asserted membership where the guarantee is *order*), `scripts/test-compose-env-overlay.ts` failed because its fixture predated the fail-closed `DATABASE_URL` requirement. Both repaired, plus an explicit ordering assertion for the last-value-wins merge. Now wired to actually run: `npm run test:deploy-guards`, a `deploy-regressions` check in `.github/workflows/ci-gate.yml`, and deployer section 4c (the gate immediately after the docs-only fast path and before any build), which aborts the deploy if either guard fails. |

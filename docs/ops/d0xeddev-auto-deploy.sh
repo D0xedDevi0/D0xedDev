@@ -136,6 +136,30 @@ if [[ "$SKIP_IMAGE_BUILD" == "1" ]]; then
   exit 0
 fi
 
+# -- 4c. Deploy-regression guards (fail closed). Runs on the freshly synced checkout
+# ------ (reset/clean/restore are done) and only when a real build is about to happen.
+# ------ scripts/test-deploy-*.ts assert this pipeline's own invariants (compose env
+# ------ merge, workflow wiring, Dockerfile). Nothing else runs them and they had
+# ------ silently gone RED on main, so a red guard means the deploy path is unguarded:
+# ------ refuse to deploy rather than ship blind. Skipped with a WARNING only when the
+# ------ checkout cannot run tsx, so the gate can never brick a fresh clone.
+if [[ -x node_modules/.bin/tsx ]]; then
+  GUARD_RC=0
+  if command -v npm >/dev/null 2>&1 && grep -q '"test:deploy-guards"' package.json; then
+    GUARD_OUT="$(npm run test:deploy-guards --silent 2>&1)" || GUARD_RC=$?
+  else
+    GUARD_OUT="$(node_modules/.bin/tsx scripts/test-deploy-regressions.ts 2>&1 && node_modules/.bin/tsx scripts/test-compose-env-overlay.ts 2>&1)" || GUARD_RC=$?
+  fi
+  if [[ "$GUARD_RC" -ne 0 ]]; then
+    echo "[$(date -u +%FT%TZ)] ❌ deploy-regression guards FAILED (rc=$GUARD_RC) - deploy aborted, containers untouched" >>"$LOG"
+    printf '%s\n' "$GUARD_OUT" | tail -25 >>"$LOG"
+    exit 1
+  fi
+  echo "[$(date -u +%FT%TZ)] deploy-regression guards passed" >>"$LOG"
+else
+  echo "[$(date -u +%FT%TZ)] WARN: node_modules/.bin/tsx missing - deploy-regression guards SKIPPED" >>"$LOG"
+fi
+
 # ── 5. Build the app image locally (no GHCR dependency) ──────────────────────
 IMAGE="${IMAGE_PREFIX}:${REMOTE_SHA}"
 echo "[$(date -u +%FT%TZ)] docker build ${IMAGE} (this takes several minutes)" >>"$LOG"

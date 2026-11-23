@@ -36,6 +36,7 @@ jobs:
           - contracts-compile
           - python-lint
           - bash-syntax
+          - deploy-regressions
 
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +46,8 @@ jobs:
         if: >
           matrix.check == 'lint' ||
           matrix.check == 'typecheck' ||
-          matrix.check == 'build'
+          matrix.check == 'build' ||
+          matrix.check == 'deploy-regressions'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -74,7 +76,8 @@ jobs:
         if: >
           matrix.check == 'lint' ||
           matrix.check == 'typecheck' ||
-          matrix.check == 'build'
+          matrix.check == 'build' ||
+          matrix.check == 'deploy-regressions'
         run: npm ci
 
       - name: Install contracts dependencies
@@ -120,6 +123,10 @@ jobs:
       - name: Python lint (flake8)
         if: matrix.check == 'python-lint'
         run: cd ml && python -m flake8 . --max-line-length=120
+
+      - name: Deploy regression guards
+        if: matrix.check == 'deploy-regressions'
+        run: npm run test:deploy-guards
 
       - name: Bash syntax check
         if: matrix.check == 'bash-syntax'

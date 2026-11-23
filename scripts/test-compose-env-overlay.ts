@@ -21,6 +21,7 @@ try {
     'BASE_RPC_URL=your-base-rpc-url',
     'X402_PAYMENT_ADDRESS=0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e',
     'SESSION_SECRET=0123456789abcdef0123456789abcdef',
+    'DATABASE_URL=postgresql://devio:devio@postgresql:5432/d0xeddev',
     '',
   ].join('\n'));
   writeFileSync(join(tmp, '.env.github-actions-runtime'), [
@@ -46,6 +47,10 @@ try {
   const envFile = readFileSync(join(tmp, '.compose.runtime.env'), 'utf8');
   assert.match(envFile, /^ADMIN_WALLET=0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e$/m);
   assert.match(envFile, /^BASE_RPC_URL=https:\/\/mainnet\.base\.org$/m);
+  // prepare_runtime_env_file fails closed without a PostgreSQL DSN (it refuses to deploy a
+  // degraded registry), so the fixture must carry a valid one - and the merge must keep it
+  // untouched.
+  assert.match(envFile, /^DATABASE_URL=postgresql:\/\/devio:devio@postgresql:5432\/d0xeddev$/m);
   assert.doesNotMatch(envFile, /^ADMIN_WALLET=$/m);
   assert.doesNotMatch(envFile, /^BASE_RPC_URL=$/m);
   assert.doesNotMatch(envFile, /^ADMIN_WALLET=your-wallet$/m);
