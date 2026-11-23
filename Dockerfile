@@ -17,11 +17,22 @@ RUN apt-get update \
 
 COPY package.json package-lock.json .npmrc ./
 COPY devio-x402-server/package.json devio-x402-server/package-lock.json ./devio-x402-server/
+# There is deliberately NO `npm ci` for the ROOT package.json. That tree belongs to the
+# Next.js dashboard and the host-side scripts, and none of it runs in this container: the
+# only JS entrypoint here is devio-x402-server/index.js (scripts/container/start-app-plane.sh).
+# `node scripts/container/trace-runtime-closure.mjs` resolves that entrypoint's entire import
+# graph with esbuild: 115 packages from devio-x402-server/node_modules and exactly three from
+# the root tree -- bufferutil, node-gyp-build, utf-8-validate, the OPTIONAL native accelerators
+# `ws` requires in a try/catch and runs fine without. Prisma generates into
+# devio-x402-server/node_modules/.prisma/client, not the root, so it is unaffected. Installing
+# the root tree cost ~1.9 GB of image in order to deliver those three packages.
+# Re-run the trace if the entrypoint or either dependency tree changes.
+#
 # `npm cache clean` must run in the SAME layer as the install: the cache lives in
 # /root/.npm and a later RUN cannot shrink an earlier layer (~900 MB measured inside
-# the built image). The npm CLI is not needed at runtime; the deps stay.
-RUN npm ci --omit=dev \
-    && npm cache clean --force
+# the built image). The npm CLI is not needed at runtime; the deps stay. The root
+# package.json/.npmrc stay COPYed above (four kilobytes, and it keeps the image
+# self-describing) but nothing installs from them any more.
 RUN npm --prefix devio-x402-server ci --omit=dev \
     && npm cache clean --force
 

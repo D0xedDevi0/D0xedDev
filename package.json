@@ -9,6 +9,7 @@
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "test:vercel-boundaries": "npx tsx scripts/test-vercel-build-boundaries.ts",
     "test:deploy-guards": "npx tsx scripts/test-deploy-regressions.ts && npx tsx scripts/test-compose-env-overlay.ts",
+    "trace:runtime": "node scripts/container/trace-runtime-closure.mjs",
     "test:b20-cobalt": "npx tsx skills/scam-detector/scripts/test-b20-cobalt.ts",
     "test:b20-cobalt:live": "npx tsx skills/scam-detector/scripts/test-b20-cobalt.ts --live",
     "typecheck:skills": "tsc -p tsconfig.skills.json",
