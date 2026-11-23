@@ -369,7 +369,6 @@ Designed to be called from cron, CI pipelines, or the uptime monitor.
 | Scope | Name | URL |
 |---|---|---|
 | Local | x402-server | `http://localhost:4020/health` |
-| Local | ml-server | `http://localhost:5001/health` |
 | Local | ml-inference | `http://localhost:5050/health` |
 | Public | x402-API | `https://api.d0xeddev.com/health` |
 | Public | Frontend | `https://d0xeddev.com` |

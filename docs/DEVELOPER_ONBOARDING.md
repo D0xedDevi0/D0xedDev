@@ -126,7 +126,7 @@ node index.js
 
 ```bash
 python -m ml.server
-# ML server starts at http://localhost:5001
+# ML server starts at http://localhost:5050
 ```
 
 ### 3. Start the Next.js frontend

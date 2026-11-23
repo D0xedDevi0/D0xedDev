@@ -26,7 +26,7 @@
 ### API / x402 → VPS (this machine)
 - public entry: `https://api.d0xeddev.com` → local x402 server
 - Hermes ops ingest: `:8787` (/hermes-events, HMAC via HERMES_OUTBOUND_WEBHOOK_SECRET) + `:8788` (/hermes-ops)
-- ML model server: `localhost:5001` (/api/scam-score)
+- ML model server: `localhost:5050` (/api/scam-score)
 - Postgres: `localhost:5432` (db d0xeddev) · Redis: `localhost:6379`
 
 ### LLM chain

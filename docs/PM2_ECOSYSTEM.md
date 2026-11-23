@@ -1,5 +1,11 @@
 # PM2 Ecosystem Guide — D0xedDev Agent Hub
 
+> ⚠️ **STALE — superseded.** PM2 is no longer the process manager: production
+> runs in Docker under systemd on the dev-VPS. See
+> [`deployment-architecture.md`](./deployment-architecture.md) for the live
+> topology. Kept only as historical reference.
+
+
 This document covers the PM2 process management setup for the D0xedDev platform,
 which runs two long-lived services:
 

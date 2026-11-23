@@ -2,7 +2,7 @@
 /**
  * health-check.ts — Unified Health Check Aggregator
  *
- * Hits all local health endpoints (ports 4020, 5001, 5050) and the public
+ * Hits all local health endpoints (ports 4020, 5050) and the public
  * endpoints, then outputs a structured pass/fail summary with response times.
  *
  * Designed to be called from cron, CI, or the uptime monitor.
@@ -40,7 +40,7 @@ Usage: npx tsx scripts/health-check.ts [options]
 
 Options:
   --json      Output structured JSON to stdout (errors go to stderr)
-  --local     Check local endpoints only (ports 4020, 5001, 5050)
+  --local     Check local endpoints only (ports 4020, 5050)
   --public    Check public endpoints only (api.d0xeddev.com, d0xeddev.com)
   --timeout   Per-request timeout in seconds (default: 30)
   --help, -h  Show this help message
@@ -91,7 +91,6 @@ interface HealthReport {
 
 const LOCAL_ENDPOINTS = [
   { name: 'x402-server (4020)',    url: 'http://localhost:4020/health', scope: 'local' as const },
-  { name: 'ml-server (5001)',      url: 'http://localhost:5001/health',  scope: 'local' as const },
   { name: 'ml-inference (5050)',   url: 'http://localhost:5050/health',  scope: 'local' as const },
 ];
 

@@ -283,16 +283,16 @@ pip install -r ml/requirements.txt
 # 2. Train the model (first time only)
 python -m ml.pipelines.train
 
-# 3. Start the server (port 5001 by default)
+# 3. Start the server (port 5050 by default)
 python -m ml.server
 
 # 4. Check health
-curl http://localhost:5001/health
+curl http://localhost:5050/health
 ```
 
 Configure the x402 server to reach it:
 ```
-ML_MODEL_SERVER_URL=http://localhost:5001
+ML_MODEL_SERVER_URL=http://localhost:5050
 ```
 
 ---

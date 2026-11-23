@@ -193,7 +193,7 @@ chmod +x scripts/validate-deploy.sh
 1. **Environment variables** — `X402_PAYMENT_ADDRESS`, `DATABASE_URL`, etc.
 2. **PM2 processes** — `x402-server` and `ml-server` are both `online`
 3. **Express server** — responds on `localhost:4020/health`
-4. **ML server** — responds on `localhost:5001/health`
+4. **ML server** — responds on `localhost:5050/health`
 5. **Nginx** — config valid, service active
 6. **HTTPS proxy** — `https://api.d0xeddev.com/health` responds
 7. **SSL certificate** — valid, not expiring within 7 days

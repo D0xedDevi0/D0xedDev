@@ -334,8 +334,10 @@ pm2 logs devio-ml-inference
 pm2 restart devio-ml-inference
 ```
 
-The inference server runs on port **5050**.  The main ML server (`ml-server`)
-runs on port **5001** and serves the legacy `ml/server.py` endpoints.
+In production the inference service answers on port **5050**, published by the
+`d0xeddev-app-plane` container. The `ml/server.py` module itself defaults to
+**5001** via `ML_MODEL_SERVER_PORT` and is only used when you run it by hand —
+there is no 5001 listener in the deployed topology.
 
 ---
 

@@ -107,7 +107,7 @@
 #### Phase 3 — ML Scam Prediction Pipeline
 - Python ML workspace: `ml/`
 - Baseline pipeline: data loading, feature engineering, model training, inference CLI
-- Flask HTTP server: `ml/server.py` (port 5001)
+- ML inference server: `ml/server.py` (port **5050**)
 - `/api/scam-score` x402 endpoint (0.01 USDC) — proxies to ML model server
 - Retrain pipeline: `ml/pipelines/retrain.py` — uses trading history to retrain model nightly
 
@@ -266,7 +266,7 @@ API Server (Express @ api.d0xeddev.com, port 4020)
     ├─ Social Engine (Twitter automation)
     └─ ML Scam Score Proxy
          ↓
-ML Server (Flask @ localhost:5001, Python)
+ML Server (@ localhost:5050, Python)
     ├─ Baseline model (scikit-learn)
     └─ Retrained model (trading history → scam prediction)
 

@@ -17,7 +17,7 @@ set -euo pipefail
 # ─── Configuration ────────────────────────────────────────────────────────────
 
 EXPRESS_PORT="${EXPRESS_PORT:-4020}"
-ML_PORT="${ML_PORT:-5001}"
+ML_PORT="${ML_PORT:-5050}"
 API_DOMAIN="${API_DOMAIN:-api.d0xeddev.com}"
 SSL_WARN_DAYS="${SSL_WARN_DAYS:-7}"
 DISK_WARN_PCT="${DISK_WARN_PCT:-10}"

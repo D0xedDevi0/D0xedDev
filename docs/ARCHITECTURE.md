@@ -70,12 +70,16 @@
 ┌─────────────────────────────────────────────────────────────────────┐
 │                    ML INFERENCE LAYER                                │
 │  ┌──────────────────────────┐  ┌──────────────────────────────────┐ │
-│  │  ml-server  :5001        │  │  devio-ml-inference  :5050       │ │
+│  │  ml-server  retired      │  │  devio-ml-inference  :5050       │ │
 │  │  (Flask — scikit-learn)  │  │  (TypeScript bridge module)      │ │
 │  │  Scam detection pipeline │  │  Direct ML calls from TS         │ │
 │  └──────────────────────────┘  └──────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+> **Port note:** the `ml-server :5001` box above is the retired PM2-era Flask
+> server. The live ML inference service answers on **:5050**, published by the
+> `d0xeddev-app-plane` container. See `docs/deployment-architecture.md`.
 
 ---
 
@@ -121,7 +125,7 @@
 │  ML LAYER (VPS + PM2)                                               │
 │  ┌──────────────────────────────────────────────────────────────┐  │
 │  │  Flask Inference Server (ml/)                                │  │
-│  │  ├── ml/server.py           → Main inference API :5001      │  │
+│  │  ├── ml/server.py           → Main inference API :5050      │  │
 │  │  ├── ml/inference/predict.py → TypeScript bridge :5050      │  │
 │  │  ├── ml/pipelines/retrain.py → Nightly model retraining     │  │
 │  │  ├── ml/pipelines/etl.py    → Data collection pipeline      │  │
@@ -192,7 +196,7 @@ D0XEDDEV/
 │   └── hardhat.config.js   # Solidity 0.8.26, optimizer, cancun EVM
 │
 ├── ml/                     # Python ML pipeline (scikit-learn scam detection)
-│   ├── server.py           # Flask inference API (port 5001)
+│   ├── server.py           # inference API (port 5050)
 │   ├── inference/          # Prediction module (TypeScript bridge, port 5050)
 │   ├── pipelines/          # ETL data collection + model retraining
 │   ├── models/             # Trained model artifacts (.joblib)
@@ -226,8 +230,8 @@ D0XEDDEV/
 | Next.js Frontend | `3000` | Dev (localhost) / Prod (Vercel) | `npm run dev` / Vercel |
 | Express x402 API | `4020` | Dev + Production | PM2 (`x402-server`) |
 | PostgreSQL | `5432` | Dev + Production | System / hosted |
-| ML Inference (Flask) | `5001` | Production | PM2 (`ml-server`) |
-| ML Bridge (TS) | `5050` | Production | PM2 (`devio-ml-inference`) |
+| ML Inference | `5050` | Production | Docker (`app-plane`) |
+| ML Bridge (TS) | `5050` | Production | Docker (`app-plane`) |
 
 > **Local dev:** Frontend at `localhost:3000` proxies `/api/*` to `localhost:4020` via Next.js rewrites.
 
