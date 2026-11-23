@@ -42,7 +42,18 @@ The primary path does **not** use GitHub Actions.
 - Shared checkout: `/root/.hermes/docker-data/D0XEDDEV`
 - Preserve dir: `/root/deploy-preserve`
 
-Flow per run (fetch → compare SHA → deploy only if changed):
+Flow per run (fetch → compare against the *deployed* marker → deploy only if the box is behind):
+
+0. **Decide whether there is anything to do.** Compares `origin/main` with
+   `/root/deploy-preserve/last-deployed-sha` — a marker written only by a run that actually
+   finished (build → compose deploy → health → the running-image assertion in step 9b);
+   while no marker exists it falls back to the SHA of the image the running container is
+   actually on. It must **not** compare against the checkout SHA: step 2 resets the
+   checkout to the new tip *before* the guards and the build run, so any failure after that
+   point used to leave `checkout == origin/main`, and every later run logged `up-to-date`
+   while the box stayed on the old image. Measured 2026-11-23: a red guard at 13:44 froze
+   the deployment on `1bc4e012` while `origin/main` was `d4bffb73`, and the 13:55 run
+   reported `up-to-date d4bffb73` without ever building it.
 
 1. **Preserve** VPS-local runtime artifacts into `/root/deploy-preserve`
    (`.env`, `.compose.runtime.env`, `config-patched.js` — **holds CDP JWT
@@ -75,7 +86,8 @@ Flow per run (fetch → compare SHA → deploy only if changed):
    (`docs/`, `*.md`, `.github/`, `skills/social-engine/data/`), stop here: the
    checkout is synced but the rebuild and container restart are skipped. This is
    what makes the frequent `log(social)` commits cost seconds instead of minutes.
-   Anything else falls through to a full build.
+   Anything else falls through to a full build. The fast path **writes the deployed
+   marker** as well, so an unchanged tree cannot trigger a rebuild on the next tick.
 7b. **Deploy-regression guards** (added 2026-11-23) — before any build or container work,
    run `npm run test:deploy-guards` (`scripts/test-deploy-regressions.ts` +
    `scripts/test-compose-env-overlay.ts`) against the freshly synced checkout and **abort
@@ -87,9 +99,17 @@ Flow per run (fetch → compare SHA → deploy only if changed):
 8. `docker build -t ghcr.io/d0xeddevi0/d0xeddev-app:<sha> .` (the ML layer is
    cached; see build economics below)
 9. `APP_IMAGE=… COMPOSE_PROJECT_NAME=d0xeddev-app-plane bash scripts/deploy-compose.sh`
+9b. **Assert the container that is running is the image just built** (added 2026-11-23):
+   "compose exited 0" is not that claim — if the image reference never reached the compose
+   env, compose recreates the *old* image and the health check still passes. A mismatch logs
+   both tags, exits 1 and leaves the deployed marker untouched.
 10. Health check; rebuild + restart the systemd Next dashboard on `:3000`
    (`d0xeddev-dashboard.service`) — **non-fatal**: a dashboard build failure logs
    a WARN and does not roll back the docker deploy.
+11. **Mark the SHA deployed** — atomically write `origin/main`'s SHA into
+   `/root/deploy-preserve/last-deployed-sha`. Only here, and only after steps 8–10 passed.
+   To redeploy a SHA by hand: write it into the marker (or delete the file) and run the
+   script.
 
 > **The image tag is a lie about provenance:** it is named `ghcr.io/…` but is built
 > **locally and never pushed**. There is no registry copy. Rollback = rebuild from
