@@ -42,8 +42,8 @@ The primary path does **not** use GitHub Actions.
 Flow per run (fetch → compare SHA → deploy only if changed):
 
 1. **Preserve** VPS-local runtime artifacts into `/root/deploy-preserve`
-   (`.env`, `.compose.runtime.env`, `config-patched.js`, `docker-compose.yml`,
-   `skills/social-engine/data`).
+   (`.env`, `.compose.runtime.env`, `config-patched.js` — **holds CDP JWT
+   credentials, never commit it**, `docker-compose.yml`, `skills/social-engine/data`).
 2. `git reset --hard` + `git clean -fd` with explicit `-e` excludes protecting
    `.env*`, `secrets`, `config-patched.js`, `.compose.runtime.env`, `.cdp_*`.
    Ignored files (`node_modules`) survive.
@@ -150,10 +150,13 @@ proves the site is up, not which commit it is. A dashboard glance settles it.
 2. **`docker-compose.yml` is mutated on the VPS at every deploy** (step A.6).
    Production compose therefore differs from the repo's. The `config-patched.js`
    volume mount belongs in the repo file.
-3. **`config-patched.js` is untracked production state.** A runtime CDP fix that
-   exists only in `/root/deploy-preserve`. If that directory is lost, production
-   behaviour breaks and git cannot restore it. It should be tracked (or the patch
-   upstreamed into the source).
+3. **`config-patched.js` is untracked production state — and must STAY untracked.**
+   It carries **CDP JWT credentials**, so committing it would leak secrets. It is a
+   CDP config patch mounted into the container, and it exists only in
+   `/root/deploy-preserve` — losing that directory breaks production with no git
+   recovery path. Correct fixes: (a) declare the volume mount in the repo
+   `docker-compose.yml` instead of the runtime `awk` insert, and (b) keep a secure
+   off-box backup of the file itself. **Never** solve this by tracking the file.
 4. **Stale docs.** `docs/DEPLOY.md` calls itself "THE deployment doc" but describes
    the retired PM2 path; `docs/DEPLOYMENT.md` and `docs/X402_DEPLOYMENT.md` are
    PM2-era too (`X402_DEPLOYMENT.md` still says "Docker (Future) — coming soon"
