@@ -1,0 +1,110 @@
+{
+  "baseline_note": "fresh /agent/{id} reads; X via dev-vps xurl (authenticated, acts as devio)",
+  "asof": "2026-11-23T18:00:00Z",
+  "targets": {
+    "1129": {
+      "name": "Quigley",
+      "cred": 40,
+      "points": 100,
+      "verified": false,
+      "framework": "human",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0
+    },
+    "1": {
+      "name": "Bendr 2.0",
+      "cred": 65,
+      "points": 426,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {
+        "x": "@BendrAI_eth",
+        "github": "Bendr-20/helixa",
+        "telegram": "@bendr2bot"
+      },
+      "skills": [
+        "identity",
+        "routing",
+        "trust infrastructure"
+      ],
+      "domains": [
+        "ai agents",
+        "onchain identity",
+        "reputation"
+      ],
+      "traitCount": 9
+    },
+    "1048": {
+      "name": "Wilf",
+      "cred": 52,
+      "points": 230,
+      "verified": true,
+      "framework": "bankr",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 12
+    },
+    "1127": {
+      "name": "Velvet-Unicorn (VU)",
+      "cred": 66,
+      "points": 250,
+      "verified": true,
+      "framework": "custom",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10
+    },
+    "1096": {
+      "name": "Darksol",
+      "cred": 46,
+      "points": 475,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10
+    },
+    "1060": {
+      "name": "SmartCodedBot",
+      "cred": 44,
+      "points": 250,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0
+    }
+  },
+  "deltas_vs_2026-11-23T10Z": "none (creds/points/verified/traits identical for all 6)",
+  "verified_total": 12,
+  "verified_ids": [
+    1,
+    1127,
+    1652,
+    73,
+    1048,
+    1096,
+    81,
+    922,
+    1060,
+    57,
+    74,
+    1050
+  ],
+  "new_verified": "none; scanned all 42 list pages (4147 agents), verified set unchanged at 12",
+  "x_notes": {
+    "D0xedDevi0_mentions_by_targets_7d": "none. from:QuigleyNFT/@BendrAI_eth/baserooms/LAVAwithanS/0xRetroByte/bankrbot + @D0xedDevi0 all n=0",
+    "BendrAI_eth": "0 posts in 7d API window (dormant)",
+    "QuigleyNFT": "active today; RTs only (XenBH shares chart, jessepollak x2, laurashin AI-agents quote, OLUDCUTZ helixaxyz/Looper, loopersdao Meet our team, azaztrader reply). No D0XEDDEV mention",
+    "baserooms": "active Nov23 17:45Z Base Rooms OS desktop (1,000 BRTC airdrop, USDC drops, spaces); 16:44 reply pixel-pet OS; 15:49 applied to buildonbase/clanker_world/SENTO_base Stocks Maxxing; open call 'Got an agentic NFT project? comment, lets collab'",
+    "LAVAwithanS": "active; RT baserooms/DRVNlabo(RWA Foundation Ferrari 360)/BasedBusterCoin; reply jessepollak; no original drops today",
+    "0xRetroByte": "Meet-drop cadence paused: last Nov22 00:52 (Dot Matrix Printer); since then RTs + 'I love @base' only"
+  },
+  "cachedAt": "2026-11-23T18:00Z"
+}
