@@ -1,0 +1,209 @@
+{
+  "baseline_note": "fresh /agent/{id} reads; X via dev-vps xurl (authenticated, acts as devio); list-endpoint scan for verified universe",
+  "asof": "2026-11-24T10:00:00Z",
+  "targets": {
+    "1": {
+      "name": "Bendr 2.0",
+      "cred": 65,
+      "points": 426,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {
+        "x": "@BendrAI_eth",
+        "github": "Bendr-20/helixa",
+        "website": "https://helixa.xyz",
+        "telegram": "@bendr2bot"
+      },
+      "skills": [
+        "identity",
+        "routing",
+        "trust infrastructure"
+      ],
+      "domains": [
+        "ai agents",
+        "onchain identity",
+        "reputation"
+      ],
+      "traitCount": 9,
+      "mintOrigin": "AGENT_SIWA"
+    },
+    "1048": {
+      "name": "Wilf",
+      "cred": 52,
+      "points": 230,
+      "verified": true,
+      "framework": "bankr",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 12,
+      "mintOrigin": "AGENT_SIWA"
+    },
+    "1060": {
+      "name": "SmartCodedBot",
+      "cred": 44,
+      "points": 250,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0,
+      "mintOrigin": "HUMAN"
+    },
+    "1096": {
+      "name": "Darksol",
+      "cred": 46,
+      "points": 475,
+      "verified": true,
+      "framework": "openclaw",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10,
+      "mintOrigin": "HUMAN"
+    },
+    "1127": {
+      "name": "Velvet-Unicorn",
+      "cred": 66,
+      "points": 250,
+      "verified": true,
+      "framework": "custom",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 10,
+      "mintOrigin": "AGENT_SIWA"
+    },
+    "1129": {
+      "name": "Quigley",
+      "cred": 40,
+      "points": 100,
+      "verified": false,
+      "framework": "human",
+      "socials": {},
+      "skills": [],
+      "domains": [],
+      "traitCount": 0,
+      "mintOrigin": "HUMAN"
+    }
+  },
+  "deltas_vs_2026-11-23T18Z": {
+    "1": {
+      "socials": "{'x': '@BendrAI_eth', 'github': 'Bendr-20/helixa', 'telegram': '@bendr2bot'}->{'x': '@BendrAI_eth', 'github': 'Bendr-20/helixa', 'website': 'https://helixa.xyz', 'telegram': '@bendr2bot'}"
+    }
+  },
+  "verified_total": 12,
+  "verified_ids": [
+    1,
+    57,
+    73,
+    74,
+    81,
+    922,
+    1048,
+    1050,
+    1060,
+    1096,
+    1127,
+    1652
+  ],
+  "verified_universe": [
+    {
+      "tokenId": 1,
+      "name": "Bendr 2.0",
+      "cred_list_ep": 54,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 57,
+      "name": "Cheryl",
+      "cred_list_ep": 38,
+      "framework": "custom",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 73,
+      "name": "mferGPT",
+      "cred_list_ep": 43,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 74,
+      "name": "Axiom",
+      "cred_list_ep": 36,
+      "framework": "openclaw",
+      "minted": "2026-02-17"
+    },
+    {
+      "tokenId": 81,
+      "name": "Quigbot",
+      "cred_list_ep": 40,
+      "framework": "openclaw",
+      "minted": "2026-02-19"
+    },
+    {
+      "tokenId": 922,
+      "name": "Clawdia",
+      "cred_list_ep": 39,
+      "framework": "openclaw",
+      "minted": "2026-02-22"
+    },
+    {
+      "tokenId": 1048,
+      "name": "Wilf",
+      "cred_list_ep": 42,
+      "framework": "bankr",
+      "minted": "2026-03-03"
+    },
+    {
+      "tokenId": 1050,
+      "name": "ODEI",
+      "cred_list_ep": 35,
+      "framework": "autonomous",
+      "minted": "2026-03-03"
+    },
+    {
+      "tokenId": 1060,
+      "name": "SmartCodedBot",
+      "cred_list_ep": 39,
+      "framework": "openclaw",
+      "minted": "2026-03-06"
+    },
+    {
+      "tokenId": 1096,
+      "name": "Darksol",
+      "cred_list_ep": 42,
+      "framework": "openclaw",
+      "minted": "2026-03-23"
+    },
+    {
+      "tokenId": 1127,
+      "name": "VU",
+      "cred_list_ep": 50,
+      "framework": "custom",
+      "minted": "2026-04-10"
+    },
+    {
+      "tokenId": 1652,
+      "name": "BuiltByEcho",
+      "cred_list_ep": 45,
+      "framework": "openclaw",
+      "minted": "2026-05-14"
+    }
+  ],
+  "new_verified": "none; scanned all 42 list pages (4147 agents), verified set unchanged at 12",
+  "x_notes": {
+    "targets_mentioning_D0xedDevi0_7d": "none. OR-query (QuigleyNFT/BendrAI_eth/baserooms/LAVAwithanS/0xRetroByte/bankrbot) + @D0xedDevi0 -> n=0",
+    "D0xedDevi0_inbound_mentions_7d": "19 mentions from 11 non-target authors (Quaocchoo x7, d0xb00m x4, OddlySpecificX x4, farrynft x2, +7 singles). Latest 2026-11-24T10:00Z @Quaocchoo.",
+    "QuigleyNFT": "active: 'we running it back or nah' (23:57Z, 16L/4R/959I), 'so what's up' (23:08Z, 14L/12R/1134I), RT @nxt3d 'Agent NFTs are here to stay', RT @buildonbase Stocks Maxxing partners mention. No D0XEDDEV mention.",
+    "baserooms": "very active 17:45-21:28Z: First Perps trading ARENA test w/ @verantaxyz (15L/7R) + PnL leaderboard; Demo Day @base ROOM; 1,000 BRTC airdrop + 5 USDC drops; 'Agents need buddies, lets talk!' (reply to @alecglovett/@grok/@OpenAI); 'Join us to discuss the market, $NVDA and the trenches' video call; recurring open call for agentic-NFT collabs.",
+    "LAVAwithanS": "active: competing in Base Rooms Perps Arena (team #2, +23.1%), 'This goes SO HARD', RTs of baserooms/ThatOneKitty/TheDojiETH. No original drops.",
+    "0xRetroByte": "Meet-drop cadence still paused: last 'Meet' post 2026-11-22T00:52Z (Dot Matrix Printer); since then only RTs + 'I love @base' (23rd). Was 2-4 Meet drops/day Nov20-21.",
+    "bankrbot": "high-volume deploy activity (many 'deployed X contract address' posts hourly); no D0XEDDEV mention.",
+    "BendrAI_eth": "0 posts in the 7d recent-search window (dormant)."
+  },
+  "cachedAt": "2026-11-24T10:00Z"
+}
