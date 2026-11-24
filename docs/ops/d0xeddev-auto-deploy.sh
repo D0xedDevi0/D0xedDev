@@ -22,8 +22,20 @@ mkdir -p "$BK"
 cd "$REPO"
 
 # ── 1. Fetch latest main ──────────────────────────────────────────────────────
-if ! git fetch "$REMOTE_SSH" refs/heads/main:refs/remotes/origin/main --force >>"$LOG" 2>&1; then
-  echo "[$(date -u +%FT%TZ)] ERROR: git fetch failed" >>"$LOG"
+# Bounded retry: a single transient network blip used to burn the whole 10-minute
+# cycle and leave the unit `failed` (observed 2026-11-24 21:00Z — the same fetch
+# succeeded seconds later by hand). Retry before declaring the run dead.
+fetch_ok=0
+for attempt in 1 2 3; do
+  if git fetch "$REMOTE_SSH" refs/heads/main:refs/remotes/origin/main --force >>"$LOG" 2>&1; then
+    fetch_ok=1
+    break
+  fi
+  echo "[$(date -u +%FT%TZ)] WARN: git fetch attempt ${attempt}/3 failed" >>"$LOG"
+  [[ $attempt -lt 3 ]] && sleep $((attempt * 15))
+done
+if [[ "$fetch_ok" != 1 ]]; then
+  echo "[$(date -u +%FT%TZ)] ERROR: git fetch failed after 3 attempts (see fetch output above)" >>"$LOG"
   exit 1
 fi
 REMOTE_SHA="$(git rev-parse refs/remotes/origin/main)"
