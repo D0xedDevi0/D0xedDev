@@ -1,4 +1,9 @@
 # 📦 D0xedDev Agent Hub — Handoff Summary
+<!-- HISTORICAL HANDOFF - commands here describe the host as it was then. -->
+> ⚠️ **HISTORICAL HANDOFF NOTES.** Session-to-session notes kept for history. Any PM2 or
+> `scripts/deploy.sh` instruction here is from the old runtime — current operations:
+> [DEPLOY.md](DEPLOY.md).
+
 
 > Last updated: April 2026  
 > Author: D0xedDev 💙😎

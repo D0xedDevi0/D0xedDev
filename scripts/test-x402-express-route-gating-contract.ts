@@ -47,7 +47,10 @@ for (const route of gatedRoutes) {
   assert(utils.includes(`'${path}'`) && utils.includes(`method: '${method}'`), `${route} missing from ENDPOINT_PRICING`);
 }
 
-const gateIndex = index.indexOf("app.use(x402PaymentMiddleware)");
+// The gate is mounted wrapped: app.use(createEscrowMiddleware(x402PaymentMiddleware)).
+// Accept either form, but require a real app.use(...) statement rather than the bare import.
+const gateMatch = /app\.use\(\s*(?:createEscrowMiddleware\()?x402PaymentMiddleware\b/.exec(index);
+const gateIndex = gateMatch ? gateMatch.index : -1;
 const agentRoutesIndex = index.indexOf("app.use('/api', agentRoutes)");
 const marketplaceRoutesIndex = index.indexOf("app.use('/api', marketplaceRoutes)");
 const mlRoutesIndex = index.indexOf("app.use('/api', mlRoutes)");

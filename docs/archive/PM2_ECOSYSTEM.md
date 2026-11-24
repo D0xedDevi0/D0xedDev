@@ -2,7 +2,7 @@
 
 > ⚠️ **STALE — superseded.** PM2 is no longer the process manager: production
 > runs in Docker under systemd on the dev-VPS. See
-> [`deployment-architecture.md`](./deployment-architecture.md) for the live
+> [`deployment-architecture.md`](../deployment-architecture.md) for the live
 > topology. Kept only as historical reference.
 
 

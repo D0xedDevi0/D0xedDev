@@ -13,18 +13,18 @@ PAL = np.array([(0x00,0x12,0x40),(0x03,0x08,0x1a),(0x0a,0x1a,0x3a),(0x17,0x23,0x
  (0x2c,0x3a,0x4d),(0x39,0x47,0x4e),(0x55,0x4d,0x51),(0x67,0x5c,0x5c),(0x7a,0x3b,0x34),
  (0x4a,0x26,0x20),(0xb5,0x65,0x1d),(0xff,0xb3,0x47),(0xff,0xe9,0xb0),(0x00,0xd4,0xff),
  (0x0a,0x7f,0xa8),(0xee,0xf6,0xff)], np.float32)
-TRACKS=[(1,"Cold Open (Thesis)","1:47","never sleeps — 23 OCT"),
-        (2,"Base Rooms","3:21","agent NFTs live in Base Rooms OS"),
-        (3,"Population Census","2:58","x402 population-census check"),
-        (4,"Black October","4:12","the AI-platform breach wave"),
-        (5,"Agent Pay","3:36","Mastercard x402 Agent Pay beat"),
-        (6,"Weight-Space","5:04","weight-space programming — 3 NOV"),
-        (7,"The Quiet Fortnight","6:41","7–20 NOV — the mesh keeps working"),
-        (8,"Exact Parity","4:02","Rust hot path, exact top-10 parity"),
-        (9,"Pin Drift","3:18","pinning the agent-identity head"),
-        (10,"Signing-Key Drain","4:47","Chainflip signing-key drain"),
-        (11,"Ticker Culture","3:02","GTA VI ticker culture"),
-        (12,"Rail vs Candle (Outro)","7:35","gas 0.006 gwei — ETH 1,700 — 23 NOV")]
+TRACKS=[(1,"Cold Open (Thesis)","2:02","never sleeps — 23 OCT"),
+        (2,"Base Rooms","2:51","agent NFTs live in Base Rooms OS"),
+        (3,"Population Census","2:45","x402 population-census check"),
+        (4,"Black October","3:07","the AI-platform breach wave"),
+        (5,"Agent Pay","4:04","Mastercard x402 Agent Pay beat"),
+        (6,"Weight-Space","3:42","weight-space programming — 3 NOV"),
+        (7,"The Quiet Fortnight","5:00","7–20 NOV — the mesh keeps working"),
+        (8,"Exact Parity","2:49","Rust hot path, exact top-10 parity"),
+        (9,"Pin Drift","4:01","pinning the agent-identity head"),
+        (10,"Signing-Key Drain","3:03","Chainflip signing-key drain"),
+        (11,"Ticker Culture","2:50","GTA VI ticker culture"),
+        (12,"Rail vs Candle (Outro)","3:12","gas 0.006 gwei — ETH 1,700 — 23 NOV")]
 
 def font(p,s): return ImageFont.truetype(p,int(s))
 def draw_tracked(d,text,x,y,f,fill,sp=0,zero=None):

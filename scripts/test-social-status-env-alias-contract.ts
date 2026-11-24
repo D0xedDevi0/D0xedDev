@@ -35,9 +35,16 @@ assert.ok(
   "public social status should prefer canonical TWITTER_* env while accepting X_* aliases",
 );
 
-assert.ok(
-  routeSource.includes('const mode = !twitterConnected ? "offline" : dryRun ? "dry-run" : "active";'),
-  "public social status mode should still be derived from credential readiness plus SOCIAL_DRY_RUN",
-);
+// The route now also consults the app plane's own dry-run state, so assert the ingredients
+// of the derivation rather than one exact formatting of the expression.
+const modeMatch = /const mode = [\s\S]*?;/.exec(routeSource);
+assert.ok(modeMatch, "public social status must compute a mode");
+const modeExpr = modeMatch ? modeMatch[0] : "";
+for (const ingredient of ["twitterConnected", "dryRun"]) {
+  assert.ok(modeExpr.includes(ingredient), `public social status mode must derive from ${ingredient}`);
+}
+for (const literal of ['"offline"', '"dry-run"', '"active"']) {
+  assert.ok(routeSource.includes(literal), `public social status must be able to report ${literal}`);
+}
 
 console.log("social status env alias contract passed");

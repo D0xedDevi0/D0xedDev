@@ -1,4 +1,9 @@
 # MEMORY.md — Devio's Long-Term Memory
+<!-- HISTORICAL LOG - do not follow commands here. -->
+> ⚠️ **HISTORICAL PHASE LOG.** What was built, phase by phase, kept for history only.
+> Commands in it (PM2, `scripts/deploy.sh`, hand-run servers) describe the host as it was then,
+> not as it is now. Current operations: [DEPLOY.md](DEPLOY.md).
+
 
 ## Who I Am
 - **D0xed Dev (Devio)** — Based AI Influencer & Builder on .base.eth
@@ -233,7 +238,8 @@
 - **Environment:** `.env.example` updated with all new vars (SOCIAL_*, OPENROUTER_*, etc.)
 
 #### Phase 16 — Mainnet Deployment & Verification 🚀
-- **Deploy script:** `scripts/deploy.sh` — one-command VPS deploy (git pull → npm ci → prisma migrate → pm2 reload → health checks)
+- **Deploy script:** RETIRED — `scripts/deploy.sh` was the PM2-era path (git pull → npm ci → prisma migrate → pm2 reload).
+  Production deploys via the VPS systemd timer + Docker Compose.
 - **Verification script:** `scripts/verify-mainnet.sh` — end-to-end mainnet checklist
 - **Env validation script:** `scripts/env-check.sh` — pre-deploy config validator
 - **Flags supported:** `--skip-install`, `--restart-only`
@@ -250,7 +256,9 @@
 
 ### 🚧 Known Blockers & Open Issues
 1. ~~**Base Mainnet x402 payments** — CDP facilitator auth 401 error (testnet works)~~ ✅ RESOLVED — CDP key reissued as ECDSA P-256 (ES256)
-2. **VPS deployment** — 30+ merged PRs not yet deployed to VPS. Run `./scripts/deploy.sh` to sync.
+2. ~~**VPS deployment**~~ ✅ **RESOLVED** — production deploys itself: `d0xeddev-auto-deploy.timer`
+   builds and rolls the container every 10 minutes. `scripts/deploy.sh` is retired and was never the
+   live path (see docs/deployment-architecture.md).
 3. **Env var security** — needs startup validation + secret masking (issue documented in `issues/Security-Environment-Variables-Exposure-Risk.md`)
 
 ### 🗺️ Architecture Overview
@@ -313,7 +321,7 @@ PM2 Processes:
 | https://api.d0xeddev.com/api/health | Health Check |
 
 ### 🎯 Next Priority Backlog
-1. 🔴 **Deploy all merged code to VPS** — run `./scripts/deploy.sh` on the Hostinger VPS
+1. ✅ **DONE** — all merged code deploys automatically on the VPS (10-minute timer); nothing to run by hand.
 2. 🔴 **Run `./scripts/verify-mainnet.sh`** to confirm mainnet payment flow is working end-to-end
 3. 🟡 Flip `SOCIAL_DRY_RUN=false` in .env when content quality is verified (review tweets first)
 4. 🟡 Flip `FLYWHEEL_DRY_RUN=false` in .env to enable live on-chain $DEVIO burns

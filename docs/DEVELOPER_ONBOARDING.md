@@ -142,9 +142,11 @@ Visit `http://localhost:3000` to see the app.
 ### Using PM2 (recommended for local testing of all services)
 
 ```bash
-npm install -g pm2
-pm2 start ecosystem.config.js
-pm2 logs
+npm install
+npm run dev          # Next.js dev server on :3000
+
+# The API plane (Express x402 + ML inference) runs in Docker, not PM2 -
+# see docs/DEPLOY.md section 2 for how it is built and deployed.
 ```
 
 ---

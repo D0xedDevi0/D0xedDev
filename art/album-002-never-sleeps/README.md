@@ -47,3 +47,23 @@ Bar map: 01 Cold Open 88/E minor 39 · 02 Base Rooms 90/E minor 75 ·
 07 The Quiet Fortnight 74/A minor 124 · 08 Exact Parity 108/A minor 109 ·
 09 Pin Drift 88/A minor 73 · 10 Signing-Key Drain 136/F minor 163 ·
 11 Ticker Culture 156/G# minor 118 · 12 Rail vs Candle 92/G minor 174.
+
+## Mastered album (DXD-002)
+
+The twelve Suno renders were mastered into a finished record: one uniform album
+gain of **+1.50 dB** — no per-track normalisation, so the record's dynamics
+survive — 30 ms fade-in / 1.6 s fade-out, 48 kHz stereo, 320 kbps, full ID3v2.3
+with the sleeve art embedded as the cover.
+
+Album sits at **-14.37 LUFS / -1.20 dBTP** (streaming target, no limiter engaged).
+Master total **39:33**; the continuous single-file album runs **39:56** with 2 s gaps.
+
+- `mastering/master_album.py` — the pipeline (host-side; ffmpeg + ffprobe).
+- `mastering/MASTERING-REPORT.md` — per-track before/after loudness and true peak.
+- `mastering/TRACKLIST.txt`, `mastering/NEVER-SLEEPS.m3u` — real render times.
+
+Renders are identified by their ID3 `title` tag, never by duration: Suno stamps
+title, artist, `lyrics-eng` and a `created=` timestamp into every file, and the
+timestamps independently confirm the sleeve running order. The planned runtimes
+were off by up to a minute (Cold Open was planned at 1:47 and rendered 2:02), so
+`back.py` now carries the actual render times.

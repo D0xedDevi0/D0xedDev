@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+# ============================================================================
+# RETIRED 2026-11-23 - DO NOT RUN. PM2-era deploy path (git pull -> npm ci ->
+# prisma migrate -> pm2 reload). It assumes PM2 and a hand-managed host, neither of
+# which exists here: production builds a local Docker image and rolls it with Docker
+# Compose under systemd. Live path: docs/DEPLOY.md (d0xeddev-auto-deploy.timer).
+# ============================================================================
 # ═══════════════════════════════════════════════════════════
 # D0xedDev Agent Hub — VPS Deployment Script
 # ═══════════════════════════════════════════════════════════

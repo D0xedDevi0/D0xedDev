@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# ============================================================================
+# PM2-ERA - DO NOT RELY ON THIS. It drives `pm2` (start/reload/logs), which is not
+# installed any more: production is Docker Compose under systemd, and deploys are
+# automatic. Reference only. Current runbooks: docs/GO_LIVE.md + docs/DEPLOY.md.
+# ============================================================================
 # ═══════════════════════════════════════════════════════════
 # D0xedDev — Mainnet Verification Checklist
 # ═══════════════════════════════════════════════════════════

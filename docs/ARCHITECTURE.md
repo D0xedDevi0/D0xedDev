@@ -215,7 +215,7 @@ D0XEDDEV/
 │
 ├── prisma/                 # Root Prisma schema (frontend DB if needed)
 ├── docs/                   # All project documentation
-├── ecosystem.config.js     # PM2 process definitions
+├── ecosystem.config.js     # RETIRED PM2 config - history only; Docker under systemd is the runtime
 ├── next.config.mjs         # Next.js config + API rewrites
 ├── tailwind.config.ts      # Tailwind JS-side theme extensions
 └── README.md               # Public-facing project overview

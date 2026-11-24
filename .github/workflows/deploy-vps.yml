@@ -8,8 +8,8 @@
 name: Deploy — VPS Production
 
 on:
-  push:
-    branches: ["main"]
+  # push trigger REMOVED 2026-11-23: superseded workflow, keeps queuing on a disabled
+  # runner. Manual dispatch only, and even that cannot run (no runner, no deploy secrets).
   workflow_dispatch:
     inputs:
       skip_install:
