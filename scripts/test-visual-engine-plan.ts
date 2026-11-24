@@ -4,6 +4,7 @@ import {
   ELECTRIC_BLUE,
   buildVisualPrompt,
   planVisualAttachment,
+  resolveLaneAspectRatio,
   sanitizeVisualPromptSeed,
   type VisualPostInput,
 } from "../skills/social-engine/scripts/visual-engine-plan";
@@ -83,6 +84,15 @@ assert.equal(livePlan.mode, "generate");
 assert.equal(livePlan.aspectRatio, "landscape");
 assert.equal(livePlan.platform, "twitter");
 assert.ok(livePlan.prompt?.includes(ELECTRIC_BLUE));
+// Aspect and the prompt line describing it must agree for every live style.
+assert.equal(resolveLaneAspectRatio("alpha"), "landscape");
+assert.match(buildVisualPrompt({ ...samplePost, style: "alpha" }), /16:9 landscape/);
+assert.equal(resolveLaneAspectRatio("community"), "square");
+assert.equal(resolveLaneAspectRatio("shitpost"), "square");
+assert.equal(resolveLaneAspectRatio("scam-alert"), "square");
+assert.match(buildVisualPrompt({ ...samplePost, style: "community" }), /1:1 square/);
+assert.equal(resolveLaneAspectRatio("degen"), "portrait");
+assert.match(buildVisualPrompt({ ...samplePost, style: "degen" }), /9:16 portrait/);
 
 const fallbackPlan = planVisualAttachment({
   text: "",

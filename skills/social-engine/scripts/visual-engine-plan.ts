@@ -53,7 +53,7 @@ const LANE_ASPECT_RATIO: Record<string, AspectRatio> = {
 const ASPECT_OUTPUT_SPEC: Record<AspectRatio, string> = {
   landscape: "16:9 landscape",
   square: "1:1 square",
-  portrait: "4:5 portrait",
+  portrait: "9:16 portrait",
 };
 
 export function resolveLaneAspectRatio(lane?: string): AspectRatio {
