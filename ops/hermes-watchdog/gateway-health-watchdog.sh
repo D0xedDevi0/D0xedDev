@@ -7,6 +7,12 @@
 #   2. a messaging platform stuck in retrying/fatal/error for a sustained window
 #      (Discord websocket flaps under event-loop starvation).
 #   3. state.db growing back into multi-GB territory, which is what makes (1) recur.
+#   4. a platform whose inbound handling is dead while its snapshot still reads
+#      "connected" (adapter gone from the registry, client still dispatching, so
+#      every message is refused) - state cannot see it, so a bounded tail of the
+#      gateway logs is scanned for hard, non-network signatures.
+#
+# Logs: /opt/data/logs/gateway.log + errors.log (override with GW_WATCHDOG_LOGS).
 #
 # Auto-heal is disabled: a platform error can be permanent (e.g. invalid Gmail
 # credentials), and SIGTERM interrupts all active work without fixing that error.
@@ -21,6 +27,7 @@ SSTATE=$SCRATCH/gw-health-watchdog.state
 LOCK=$SCRATCH/gw-health-watchdog.lock
 DB=/opt/data/state.db
 RESTART=/opt/data/scripts/gw-restart.sh
+GLOGS=${GW_WATCHDOG_LOGS:-/opt/data/logs/gateway.log:/opt/data/logs/errors.log}
 
 mkdir -p "$SCRATCH"
 
@@ -30,10 +37,10 @@ flock -n 9 2>/dev/null || exit 0
 
 NOW=$(date -u +%s)
 
-python3 - "$STATE" "$SSTATE" "$DB" "$NOW" "$RESTART" <<'PY'
-import json, os, subprocess, sys, time
+python3 - "$STATE" "$SSTATE" "$DB" "$NOW" "$RESTART" "$GLOGS" <<'PY'
+import json, os, re, subprocess, sys, time
 
-state_path, sstate_path, db_path, now_s, restart = sys.argv[1:6]
+state_path, sstate_path, db_path, now_s, restart, gw_logs = sys.argv[1:7]
 now = int(now_s)
 
 UNHEALTHY = {"retrying", "fatal", "error", "disconnected"}
@@ -142,6 +149,73 @@ elif db_gb < DB_WARN_GB - 0.3 and prev.get("db_alerted"):
     changed = True
     cur["db_alerted"] = False
     lines.append(f"🟦 state.db back under control ({db_gb:.2f} GB).")
+
+# ── 4. hard delivery failures in the recent log tail ──────────────────────
+# A platform can read "connected" in the snapshot while every inbound message is
+# refused (the adapter is gone from the registry but its client keeps
+# dispatching), so also scan a bounded tail of the logs for hard signatures.
+# Network timeouts are deliberately NOT signatures: they are constant here, and
+# alerting on them would train the operator to ignore this report.
+LOG_WINDOW = 1800          # only lines newer than 30 min count
+REARM_AFTER = 3600         # a signature must stay gone this long before re-arming
+TAIL_BYTES = 2000000
+TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})")
+SIGNATURES = [
+    ("inbound_refused", re.compile(r"Error handling message: (?:not_found|RuntimeStoreError)")),
+    ("reconnect_loop", re.compile(r"failing/reconnecting continuously")),
+    ("fatal_adapter", re.compile(r"Fatal \w+ adapter error")),
+    ("send_refused", re.compile(r"Failed to send .*message.*"
+                                r"(?:Not enough rights|Chat not found|bot was blocked|Forbidden)")),
+]
+
+
+def tail_text(path, limit=TAIL_BYTES):
+    try:
+        size = os.path.getsize(path)
+        with open(path, "rb") as fh:
+            if size > limit:
+                fh.seek(size - limit)
+                fh.readline()          # drop the half line we landed in
+            return fh.read().decode("utf-8", "replace")
+    except Exception:
+        return ""
+
+fresh = {}
+for log_path in [p for p in gw_logs.split(os.pathsep) if p]:
+    for raw in tail_text(log_path).splitlines():
+        m = TS_RE.match(raw)
+        if not m:
+            continue                   # traceback continuation lines carry no stamp
+        try:
+            ts = datetime.fromisoformat(m.group(1)).timestamp()   # logging writes local time
+        except Exception:
+            continue
+        if now - ts > LOG_WINDOW:
+            continue
+        for name, rx in SIGNATURES:
+            if rx.search(raw) and ts > fresh.get(name, 0):
+                fresh[name] = ts
+
+cur["sig"] = {}
+for name, _rx in SIGNATURES:
+    was = prev.get("sig", {}).get(name, {}) or {}
+    seen = fresh.get(name)
+    if seen:
+        cur["sig"][name] = {"last_seen": int(seen), "alerted": True}
+        if not was.get("alerted"):
+            changed = True
+            lines.append(f"🟦 Gateway delivery failure ({name}) in the log at "
+                         f"{datetime.fromtimestamp(seen).strftime('%H:%M:%S')} — platform state may "
+                         f"still read 'connected'; check the adapter is in the registry.")
+    elif was.get("alerted") and now - int(was.get("last_seen") or 0) > REARM_AFTER:
+        cur["sig"][name] = {"last_seen": int(was.get("last_seen") or 0), "alerted": False}
+        changed = True
+        lines.append(f"🟦 Gateway delivery failure ({name}) signature gone for an hour; monitoring again.")
+    else:
+        cur["sig"][name] = {"last_seen": int(was.get("last_seen") or 0),
+                            "alerted": bool(was.get("alerted"))}
+        if cur["sig"][name] != was:
+            changed = True
 
 # ── report, never restart ─────────────────────────────────────────────────
 if not lines and not changed:
