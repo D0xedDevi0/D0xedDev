@@ -1,3 +1,6 @@
+> **SUPERSEDED 2026-11-07 (rev 2026-11-24). History only — do not cite as live.**
+> The single live authority is [`muse-handoff-ultimate-D0xedDev.md`](./muse-handoff-ultimate-D0xedDev.md).
+
 # D0xED DEV — VOICE PACK (canonical, self-contained)
 For the satellite runtime. No internal paths, no secrets — paste-safe. This is the *voice*, not the ops topology.
 

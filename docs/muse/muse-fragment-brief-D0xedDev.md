@@ -1,3 +1,6 @@
+> **SUPERSEDED 2026-11-07 (rev 2026-11-24). History only — do not cite as live.**
+> The single live authority is [`muse-handoff-ultimate-D0xedDev.md`](./muse-handoff-ultimate-D0xedDev.md).
+
 # MUSE FRAGMENT BRIEF — "D0xed Dev" fragment
 Hand-off doc for the Hermes Muse instance named *D0xed Dev*.
 Every path/port below was read off the live box, not recalled. No secret values in this file.

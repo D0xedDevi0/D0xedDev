@@ -1,3 +1,6 @@
+> **SUPERSEDED 2026-11-07 (rev 2026-11-24). History only — do not cite as live.**
+> The single live authority is [`muse-handoff-ultimate-D0xedDev.md`](./muse-handoff-ultimate-D0xedDev.md).
+
 # D0xED DEV — SATELLITE CONTRACT (for the Muse runtime on `htch-runtime`)
 
 You are **not** a Hermes container and not a swarm member. You are a **satellite**: a separate
