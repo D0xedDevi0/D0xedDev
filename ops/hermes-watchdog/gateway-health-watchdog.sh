@@ -28,6 +28,7 @@ LOCK=$SCRATCH/gw-health-watchdog.lock
 DB=/opt/data/state.db
 RESTART=/opt/data/scripts/gw-restart.sh
 GLOGS=${GW_WATCHDOG_LOGS:-/opt/data/logs/gateway.log:/opt/data/logs/errors.log}
+GTAIL=${GW_WATCHDOG_TAIL_BYTES:-2000000}
 
 mkdir -p "$SCRATCH"
 
@@ -37,10 +38,10 @@ flock -n 9 2>/dev/null || exit 0
 
 NOW=$(date -u +%s)
 
-python3 - "$STATE" "$SSTATE" "$DB" "$NOW" "$RESTART" "$GLOGS" <<'PY'
+python3 - "$STATE" "$SSTATE" "$DB" "$NOW" "$RESTART" "$GLOGS" "$GTAIL" <<'PY'
 import json, os, re, subprocess, sys, time
 
-state_path, sstate_path, db_path, now_s, restart, gw_logs = sys.argv[1:7]
+state_path, sstate_path, db_path, now_s, restart, gw_logs, tail_bytes = sys.argv[1:8]
 now = int(now_s)
 
 UNHEALTHY = {"retrying", "fatal", "error", "disconnected"}
@@ -158,7 +159,7 @@ elif db_gb < DB_WARN_GB - 0.3 and prev.get("db_alerted"):
 # alerting on them would train the operator to ignore this report.
 LOG_WINDOW = 1800          # only lines newer than 30 min count
 REARM_AFTER = 3600         # a signature must stay gone this long before re-arming
-TAIL_BYTES = 2000000
+TAIL_BYTES = max(1, int(tail_bytes))
 TS_RE = re.compile(r"^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})")
 SIGNATURES = [
     ("inbound_refused", re.compile(r"Error handling message: (?:not_found|RuntimeStoreError)")),

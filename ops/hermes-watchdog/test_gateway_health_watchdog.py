@@ -37,11 +37,14 @@ def _fixture(root):
     (root / 'db').touch()
     return fixture
 
-def _env(root, log_text=''):
+def _env(root, log_text='', tail_bytes=None):
     """Fixture env: the log scan reads a throwaway file, never the real logs."""
     log = root / 'gw.log'
     log.write_text(log_text)
-    return dict(os.environ, GW_WATCHDOG_LOGS=str(log))
+    env = dict(os.environ, GW_WATCHDOG_LOGS=str(log))
+    if tail_bytes:
+        env['GW_WATCHDOG_TAIL_BYTES'] = str(tail_bytes)
+    return env
 
 
 def _stamp(offset_seconds=0):
@@ -94,13 +97,13 @@ class WatchdogRestartSafety(unittest.TestCase):
 class WatchdogLogSignatures(unittest.TestCase):
     """Hard delivery failures the platform snapshot reports as 'connected'."""
 
-    def _run(self, root, log_text, previous=None, reset_state=True):
+    def _run(self, root, log_text, previous=None, reset_state=True, tail_bytes=None):
         _healthy_snapshot(root)
         if reset_state:
             (root / 'previous.json').write_text(json.dumps(previous or {}))
         fixture = _fixture(root)
         return subprocess.run(['/bin/sh', str(fixture)], capture_output=True, text=True,
-                              timeout=20, env=_env(root, log_text))
+                              timeout=20, env=_env(root, log_text, tail_bytes))
 
     def test_hard_signatures_alert_once_and_network_noise_never_does(self):
         with tempfile.TemporaryDirectory(dir=SCRATCH_PARENT) as td:
@@ -148,6 +151,17 @@ class WatchdogLogSignatures(unittest.TestCase):
             self.assertIn('monitoring again', run.stdout)
             state = json.loads((root / 'previous.json').read_text())
             self.assertFalse(state['sig']['inbound_refused']['alerted'])
+
+    def test_tail_bound_keeps_the_recent_end_and_drops_the_old_head(self):
+        with tempfile.TemporaryDirectory(dir=SCRATCH_PARENT) as td:
+            root = Path(td)
+            filler = ''.join(f'{_stamp()},000 INFO gateway.run: filler {i:04d} ' + '-' * 400 + '\n'
+                             for i in range(100))
+            sig = (f'{_stamp()},317 ERROR hermes_plugins.platforms__discord.runtime: '
+                   f'Error handling message: not_found\n')
+            self.assertIn('inbound_refused', self._run(root, filler + sig, tail_bytes=8000).stdout)
+            self.assertEqual(self._run(root, sig + filler, tail_bytes=8000).stdout.strip(), '',
+                             'a signature before the tail bound was read as a current failure')
 
 
 if __name__ == '__main__':
