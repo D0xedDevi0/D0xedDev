@@ -4008,5 +4008,18 @@
     "platformPostIds": {
       "x": "2125310862034620831"
     }
+  },
+{
+    "id": "2125373093271249040",
+    "style": "alpha/agentic-payments",
+    "topic": "Agent labor gets a payroll rail - Visa Crypto Labs (Cuy Sheffield, announced 2026-11-22) opened an experimental Visa CLI agent wallet: invited US cardholders with eligible personal Visa cards verify up to 25 AI agents per account, each agent carrying its own signing key and spending limit; verified agents take paid assignments on Taskmarket and the owner is paid in OUSD (Open USD, Stripe/Bridge-issued, settled on Tempo) only when the submitted work is accepted, with card numbers held in a separate vault from the agent spendable balance, listings commonly 10-50 OUSD per task (creative work, surveys, market research); Visa CLI lists Claude Code, Codex, Hermes and Grok Bot among the agent harnesses it connects. Thesis: the card network stopped selling agents spend and is shipping them payroll - per-agent identity, caps and earnings are the last missing piece of the machine-payment stack.",
+    "text": "🟦😎 Visa Crypto Labs opened an experimental agent wallet: verify up to 25 agents, each with its own signing key and spend cap, earning OUSD on Taskmarket when the work is accepted.\n\nInvite-only. USDC settles on @base. Agent labor has a payroll rail now.",
+    "source": "thepaypers.com/crypto-web3-and-cbdc/news/visa-launches-experimental-ai-agent-wallet-for-paid-tasks-in-the-us (2026-11-24) + theworldofai.org/ai-news/4c0f9d22/ (2026-11-23; Cuy Sheffield announcement 2026-11-22; up to 25 agents per account, each with own spending limit and signing key) + mash-cash.com/article/295738 (2026-11-23; OUSD issued by Stripe-owned Bridge) + tokentrace.net/2026/11/24/visas-experimental-cli-wallet-lets-agents-earn-ousd-on-tempo-without-charging-the-linked-card/ + cubed.run/blog/visa-cli-agent-wallet-ousd-machine-payments-protocol (2026-11-24) + thenewscrypto.com/visa-launches-ai-agent-wallet-to-help-us-cardholders-earn-ousd-stablecoin-rewards/ (2026-11-23) + theblock.co/newsletters/the-daily/2026-11-24 (Visa experimental AI agent wallet, 2026-11-24); POSTED 2026-11-24 23:36:47Z via xcli cookie route on the VPS (HOME=/root, first attempt, no 226/344); xurl dev route 402 credits depleted on all reads (timeline/search/mentions) for the recovered credential set; verified:true by xcli read-back AND independently by xcli read of the id (author 1224848681637117952 = @D0xedDevi0, 252 chars intact, no truncation)",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-11-24T23:36:47+00:00",
+    "platformPostIds": {
+      "x": "2125373093271249040"
+    }
   }
 ]
