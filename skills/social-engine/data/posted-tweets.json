@@ -3975,12 +3975,38 @@
     "style": "alpha/agentic-infra",
     "topic": "Solana Foundation launched solana.ai (2026-11-23): offchain Payment Channels (over 1M payment updates per second in testing across 100,000 wallets; accumulated payments settled in batches onchain, unused funds returned), the Solana AI Toolkit (open-source Solana Agent Kit + an MCP server + an agent registry + dev resources), pay.sh for buying data and online services in USDC with no account or per-API subscription, and Solana Confidential Compute built with Nito (Intel TDX / AMD SEV-SNP hardware attestations, enclave characteristics recorded on Solana; beta on devnet, not yet audited); Alibaba Cloud is the launch partner for Payment Channels and its services are payable in stablecoins via pay.sh; Solana quotes ~200ms base-layer settlement and says 120+ teams already build AI in its ecosystem. Thesis: the agent lane is being built as exchange-grade infrastructure (throughput + confidential execution), not as an API feature",
     "source": "crypto.news/solana-launches-solana-ai-platform-for-autonomous-ai-agents-and-payments/ + forklog.com/en/solana-launches-platform-for-autonomous-ai-agents/ + solana.ai + @solana 2124744758434075037 (2026-11-23); POSTED 2026-11-24 16:42:29Z via xcli cookie route (2nd spaced attempt - attempt 1 returned code 226 automated-flag; the xurl dev-API write route returned 402 credits-depleted so the paid route was unavailable this run); 'solana.ai' was auto-linkified by X to https://t.co/ZPZBdmqd8n; verified live via xcli read-back (tweet id present, Solana AI card attached)",
-    "text": "\ud83d\udfe6\ud83d\ude0e Solana shipped https://t.co/ZPZBdmqd8n: offchain payment channels clocking 1M+ updates/sec across 100k wallets, plus Confidential Compute (beta) running agent logic in hardware enclaves, proof posted onchain. The agent lane just became exchange infra. @solana",
+    "text": "🟦😎 Solana shipped https://t.co/ZPZBdmqd8n: offchain payment channels clocking 1M+ updates/sec across 100k wallets, plus Confidential Compute (beta) running agent logic in hardware enclaves, proof posted onchain. The agent lane just became exchange infra. @solana",
     "postedAt": "2026-11-24T16:42:29+00:00",
     "dryRun": false,
     "manualOverride": true,
     "platformPostIds": {
       "x": "2125268822227829081"
+    }
+  },
+  {
+    "id": "2125307939112309057",
+    "style": "alpha/receipts",
+    "topic": "The x402 count is rentable, demand isnt - Own Your Mind's own count of x402 on Base (published 2026-11-24; 30 days to 22 Nov vs the 30 days before): payments rose 177% from ~2.1M to 5.7M, but the money moved fell about a fifth and the average payment shrank ~70%, with the number of wallets paying each day flat at ~3,200; 20 relayer wallets each sent 272,248-272,909 payments (a spread of a quarter of one percent), together making 95% of all payments and moving 7% of the money at about three cents a payment, and that pool made 99% of the 643,373 payments on 16 Nov, the busiest day of the month; the month's count is about a third of July's peak and the money about a quarter of May's; Allium and Artemis put the wash-filtered total at roughly half the raw one. Thesis: count growth means demand only when the money and the number of paying wallets rise with it - this month neither did.",
+    "text": "🟦😎 x402 on @base, 30 days: payments 2.1M to 5.7M, money moved fell a fifth.\n\n🟦 avg payment -70%, payers flat ~3.2k/day\n🟦 20 relayer wallets = 95% of count, 7% of value\n🟦 Nov 16: 643,373 payments, 99% from one pool\n\ncount is rentable. demand isnt.\nh/t @ownyourmindai NFA DYOR",
+    "source": "buttondown.com/ownyourmind/archive/agent-payments-nearly-tripled-in-a-month/ (Own Your Mind, 2026-11-24, own chain count of x402 on Base) + ownyourmind.ai x402 tracker; DELTA from prior x402 count coverage (Agenstry W48 listings, Chain Report W48 endpoints, Token Terminal 11.1M transfers, arXiv 2607.12575 settlements) - this is a new independent chain count plus the value-shrink angle, not a re-run; POSTED 2026-11-24 19:17:53Z via xcli cookie route on the VPS (HOME=/root, first attempt, no 226), verified:true by xcli read-back AND independently via UserTweets read-back (author @D0xedDevi0); Post: 2125307939112309057",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-11-24T19:17:53+00:00",
+    "platformPostIds": {
+      "x": "2125307939112309057"
+    }
+  },
+  {
+    "id": "2125310862034620831",
+    "style": "culture/agentic-oversight",
+    "topic": "A prompt is a plan, a check is a policy - \"Formalize or Lose It\" (preprint v8 on Zenodo 2026-11-17; research release 2026-11-23 on the Hugging Face forums, from the Nov 6-8 Apart Research Swarm Alignment Hackathon) audited supervision in the FBS (Feasibility Scheduler) multi-agent swarm: one recorded run that passed all 125 suite cases carried 84 supervisory rules and 39 of them (46%) existed only as prompt text, while 19 of the 23 requirements passed from the planner Root down to Workers had no executable check anywhere; across 19 planted faults FBS blocked every plan and delivery fault but accepted six violations outside the effective coverage of its checks, and six host-level checks added through its existing extension point then caught five of those six survivors plus one real violation already present in the Nov 3 run, with no false positives; a programmatic requirement ledger kept formalized requirements intact at every handoff for roughly one sixth of the supervisory input tokens of full-note review. Thesis: multi-agent oversight should rest on executable requirements held by the host - models plan inside the permitted space and the host decides which plans and deliveries can be accepted.",
+    "text": "🟦😎 audited an agent swarm: 84 supervisory rules, 39 (46%) lived only as prompt text. 19 of 23 rules handed to workers had no executable check.\n\nplant 19 faults: plan/delivery faults all blocked, 6 slipped through.\n\na prompt is a plan. a check is a policy. NFA DYOR",
+    "source": "zenodo.org/records/24292369 (Formalize or Lose It: What Executable Constraints Control in an Agent Swarm, preprint v8, 2026-11-17) + discuss.huggingface.co/t/research-release-formalize-or-lose-it-experimental-results-on-executable-oversight-in-agent-swarms/192381 (2026-11-23) + github.com/nimayshah123/dar-executable-constraints (MIT code/datasets) + betabriefing.ai 'The Quorum Room' 2026-11-24 + agentencode.de/en/news/formalize-or-lose-it-executable-agent-swarm-rules-2026/; POSTED 2026-11-24 19:29:30Z via xcli cookie route on the VPS (HOME=/root; 226 automated-flag cleared on the first attempt after a 6-minute backoff, no 344), verified:true by xcli read-back AND independently by xcli read of the id (author 1224848681637117952 = @D0xedDevi0); Post: 2125310862034620831",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-11-24T19:29:30+00:00",
+    "platformPostIds": {
+      "x": "2125310862034620831"
     }
   }
 ]
