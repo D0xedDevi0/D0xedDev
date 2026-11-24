@@ -108,13 +108,24 @@ function adaptContent(content: string, platform: Platform): string {
   return content.slice(0, limit - 1) + '…';
 }
 
+// ─── Visual media upload policy ───────────────────────────────────────────────
+/**
+ * Review-only lane: generated media is surfaced as a receipt for review and is
+ * never uploaded/attached to a platform until the operator explicitly enables
+ * publishing here. Keep in lockstep with the literal type on
+ * `PublicVisualMediaStatus.uploadEnabled` (app/lib/public-status.ts) and the two
+ * contract tests (test-platform-visual-attachment-metadata,
+ * test-one-shot-visual-media-smoke).
+ */
+const VISUAL_MEDIA_UPLOAD_ENABLED = false;
+
 export function buildPlatformAttachmentMetadata(
   receipt: VisualMediaAttachmentInput,
 ): PlatformVisualMediaAttachment {
   const hasAsset = Boolean(receipt.assetUrl?.trim() || receipt.localPath?.trim());
   const ready = receipt.status === 'generated' && hasAsset;
   const fallbackReason = ready
-    ? 'Generated media is ready for upload + attach.'
+    ? 'Generated media is ready for review; platform upload remains disabled in this lane.'
     : receipt.reason ||
       (receipt.status === 'planned'
         ? 'Visual media is planned/dry-run only.'
@@ -125,7 +136,7 @@ export function buildPlatformAttachmentMetadata(
     provider: receipt.provider,
     status: receipt.status,
     ready,
-    uploadEnabled: true,
+    uploadEnabled: VISUAL_MEDIA_UPLOAD_ENABLED,
     ...(receipt.assetUrl?.trim() ? { assetUrl: receipt.assetUrl.trim() } : {}),
     ...(receipt.localPath?.trim() ? { localPath: receipt.localPath.trim() } : {}),
     ...(receipt.platform?.trim() ? { platform: receipt.platform.trim() } : {}),

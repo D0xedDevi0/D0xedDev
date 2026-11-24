@@ -70,6 +70,8 @@ async function main() {
     const dir = await mkdtemp(join(tmpdir(), "visual-smoke-"));
     try {
       let calls = 0;
+      let observedPrompt: string | undefined;
+      let observedAspect: string | undefined;
       const receiptsPath = join(dir, "visual-media-assets.json");
       const result = await runOneShotVisualMediaSmoke(input, {
         receiptsPath,
@@ -85,8 +87,8 @@ async function main() {
         client: {
           generateImage: async (request) => {
             calls += 1;
-            assert.ok(request.prompt.includes("D0xedDev"));
-            assert.equal(request.aspectRatio, "landscape");
+            observedPrompt = request.prompt;
+            observedAspect = request.aspectRatio;
             return {
               assetUrl: "https://fal.media/files/d0xed-smoke.png",
               width: 1344,
@@ -98,6 +100,10 @@ async function main() {
       });
 
       assert.equal(calls, 1);
+      assert.ok(observedPrompt?.includes("D0xedDev"), "prompt carries the on-brand seed");
+      // "cinematic builder alpha" is not a live lane key, so the plan takes the
+      // documented square fallback (see resolveLaneAspectRatio).
+      assert.equal(observedAspect, "square", "unmapped style falls back to the square lane");
       assert.equal(result.runtimeConfig.allowProviderCall, true);
       assert.equal(result.status, "generated");
       assert.equal(result.receipt?.status, "generated");
