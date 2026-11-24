@@ -9,5 +9,9 @@
     "dotenv": "^17.3.1",
     "ethers": "^6.16.0",
     "viem": "^2.46.0"
+  },
+  "overrides": {
+    "axios": "^1.20.0",
+    "follow-redirects": "^1.16.2"
   }
 }

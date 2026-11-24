@@ -13,7 +13,6 @@
     "trading:live:readiness": "npx tsx scripts/trading-live-readiness.ts",
     "test:trading-live-readiness": "npx tsx scripts/test-trading-live-readiness-gates.ts",
     "test:sweep": "bash scripts/run-all-tests.sh",
-
     "test:b20-cobalt": "npx tsx skills/scam-detector/scripts/test-b20-cobalt.ts",
     "test:b20-cobalt:live": "npx tsx skills/scam-detector/scripts/test-b20-cobalt.ts --live",
     "typecheck:skills": "tsc -p tsconfig.skills.json",
@@ -132,7 +131,6 @@
     "react-dom": "^19.2.4",
     "tailwind-merge": "^3.5.0",
     "twitter-api-v2": "^1.29.0",
-    "utilia-solana-agent": "^0.5.8",
     "viem": "^2.55.8",
     "wagmi": "^2.14.0"
   },
@@ -158,14 +156,27 @@
     "vercel": "^58.9.0"
   },
   "overrides": {
-    "qs": ">=6.13.0",
+    "qs": ">=6.16.1",
     "body-parser": ">=2.2.1",
     "form-data": "4.0.6",
     "ws": "8.21.1",
     "@openzeppelin/contracts": "3.4.2-solc-0.7",
     "uuid": ">=9.0.1",
-    "fast-uri": "3.1.6",
+    "fast-uri": "^3.1.7",
     "axios": ">=1.18.0",
-    "ip-address": "10.3.1"
+    "ip-address": "10.3.1",
+    "tar": "^7.5.21",
+    "smol-toml": "^1.7.1",
+    "zod@^4": "^4.6.6",
+    "js-yaml": "^4.3.2",
+    "minimatch@^10": "^10.2.3",
+    "path-to-regexp@^6": "6.3.0",
+    "path-to-regexp@^8": "8.4.0",
+    "ajv@^8": "^8.18.0",
+    "hono": "^4.13.16",
+    "postcss-selector-parser": "^6.1.5",
+    "@tootallnate/once": "^2.0.1",
+    "undici@^6": "^6.29.1",
+    "undici@^7": "^7.30.1"
   }
 }

@@ -1,114 +1,101 @@
 # Dependency security residual
 
-Recorded 2026-11-22, updated **2026-11-23** (triage pass over the Dependabot report on
-the private repo). Everything below is *deliberately* left open; none of it is pending
-work that was forgotten. Read this before re-running anything from the "do not" sections.
+Recorded 2026-11-22. Updated **2026-11-24** — the override-pin pass.
 
-Current state — `npm audit --json`, off the lockfiles:
+Counting note: Dependabot alerts are **per advisory per affected package** (the
+GitHub number under Security → Dependabot); `npm audit` counts **per advisory
+node**. They are never the same figure. This doc quotes the Dependabot count
+because that is what is visible in the repo UI.
 
-| Workspace | total | critical | high | moderate | low |
-|---|---|---|---|---|---|
-| repo root | 93 | 2 | 55 | 19 | 17 |
-| `devio-x402-server` (production payments) | 16 | **0** | 13 | 3 | 0 |
-| `devio-contracts` (dev toolchain) | 29 | 0 | 17 | 3 | 9 |
+## 2026-11-24 result (this pass)
 
-Audit counts are **per advisory node**, Dependabot's are **per affected package**; the
-GitHub number (243) also includes the Python (`ml/requirements.txt`) and
-GitHub Actions ecosystems, which this pass did not audit. Never quote one as the other.
+**226 open alerts → 71** (68 vulnerable + 3 no-fix). 155 will auto-close on the
+next Dependabot scan. **Criticals 3 → 0.**
 
-## Fixed 2026-11-23 (this pass)
+| Workspace | alerts before | remaining |
+|---|---|---|
+| repo root (`package-lock.json`) | 126 | 58 |
+| `devio-x402-server` | 48 | 3 |
+| `devio-contracts` | 28 | 9 |
+| `devio-wallet` | 24 | 1 |
 
-A surgical, upgrade-only set — chosen over `npm audit fix` (see "do not" below).
+## What changed (this pass)
 
-| Workspace | Package | From -> To | Why |
-|---|---|---|---|
-| root | `body-parser` | 2.3.0 -> 2.4.0 | DoS via trailing bytes, vulnerable range `2.0.0 - 2.3.0` |
-| root | `brace-expansion` (+6 nested copies under `eslint`, `glob`, `@vercel/nft`, `@ts-morph`) | 1.1.18 -> 1.1.22, 2.1.4 -> 2.1.8 | quadratic expansion of `{a},b}` rewrites |
-| root | `source-map-js` | 1.2.1 -> 1.2.4 | event-loop DoS via indexed source maps |
-| `devio-x402-server` | `proxy-addr` | **2.0.7 -> 2.0.8** | **the request-path critical** (IP spoofing via IPv4-mapped IPv6 trust subnet) — this is the copy the paid x402 endpoints actually serve |
-| `devio-x402-server` | `@x402/core`, `evm`, `express`, `extensions` | 2.21.0 -> 2.32.0 | carriers of vulnerable `zod`; 2.32.0 depends on `zod ^4.6.6` |
-| `devio-x402-server` | `express` | 5.2.1 -> 5.3.0 | satisfies `@x402/express`'s declared `^5.3.0`; hoists the patched `proxy-addr` |
-| `devio-x402-server` | `nanoid`, `qs`, `content-disposition`, `content-type`, `body-parser`, `source-map-js` | patch bumps | same-major advisories |
+The prior pass concluded the remaining nodes were "nested copies their parents
+pin, so a root-level update cannot move them." That was the wrong diagnosis.
+The true cause: the workspaces' **own `overrides` blocks pinned the vulnerable
+versions by name** — `"fast-uri": "3.1.2"`, `"follow-redirects": "1.16.0"`,
+`"postcss": "8.5.10"`, `"vite": "7.3.6"` (x402-server), `"fast-uri": "3.1.6"`
+(root), `"adm-zip": "0.6.0"` (contracts). An override outranks `npm update` and
+`npm audit fix`, so nothing was moveable until those pins were raised.
 
-Result: `devio-x402-server` critical 1 -> **0**, high 20 -> 13, total 25 -> 16; root
-95 -> 93 with **zero downgrades** in either lockfile.
+- **Removed `utilia-solana-agent`** (root `dependencies`, `^0.5.8`). Unused —
+  `git grep` finds no import and `git log -S` shows the string only ever
+  touched `package.json`/lockfiles, never source. It ships an opaque bundled
+  tree that neither a global nor a parent-scoped `overrides` reaches (both
+  verified), and it was the sole carrier of the request-path `proxy-addr`
+  2.0.7 **critical** plus ~40 advisories (`ip-address`,
+  `@modelcontextprotocol/sdk`, `@x402/svm`, `@x402/mcp`, `hono`,
+  `@hono/node-server`, `qs`, `ajv`, a nested `fast-uri`).
+  **Restore:** `npm i utilia-solana-agent@^0.5.8`.
+- **Raised the stuck pins**: `fast-uri` 3.1.6→`^3.1.7` / 3.1.2→`^3.1.7`,
+  `follow-redirects` 1.16.0→`^1.16.2`, `postcss` 8.5.10→`^8.5.18`,
+  `vite` 7.3.6→`^7.3.7`, `adm-zip` 0.6.0→`^0.6.1`.
+- **Added same-major overrides**: `tar ^7.5.21`, `smol-toml ^1.7.1`,
+  `zod@^4 ^4.6.6`, `js-yaml ^4.3.2`, `minimatch@^10 ^10.2.3`,
+  `path-to-regexp@^6 6.3.0` + `@^8 8.4.0`, `qs >=6.16.1`, `ajv@^8 ^8.18.0`,
+  `hono ^4.13.16`, `@tootallnate/once ^2.0.1`, `undici@^6 ^6.29.1` +
+  `@^7 ^7.30.1`; wallet `axios ^1.20.0` / `follow-redirects ^1.16.2`;
+  contracts `brace-expansion@^2 2.1.7`, `undici ^6.29.1`, `js-yaml ^4.3.2`,
+  `serialize-javascript ^7.1.3`; x402 `effect ^3.22.1`, `axios ^1.20.0`.
+- **Lockfile-only, zero downgrades** — verified against a pre-pass backup with a
+  downgrade guard (0 downgraded). `package.json` changed only where overrides
+  were raised/added or the unused dep removed.
 
-Verified by `npx next build` (exit 0), `npx tsc --noEmit` (exit 0) and
-`npm run test:deploy-guards` (pass) on the final lockfile — not by the audit count.
-Both locks are lockfile-only changes: the declared ranges already permitted every
-version above, so `package.json` is untouched.
+## Do not
 
-## Do not run `npm audit fix` at the repo root
+- **Do not run `npm audit fix` at the repo root** — confirmed again this pass:
+  its "fix" is to downgrade 12 wallet-stack packages (`wagmi` 2.19.5→2.15.0,
+  `@coinbase/wallet-sdk` 4.3.6→4.3.0, `@uniswap/v3-sdk` 3.31.3→3.29.1, …) to
+  clear 4 advisories that a version *below* the declared range "fixes".
+- **Do not `npm update --package-lock-only` at root** expecting it to move these
+  — it re-shuffles severity counts (measured 89→93 the wrong way) because the
+  overrides are authoritative.
+- **Do not add a `proxy-addr`/`ip-address`/`@modelcontextprotocol/sdk` override
+  (global or `utilia-solana-agent`-scoped)** — both forms are confirmed
+  un-biteable against that bundled tree; only removing the package worked.
+- **Do not `npm dedupe`** for this.
 
-Measured on 2026-11-23: it took the root from 95 to 89 by **downgrading the entire
-wallet stack** — `wagmi` 2.19.5 -> 2.15.0, `@wagmi/connectors` 6.2.0 -> 5.7.13,
-`@wagmi/core` 2.22.1 -> 2.17.0, `@coinbase/wallet-sdk` 4.3.6 -> 4.3.0,
-`@uniswap/v3-sdk` 3.31.3 -> 3.29.1, `@metamask/sdk*` 0.33.1 -> 0.32.0 (12 downgrades,
-66 packages removed, 152 added). That is the audit's "fix" for advisories whose
-vulnerable range covers everything at or above the patched version — the fix is a
-version *below* the declared range. The churn was reverted; the surgical update above
-replaced it. Only 4 more advisories were "cleared" by the downgrade route, none of
-them on the request path.
+## Accepted residual (68 + 3 no-fix) — each needs a real migration or is vendor-pinned
 
-## Accepted residual — no upstream fix exists
+- **undici (40)** — dev-only, under the `vercel` CLI. `@vercel/node@32.0.0`
+  (current latest at time of writing) still pins `undici 5.28.4`, which has open
+  advisories and no patched 5.x release (5.x is EOL). No upstream fix exists;
+  the only "clear" is forcing undici 6/7 into a vendor tool that declares 5.x.
+- **minimatch (5)** — 3.1.5 under eslint/@eslint/eslintrc/@ts-morph (patched is
+  10.x/11.x, a major) and 10.2.6 under @vercel/nft/@sentry (patched 11.x).
+- **zod (4)** — `@reown/appkit-wallet` 3.22.4 and the wallet's 3.25.76 need a
+  zod v3→v4 migration inside the wallet stack — a real migration project.
+- **@openzeppelin/contracts (4)** — pinned `3.4.2-solc-0.7` deliberately by
+  `@uniswap/v3-periphery` / `v3-staker` / `swap-router-contracts` (Solidity
+  source for solc 0.7). Cannot move without breaking Uniswap v3 imports.
+- **brace-expansion (3)** — typechain's nested 1.1.21. The 1.x line ended with
+  no patched release; 2.x is a drop-in for `expand()` but npm refuses to cross
+  the major against typechain's `^1.1.7` (verified with both `@^1` and
+  parent-scoped overrides). The top-level copy is already 2.1.7.
+- **decode-uri-component (2)** — 0.2.2 → 0.5.x is a breaking rename to named
+  exports; on the wallet request path, left rather than break the wallet.
+- **@fastify/busboy (2)**, **path-to-regexp (2)**, **ajv (1)** — majors inside
+  the vercel/eslint dev trees.
+- **deepmerge-ts (1)** — 7.x → 8.0.0, pinned by prisma 6 (fix = prisma 7 major).
+- **glob (2)**, **diff (1)**, **vitest (1)** — hardhat / vercel dev-toolchain
+  major bumps.
+- **no-fix**: `elliptic` (root + contracts), `adm-zip` (contracts) — advisories
+  with no patched version published.
 
-- **`utilia-solana-agent`** — advisory range `*`. No patched version published. This
-  single package pins the vulnerable branch and is the reason for the next five entries.
-- **`@x402/svm`, `@x402/mcp`** — pinned at 2.19.0 by `utilia-solana-agent` (nested, not
-  hoisted), so they keep `@x402/core` 2.19.0 even though the hoisted family is 2.32.0.
-- **`@modelcontextprotocol/sdk`** — `<=1.31.0` via the same package: OAuth client
-  sending credentials to a server-chosen authorization endpoint, bearer auth accepting
-  another service's tokens, unbounded request bodies.
-- **`ip-address`** — `fix=yes` but the only copy is nested
-  (`utilia-solana-agent` -> `@modelcontextprotocol/sdk` -> `express-rate-limit` ->
-  `ip-address@10.2.0`), so `npm update` cannot move it.
-- **`@hono/node-server`** — via `utilia-solana-agent`.
-- **`@coinbase/cdp-sdk`** — advisory range `>=1.8.0`; no patched release exists.
+## Verification
 
-## Accepted residual — the audit's only "fix" is a DOWNGRADE
-
-- **`@reown/appkit*` + `@walletconnect/*` + `@wagmi/connectors`** — the wallet stack.
-  `npm audit` offers `@walletconnect/ethereum-provider` "2.19.4" as the fix for
-  something installed at 2.21.1, i.e. a version *below* the declared range. An artifact
-  of overlapping advisory ranges, not a remediation. Do not apply it.
-- **nested `zod` 3.x under `@reown/appkit-wallet`** — needs a zod v3 -> v4 migration in
-  the wallet stack, a real upgrade project, not a bump.
-
-## Accepted residual — transitive only
-
-- **`proxy-addr`** (critical, root) — IP spoofing via IPv4-mapped IPv6 trust subnet. The
-  repo's **runtime copy is patched**: the app's own `express@5.3.0` resolves
-  `proxy-addr@2.0.8`, and the production `devio-x402-server` copy is now 2.0.8 as well.
-  The root advisory stays open only because of the **nested 2.0.7 inside
-  `utilia-solana-agent`** (-> `@modelcontextprotocol/sdk` -> `express@5.2.1`), which is
-  not on the deployed app's request path. Two remediations were tried and **both fail** —
-  record them so nobody re-runs them:
-  - a `package.json` `overrides` entry (`"proxy-addr": "^2.0.8"`) changes nothing: npm
-    reports "up to date" and leaves the bundled nested install at 2.0.7. The override was
-    **removed** rather than left in place as a false guarantee.
-  - `npm dedupe` hoists nothing for the same reason and reshuffles **72 unrelated
-    packages** while leaving 2.0.7 in place. Do not run it for this.
-- **`tar`** (critical) — reachable only through the `vercel` CLI devDependency; its sole
-  fix is a **major** `vercel` bump.
-- **~30 high/critical in the `vercel` devDependency tree** (`@vercel/*`) — dev tooling,
-  never shipped to the deployed app. Same for `@fastify/busboy`, `ajv`, `minimatch`,
-  `path-to-regexp`, `js-yaml`, `smol-toml`, `undici`, `fast-uri` at the root: their only
-  offered fix is that same major `vercel` bump.
-
-## `devio-x402-server` residual (13 high, 0 critical)
-
-- Nested inside **`@coinbase/cdp-sdk`** (fix = major `@coinbase/cdp-sdk` bump to 1.x):
-  `axios`, `follow-redirects`, `abitype`, plus `zod` via `abitype`.
-- Nested inside **`prisma`** (fix = major `prisma` 6 -> 7.10.1): `@prisma/config`,
-  `deepmerge-ts`, `effect`.
-- `ajv`, `fast-uri`, `postcss`, `vite` — `fix=yes` but the flagged nodes are nested
-  copies their parents pin, so a root-level update does not move them.
-
-Both majors (Prisma 7, `@coinbase/cdp-sdk` 1.x) are real migrations on the paid payment
-path, not triage bumps.
-
-## `devio-contracts` (29 total, 17 high, 0 critical) — dev toolchain
-
-`hardhat` 3 and its `@nomicfoundation/*` plugin family, mostly `fix=NONE`. This is a
-local compile/deploy toolchain: it is not in the container image and not reachable from
-the app's request path. Left as-is deliberately.
+`scripts/run-all-tests.sh` on the final lockfiles → **96 pass / 0 fail /
+2 skipped**. Downgrade guard → **0 downgrades**. The production deploy builds
+`npm ci` off these lockfiles inside `node:20-bookworm-slim`; the 10-minute
+deploy loop is the surviving build gate.
