@@ -1,4 +1,7 @@
 # ML Retraining Guide
+> ⚠️ **Rewritten 2026-11-23.** The old runtime (PM2 `ml-server` + `ml-retrain`, `/var/log/pm2/*`)
+> is gone. The ML server runs inside the app-plane container; retraining is manual.
+
 
 ## Overview
 
@@ -31,7 +34,7 @@ ml/server.py  →  POST /api/scam-score  (fresh inference)
 | `scripts/ml-dataset-generator.ts` | Extract closed positions + signals → CSV |
 | `ml/pipelines/retrain.py` | Combine datasets, retrain, save model |
 | `ml/server.py` | Flask server; exposes `/api/scam-score` |
-| `ecosystem.config.js` | PM2 config — nightly cron for retrain |
+| `ml/pipelines/retrain.py` | The retraining pipeline — **run manually**; nothing schedules it |
 | `ml/datasets/generated_training_data.csv` | Auto-generated (git-ignored) |
 | `ml/models/scam_model_latest.pkl` | Symlink to most recent model |
 | `ml/models/scaler_latest.pkl` | Symlink to most recent scaler |
@@ -105,40 +108,39 @@ Score a token with the retrained model.
 | 503 | Model not yet trained — run `python -m ml.pipelines.retrain` |
 | 500 | Internal prediction error |
 
-## Production Deployment
+## Runtime
 
-### Start all services
+The ML inference server is **not** a separate process any more: it runs inside the app-plane
+container (`python3 -m ml.inference.predict`, listening on `:5050`). There is nothing to
+`pm2 start` — the container is built and rolled by the VPS deployer (see [DEPLOY.md](DEPLOY.md)).
 
 ```bash
-pm2 start ecosystem.config.js
-pm2 save
+docker logs --tail 100 d0xeddev-app-plane-app-1              # ML + API stdout/stderr
+curl -s -o /dev/null -w '%{http_code}\n' localhost:5050/health   # 200
 ```
 
-This starts:
-- `ml-server` — always-on Flask inference server
-- `ml-retrain` — cron job that runs at **2 AM daily**
+### Retraining is manual
 
-### Monitor
+**Nothing schedules retraining.** There is no cron entry, systemd timer, or npm script for it; an
+earlier revision of this file claimed a "nightly 2 AM cron via PM2", which does not exist.
 
 ```bash
-# View retrain logs (last 100 lines)
-pm2 logs ml-retrain --lines 100
+# 1. refresh training data (trading history -> CSV)
+npx tsx ml/scripts/prepare-training-data.ts
 
-# Check model freshness
+# 2. retrain (baseline + generated datasets; saves a timestamped model + symlink)
+python -m ml.pipelines.retrain
+#   or the TypeScript entrypoint:
+npx tsx ml/scripts/train-model.ts
+
+# 3. check freshness
 ls -lh ml/models/scam_model_latest.pkl
-
-# Manual retrain trigger
-pm2 restart ml-retrain
 ```
 
-### Log files
+Load a new model by recreating the app plane:
+`cd /root/.hermes/docker-data/D0XEDDEV && docker compose up -d app`.
 
-| File | Contents |
-|---|---|
-| `/var/log/pm2/ml-server-out.log` | ML server stdout |
-| `/var/log/pm2/ml-server-error.log` | ML server stderr |
-| `/var/log/pm2/ml-retrain-out.log` | Retrain pipeline stdout |
-| `/var/log/pm2/ml-retrain-error.log` | Retrain pipeline stderr |
+Wiring retraining to a schedule is an **open decision** — it is not wired anywhere today.
 
 ## Label Heuristic
 
@@ -160,8 +162,8 @@ Closed positions are labelled as follows:
 - [x] Model accuracy reported after each retrain
 - [x] Latest model saved with timestamp + symlink
 - [x] ML server loads latest model on startup
-- [x] Nightly cron job runs automatically (via PM2)
-- [x] Retrain logs captured in PM2
+- [ ] Retraining is scheduled (NOT YET — nothing schedules it; run `ml/pipelines/retrain.py` by hand)
+- [x] Retrain output visible via `docker logs d0xeddev-app-plane-app-1`
 - [x] `/api/scam-score` returns predictions from retrained model
 - [ ] Model accuracy improves over time (baseline → with real data)
 - [ ] Dataset grows as trading engine generates more signals
