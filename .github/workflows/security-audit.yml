@@ -41,8 +41,11 @@ jobs:
 
       - name: Run npm audit (strict - fail on critical)
         working-directory: ${{ matrix.directory }}
-        # Scope to production deps: the only critical is the dev-only `vercel` CLI,
-        # which is not shipped. Any critical in production code still fails.
+        # Scope to production deps: dev-only findings should not fail the gate.
+        # Note: @openzeppelin/contracts 3.4.2-solc-0.7 trips a *critical* here
+        # (TimelockController, vulnerable <3.4.2) purely on its `-solc-0.7`
+        # prerelease tag — the code is already at patched 3.4.2. See
+        # docs/security-residual.md.
         run: npm audit --omit=dev --audit-level=critical
 
   pip-audit:
