@@ -258,18 +258,22 @@ export async function maybeGenerateVisualMediaForContent(
     };
   }
 
+  const runtimeConfig = buildFalVisualMediaRuntimeConfig(process.env);
+  const allowProviderCall = options.allowProviderCall ?? runtimeConfig.allowProviderCall;
+  const apiKeyConfigured = options.apiKeyConfigured ?? runtimeConfig.apiKeyConfigured;
+  const provider = options.provider ?? runtimeConfig.provider;
+
+  // Runtime gate BEFORE the spend cap: when the provider call is not allowed, let
+  // generateVisualMedia return its precise "blocked" receipt instead of reporting a
+  // misleading "budget exhausted" for a call that could never happen anyway.
   // Hard spend-cap: never exceed VISUAL_MEDIA_MAX_IMAGES_PER_RUN paid calls.
-  if (isVisualMediaBudgetExhausted()) {
+  if (allowProviderCall === true && isVisualMediaBudgetExhausted()) {
     return {
       status: "skipped",
       reason: `Visual media budget exhausted (${VISUAL_MEDIA_BUDGET}/process). Skipping generation.`,
     };
   }
 
-  const runtimeConfig = buildFalVisualMediaRuntimeConfig(process.env);
-  const allowProviderCall = options.allowProviderCall ?? runtimeConfig.allowProviderCall;
-  const apiKeyConfigured = options.apiKeyConfigured ?? runtimeConfig.apiKeyConfigured;
-  const provider = options.provider ?? runtimeConfig.provider;
   const client =
     options.client ??
     (allowProviderCall

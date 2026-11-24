@@ -33,6 +33,12 @@ export interface VisualAttachmentPlan {
  * previews; portrait suits story-style degen drops. Falls back to square.
  */
 const LANE_ASPECT_RATIO: Record<string, AspectRatio> = {
+  // live ContentStyle values (content-generator.ts) - the vocabulary the engine actually
+  // passes. alpha is a digest/link-preview style, so it matches the prompt's 16:9 intent.
+  alpha: "landscape",
+  community: "square",
+  shitpost: "square",
+  scam_alert: "square",
   gmbm: "square",
   gm: "square",
   degen_pulse: "portrait",
@@ -41,6 +47,13 @@ const LANE_ASPECT_RATIO: Record<string, AspectRatio> = {
   prime: "square",
   thread: "landscape",
   announcement: "landscape",
+};
+
+/** How each aspect is described to the image model - must match mapFalImageSize(). */
+const ASPECT_OUTPUT_SPEC: Record<AspectRatio, string> = {
+  landscape: "16:9 landscape",
+  square: "1:1 square",
+  portrait: "4:5 portrait",
 };
 
 export function resolveLaneAspectRatio(lane?: string): AspectRatio {
@@ -85,7 +98,7 @@ export function buildVisualPrompt(input: VisualPostInput): string {
     "Visual direction: premium cyberpunk HUD, clean high-contrast composition, tasteful grid/light trails, no clutter.",
     "Brand locks: include subtle D0xedDev and DEVIO identity cues; no impersonation, no logos other than abstract Base-blue geometry unless provided by the operator.",
     "Safety text: no financial advice, no guaranteed profits, no private data, no API keys, no wallet seed phrases.",
-    "Output: 16:9 landscape social card, readable on mobile, strong hook space, no tiny text.",
+    `Output: ${ASPECT_OUTPUT_SPEC[resolveLaneAspectRatio(input.style)]} social card, readable on mobile, strong hook space, no tiny text.`,
   ].join(" ");
 
   return prompt.slice(0, 900);
