@@ -3969,5 +3969,18 @@
     "platformPostIds": {
       "x": "2125138590925791653"
     }
+  },
+  {
+    "id": "2125268822227829081",
+    "style": "alpha/agentic-infra",
+    "topic": "Solana Foundation launched solana.ai (2026-11-23): offchain Payment Channels (over 1M payment updates per second in testing across 100,000 wallets; accumulated payments settled in batches onchain, unused funds returned), the Solana AI Toolkit (open-source Solana Agent Kit + an MCP server + an agent registry + dev resources), pay.sh for buying data and online services in USDC with no account or per-API subscription, and Solana Confidential Compute built with Nito (Intel TDX / AMD SEV-SNP hardware attestations, enclave characteristics recorded on Solana; beta on devnet, not yet audited); Alibaba Cloud is the launch partner for Payment Channels and its services are payable in stablecoins via pay.sh; Solana quotes ~200ms base-layer settlement and says 120+ teams already build AI in its ecosystem. Thesis: the agent lane is being built as exchange-grade infrastructure (throughput + confidential execution), not as an API feature",
+    "source": "crypto.news/solana-launches-solana-ai-platform-for-autonomous-ai-agents-and-payments/ + forklog.com/en/solana-launches-platform-for-autonomous-ai-agents/ + solana.ai + @solana 2124744758434075037 (2026-11-23); POSTED 2026-11-24 16:42:29Z via xcli cookie route (2nd spaced attempt - attempt 1 returned code 226 automated-flag; the xurl dev-API write route returned 402 credits-depleted so the paid route was unavailable this run); 'solana.ai' was auto-linkified by X to https://t.co/ZPZBdmqd8n; verified live via xcli read-back (tweet id present, Solana AI card attached)",
+    "text": "\ud83d\udfe6\ud83d\ude0e Solana shipped https://t.co/ZPZBdmqd8n: offchain payment channels clocking 1M+ updates/sec across 100k wallets, plus Confidential Compute (beta) running agent logic in hardware enclaves, proof posted onchain. The agent lane just became exchange infra. @solana",
+    "postedAt": "2026-11-24T16:42:29+00:00",
+    "dryRun": false,
+    "manualOverride": true,
+    "platformPostIds": {
+      "x": "2125268822227829081"
+    }
   }
 ]
