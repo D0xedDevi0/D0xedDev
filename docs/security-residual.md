@@ -9,14 +9,18 @@ because that is what is visible in the repo UI.
 
 ## 2026-11-24 result (this pass)
 
-**226 open alerts → 71** (68 vulnerable + 3 no-fix). 155 will auto-close on the
-next Dependabot scan. **Criticals 3 → 0.**
+**226 open alerts → 40** (down 186, an 82% cut). **Criticals 3 → 1, and that 1 is
+a version-string false positive** — `@openzeppelin/contracts` TimelockController
+(GHSA-fg47-3c2x-m2wr) is `>=3.3.0, <3.4.2` vulnerable while the installed
+`3.4.2-solc-0.7` *is* 3.4.2; only its `-solc-0.7` prerelease suffix makes
+Dependabot parse it as `<3.4.2`. The real criticals (request-path `proxy-addr`
+and the `tar` dev node) are both cleared.
 
 | Workspace | alerts before | remaining |
 |---|---|---|
-| repo root (`package-lock.json`) | 126 | 58 |
+| repo root (`package-lock.json`) | 126 | 31 |
 | `devio-x402-server` | 48 | 3 |
-| `devio-contracts` | 28 | 9 |
+| `devio-contracts` | 28 | 5 |
 | `devio-wallet` | 24 | 1 |
 
 ## What changed (this pass)
@@ -66,32 +70,31 @@ versions by name** — `"fast-uri": "3.1.2"`, `"follow-redirects": "1.16.0"`,
   un-biteable against that bundled tree; only removing the package worked.
 - **Do not `npm dedupe`** for this.
 
-## Accepted residual (68 + 3 no-fix) — each needs a real migration or is vendor-pinned
+## Accepted residual (40) — each needs a real migration or is vendor-pinned
 
-- **undici (40)** — dev-only, under the `vercel` CLI. `@vercel/node@32.0.0`
+- **undici (18)** — dev-only, under the `vercel` CLI. `@vercel/node@32.0.0`
   (current latest at time of writing) still pins `undici 5.28.4`, which has open
-  advisories and no patched 5.x release (5.x is EOL). No upstream fix exists;
-  the only "clear" is forcing undici 6/7 into a vendor tool that declares 5.x.
-- **minimatch (5)** — 3.1.5 under eslint/@eslint/eslintrc/@ts-morph (patched is
-  10.x/11.x, a major) and 10.2.6 under @vercel/nft/@sentry (patched 11.x).
+  advisories and no patched 5.x release (5.x is EOL). No upstream fix exists; the
+  only "clear" is forcing undici 6/7 into a vendor tool that declares 5.x.
+- **@openzeppelin/contracts (5)** — pinned `3.4.2-solc-0.7` deliberately by
+  `@uniswap/v3-periphery` / `v3-staker` / `swap-router-contracts` (Solidity
+  source for solc 0.7). Cannot move without breaking Uniswap v3 imports. The one
+  **critical** here (TimelockController GHSA-fg47-3c2x-m2wr, `>=3.3.0, <3.4.2`) is
+  a false positive — the installed `3.4.2-solc-0.7` is already at patched 3.4.2,
+  and only its `-solc-0.7` prerelease tag makes npm/Dependabot parse it as older.
+  The other four (high/medium) are genuine but need the Uniswap-breaking 3→4 major.
 - **zod (4)** — `@reown/appkit-wallet` 3.22.4 and the wallet's 3.25.76 need a
   zod v3→v4 migration inside the wallet stack — a real migration project.
-- **@openzeppelin/contracts (4)** — pinned `3.4.2-solc-0.7` deliberately by
-  `@uniswap/v3-periphery` / `v3-staker` / `swap-router-contracts` (Solidity
-  source for solc 0.7). Cannot move without breaking Uniswap v3 imports.
-- **brace-expansion (3)** — typechain's nested 1.1.21. The 1.x line ended with
-  no patched release; 2.x is a drop-in for `expand()` but npm refuses to cross
-  the major against typechain's `^1.1.7` (verified with both `@^1` and
-  parent-scoped overrides). The top-level copy is already 2.1.7.
+- **minimatch (2)** — 3.1.5 under eslint/@ts-morph (patched is 10.x/11.x, a
+  major) and 10.2.6 under @vercel/nft/@sentry (patched 11.x).
+- **glob (2)** — 10.x/12.x under the hardhat/vercel dev trees (patched 14.x, major).
 - **decode-uri-component (2)** — 0.2.2 → 0.5.x is a breaking rename to named
   exports; on the wallet request path, left rather than break the wallet.
-- **@fastify/busboy (2)**, **path-to-regexp (2)**, **ajv (1)** — majors inside
-  the vercel/eslint dev trees.
+- **@fastify/busboy (2)** — 2.1.1 → 3.1.x (major), transitive via undici 5/6.
+- **elliptic (2, no-fix)** — root + contracts; an advisory with no patched
+  version published (hardhat argues it is unreachable).
 - **deepmerge-ts (1)** — 7.x → 8.0.0, pinned by prisma 6 (fix = prisma 7 major).
-- **glob (2)**, **diff (1)**, **vitest (1)** — hardhat / vercel dev-toolchain
-  major bumps.
-- **no-fix**: `elliptic` (root + contracts), `adm-zip` (contracts) — advisories
-  with no patched version published.
+- **vitest (1)**, **diff (1)** — dev-toolchain major bumps.
 
 ## Verification
 
