@@ -132,3 +132,12 @@ mesh_terminal/data/bus.db
 
 # local log backups
 *.bak-av*
+
+# Runtime credential strays. On the deploy host these live untracked in the
+# checkout (load-bearing runtime state, never source); they get relocated out to
+# /root/secret-archive-* — see docs/deployment-architecture.md. The placeholder
+# example stays tracked.
+.env.*
+!.env.example
+.cdp_api_key.json
+config-patched.js
