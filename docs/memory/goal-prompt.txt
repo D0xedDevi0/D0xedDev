@@ -1,0 +1,43 @@
+PASTE THIS AS ONE MESSAGE (it is the build prompt; /goal must be the first token):
+
+/goal Cut Hermes memory over to NEURAL_MESH end-to-end: mesh current, YantrikDB corpus migrated, YantrikDB archived, and recall proven from a cold session.
+
+Read ~/D0XEDDEV-private/docs/memory/neural-mesh-cutover-plan.md and execute it phase by phase (0 through 7). Phases 0-3 in this session. Phase 4 (the provider flip) only after Gate 3 is green and written down. Phase 7 (retiring YantrikDB) is a separate day-30 decision that needs my explicit approval.
+
+verify: bash ~/.hermes/cache/memcutover/gate.sh exits 0. That script must prove, with evidence: memory.provider=neural-mesh on the running profile; ~/.hermes/neural-mesh/mesh.db exists with a node count >= the recorded export total; mesh_verify returns OK; the current gateway log shows "Memory provider 'neural-mesh' registered" and "activated"; and the 20-question cold-start probe scores >=18/20 with 0/10 unrelated injections, with sessions/ cleared first so session_search cannot fake it.
+
+constraints: open the YantrikDB store read-only until Phase 7; never hand-write INSERTs into mesh.db - drive ingest through mesh_curate/mesh_remember; never blanket-copy the vendored neural_mesh/ tree (the plugin's __init__.py carries deliberate deltas); leave MEMORY.md and USER.md alone; never print, log or commit a credential; classify and count every migrated record that does not land (duplicate / quarantined / rejected) - zero unexplained drops; keep a one-command rollback working until day 30; no new dependencies, stdlib only.
+
+boundaries: ~/D0XEDDEV-private, ~/hermes-neural-mesh, ~/.hermes/config.yaml, ~/.hermes/cache/memcutover, and /opt/data/NEURAL_MESH on the dev-vps host. Nothing else.
+
+stop when: export count and store count cannot be reconciled read-only; the probe stays below 18/20 after ingest fixes; the flip would need a schema change or a hand-written INSERT; retiring YantrikDB is required before day 30; or a prod deploy would need new system packages or a different interpreter.
+
+Report every gate the same way: gate number, the command run, one line of real output as evidence, then the next step. No gate is "done" without a command that exited 0.
+
+---
+
+ADD THIS QUALITY GATE WHEN YOU REACH PHASE 5 (not before - a red gate from turn 1
+would pause the loop while the script is still being written):
+
+/goal gate add bash $HOME/.hermes/cache/memcutover/gate.sh
+
+---
+
+OPTIONAL SUBGOALS (send if the loop needs tightening mid-run):
+
+/subgoal The rehearsal store must contain zero nodes whose text starts with "User said:"
+/subgoal Write the calibration table for inject_min_score into the repo before flipping the provider
+/subgoal Leave a restore command for the YantrikDB archive that has been dry-run at least once
+
+---
+
+OPERATOR NOTES (not part of the prompt)
+
+- The flip restarts the gateway, which ends this session. That is expected. The plan
+  scripts it as a detached process; use /goal wait <pid> so the loop parks instead of
+  polling, and let the first cold session after the restart be the one that reports.
+- If the judge marks the goal done early, run `/goal show` and re-set it with only the
+  unmet gate quoted. False positives are the known failure mode of a vague verify line.
+- Fallback if NEURAL_MESH is rejected outright: `/goal clear`, then
+  `hermes config set memory.provider yantrikdb` and restart. Nothing in Phases 0-3
+  modifies the live provider.
