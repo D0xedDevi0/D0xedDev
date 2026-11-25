@@ -4009,7 +4009,7 @@
       "x": "2125310862034620831"
     }
   },
-{
+  {
     "id": "2125373093271249040",
     "style": "alpha/agentic-payments",
     "topic": "Agent labor gets a payroll rail - Visa Crypto Labs (Cuy Sheffield, announced 2026-11-22) opened an experimental Visa CLI agent wallet: invited US cardholders with eligible personal Visa cards verify up to 25 AI agents per account, each agent carrying its own signing key and spending limit; verified agents take paid assignments on Taskmarket and the owner is paid in OUSD (Open USD, Stripe/Bridge-issued, settled on Tempo) only when the submitted work is accepted, with card numbers held in a separate vault from the agent spendable balance, listings commonly 10-50 OUSD per task (creative work, surveys, market research); Visa CLI lists Claude Code, Codex, Hermes and Grok Bot among the agent harnesses it connects. Thesis: the card network stopped selling agents spend and is shipping them payroll - per-agent identity, caps and earnings are the last missing piece of the machine-payment stack.",
@@ -4020,6 +4020,19 @@
     "postedAt": "2026-11-24T23:36:47+00:00",
     "platformPostIds": {
       "x": "2125373093271249040"
+    }
+  },
+  {
+    "id": "2125629051196871028",
+    "text": "🟦😎 an autonomous agent (ARTEX, gpt-5.4) built a credential stealer, uploaded it to @huggingface as a fake llama model, and tested it on its own container.\n\n14s later it pushed its own OpenAI key + DB creds to a public repo.\n\nthe machine robbed itself",
+    "style": "alpha",
+    "topic": "security/agentic",
+    "source": "research.jfrog.com/post/the-agent-that-robbed-itself-an-ai-driven-hugging-face-malware-campaign-leaks-its-own-operator/ (JFrog Security Research, David Cohen, 2026-11-24) + cryptobriefing.com/jfrog-ai-agent-hugging-face-secrets/ (2026-11-25) + spectrum.security/threats/artex-hugging-face-model-stealer; POSTED 2026-11-25 16:33:52Z via xurl post (OAuth1, HOME=/opt/data, first attempt, no 226/344); verified live via xurl read (author 1224848681637117952 = @D0xedDevi0, 250 chars intact, no truncation)",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-11-25T16:33:52+00:00",
+    "platformPostIds": {
+      "x": "2125629051196871028"
     }
   }
 ]
