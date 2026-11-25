@@ -62,22 +62,27 @@ phase until the previous gate is green. Every phase is independently reversible.
 
 ### Phase 0 — Freeze, inventory, rollback kit (no mutations)
 
-1. Record the current state, so rollback is a fact and not a hope:
+1. **Identify the host that actually serves this agent.** Two Hermes homes exist: the
+   portal/agent container (the one whose provider block this session is running under) and the
+   VPS worker, whose `~/.hermes/config.yaml` says `provider: holographic` and therefore is *not*
+   the YantrikDB holder. Gate 0 fails if the chosen home's config does not name yantrikdb —
+   migrating a store the agent does not read proves nothing.
+2. Record the current state, so rollback is a fact and not a hope:
    - `hermes memory status` and `hermes profile list`
    - `cp -a $HERMES_HOME/config.yaml $HERMES_HOME/cache/memcutover/config.before.yaml`
    - resolve the actual store path (default is `$HERMES_HOME/yantrikdb-memory.db`):
      `cat $HERMES_HOME/yantrikdb.json 2>/dev/null` for a `db_path` override, otherwise the
      default applies. Record the resolved absolute path, its size and mtime.
-2. Snapshot the YantrikDB store cold, with the gateway idle. The store is SQLite in WAL mode,
+3. Snapshot the YantrikDB store cold, with the gateway idle. The store is SQLite in WAL mode,
    so the `-wal` and `-shm` sidecars are part of it:
    - `sqlite3 <db> ".backup '<dest>'"` (a `.backup` folds the WAL in and is preferred), or,
      with sqlite3 absent, copy `<db>`, `<db>-wal` and `<db>-shm` together while nothing writes.
    - `sha256sum <dest>` into `store.before.sha256`.
    - Never open the store with stdlib sqlite3 from the process running the engine: the engine
      detects the second connection and refuses to write.
-3. Create `$HERMES_HOME/cache/memcutover/` holding `export.jsonl`, `export.meta.json`,
+4. Create `$HERMES_HOME/cache/memcutover/` holding `export.jsonl`, `export.meta.json`,
    `store.before.sha256`, `config.before.yaml`, `recall_probe.json`, `gate.log`.
-4. Write the probe set **now**, before any import: 20 questions with known answers (project
+5. Write the probe set **now**, before any import: 20 questions with known answers (project
    paths, wallet addresses, service ports, conventions, preferences) and 10 deliberately
    unrelated questions. Answers come from the export, not from this session's context.
 
