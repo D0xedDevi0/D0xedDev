@@ -49,6 +49,11 @@ Done means all of the following are true at the same time:
 | Prod service | VPS `neural-mesh.service`, `WorkingDirectory=/opt/data/NEURAL_MESH`, @ `80276e7c` = **v0.48.0** (system python, no venv) |
 | Catalog | PR `#160016` open (0.49.0); `#159785` stale (0.48.0 re-pin), still open |
 | Hermes commands | `hermes memory setup` / `status` / `off`, `hermes plugins install <name>`, `hermes config set memory.provider <name>` |
+| YantrikDB store | `$HERMES_HOME/yantrikdb-memory.db` — confirmed default in the plugin's `embedded._default_db_path()`; fallback `~/.yantrikdb-hermes-memory.db`. Override key `db_path` in `$HERMES_HOME/yantrikdb.json` |
+| YantrikDB format | **SQLite in WAL mode**, opened by a Rust engine (`rusqlite` bundled in `_yantrikdb_rust.abi3.so`). A stdlib `sqlite3` connection in the *same process* makes the engine refuse to write (POSIX locks are per-process), so export read-only and cross-process |
+| YantrikDB schema | `memories(rid, namespace, type, text, importance, created_at, metadata, domain, consolidation_status, prior_rid, resolution_kind)`; also `record_revisions`, `memory_entities`, `claims`, `entities`, `edges`, `conflicts`, `tasks`, `meta` |
+| YantrikDB exporter | ships in the engine wheel: `yantrikdb/atlas/export_atlas.py` — opens with `mode=ro` + `query_only`, never loads models, refuses encrypted stores, never widens a file to its parent directory |
+| Encrypted stores | if `meta.encryption_enabled = '1'` the raw exporter cannot decrypt and must refuse — that is a stop condition, not a workaround |
 
 ## 4. Phases
 
@@ -60,10 +65,16 @@ phase until the previous gate is green. Every phase is independently reversible.
 1. Record the current state, so rollback is a fact and not a hope:
    - `hermes memory status` and `hermes profile list`
    - `cp -a $HERMES_HOME/config.yaml $HERMES_HOME/cache/memcutover/config.before.yaml`
-   - locate the YantrikDB store from the provider's own reported path (its
-     `identity_signature()` names the store). Do not guess; read it and write the path down.
-2. Snapshot the YantrikDB store cold, with the gateway idle:
-   `sqlite3 <db> ".backup '<dest>'"` (or `cp` when sqlite3 is absent), then `sha256sum`.
+   - resolve the actual store path (default is `$HERMES_HOME/yantrikdb-memory.db`):
+     `cat $HERMES_HOME/yantrikdb.json 2>/dev/null` for a `db_path` override, otherwise the
+     default applies. Record the resolved absolute path, its size and mtime.
+2. Snapshot the YantrikDB store cold, with the gateway idle. The store is SQLite in WAL mode,
+   so the `-wal` and `-shm` sidecars are part of it:
+   - `sqlite3 <db> ".backup '<dest>'"` (a `.backup` folds the WAL in and is preferred), or,
+     with sqlite3 absent, copy `<db>`, `<db>-wal` and `<db>-shm` together while nothing writes.
+   - `sha256sum <dest>` into `store.before.sha256`.
+   - Never open the store with stdlib sqlite3 from the process running the engine: the engine
+     detects the second connection and refuses to write.
 3. Create `$HERMES_HOME/cache/memcutover/` holding `export.jsonl`, `export.meta.json`,
    `store.before.sha256`, `config.before.yaml`, `recall_probe.json`, `gate.log`.
 4. Write the probe set **now**, before any import: 20 questions with known answers (project
@@ -96,14 +107,24 @@ recorded with the reached version (and `/mesh/health` says 0.49.0 if deployed).
 
 ### Phase 2 — Export YantrikDB without touching it
 
-1. Read-only export of every memory in every namespace this owner has: `rid`, `text`,
-   `created_at`, `importance`, `domain`, namespace. Use a read-only sqlite connection
-   (`file:...?mode=ro`) or the provider's recall API with pagination — never UPDATE or DELETE.
-2. Emit `export.jsonl` (one record per memory) and `export.meta.json` (total count,
-   per-namespace counts, timestamp range, store sha256 read from).
-3. Classify before importing: exact duplicates, near-duplicates (token overlap >= 0.85), and
+1. Use the exporter the engine already ships rather than hand-rolling SQL:
+   `python -m yantrikdb.atlas.export_atlas --stores <resolved db file> --out <dir>`, or copy
+   that script out of the wheel (`yantrikdb/atlas/export_atlas.py`) and run it on a bare
+   interpreter. It opens `mode=ro` + `query_only`, never imports the engine, never loads
+   embeddings, and refuses to widen a file to its parent directory.
+2. Its memory query is the contract to reproduce if the script is unavailable:
+   `SELECT rid, namespace, type, text, importance, created_at, metadata, domain,
+   consolidation_status, prior_rid, resolution_kind FROM memories
+   WHERE COALESCE(consolidation_status,'active') != 'tombstoned' ORDER BY rid` — with the
+   column list intersected against `PRAGMA table_info` so a schema drift degrades to fewer
+   fields instead of an error. Include `record_revisions`, `memory_entities` and `claims`
+   so a later audit can reconstruct supersessions.
+3. Emit `export.jsonl` (one record per memory) and `export.meta.json` (total count,
+   per-namespace counts, timestamp range, source sha256, engine version, `encryption_enabled`).
+4. Classify before importing: exact duplicates, near-duplicates (token overlap >= 0.85), and
    the known junk classes seen this week (role-substitution noise, tool chatter,
-   `User said:` blobs).
+   `User said:` blobs). Keep the classification in `export.meta.json` so Phase 3 can prove
+   every dropped record was classified rather than lost.
 
 **Gate 2:** `export.jsonl` line count == sqlite count == sum of per-namespace counts, and the
 source sha256 is identical before and after the export.
@@ -219,6 +240,8 @@ successfully; node count grew over 24h; calibration table committed.
 ## 6. Stop conditions (ask, do not improvise)
 
 - The export count disagrees with the store count and cannot be reconciled read-only.
+- `meta.encryption_enabled = 1`: the store is encrypted, the raw exporter cannot read it, and
+  migration would need an engine-side keyed snapshot — a different plan.
 - The probe score is below 18/20 after ingest fixes, i.e. the migration genuinely loses facts.
 - The flip would need a schema change or a hand-written INSERT into `mesh.db`.
 - Anything requires deleting YantrikDB data before Phase 7.
