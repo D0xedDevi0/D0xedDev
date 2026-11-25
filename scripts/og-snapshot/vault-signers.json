@@ -1,10 +1,10 @@
 {
-  "owners": [
-    "0x23129c0472172D75bEd1e6dd061301796760Ecd9",
-    "0x339559a2d1cd15059365fc7bd36b3047bba480e0",
-    "0xc60CeB40e4CfD32E6F22C639f9Da055d97Bc26f1"
-  ],
-  "threshold": 2,
-  "note": "DEVIO v2 IMMUTABLE vault recipient (2-of-3 Safe). Signer 1 = Cody EOA, Signer 2 = dev EOA, Signer 3 = fresh dev EOA (key in signer3.secret.json, secure offline). 0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e (Cody smart-wallet) intentionally EXCLUDED — it is a contract without EIP-1271 and cannot sign Safe txns.",
-  "status": "PREDICTED_ONLY — not broadcast. Requires Cody GO + funded deployer PRIVATE_KEY to deploy."
+ "owners": [
+  "0x23129c0472172D75bEd1e6dd061301796760Ecd9",
+  "0x339559a2d1cd15059365fc7bd36b3047bba480e0",
+  "0xdDA402d5c09C87E1881c0a540539E058DbEae8A7"
+ ],
+ "threshold": 2,
+ "note": "DEVIO v2 IMMUTABLE vault recipient (2-of-3 Safe). Signer 1 = Cody EOA, Signer 2 = dev EOA, Signer 3 = rotated dev EOA (2026-11-25). The previous signer 3 key was committed to this repo in 4b653fae and is treated as compromised; its address is retired and must never be used again. The replacement key lives outside version control, in the operator secret store. 0xB39E7b3fF1Fa1E18A2235494A0115e84ECEF999e (Cody smart-wallet) intentionally EXCLUDED - it is a contract without EIP-1271 and cannot sign Safe txns.",
+ "status": "PREDICTED_ONLY \u2014 not broadcast. Requires Cody GO + funded deployer PRIVATE_KEY to deploy."
 }

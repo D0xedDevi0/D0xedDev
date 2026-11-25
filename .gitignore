@@ -141,3 +141,6 @@ mesh_terminal/data/bus.db
 !.env.example
 .cdp_api_key.json
 config-patched.js
+
+# Never again: generated signer keys live outside the work tree (see scripts/og-snapshot/gen_signer3.py)
+*.secret.json
