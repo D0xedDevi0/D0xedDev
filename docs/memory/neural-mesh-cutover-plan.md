@@ -26,6 +26,8 @@ Done means all of the following are true at the same time:
    has been dry-run once.
 8. The production `neural-mesh.service` on the VPS runs the same code as the plugin
    (v0.49.0), or a written decision says it stays pinned and why.
+9. Both agents share one memory: the portal agent and the VPS worker read and write the same
+   mesh, proven by a write on one host recalled and superseded on the other (Phase 8).
 
 ## 2. Non-goals
 
@@ -229,6 +231,45 @@ successfully; node count grew over 24h; calibration table committed.
 3. Only then `hermes memory off` for YantrikDB leftovers, uninstall the plugin
    (`hermes plugins uninstall yantrikdb`), and delete its namespace data.
 4. Update the memory-provider skill and the docs with what the cutover actually taught.
+
+### Phase 8 — One memory across both agents (portal + VPS worker)
+
+Three memory stores exist today, not one: the portal agent's YantrikDB store, the VPS worker's
+`holographic` store (`~/.hermes/holographic.db`, 65 KB, last written 2026-04-24), and the mesh
+the plugin will create. "One memory" means two of those die.
+
+Only one design satisfies the literal requirement. Pick in Gate 8, before building:
+
+| Design | What "one memory" becomes | Cost |
+|---|---|---|
+| **A. Canonical mesh service + remote provider** | literally one SQLite file; both agents read and write the same rows | an HTTP backend in the plugin: the seven tools over `/mesh/add`, `/mesh/recall`, `/mesh/recall_asof`, `/mesh/ledger/*`; token auth; the service becomes a dependency |
+| **B. Native federation** (`/mesh/federation/sync`) | two stores exchanging facts on a query schedule, rep-gated and x402-priced, eventual | config only, no code; each host keeps its own truth and recall differs by host |
+| **C. Snapshot replication** | VPS gets a read-only copy | trivial; VPS-origin memories are lost unless a push job exists |
+
+Recommendation: **A**, canonical on the VPS (always-on, already runs `neural-mesh.service`).
+B is defensible only if "both agents aware of each other" is enough — it is not "one memory"
+and must never be described as one.
+
+Steps for design A:
+
+1. Harden the service before exposing it: `NEURAL_MESH_API_TOKEN` set (write routes are
+   already auth-gated), localhost bind plus WireGuard/Tailscale, rate limit kept, CORS empty.
+2. Write the remote backend: `NEURAL_MESH_REMOTE_URL` + token, implementing the provider surface
+   over HTTP, with a local spool for writes while the service is unreachable - replay on
+   reconnect and report a loud status while the spool is non-empty. Silence is the failure mode.
+3. Migrate both leftovers into the mesh: portal YantrikDB via Phases 2-3, VPS `holographic.db`
+   exported read-only the same way, both tagged with import provenance.
+4. Cross-host proof (Gate 8): write a fact on the portal agent, recall it on the VPS agent
+   within 2s; supersede it on the VPS and confirm the portal agent sees the new value with the
+   old one closed; `mesh_verify` clean on both; node counts identical.
+5. Decide and test the outage behaviour: service down -> writes spool and the agent says so;
+   never a silent drop.
+
+**Gate 8:** the cross-host transcript with commands and outputs, identical node counts, and an
+unauthenticated POST to `/mesh/add` rejected.
+
+**Rollback:** repoint the VPS provider to `holographic`; the mesh and its service keep running.
+
 
 ## 5. Failure modes to design against
 
