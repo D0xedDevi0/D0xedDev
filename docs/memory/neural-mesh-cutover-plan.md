@@ -247,6 +247,7 @@ Only one design satisfies the literal requirement. Pick in Gate 8, before buildi
 | **C. Snapshot replication** | VPS gets a read-only copy | trivial; VPS-origin memories are lost unless a push job exists |
 
 Recommendation: **A**, canonical on the VPS (always-on, already runs `neural-mesh.service`).
+Build card, with the adapter already landed and unit-tested: `phase8-remote-backend-spec.md`.
 B is defensible only if "both agents aware of each other" is enough — it is not "one memory"
 and must never be described as one.
 
