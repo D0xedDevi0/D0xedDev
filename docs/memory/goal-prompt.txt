@@ -2,7 +2,7 @@ PASTE THIS AS ONE MESSAGE (it is the build prompt; /goal must be the first token
 
 /goal Cut Hermes memory over to NEURAL_MESH end-to-end: mesh current, YantrikDB corpus migrated, YantrikDB archived, and recall proven from a cold session.
 
-Confirmed before you start: the YantrikDB store is SQLite in WAL mode at $HERMES_HOME/yantrikdb-memory.db (a db_path override may live in $HERMES_HOME/yantrikdb.json), and the engine wheel ships its own read-only exporter at yantrikdb/atlas/export_atlas.py - use it instead of hand-rolled SQL.
+Confirmed before you start: the YantrikDB store is SQLite in WAL mode at $HERMES_HOME/yantrikdb-memory.db (a db_path override may live in $HERMES_HOME/yantrikdb.json), and the engine wheel ships its own read-only exporter at yantrikdb/atlas/export_atlas.py - use it instead of hand-rolled SQL. The Phase 8 remote adapter is already built and tested in the plugin (hermes-neural-mesh @ 78bb390, 48 tests green) - do not rebuild it; its build card is docs/memory/phase8-remote-backend-spec.md.
 
 Read ~/D0XEDDEV-private/docs/memory/neural-mesh-cutover-plan.md and execute it phase by phase (0 through 7). Phases 0-3 in this session. Phase 4 (the provider flip) only after Gate 3 is green and written down. Phase 7 (retiring YantrikDB) is a separate day-30 decision that needs my explicit approval, and Phase 8 (one shared memory with the VPS worker) only starts after you present the Gate 8 design choice and I pick one.
 
