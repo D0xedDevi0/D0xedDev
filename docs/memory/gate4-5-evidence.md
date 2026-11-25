@@ -44,8 +44,17 @@ verify, live recall line, cold probe, backup freshness).
 
 `~/.hermes/cache/memcutover/rollback.sh` restores `config.before-flip.yaml` and restarts
 the gateway. The YantrikDB store was never modified (opened read-only throughout), so
-rollback loses nothing. Kept until day 30. Not yet drilled end-to-end — that requires a
-second restart, which is a deliberate choice to make at a quiet moment, not mid-cutover.
+rollback loses nothing. Kept until day 30.
+
+Drilled 2026-11-25 20:38–20:39 UTC (`rollback-drill.log`):
+
+- `[20:38:11] step 1: rollback` → `[20:38:51] status after rollback: Provider: yantrikdb`
+  (40s wall clock, one command)
+- `[20:39:22] status after re-flip: Provider: neural-mesh`
+- `[20:39:30] gate rc=0` — full GATE OK on the way back
+
+YantrikDB itself: last write 19:32:40 UTC, i.e. before the cutover at 20:29. It has taken
+no writes since the flip, which is what "retained read-only" is supposed to look like.
 
 ## Phase 6 progress (first 72h)
 
