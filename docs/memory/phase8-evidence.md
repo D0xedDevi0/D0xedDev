@@ -76,6 +76,11 @@ Canonical backup: `/opt/data/NEURAL_MESH/backup_mesh.sh` on a nightly
 - The service reports `0.48.0` while the adapter was written against `0.49.0`. The routes
   used here (`add`, `recall`, `snapshot`, `stats`, `ledger/*`) behave as the adapter expects,
   proven by the gates above, but the versions are not aligned yet.
+- `mesh_verify` over HTTP returns the ledger half of the report only: the run above reads
+  `ledger OK — 6018 entries verified over 0 live memories, 1991 signed, anchored: yes`.
+  The chain and its signatures are proven; per-memory witnessing stays a local operation, so
+  gating on `ok` over the remote route is weaker than the Phase 4 local gate and is stated
+  here rather than equated with it.
 - The local file `mesh.db` is frozen at 1,683 nodes and is now a rollback copy, not a replica.
   It no longer receives writes; that is why the gate counts the canonical store.
 - Only the brain container was pointed at the canonical store. Other agents on the VPS still
