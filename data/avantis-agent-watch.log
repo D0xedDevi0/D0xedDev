@@ -4890,3 +4890,58 @@ NEXT-RUN TRIGGERS:
 (aa) NEW — Devcon 8 India (Mumbai, Nov 3) Veranta chess-blitz booth + "trade perps with us" is live TODAY: the only fresh-hook candidates at next run are (1) a verantaxyz Devcon product/agent announcement, (2) an on-chain >=20K agent print, (3) a Devcon-attendee agent-on-Veranta demo post. Watch mentions for Devcon posts carrying an agent/perp-trading claim.
 
 LOG-APPEND: run#163 report APPENDED and tail-verified in this same run.
+
+RUN 2026-11-25 02:00Z  (cron D0xedDev Avantis Agent Activity Monitor)
+----------------------------------------------------------------
+VERDICT: POSTED. NEW on-chain event -> id 2125411734932574492 @02:10:20Z (xcli cookie route, first attempt, real id).
+  Read-back (CDN + xcli search): text EXACT, mentions = [verantaxyz, base] only (no doubles), no $ / no HTML entities,
+  phrase count on own posts = 1 (no ghost copy). Len 269 UTF-16, single post.
+TEXT: 🟦 a builder code named "SpiceStocks" (Spicenet's stocks product) just registered on @verantaxyz — held by a
+  Gnosis Safe, not a wallet. first fresh code on that rail in 7 days, after 46 coded fee events. / @base perps fee
+  attribution is where app + agent flow plugs in.
+
+SIGNAL (this is the standing NEXT-criterion "builderCode event with a NEW non-empty code string", now fired):
+  builderCode registry 0xeDA810c70769a7221fB7e640D974534026719975, event
+  RegisteredBuilderCode(bytes32,address,address,uint256,uint256,uint256) topic0 0x79fa75d4..60df
+  (sig resolved via openchain api): blk 61903394, 2026-11-25T01:44:14Z, code = "SpiceStocks",
+  owner+collector both 0xa4bb4c1d188b94c0cf691dad213de24169fa0a50, fee params 0/0/0.
+  tx 0x9abc2aa81fef3d824803b97e088a5885f384a188cb3f8bf839b6a893971f3f39 <- sender 0x46565eed..da28e via
+  0x781388759eacb9892f60d77d9a99c9be2f7f4ada (selector 0x710a9f68); that tx emits Safe ExecutionSuccess
+  (0x442e715f) from 0xa4bb4c1d -> owner is a GNOSIS SAFE (171B proxy, nonce 1, 0.027 ETH), i.e. org-level, not a wallet.
+  SCARCITY PROOF: full 7-day registry scan (303x 8.5k-block chunks, 0 failures) = 47 logs total:
+    RegisteredBuilderCode 1 (this one, 25 Nov 01:44Z) + BuilderFeesCharged 46 (thirdfy dominant, VERANTA_01 x3 23 Nov)
+    -> first NEW code on that rail in >=7 days.
+  CORROBORATION (2nd): "Spice Stocks" is Spicenet's own product (tokenized stock markets, long/short USDC margin —
+    spicenet.io + RootData Series-A writeup, $5M led by dao5), and @spicenet<->@verantaxyz partnership chatter ran
+    24 Nov 17:58-22:52Z ("steady cooking") + 24 Nov 11:56Z RT "Anthropic ($ANT) now live on Spice Stocks".
+    Attribution therefore stated as "(Spicenet's stocks product)", NOT as an agent product; Spicenet NOT tagged.
+
+ON-CHAIN (Base, read-only; JSON-RPC publicnode chunked + mainnet.base.org; cast still not installed anywhere):
+  latest 61,909,691 @02:05Z (~5 blk/s). Registry 6h: 1 log (the registration). delegationTemplate 3h: 0 logs.
+  tradingRouter 30-min log counts newest->oldest: 254 | 166 | 60 | 146 (prior 6h: 303/112/64/149/134/65) - flat.
+  tradingStorage same windows: 671 | 350 | 132 | 319 | 285 | 145.
+  Router last 60 min: 416 logs / 51 unique traders, top 0x115634b5..aab5 x167 (61B ERC-1967 minimal-proxy, bursty:
+  138/38 now, 118/67/16 ~15:00 & ~21:00Z, 380 logs/12h) -> recurring bot, NOT one-actor spike; no tier-4 (trigger >900/30min).
+  Next senders are EIP-7702 delegates (0x7702cb55..76c, 0x5af42746..0e0). tx-builder /addresses (live): SAME 13-address
+  set, no new agent/executor contract. data.avantisfi.com/v2/trading reachable.
+
+X SWEEP (dev-vps; xcli cookie route, search 200 OK):
+  "avantisfi" -> newest 23 Nov 19:05Z (Gelato 1Balance). "agent avantis" -> newest 23 Nov (Binance AgenticWallet promo)
+  = unrelated. "avantisfi agent" -> only our own. "veranta"/"verantaxyz" -> 25 Nov 00:14-01:02Z @baserooms perps
+  COMPETITION powered by @verantaxyz (community comp, no agent item) + Base Batches NYC replies. "spicenet" -> 24 Nov
+  17:17-22:52Z partnership chatter, nothing announcing this registration. "SpiceStocks" -> SpiceStocks Academy (India
+  MCX education, unrelated name) + Spicenet's own Spice Stocks posts. "thirdfy" -> 11 Nov partnership thread + our posts.
+  => nothing third-party covering the 01:44Z registration -> we were FIRST.
+OWN POSTS check (dedupe): 12 newest own posts all 24 Nov 22:29Z-25 Nov 02:08Z (crawl receipts, Visa agent-wallet,
+rhythm-reaper) - no SpiceStocks/builder-code item -> no duplicate risk. Deliberately did NOT reuse the 24 Nov 18:37Z
+opening ("🟦 onchain: 3 builder-code fee events...") to dodge the fuzzy duplicate-content 403.
+
+X ROUTES: sandbox xurl = no apps registered (expected; this run's sprite has no xcli/xurl-real/venv). VPS xurl
+(HOME=/root, app default oauth2 devio + oauth1) status OK; write path used = xcli cookie route -> 200 real id on
+attempt 1, no null-create, no 186. 
+
+NEXT: watch for BuilderFeesCharged with code "SpiceStocks" (does the new code actually carry flow?); further
+RegisteredBuilderCode events; DelegationSet burst on delegationTemplate; router 30-min window >900 logs with uniq_subj <8;
+tx-builder /addresses delta; thirdfy board >27 agents or new Veranta-venue agent; Veranta MCP/Agent API GA; 500+ RWA
+listings by 31 Dec. If a lane posts the SpiceStocks registration again -> duplicate, delete the later one.
+================================================================
