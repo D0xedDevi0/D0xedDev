@@ -51,7 +51,8 @@ Done means all of the following are true at the same time:
 | Prod service | VPS `neural-mesh.service`, `WorkingDirectory=/opt/data/NEURAL_MESH`, @ `80276e7c` = **v0.48.0** (system python, no venv) |
 | Catalog | PR `#160016` open (0.49.0); `#159785` stale (0.48.0 re-pin), still open |
 | Hermes commands | `hermes memory setup` / `status` / `off`, `hermes plugins install <name>`, `hermes config set memory.provider <name>` |
-| YantrikDB store | `$HERMES_HOME/yantrikdb-memory.db` — confirmed default in the plugin's `embedded._default_db_path()`; fallback `~/.yantrikdb-hermes-memory.db`. Override key `db_path` in `$HERMES_HOME/yantrikdb.json` |
+| YantrikDB store (LIVE) | **`/opt/data/yantrikdb/memory.db`** — verified 2026-11-25 from the running gateway's open file handles (pid 299), not from the default-path code. `HERMES_HOME=/opt/data`; `memory.provider: yantrikdb` at `/opt/data/config.yaml:132`; 67,485,696 B, 1,715 memories, WAL 8.5 MB, `integrity_check=ok`, sha256 `e5da1af8…b7d6`. No `yantrikdb.json` override exists |
+| YantrikDB stores (profiles) | alpha 66 · community 8 · content 67 · ops 86 · research 2 — separate `profiles/<name>/yantrikdb-memory.db` files, **out of scope** for the default-profile cutover (79 memories in 5 profile namespaces) |
 | YantrikDB format | **SQLite in WAL mode**, opened by a Rust engine (`rusqlite` bundled in `_yantrikdb_rust.abi3.so`). A stdlib `sqlite3` connection in the *same process* makes the engine refuse to write (POSIX locks are per-process), so export read-only and cross-process |
 | YantrikDB schema | `memories(rid, namespace, type, text, importance, created_at, metadata, domain, consolidation_status, prior_rid, resolution_kind)`; also `record_revisions`, `memory_entities`, `claims`, `entities`, `edges`, `conflicts`, `tasks`, `meta` |
 | YantrikDB exporter | ships in the engine wheel: `yantrikdb/atlas/export_atlas.py` — opens with `mode=ro` + `query_only`, never loads models, refuses encrypted stores, never widens a file to its parent directory |
@@ -72,9 +73,11 @@ phase until the previous gate is green. Every phase is independently reversible.
 2. Record the current state, so rollback is a fact and not a hope:
    - `hermes memory status` and `hermes profile list`
    - `cp -a $HERMES_HOME/config.yaml $HERMES_HOME/cache/memcutover/config.before.yaml`
-   - resolve the actual store path (default is `$HERMES_HOME/yantrikdb-memory.db`):
-     `cat $HERMES_HOME/yantrikdb.json 2>/dev/null` for a `db_path` override, otherwise the
-     default applies. Record the resolved absolute path, its size and mtime.
+   - resolve the store from the **running process**, not from default-path code:
+     `ls -l /proc/$(pgrep -f 'hermes gateway run')/fd | grep -i yantrik` names the file the
+     gateway actually has open. Here that is `/opt/data/yantrikdb/memory.db` — the plugin's
+     code default (`$HERMES_HOME/yantrikdb-memory.db`) is a different string and would have
+     pointed at a file that does not exist. Record path, size, mtime and open WAL.
 3. Snapshot the YantrikDB store cold, with the gateway idle. The store is SQLite in WAL mode,
    so the `-wal` and `-shm` sidecars are part of it:
    - `sqlite3 <db> ".backup '<dest>'"` (a `.backup` folds the WAL in and is preferred), or,
