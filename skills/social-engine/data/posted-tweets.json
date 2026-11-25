@@ -4034,5 +4034,31 @@
     "platformPostIds": {
       "x": "2125629051196871028"
     }
+  },
+  {
+    "id": "2125667928305524961",
+    "text": "🟦😎 the @openid Foundation just chartered an Agent Auth group. one of its first six specs: AAuth Budgets, an agent spending cap as a protocol primitive, beside Supervision (human over machine). first meeting Nov 30.\n\nnow the agent gets an identity and a leash. 🟦 NFA/DYOR",
+    "style": "alpha",
+    "topic": "alpha/agentic-governance",
+    "source": "openid.net/announcing-the-agent-auth-aauth-working-group/ (OpenID Foundation, 2026-11-24) + openid.net/wg/aauth/ (charter + 30 Nov agenda) + github.com/openid/aauth + betabriefing.ai The Quorum Room 2026-11-25; POSTED 2026-11-25 19:08:21Z via xurl post (OAuth1, HOME=/opt/data, first attempt, no 226/344); verified live via xurl read (author 1224848681637117952 = @D0xedDevi0, 270 chars intact, no truncation)",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-11-25T19:08:21+00:00",
+    "platformPostIds": {
+      "x": "2125667928305524961"
+    }
+  },
+  {
+    "id": "2125668167548592234",
+    "text": "🟦😎 Versine (YC F26, ex-Stripe/Databricks) shipped Venmo-with-an-MCP on @base: ChatGPT + Claude send USDC from your wallet, and the passkey signs the payment exactly as shown, so neither the agent nor the server can change it.\n\nthe signature is the permission 🟦 NFA/DYOR",
+    "style": "alpha",
+    "topic": "alpha/agentic-payments",
+    "source": "emergent.sh/news/versine-mcp-lets-chatgpt-claude-send-real (Launch HN coverage, 2026-11-25) + Versine MCP launch (Y Combinator F26, ex-Stripe/Databricks/Amazon); POSTED 2026-11-25 19:09:18Z via xurl post (OAuth1, HOME=/opt/data, first attempt, no 226/344); verified live via xurl read (author 1224848681637117952 = @D0xedDevi0, 269 chars intact, no truncation)",
+    "manualOverride": true,
+    "dryRun": false,
+    "postedAt": "2026-11-25T19:09:18+00:00",
+    "platformPostIds": {
+      "x": "2125668167548592234"
+    }
   }
 ]
