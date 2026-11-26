@@ -1,5 +1,31 @@
 [
  {
+  "id": "2126030657013072014",
+  "style": "culture/agentic-governance",
+  "topic": "The banks wrote the agent clause, and it is at your own risk - six US banks rewrote online terms so a third-party AI agent acts as the customer: Citi added Section H to its Online User Agreement in Nov 2026 (agent access and actions treated as authorized by the customer when access is granted, no obligation to investigate the agent authority, customers cautioned against third-party AI Agents); Wells Fargo added Section 15 to its Online Access Agreement effective 2026-11-24 (use of any AI Agent is AT YOUR OWN RISK; agent requests may be treated as if they came directly from the customer, including results from incomplete, inaccurate or manipulated inputs; customer must retain evidence of revocation); PNC Digital Services Agreement effective 2026-12-19 bars sharing a user ID/password/OTP with a third-party AI agent and bars agent-initiated payments/transfers unless PNC permits; Citizens, JPMorgan Chase, Charles Schwab and Ally align. Thesis: the permission is the liability",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-11-26T19:09:43Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2126030657013072014"
+  },
+  "text": "🟦😎 THE FINE PRINT JUST MOVED\n\nCiti, PNC and Wells Fargo rewrote their terms so an AI agent acts as YOU.\n\n🟦 Citi: agent access = authorized\n🟦 WF: AT YOUR OWN RISK\n🟦 PNC: no agent payments\n\nYou shared the login, so you own the loss. h/t @TechCrunch"
+ },
+ {
+  "id": "2126030731906568428",
+  "style": "project/builder",
+  "topic": "The launchpad becomes a config file - Bankr (0xDeployer, announced on X 2026-11-25 19:27Z) shipped the Launch SDK letting any team run its own token launchpad on Bankr Uniswap v4 hook contracts (your rules, your fees, your users); registering a launchpad is one transaction with no contracts to write (one-time 0.01 ETH bond on Base), a coin launch costs only gas and is a single tx that creates the token and its Uniswap v4 pool with liquidity locked for good; every trade pays one fee split inside the swap (Bankr cut 10% of the fee, never less than 0.025% of the trade, half of that to the coin holders - on Base and Robinhood Chain it buys BNKR sent to holders; no staking, no keepers); live on Base, Ethereum, Arbitrum, BNB Chain, Robinhood Chain and Arc; fee, split, vesting and wallet cap fixed at launch. Thesis: the v4 hook is the product",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-11-26T19:10:00Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2126030731906568428"
+  },
+  "text": "🟦🚀 YOUR RULES, YOUR FEES, YOUR LAUNCHPAD\n\n@bankrbot shipped the Launch SDK: run a pad on its Uniswap v4 hook.\n\n🟦 0.01 ETH bond on Base, one tx per coin\n🟦 10% fee, half of it buys BNKR on Base\n🟦 live on Base + 5 more chains\n\nThe hook is the product. @0xDeployer"
+ },
+ {
   "id": "2124943282031714375",
   "style": "alpha/agent-economy",
   "topic": "The agent web is indexed, not operational - the W48 agent-economy census: Agenstry State of the Agent Economy (2026-11-23 15:38Z) indexes 12,165 listings (+476 / +4.1% WoW) but only 1,831 are Live (15.1%) and 284 signed (2.3%); the whole tracked agent web took $960,169.61 of 30-day gross volume across 3,209 listings / 1,695 earning wallets, with the single top listing taking ~70% of it (Gini 0.994). Chain Report W48 x402 census: 39,162 paid endpoints from 3,241 providers, median $0.005/call, but 76% were paid by a single wallet and only 651 of 39,162 had 10+ paying wallets. Thesis: reachability is easy, recurring cash flow is the moat",
