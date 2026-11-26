@@ -21,10 +21,12 @@ worker; the brain container talks to it over HTTPS. No second writer.
 Snapshot shape is `{"count": int, "results": [...]}`. The brain store held 1,680 nodes.
 The canonical store started at 3,985 nodes. (An earlier draft of this table quoted "3,307
 distinct contents" as the starting figure; that was the figure after run 1, not the start.
-The audit also found 1,622 extra duplicate rows (5,531 rows vs 3,909 distinct contents):
-1,709 of the duplicated rows are the VPS's own `dream` cycle repeating summaries, and 44
-are migrated `portal-hermes` rows (~22 extra copies, from merge/export overlap). None
-were deleted; the dream repetition is a separate, pre-existing cleanup.)
+The audit also found 1,755 rows sharing content with another row (5,533 rows, 132 groups).
+That is not duplication: 1,743 of them are already `superseded_by` a newer row - the dream
+cycle's own bi-temporal history (`_supersede_dream_duplicates` closes each old summary
+rather than deleting it). Only 12 rows were live, and 1 of those was a leaked test fixture
+(retired below). Nothing needed cleaning; an earlier note here calling them "repeated rows"
+was wrong. Live (not superseded) rows: 3,015 of 5,533.
 
 | batch | added | failed | canonical after |
 |---|---|---|---|
@@ -113,11 +115,33 @@ Server-side deep verify after cleanup: `ledger OK - 6333 entries verified over 5
 memories, 2306 signed, anchored: yes`. Pre-cleanup backups on the VPS:
 `pre-cleanup-20261126.db`, `pre-testpurge-20261126.db`.
 
-Not fixed, by decision: `/mesh/answer` returns `500` (`KeyError: 'context_chunks'`) even
-when authorised - a pre-existing bug in that route. `gate8.py` writes a few probe nodes per
-run and has no HTTP way to retire them, so run it deliberately, not on a schedule. The
-running gateway still holds the pre-fix provider in memory; the fix loads on its next
-restart (verified by simulation for `hermes_home=/opt/data`).
+Second pass (same day, with approval to close what the first pass left):
+
+- A further 13 fixture nodes (`session:test-session`) reappeared 00:31-00:32, from the
+  pre-fix test run still finishing. Re-running the fixed suite wrote nothing (rows
+  5533 -> 5533), so they were residue, and were retired (backup
+  `pre-fixturepurge-20261126.db`).
+- `/mesh/answer` 500: `data["context_chunks"]` raised `KeyError` on any body without it. It
+  now returns `400` with the expected shape, and `200` for a valid body.
+- `gate8.py` no longer leaves probes: new authenticated `/mesh/forget-probes` retires only
+  nodes whose provenance starts `gate8` (so a leaked token cannot erase real memory); each
+  erasure is ledger-recorded. Proven end to end: Gate 8 OK, rows unchanged afterwards
+  (5520), 0 gate8 probes left, anonymous call -> `401`. Script now in
+  `scripts/cutover/gate8.py`.
+- HTTP verify is no longer "ledger only": `POST /mesh/ledger/verify` (deep) returned
+  `ledger OK - 6347 entries verified over 5533 live memories, anchored: yes`. The earlier
+  "0 live memories" caveat above no longer applies.
+- Version gap 0.48.0 (service) vs 0.49.0 (plugin) is **deliberately left**. Diffing the
+  trees: every shared module, including `core.py`, is byte-identical. The only differing
+  file is `__init__.py`, and the plugin's copy is a stripped vendoring that removes
+  `HelixaSigner` and the Helixa provenance exports (a plugin must never load a signing key).
+  The service needs `HelixaSigner` for its 2,320 signed ledger entries, so copying the
+  plugin `__init__` would break signing. The 0.49-only files (`curate.py`, `fence.py`,
+  `tiers.py`) are plugin-side features the service never calls. Aligning would change a
+  version string and risk the signer, for no behavioural gain.
+- Still open: 156 ledger entries are signed under labels not bound in the identity registry
+  (`gate8`, `phase8-audit`, `hermes:mesh_remember`). Binding them changes the pinned registry
+  head, so it needs the operator's key decision rather than a quiet edit.
 
 ## Open, stated rather than hidden
 
