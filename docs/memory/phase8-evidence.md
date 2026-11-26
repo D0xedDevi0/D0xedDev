@@ -12,12 +12,19 @@ worker; the brain container talks to it over HTTPS. No second writer.
 - `/mesh/add` silently dropped `valid_from` / `valid_to`, so bi-temporal writes over HTTP
   lost their window. It now forwards both when present, with a fallback for an older
   `mesh.add` signature.
-- Pre-merge backup: `/var/lib/neural-mesh/mesh.pre-phase8.db` (SQLite backup API).
+- Backup: `/var/lib/neural-mesh/mesh.pre-phase8.db` (SQLite backup API). Correction from the
+  audit: it holds 4,913 rows, i.e. it was taken after merge run 1, so it is a mid-merge
+  snapshot, not a pre-merge baseline; the earlier rows are only recoverable from older VPS backups.
 
 ## Corpus merge (brain → canonical)
 
-Snapshot shape is `{"count": int, "results": [...]}`. Distinct contents in the brain
-store: 1,680 nodes. Canonical start: 3,985 nodes, 3,307 distinct contents.
+Snapshot shape is `{"count": int, "results": [...]}`. The brain store held 1,680 nodes.
+The canonical store started at 3,985 nodes. (An earlier draft of this table quoted "3,307
+distinct contents" as the starting figure; that was the figure after run 1, not the start.
+The audit also found 1,622 extra duplicate rows (5,531 rows vs 3,909 distinct contents):
+1,709 of the duplicated rows are the VPS's own `dream` cycle repeating summaries, and 44
+are migrated `portal-hermes` rows (~22 extra copies, from merge/export overlap). None
+were deleted; the dream repetition is a separate, pre-existing cleanup.)
 
 | batch | added | failed | canonical after |
 |---|---|---|---|
@@ -70,6 +77,47 @@ Rollback, `bash ~/.hermes/cache/memcutover/rollback.sh --check`:
 Canonical backup: `/opt/data/NEURAL_MESH/backup_mesh.sh` on a nightly
 `neural-mesh-backup.timer` (03:20 UTC, keep 7); first artifact
 `mesh-20261125T234548Z.db` (83M), built with the SQLite backup API against a live writer.
+
+## Post-completion audit (found and fixed after the first "done")
+
+Re-reading the whole job turned up defects that the gates above did not catch.
+
+1. **Private memory was readable anonymously.** Merging the brain's memory into the
+   canonical store put private content behind routes designed for a public mesh. Seven
+   POST routes returned memory content with no token: `/mesh/answer`, `/mesh/answer-proof`,
+   `/mesh/recall-proof`, `/mesh/subgraph`, `/yantrikdb/recall`, `/yantrikdb/enhanced-recall`,
+   `/yantrikdb/skills/search`. Confirmed with real queries (results carried the writer tag
+   `portal-hermes`). All seven now require the bearer token (`401` anonymous, `200`
+   authorised; backup `server.py.bak-auth2`). `/mesh/recall-paid` stays public by design.
+   Public GETs expose only aggregate counts and provenance labels, no content. The public
+   `/dashboard` already returns 404, so nothing visible depended on the anonymous routes.
+   `gate.sh` step 8 now fails if any of them answers an anonymous caller.
+2. **Test fixtures were written into the canonical store.**
+   - 18 Gate 8 probe nodes (including live-proof node `243dc60752e8`) were retired with
+     `forget_memory`, which leaves a ledger entry recording the erasure.
+   - The provider's unit tests ran on this host, where `remote.json` exists, and the
+     provider read `$HERMES_HOME/neural-mesh/remote.json` whatever `hermes_home` it was
+     given. The "local" tests therefore opened the canonical store and wrote 132 fixture
+     nodes ("the user's dog is called Kumo", "the deploy key rotates every 30 days", ...)
+     into real memory. All 132 were retired the same way; the six genuine `hermes:*` nodes
+     were kept. Fix (`98065fc`): the settings file is resolved in `initialize()` from the
+     home actually passed in, the test class clears `NEURAL_MESH_REMOTE_*`, and a
+     regression test pins it. The full suite is 63 tests in ~5 s (305 s when it went over
+     the network) and the canonical node count is unchanged across a run (5519 -> 5519).
+3. **Earlier "tests green" claims were a subset.** They ran in the sandbox, which has no
+   `remote.json`. Only the full suite on the real host exposed (2).
+4. **`gate.sh` / `rollback.sh` were not in version control** (a copy step failed silently).
+   They now live in `hermes-neural-mesh/scripts/cutover/` (`681c0b5`).
+
+Server-side deep verify after cleanup: `ledger OK - 6333 entries verified over 5519 live
+memories, 2306 signed, anchored: yes`. Pre-cleanup backups on the VPS:
+`pre-cleanup-20261126.db`, `pre-testpurge-20261126.db`.
+
+Not fixed, by decision: `/mesh/answer` returns `500` (`KeyError: 'context_chunks'`) even
+when authorised - a pre-existing bug in that route. `gate8.py` writes a few probe nodes per
+run and has no HTTP way to retire them, so run it deliberately, not on a schedule. The
+running gateway still holds the pre-fix provider in memory; the fix loads on its next
+restart (verified by simulation for `hermes_home=/opt/data`).
 
 ## Open, stated rather than hidden
 
