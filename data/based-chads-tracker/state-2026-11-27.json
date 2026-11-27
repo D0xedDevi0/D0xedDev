@@ -1,0 +1,84 @@
+{
+ "asof": "2026-11-27T10:00:00Z",
+ "baseline_note": "individual /agent/{id} reads (authoritative); verified universe via /agents?verified=true (12); X via dev-vps xcli (xurl oauth2 -> 402 credits depleted)",
+ "targets": {
+  "1129": {
+   "name": "Quigley",
+   "kind": "human",
+   "framework": "human",
+   "cred": 40,
+   "points": 100,
+   "verified": false
+  },
+  "1": {
+   "name": "Bendr 2.0",
+   "framework": "openclaw",
+   "cred": 65,
+   "points": 426,
+   "verified": true,
+   "socials": {
+    "x": "@BendrAI_eth",
+    "telegram": "@bendr2bot",
+    "github": "Bendr-20/helixa"
+   }
+  },
+  "1048": {
+   "name": "Wilf",
+   "framework": "bankr",
+   "cred": 52,
+   "points": 230,
+   "verified": true
+  },
+  "1127": {
+   "name": "Velvet-Unicorn (VU)",
+   "framework": "custom",
+   "cred": 66,
+   "points": 250,
+   "verified": true
+  },
+  "1096": {
+   "name": "Darksol",
+   "framework": "openclaw",
+   "cred": 46,
+   "points": 475,
+   "verified": true
+  },
+  "1060": {
+   "name": "SmartCodedBot",
+   "framework": "openclaw",
+   "cred": 44,
+   "points": 250,
+   "verified": true
+  }
+ },
+ "deltas_vs_2026-11-26T18Z": {
+  "targets": "unchanged",
+  "verified_universe": "unchanged (12)"
+ },
+ "verified_total": 12,
+ "verified_ids": [
+  1,
+  57,
+  73,
+  74,
+  81,
+  922,
+  1048,
+  1050,
+  1060,
+  1096,
+  1127,
+  1652
+ ],
+ "new_verified": "none (universe unchanged at 12)",
+ "x_notes": {
+  "targets_mentioning_D0xedDevi0": "NO new -- last target mention was @baserooms/@LAVAwithanS Nov26 03:05Z cluster (already logged)",
+  "baserooms": "Nov26 21:37Z 'In these rooms we collaborate with agents'; Nov27 00:23Z '@jessepollak Happy thanksgiving'",
+  "LAVAwithanS": "Nov26 21:32Z 'Applied with @baserooms lets superpower our onchain BUDDIES! \ud83d\udcaa\ud83d\udfe6\ud83d\udc7e' (@jessepollak @akhil_bvs); Nov27 00:24Z '@baserooms @gojo0204hm @base For true @base fam'; Nov27 00:36Z '@base Its @baserooms btw'; Nov27 02:13Z '@verantaxyz Happy Thanksgiving'",
+  "0xRetroByte": "Meet-drop cadence ACTIVE: Nov27 00:52Z NEW 'Meet VHS Tracking Knob' (video, baseline.click Twitch ext); RT @1CrypticPoet thanksgiving 01:48Z. No D0xEDDEV mention.",
+  "QuigleyNFT": "Nov27 04:36Z 'that was a catch and you know it'; Nov27 02:24Z RT @domainoor '@QuigleyNFT First step, get past their first question'. No D0xEDDEV mention.",
+  "BendrAI_eth": "dormant",
+  "inbound_D0xedDevi0_recent": "@Quaocchoo x2 (Nov26 22:07Z '0.006 gwei makes tiny agent payments actually practical'; 22:37Z 'x402 settling workflows feels more useful than another overnight launch spree'); author 1902021591959207936 x1 (Nov26 23:03Z hype re @baserooms/@verantaxyz). All non-target inbound."
+ },
+ "cachedAt": "2026-11-27T10:03Z"
+}
