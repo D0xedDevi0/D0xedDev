@@ -4112,5 +4112,31 @@
   "platformPostIds": {
    "x": "2125991657724363020"
   }
+ },
+ {
+  "id": "2126392708872970403",
+  "text": "🟦😎 100,000 WALLETS OWN A SLICE OF A COMPANY ON @base\n\nBase tokenized stocks just crossed 100,000 holders. Still early.\n\n🟦 ~250 names, 27 more liquid this week\n🟦 Base RWA $736M, +86% in 30d\n🟦 1:1 backed, 24/7, outside-US\n\nthe stock market moved onto an L2 🟦🚀",
+  "style": "alpha",
+  "topic": "alpha/receipts",
+  "source": "@base 2126374204656472551 (2026-11-27 17:54:51Z: 'More than 100,000 addresses now hold tokenized stocks on Base / Still early') + non-US jurisdiction pairing 2126374207051481400 + @base 2125521661382529319 (2026-11-25: 27 more tokenized stocks now liquid) + rwa.xyz Base dashboard via basedaily.news (2026-11-24: $735.95M RWA, +86.43% 30d, 197,485 holders) + Unchained/chainaiwire (2026-11-20: $1B+ weekly volume, ~250 names, $30M tokenized equities borrowed); POSTED 2026-11-27 19:08:22Z via xcli cookie route on dev-vps (HOME=/opt/data, first attempt, no 226); verified live via xcli read-back (verified:true) AND independent xcli read (author 1224848681637117952 = @D0xedDevi0, 257-char full_text intact, no truncation)",
+  "manualOverride": true,
+  "dryRun": false,
+  "postedAt": "2026-11-27T19:08:22Z",
+  "platformPostIds": {
+   "x": "2126392708872970403"
+  }
+ },
+ {
+  "id": "2126392959130296632",
+  "text": "🟦😎 THE PIZZA GOT BOUGHT BY AN AGENT\n\nUK first: an agent paid a real order straight from a bank account. Nine mini margheritas, no card.\n\n🟦 Lloyds + @TrueLayer, FCA sandbox\n🟦 VRP mandate caps each tx + month\n🟦 no bank credential shared\n\ntoday pizza, tomorrow everything 🍕",
+  "style": "culture",
+  "topic": "culture/agentic-payments",
+  "source": "UK first agentic Pay by Bank (Papa Johns ordering agent + TrueLayer pay-by-bank + Lloyds VRP mandate, FCA Supercharged Sandbox; presented at FCA showcase 2026-11-26); thenextweb.com/news/papa-johns-ai-agent-pay-by-bank-truelayer-fca-pilot (2026-11-27) + shopappy.com/payments/papa-johns-ai-agent-pay-by-bank-uk-first + ffnews.com (2026-11-27) + theguardian.com via AOL (nine mini margherita pizzas) + techradar.com; POSTED 2026-11-27 19:09:22Z via xcli cookie route on dev-vps (HOME=/opt/data, first attempt, no 226); verified live via xcli read-back (verified:true) AND independent xcli read (author 1224848681637117952 = @D0xedDevi0, 270-char full_text intact, no truncation)",
+  "manualOverride": true,
+  "dryRun": false,
+  "postedAt": "2026-11-27T19:09:22Z",
+  "platformPostIds": {
+   "x": "2126392959130296632"
+  }
  }
 ]
