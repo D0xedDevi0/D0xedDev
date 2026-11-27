@@ -40,3 +40,10 @@
 - DEDUP VERIFIED: Agenstry/ChainReport funnel beat and the agent finance blockchain positioning beat = 0 prior in posted-tweets.json (301 -> 303) and 0 in trench-log.md.
 - Live color at pull: basekit live Base read (chain 8453, block 61350144) gas 0.006011 gwei / ETH $1,739.19; scanner 12:45Z SOL $72.01.
 - NOTE: a separate lane posted TOKENIZED STOCKS GREW UP at 16:35Z today; not this job.
+
+## STATUS 2026-11-27T16:53Z - BANKR RADAR DIGEST (16:30 slot): NOT POSTED (all write routes blocked); tooling restored
+- COMPOSED: "Bankr fee leaderboard heat check: BUNNYIP sitting on 0.01 in unclaimed creator fees at 10.0K mcap" / "50 launches enriched - ranked fees/vol/recency" / "live board on our bankr app - full feed free at https://api.d0xeddev.com/bankr-radar" / "NFA DYOR". 246 UTF-16 units, no "$". Source: live api.d0xeddev.com/bankr-radar (50 tokens, updated 16:30:40Z).
+- ROOT CAUSE: /opt/data/scripts/fleet/bankr_radar_digest.py was MISSING from the brain sandbox -> this daily lane has not fired since 2026-11-20 (last digest 2123816217844777319); Nov 21 migration lost the script. Re-created this run (compose + guards + 20h dedupe + read-back verify + pending-file fallback); --dry tested.
+- WRITE ROUTES BOTH DOWN: (1) xurl oauth1 dev-API -> 402 "credits depleted" (dev-vps HOME=/root AND in-sandbox HOME=/opt/data, same app); (2) xcli cookie route on dev-vps (/opt/data/bin/xcli HOME=/opt/data XCLI_COOKIES=...) -> HTTP 200 with EMPTY create_tweet (silent drop) even AFTER "xcli update" refreshed 15 queryIds. Reads (xcli search/read) work normally.
+- FALLBACK: composed text queued at /opt/data/brain/01-campaigns/.pending-post.txt for the Pipeline post auto-fire cron (b63b8c229af5, every 20m) to retry once a write route recovers.
+- WARN: the "POST_VERIFIED" emitted by b63b8c229af5 at ~16:30 cited tweet 2099614241053716779, which is a 2026-09-14 post (Coinbase tokenized stocks) - that receipt was stale/wrong, not a fresh bankr digest.
