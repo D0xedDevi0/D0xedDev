@@ -13,6 +13,9 @@ Behaviour (see d0xeddev-social-engine skill, "Queued Reply Auto-Fire"):
     be D0xedDevi0), print POSTED <target>-><reply_id>.
   * ignore-list hit -> drop the line (stale draft for a mention we later triaged as
     junk must never fire). Fails OPEN if the ignore file is unreadable.
+  * already answered by us in-thread (the direct replier posted while a draft
+    stayed armed) -> mark the line fired with the real reply id, never
+    double-reply. Pre-check via the x-mentions-complete.py oracle; fails OPEN.
   * >280 utf-16 units -> TOO_LONG, keep (xcli would thread it, this queue is for
     single-node replies).
 Every pass appends to <replies_dir>/firer.log.
@@ -116,6 +119,30 @@ def verify(reply_id):
         return False
 
 
+def already_answered(tid):
+    """Return OUR reply id if the mention thread already has a reply from us.
+
+    Reuses the replier's oracle (x-mentions-complete.py --check), the only reliable
+    in-thread "did we answer?" test. Fail-OPEN: any read hiccup, unparseable output,
+    or an "unknown" verdict returns None so the entry fires exactly as before.
+    Guards the case where the replier posts a reply directly while the queue still
+    holds an armed draft for the same mention (would otherwise double-reply).
+    """
+    remote = ("cd /opt/data && python3 /opt/data/scripts/x-mentions-complete.py "
+              "--check " + shlex.quote(tid))
+    rc, out, _ = ssh(remote, timeout=180)
+    if not out:
+        return None
+    try:
+        body = json.loads(out[out.index("{"):out.rindex("}") + 1])
+    except Exception:
+        return None
+    for chk in (body.get("checks") or []):
+        if str(chk.get("id")) == str(tid) and chk.get("verdict") == "ANSWERED":
+            return str(chk.get("answered_by") or "answered")
+    return None
+
+
 def main():
     if not os.path.exists(QUEUE):
         print("NO_QUEUE")
@@ -137,6 +164,11 @@ def main():
             continue
         if tid in ign:
             events.append("DROPPED_IGNORED target=%s" % tid)
+            continue
+        answered_by = already_answered(tid)
+        if answered_by:
+            events.append("DEFUSED_ALREADY_ANSWERED target=%s by=%s" % (tid, answered_by))
+            fired.append("%s|%s|%s" % (tid, answered_by, text))
             continue
         if len(text.encode("utf-16-le")) // 2 > 280:
             events.append("TOO_LONG target=%s" % tid)
