@@ -4190,5 +4190,31 @@
   "platformPostIds": {
    "x": "2127078793680760899"
   }
+ },
+ {
+  "id": "2127118959451447521",
+  "style": "alpha/receipts",
+  "topic": "Base banked the week - @base weekly recap (2026-11-28 08:48Z) + DefiLlama live read (2026-11-29): Base is the #2 chain in DeFi by TVL at $4.63B ($4.86B stablecoins, USDC 88% dominance, RWA active AUM $469.38M); 200+ teams applied to Stocks Maxxing competing for $100K; 27 new tokenized stocks (PayPal, Reddit, Lululemon) and 100k+ addresses holding tokenized stocks; Coinbase Wallet shipped Direct Deposit (announced 2026-11-25 15:00Z, @CoinbaseWallet 2125605435097198999) letting eligible US users receive all or part of a paycheck as USDC on Base, 1:1 via Bridge, zero deposit fees, $3,000 per-deposit cap / $10,000 daily; live Base read: gas 0.006 gwei so a plain transfer costs ~$0.0002. Thesis: the chain agents settle on is the chain people now get paid on.",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-11-29T19:14:14Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2127118959451447521"
+  },
+  "text": "\ud83d\udfe6\ud83d\ude0e BASE BANKED THE WEEK\n\n\ud83d\udfe6 #2 in DeFi by TVL: $4.63B\n\ud83d\udfe6 200+ teams in the $100K Stocks Maxxing\n\ud83d\udfe6 Direct Deposit: paychecks land as USDC on Base, zero fees\n\ud83d\udfe6 gas 0.006 gwei, a transfer ~$0.0002\n\n@base @CoinbaseWallet NFA/DYOR\nhttps://x.com/base/status/2126599133511254486"
+ },
+ {
+  "id": "2127121033308393826",
+  "style": "culture/agentic-commerce",
+  "topic": "Signed is not settled - OpenClaw Productions (@OpenClawProd, openclawproductions.com - an x402 pay-per-call diagnostics directory) published the X Article 'Signed Is Not Settled: The x402 Week in Review, Nov 23 to 29' (2026-11-29 17:19Z, 2127089972029304981): their agent signed a one-cent x402 payment to a seller, handed over the signature and got back a second 402 instead of the resource - no money moved. Mechanism: a settlement-receipt ledger keyed on (chain, asset, from, nonce) assumes the EIP-3009 nonce is unique, but a nonce is unique only among SETTLED transfers, not among SIGNED authorizations - many signatures can share one nonce slot (the first submitted consumes it, the rest become unsubmittable but all looked valid offline), so the ledger can close an unpaid row and then silently swallow the settlement that later arrives under the same key. Supporting receipts: XRP Ledger passed 10M x402 payments through t54's facilitator at ~500-546K/day and ~$0.0002 fees; PayAI facilitator reports 577,035 settlements/30d (~84% on Base) and 23,208 in 24h. Thesis: the rail settles - proving it settled AND delivered is the missing layer.",
+  "source": "manual-override",
+  "manualOverride": true,
+  "postedAt": "2026-11-29T19:22:28Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2127121033308393826"
+  },
+  "text": "\ud83d\udfe6\ud83d\ude0e SIGNED IS NOT SETTLED\n\nan agent signed a 1-cent x402 payment and got back a second 402 instead of the data. no money moved.\n\nthe receipt is the missing layer: settle is not the same as delivered.\n\n@OpenClawProd NFA/DYOR\nhttps://x.com/OpenClawProd/status/2127089972029304981"
  }
 ]
