@@ -1,5 +1,18 @@
 [
   {
+    "id": "2126829058742988934",
+    "style": "alpha/receipts",
+    "topic": "The Friday number is nothing - Visa crypto lead Cuy Sheffield (Stabledash Neo, 2026-11-24) says on-chain agentic volume across x402 + MPP is 'somewhere around 50,000 a week, which is nothing' and has not grown meaningfully in 6-8 months (he filters wash/noise); Visa is still building an agent wallet. Corroborating public tracker 402radar: ~136K on x402 over the last 30 days (~32K/week), down ~40% on the prior 30. Surfaced 2026-11-28 19:00:07Z by @nickstarz 2126753018402267497. Thesis: the rails are real, the demand is not there yet - the machine-payment tape is still a rounding error.",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-11-29T00:02:16Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2126829058742988934"
+    },
+    "text": "\ud83d\udfe6\ud83d\ude0e THE FRIDAY NUMBER IS NOTHING\n\nVisa tracks on-chain agent payments every Friday. Across x402 and MPP it totals ~50,000 USD a week. Their crypto lead calls it nothing, flat six to eight months.\n\n402radar agrees: ~32K/week, down ~40%.\n\nTiny number, real rails. \ud83d\udfe6 @nickstarz"
+  },
+  {
     "id": "2126030657013072014",
     "style": "culture/agentic-governance",
     "topic": "The banks wrote the agent clause, and it is at your own risk - six US banks rewrote online terms so a third-party AI agent acts as the customer: Citi added Section H to its Online User Agreement in Nov 2026 (agent access and actions treated as authorized by the customer when access is granted, no obligation to investigate the agent authority, customers cautioned against third-party AI Agents); Wells Fargo added Section 15 to its Online Access Agreement effective 2026-11-24 (use of any AI Agent is AT YOUR OWN RISK; agent requests may be treated as if they came directly from the customer, including results from incomplete, inaccurate or manipulated inputs; customer must retain evidence of revocation); PNC Digital Services Agreement effective 2026-12-19 bars sharing a user ID/password/OTP with a third-party AI agent and bars agent-initiated payments/transfers unless PNC permits; Citizens, JPMorgan Chase, Charles Schwab and Ally align. Thesis: the permission is the liability",
