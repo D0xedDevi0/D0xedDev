@@ -4255,5 +4255,18 @@
       "x": "2127479543879586050"
     },
     "text": "🟦😎 $10 BILLION ON A 5-MONTH-OLD TOKEN STANDARD\n\nB20 (live on @base Jun 25) crossed $10B cumulative DEX volume: $207M day one, $1.05B by Sep 3, ~$4.7B late Oct, $10B today.\n\nbase DEX did ~$958M in 24h. 83.7% of it is memecoins. the native mint is the product. NFA DYOR"
+  },
+  {
+    "id": "2127547250629050732",
+    "style": "alpha/agentic-commerce",
+    "topic": "Agentic Black Friday - Shopify president Harley Finkelstein on CNBC Squawk Box (2026-11-27): sales rung up by AI shopping agents ran about 3.3x last Black Friday, and he called it the first real Black Friday where agentic plays a real role; no dollar figure disclosed (Shop app channel). Context: Shopify merchants sold ~$7.6B on Black Friday alone (+21%, ~$6.8M/min peak, $120.09 avg cart) and $14.6B over BFCM 2025; Adobe put US online Black Friday spend at $13.1B (+11.1%) and projected Cyber Monday $15.1B. Thesis: the buyer is a bot now and the storefront front door is an API. Zero prior Shopify coverage in the dedup log.",
+    "source": "manual-override",
+    "manualOverride": true,
+    "postedAt": "2026-11-30T23:36:07Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2127547250629050732"
+    },
+    "text": "🟦😎 AGENTIC BLACK FRIDAY\n\nShopify says sales rung up by AI shopping agents ran ~3.3x last Black Friday. Per Finkelstein: the first real one where agentic plays a real role.\n\nThe buyer is a bot now. The front door is an API. Cyber Monday is live. 🟦"
   }
 ]
