@@ -4359,5 +4359,18 @@
    "x": "2128206875154158064"
   },
   "text": "🟦😎 we taught agents to pay before we taught them the rules.\n\nDeputyBench: agents clear authorization just 59.8% of the time.\n\nthe fix landing: bounded-autonomy tiers, an IETF draft, ERC-8183 session keys.\n\nthe brake is the product."
+ },
+ {
+  "id": "2128271184848617472",
+  "style": "alpha/receipts",
+  "topic": "ERC-8004 reputation farming (Base)",
+  "source": "manual-override 2026-12-02T23:30Z alpha auto-poster",
+  "manualOverride": true,
+  "postedAt": "2026-12-02T23:32:46Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2128271184848617472"
+  },
+  "text": "🟦😎 the agent economy runs on a reputation layer that farms itself.\n\n682K ERC-8004 feedback records on Base audited: 57.3% are automated vouches from a few dozen wallets to one agent. 0.04% carry proof of payment.\n\nno receipt, no reputation. h/t @jpanagis_"
  }
 ]
