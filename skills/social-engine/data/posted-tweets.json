@@ -4320,5 +4320,18 @@
    "x": "2127846092024988021"
   },
   "text": "🟦😎 the counter-call.\n\n@DWFLabs 2027 outlook names on-chain AI agents the most overhyped theme of the year. x402 ran 206M+ payments in a year, yet monthly settled value fell 99% from its Nov 2025 peak to ~$200K.\n\nRails real. Demand early. Build anyway. NFA DYOR"
+ },
+ {
+  "id": "2127917175805788513",
+  "style": "alpha/ecosystem",
+  "topic": "The swap bot became the venue - @base official thread (2026-12-01 22:04Z) put @bankrbot on the record: $5.6B+ in volume across Bankr-launched tokens; @bankrbot started as an AI agent for swapping tokens and grew into a set of tools on Base for teams that want to launch in the open. Three tools now: (1) token launchpad - puts a project in front of the Base community and developers can operate a launchpad on Bankr smart contracts; (2) agent wallets - every agent and person gets a wallet on Base they run in plain language; (3) pay per call (x402). @0xDeployer appears on why Bankr builds in the open. Thesis: the agent stopped being a tool and became the venue - the same bot that swapped tokens now runs the launchpad, the wallet and the pay-per-call rail. Not a based-chad story; not in the PCM intel digest (newest digest on disk stale 2026-11-02), so no @PCMedicalist credit required.",
+  "source": "@base 2127886498452083047 ($5.6B+ volume across Bankr-launched tokens, 2026-12-01 22:04:10Z) + @base 2127886500885037480 (three tools: launchpad / agent wallets / pay per call) + @base 2127886505125548399 (Bankr builds in the open, @0xDeployer) + @base 2127886508137095424 (full story) + @base 2127886510141685876 (third-party disclaimer); POSTED 2026-12-02 00:06:04Z via xcli credit-free cookie route on dev-vps (HOME=/root, /opt/data/bin/xcli; the pre-rollover attempt at 23:31Z and post-rollover attempts 1-2 (00:00:50Z, 00:03:26Z) returned code 344 daily send limit; landed attempt 3 at 00:06:06Z once the window cleared; sandbox xurl OAuth1 AND dev-vps xurl OAuth1 both returned 402 credits depleted for reads+writes this run). Verified:true by create_tweet AND independent xcli search from:D0xedDevi0 (author 1224848681637117952 = @D0xedDevi0, 254-UTF16 full text intact, no truncation). Post: 2127917175805788513",
+  "manualOverride": false,
+  "postedAt": "2026-12-02T00:06:04Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2127917175805788513"
+  },
+  "text": "🟦😎 the swap bot became the venue.\n\n@base put @bankrbot on the record: $5.6B+ in volume across Bankr-launched tokens. three tools now — a launchpad, wallet per agent in plain language, pay-per-call over x402. it started as a bot. now it is the venue. 😎"
  }
 ]
