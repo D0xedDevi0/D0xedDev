@@ -4333,5 +4333,31 @@
    "x": "2127917175805788513"
   },
   "text": "🟦😎 the swap bot became the venue.\n\n@base put @bankrbot on the record: $5.6B+ in volume across Bankr-launched tokens. three tools now — a launchpad, wallet per agent in plain language, pay-per-call over x402. it started as a bot. now it is the venue. 😎"
+ },
+ {
+  "id": "2128205585263079900",
+  "style": "alpha/receipts",
+  "topic": "agent-economy clearing/netting",
+  "source": "manual-override 2026-12-02T19:12Z alpha wave",
+  "manualOverride": true,
+  "postedAt": "2026-12-02T19:12:06Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2128205585263079900"
+  },
+  "text": "🟦😎 the agent economy got a clearing house.\n\nAevum netted 6 agents + 6,120 x402 micro-payments off-chain - 6,000+ settlements became 7 on-chain txs.\n\nsub-cent machine payments clear like interbank netting, not one tx per call.\n\nsrc: https://t.co/mXaTHVmisk"
+ },
+ {
+  "id": "2128206875154158064",
+  "style": "culture/narrative",
+  "topic": "agent-authorization standards",
+  "source": "manual-override 2026-12-02T19:17Z alpha wave",
+  "manualOverride": true,
+  "postedAt": "2026-12-02T19:17:13Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2128206875154158064"
+  },
+  "text": "🟦😎 we taught agents to pay before we taught them the rules.\n\nDeputyBench: agents clear authorization just 59.8% of the time.\n\nthe fix landing: bounded-autonomy tiers, an IETF draft, ERC-8183 session keys.\n\nthe brake is the product."
  }
 ]
