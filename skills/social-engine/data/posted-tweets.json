@@ -4372,5 +4372,31 @@
    "x": "2128271184848617472"
   },
   "text": "🟦😎 the agent economy runs on a reputation layer that farms itself.\n\n682K ERC-8004 feedback records on Base audited: 57.3% are automated vouches from a few dozen wallets to one agent. 0.04% carry proof of payment.\n\nno receipt, no reputation. h/t @jpanagis_"
+ },
+ {
+  "id": "2129252414528143436",
+  "style": "alpha/security",
+  "topic": "Agentic Offensive Frameworks (AOFs) — agent-run offense at SI scale",
+  "source": "manual-override 2026-12-05T16:30Z alpha auto-poster",
+  "manualOverride": true,
+  "postedAt": "2026-12-05T16:31:49Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2129252414528143436"
+  },
+  "text": "🟦 offense is a product category now: Agentic Offensive Frameworks. ARTEX, Cairn, PentAGI, HexStrike, Cyber Strike AI — LLM stacks driving intrusions at SI scale, not human pace. Your agent stack needs a defense lane. intel: @PCMedicalist via @0xRetroByte 🟦😎"
+ },
+ {
+  "id": "2129616114355441891",
+  "text": "🟦😎 x402 got audited\n\n$52.7M, 198.9M settlements since May 2025. strip self-pays, bulk flows, thin sellers → $25.6M. only 0.6-7.5% of that looks like an agent.\n\n$1.92M of real agent commerce at best. the rest is scripts in a robot suit.\n\n@trmlabs via @opcastil",
+  "style": "alpha",
+  "topic": "TRM Labs x402 audit: $52.7M traced, $25.62M after screens, 0.6-7.5% agentic",
+  "manualOverride": true,
+  "source": "manual-override",
+  "postedAt": "2026-12-06T16:37:02Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2129616114355441891"
+  }
  }
 ]
