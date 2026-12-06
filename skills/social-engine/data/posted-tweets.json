@@ -4398,5 +4398,31 @@
   "platformPostIds": {
    "x": "2129616114355441891"
   }
+ },
+ {
+  "id": "2129656387815047200",
+  "text": "🟦😎 one curve broke. the chain did not.\n\n@ethereumfndn: BN254 is now insecure vs classical attackers. Tornado Cash holds ~$491M on it. @drakefjustin: a material chance one forged proof drains it.\n\n@base runs more than one proof system.\n\ndefense in depth is the product. NFA",
+  "style": "alpha",
+  "topic": "EF BN254 advisory: curve insecure vs classical attackers; Base multi-proof response",
+  "manualOverride": true,
+  "source": "manual-override",
+  "postedAt": "2026-12-06T19:17:04Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2129656387815047200"
+  }
+ },
+ {
+  "id": "2129656558338593070",
+  "text": "🟦😎 the exploit is your memory.\n\n1.3M fake transfers into 475K @base wallets in six hours today. name is USDC in Lisu, Armenian, Cherokee and roman numerals, invisible chars inside.\n\n946 lookalikes in 431 agent payment histories (@agenticfinanceg).\n\nverify the full address. NFA",
+  "style": "culture/narrative",
+  "topic": "Fake USDC homoglyph token spray on Base: 1.3M transfers/475K wallets; 946 lookalikes in 431 agent wallets",
+  "manualOverride": true,
+  "source": "manual-override",
+  "postedAt": "2026-12-06T19:17:45Z",
+  "dryRun": false,
+  "platformPostIds": {
+   "x": "2129656558338593070"
+  }
  }
 ]
