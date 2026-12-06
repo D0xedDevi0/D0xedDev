@@ -120,6 +120,7 @@ description = "Agent-generated state/log/prose artifacts under version control. 
 regexTarget = "line"
 paths = [
   '''(^|/)skills/[^/]+/data/[^/]+\.json$''',
+  '''(^|/)skills/[^/]+/data/[^/]+\.json\.bak[^/]*$''',
   '''(^|/)data/[^/]+\.(log|json|md|txt)$''',
   '''(^|/)trench-log\.md$''',
   '''(^|/)mesh_terminal/data/[^/]+\.json$''',
