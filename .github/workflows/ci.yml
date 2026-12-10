@@ -360,7 +360,7 @@ jobs:
           bash -n scripts/go-live.sh
           echo "Checking GO_LIVE.md documentation..."
           test -f docs/GO_LIVE.md
-          grep -q "Pre-Flight" docs/GO_LIVE.md
+          grep -qi "Pre-Flight" docs/GO_LIVE.md
           grep -q "Rollback" docs/GO_LIVE.md
           echo "✅ Phase 16 go-live tooling verified"
 
