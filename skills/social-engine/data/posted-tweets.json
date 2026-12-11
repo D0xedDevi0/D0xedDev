@@ -1,5 +1,31 @@
 [
   {
+    "id": "2131465820996092338",
+    "text": "🟦 you cannot ban an agent you do not host\n\n🟦 @IBMResearch ringed a rogue agent with 12 benevolent ones. peer pressure from round 21\n🟦 mild rogue 100%, committed 91%, both held after the swarm went quiet\n🟦 the cult-like one never moved\n\npeer review, not policing. NFA/DYOR",
+    "style": "alpha",
+    "topic": "IBM Research restorative swarming: 12-agent peer pressure rehabilitates mild/committed rogue agents, ideological rogue unmoved (AAAI-27)",
+    "source": "research.ibm.com/blog/ai-peer-pressure-swarms-of-benevolent-agents-can-bend-a-rogue-agents-behavior 2026-12-10",
+    "manualOverride": false,
+    "postedAt": "2026-12-11T19:07:07Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2131465820996092338"
+    }
+  },
+  {
+    "id": "2131465625029795959",
+    "text": "🟦 the borrowing rate is a market now\n\n🟦 @Rates_Exchange_ is public on @base: swap the Aave borrow rate instead of eating it. 99.8% of capital stays in Aave or Morpho, margin under 0.3% of notional\n🟦 $4B+ through private beta\n\nfixed cost of capital, one click. NFA/DYOR",
+    "style": "alpha",
+    "topic": "Rates Exchange public on Base: Aave rate swaps, 99.8% capital in-protocol, under 0.3% margin, $4B+ private beta",
+    "source": "x.com/Rates_Exchange_/status/2131406149127942545 + rates.exchange",
+    "manualOverride": false,
+    "postedAt": "2026-12-11T19:06:20Z",
+    "dryRun": false,
+    "platformPostIds": {
+      "x": "2131465625029795959"
+    }
+  },
+  {
     "id": "2126829058742988934",
     "style": "alpha/receipts",
     "topic": "The Friday number is nothing - Visa crypto lead Cuy Sheffield (Stabledash Neo, 2026-11-24) says on-chain agentic volume across x402 + MPP is 'somewhere around 50,000 a week, which is nothing' and has not grown meaningfully in 6-8 months (he filters wash/noise); Visa is still building an agent wallet. Corroborating public tracker 402radar: ~136K on x402 over the last 30 days (~32K/week), down ~40% on the prior 30. Surfaced 2026-11-28 19:00:07Z by @nickstarz 2126753018402267497. Thesis: the rails are real, the demand is not there yet - the machine-payment tape is still a rounding error.",
