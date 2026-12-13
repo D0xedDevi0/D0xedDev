@@ -39,6 +39,17 @@ const LEARN_SECTIONS = [
     count: "7 categories",
   },
   {
+    href: "/learn/recall-benchmark",
+    icon: "📈",
+    title: "Measured Recall",
+    description:
+      "A retrieval benchmark for NEURAL_MESH run against the live store: hit rates, latency, and the config finding that changed the default.",
+    cta: "See the Numbers",
+    border: "border-cyan-500/40",
+    badge: "bg-cyan-500/10 border-cyan-500/30 text-cyan-300",
+    count: "80 probes",
+  },
+  {
     href: "/learn/tools",
     icon: "🛠️",
     title: "Developer Tools",
