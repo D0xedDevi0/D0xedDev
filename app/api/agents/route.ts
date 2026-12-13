@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { agentRegistry } from "@/lib/agent-registry";
+import { agentRegistry, RegistryStorageError } from "@/lib/agent-registry";
 
 // GET /api/agents — list registered agents with optional filters.
 // Query params: ?status=active&capability=trading-signals&sort=newest&page=1
@@ -25,7 +25,15 @@ export async function GET(req: NextRequest) {
       page,
     });
 
-    return NextResponse.json({ status: "success", data: agents, total, page });
+    // `storage` lets a client tell "no agents yet" apart from "this runtime
+    // cannot hold registrations" — an empty list alone cannot say which.
+    return NextResponse.json({
+      status: "success",
+      data: agents,
+      total,
+      page,
+      storage: agentRegistry.storageStatus(),
+    });
   } catch (err) {
     console.error("GET /api/agents error:", err);
     return NextResponse.json(
@@ -71,6 +79,17 @@ export async function POST(req: NextRequest) {
       { status: 201 },
     );
   } catch (err) {
+    if (err instanceof RegistryStorageError) {
+      return NextResponse.json(
+        {
+          status: "error",
+          code: err.code,
+          message: err.message,
+          storage: agentRegistry.storageStatus(),
+        },
+        { status: 503 },
+      );
+    }
     const message = err instanceof Error ? err.message : "Registration failed.";
     const status =
       message.includes("already registered") ||

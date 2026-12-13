@@ -39,6 +39,9 @@ jobs:
         # Wallet balances are not revenue; this fails if that ever regresses.
         run: npm run test:revenue-accounting
 
+      - name: Test agent registry storage honesty
+        run: npm run test:agent-registry
+
       - name: Test cx helper
         run: npm run test:cx
 

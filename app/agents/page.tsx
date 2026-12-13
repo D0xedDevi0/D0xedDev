@@ -60,6 +60,9 @@ function getAgentSocialPlatforms(capabilities: string[]): string[] {
 
 export default function AgentsPage() {
   const [agents, setAgents] = useState<Agent[]>([]);
+  // "durable" | "ephemeral" | undefined (unknown) — an empty list means different
+  // things in each case, so the empty state must not guess.
+  const [storage, setStorage] = useState<string | undefined>(undefined);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("");
   const [showRegister, setShowRegister] = useState(false);
@@ -85,7 +88,10 @@ export default function AgentsPage() {
     return fetch(`/api/agents${qs}`)
       .then((r) => r.json())
       .then((d) => {
-        if (d.status === "success") setAgents(d.data);
+        if (d.status === "success") {
+          setAgents(d.data);
+          setStorage(d.storage);
+        }
       })
       .catch(() => {});
   }, []);
@@ -359,11 +365,17 @@ export default function AgentsPage() {
           ) : agents.length === 0 ? (
             <div className="text-center py-20">
               <p className="text-5xl mb-4">🤖</p>
-              <p className="text-gray-400 text-lg mb-2">No agents found.</p>
+              <p className="text-gray-400 text-lg mb-2">
+                {storage === "ephemeral"
+                  ? "Directory is read-only on this host."
+                  : "No agents found."}
+              </p>
               <p className="text-gray-600 text-sm">
                 {filter
                   ? `No agents with capability "${filter}".`
-                  : "Be the first to register!"}
+                  : storage === "ephemeral"
+                    ? "Registrations cannot be stored on this deployment yet, so the list stays empty. Nothing was lost — the directory needs durable storage before it can accept entries."
+                    : "Be the first to register!"}
               </p>
             </div>
           ) : (

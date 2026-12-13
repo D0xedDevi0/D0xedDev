@@ -5,7 +5,9 @@
  * Backed by skills/openclaw-bridge/data/agents.json (file-based store).
  */
 
-import { readFile, writeFile } from "fs/promises";
+import { readFile, writeFile, mkdir } from "fs/promises";
+import { mkdirSync, writeFileSync, rmSync } from "fs";
+import { dirname } from "path";
 import { resolve } from "path";
 import { randomUUID } from "crypto";
 import { verifyMessage } from "ethers";
@@ -115,10 +117,25 @@ interface AgentStore {
 
 // ── Path resolution ─────────────────────────────────────────────────────────
 
+let cachedStorage: "durable" | "ephemeral" | null = null;
+
 const AGENTS_PATH = resolve(
   process.cwd(),
   "skills/openclaw-bridge/data/agents.json",
 );
+
+/**
+ * Thrown when the directory cannot persist a registration. On serverless hosts
+ * the bundle is read-only, so accepting a write and dropping it would hand the
+ * caller a 201 for something that no longer exists. Fail loudly instead.
+ */
+export class RegistryStorageError extends Error {
+  readonly code = "storage_unavailable";
+  constructor(message: string) {
+    super(message);
+    this.name = "RegistryStorageError";
+  }
+}
 
 // ── AgentRegistry class ─────────────────────────────────────────────────────
 
@@ -153,7 +170,40 @@ export class AgentRegistry {
 
   private async writeStore(store: AgentStore): Promise<void> {
     store.stats.lastUpdated = new Date().toISOString();
-    await writeFile(AGENTS_PATH, JSON.stringify(store, null, 2), "utf-8");
+    try {
+      await mkdir(dirname(AGENTS_PATH), { recursive: true });
+      await writeFile(AGENTS_PATH, JSON.stringify(store, null, 2), "utf-8");
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException)?.code;
+      throw new RegistryStorageError(
+        `Agent registry storage is not writable on this runtime (${code ?? "unknown"}). ` +
+          "Registration needs durable storage: a writable volume, or a hosted store.",
+      );
+    }
+  }
+
+  /**
+   * What this runtime can do with registrations: `durable` when the store is
+   * writable, `ephemeral` when reads work but writes cannot persist. Callers
+   * (the API and the UI) use this so an empty list is never mistaken for a
+   * working directory.
+   */
+  storageStatus(): "durable" | "ephemeral" {
+    if (cachedStorage) return cachedStorage;
+    let status: "durable" | "ephemeral" = "ephemeral";
+    try {
+      // A same-directory probe: if we cannot even create the directory here,
+      // no registration can survive.
+      mkdirSync(dirname(AGENTS_PATH), { recursive: true });
+      const probe = `${AGENTS_PATH}.probe`;
+      writeFileSync(probe, "probe", "utf-8");
+      rmSync(probe, { force: true });
+      status = "durable";
+    } catch {
+      status = "ephemeral";
+    }
+    cachedStorage = status;
+    return status;
   }
 
   /** Verify an ECDSA signature against an expected wallet address. */
