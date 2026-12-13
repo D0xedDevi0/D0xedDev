@@ -144,3 +144,9 @@ config-patched.js
 
 # Never again: generated signer keys live outside the work tree (see scripts/og-snapshot/gen_signer3.py)
 *.secret.json
+
+# Runtime state, not source. These were the bulk of recent main commits and
+# kept pushing app releases out of the deploy stream.
+skills/social-engine/data/posted-tweets.json*
+.post-queue
+trench-log.md

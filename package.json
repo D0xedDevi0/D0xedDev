@@ -104,7 +104,8 @@
     "test:devio-wallet-key-validator": "npx tsx scripts/test-devio-wallet-key-validator.ts",
     "bankr:deploy": "npx tsx scripts/deploy-bankr-x402.ts",
     "bankr:launch": "npx tsx scripts/launch-devio-token.ts",
-    "bankr:claim-fees": "npx tsx scripts/claim-devio-fees.ts"
+    "bankr:claim-fees": "npx tsx scripts/claim-devio-fees.ts",
+    "test:revenue-accounting": "node --experimental-strip-types --no-warnings scripts/test-revenue-accounting.mjs"
   },
   "dependencies": {
     "@bankr/cli": "^0.3.13",

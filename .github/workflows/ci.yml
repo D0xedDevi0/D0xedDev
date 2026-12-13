@@ -35,6 +35,10 @@ jobs:
       - name: Type-check
         run: npx tsc --noEmit
 
+      - name: Test revenue accounting
+        # Wallet balances are not revenue; this fails if that ever regresses.
+        run: npm run test:revenue-accounting
+
       - name: Test cx helper
         run: npm run test:cx
 

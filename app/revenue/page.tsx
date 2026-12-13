@@ -28,7 +28,20 @@ interface RevenuePayload {
     blockNumber: number;
     txHash: string;
   }>;
-  estimatedTotalRevenueUsd: number;
+  treasury: {
+    ethBalance: string;
+    ethBalanceUsd: number | null;
+    usdcBalance: string;
+    usdcBalanceUsd: number;
+    totalUsd: number | null;
+  };
+  claimableFeesUsd: number;
+  customerRevenueUsd: null;
+  customerRevenueStatus: "unavailable";
+  x402ChallengeNetworkLabel: string;
+  priceSource: "coingecko" | "dexscreener" | "unavailable";
+  /** @deprecated treasury + unclaimed fees; not revenue. */
+  estimatedTotalRevenueUsd: number | null;
   message?: string;
 }
 
@@ -115,11 +128,17 @@ export default function RevenuePage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <StatCard
-              label="Total Revenue (Est.)"
+              label="Treasury Held"
               emoji="💰"
               borderColor="border-emerald-500/30"
               textColor="text-emerald-400"
-              value={loading ? "…" : fmtUsd(data?.estimatedTotalRevenueUsd ?? 0)}
+              value={
+                loading
+                  ? "…"
+                  : data?.treasury?.totalUsd == null
+                    ? "—"
+                    : fmtUsd(data.treasury.totalUsd)
+              }
             />
             <StatCard
               label="USDC Balance"
@@ -144,17 +163,33 @@ export default function RevenuePage() {
               }
             />
             <StatCard
-              label="x402 Receipts"
+              label="Claimable Fees"
               emoji="📬"
               borderColor="border-yellow-500/30"
               textColor="text-yellow-400"
-              value={loading ? "…" : `${data?.x402Receipts ?? 0}`}
+              value={
+                loading ? "…" : fmtUsd(data?.claimableFeesUsd ?? 0)
+              }
             />
           </div>
           {data && (
-            <p className="text-gray-600 text-xs text-right mt-2">
-              Updated {new Date(data.timestamp).toLocaleTimeString()}
-            </p>
+            <div className="mt-3 space-y-1 text-xs">
+              <p className="text-amber-400/80">
+                Customer revenue: <span className="font-semibold">unavailable</span> —
+                no settlement is attributable to a paid endpoint yet. Treasury
+                balances and claimable fees are funds held, not earnings.
+              </p>
+              <p className="text-gray-600">
+                {data.x402Receipts} receipt(s) on-chain · x402 challenges on{" "}
+                {data.x402ChallengeNetworkLabel} ·{" "}
+                {data.priceSource === "unavailable"
+                  ? "ETH unpriced at read time"
+                  : `ETH price via ${data.priceSource}`}
+              </p>
+              <p className="text-gray-600 text-right">
+                Updated {new Date(data.timestamp).toLocaleTimeString()}
+              </p>
+            </div>
           )}
         </div>
       </section>

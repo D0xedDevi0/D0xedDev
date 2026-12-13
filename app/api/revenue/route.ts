@@ -6,6 +6,15 @@ const RPC_URL = "https://mainnet.base.org";
 const USDC_ADDRESS = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 const FEE_RECIPIENT = "0xf8f96d9801b27046c6fbf662ba3a3b4baa68de83";
 import { NEW_DEVIO_ADDRESS, DEVIO_PAIR_ADDRESS, RH_DEVIO_PAIR_ADDRESS, OLD_DEVIO_ADDRESS } from "@/app/lib/devio-registry";
+import { computeRevenue, chainLabel } from "@/app/lib/revenue-accounting";
+
+/**
+ * The CAIP-2 network our x402 endpoints currently challenge on. Verified against
+ * the live 402 responses: every paid route answers `eip155:84532` (Base Sepolia).
+ * Mainnet rollout must change this constant in the same commit, so the dashboard
+ * can never label testnet settlement as mainnet revenue.
+ */
+const X402_CHALLENGE_NETWORK = "eip155:84532";
 
 const DEVIO_ADDRESS = NEW_DEVIO_ADDRESS;
 const RECEIPT_REGISTRY = "0x76d10574bA10975fd3125d22c8d5E5Aa6F928344";
@@ -16,7 +25,8 @@ interface RevenuePayload {
   wallet: string;
   chain: string;
   ethBalance: string;
-  ethBalanceUsd: number;
+  /** null when ETH could not be priced — never a fabricated fallback. */
+  ethBalanceUsd: number | null;
   usdcBalance: string;
   usdcBalanceUsd: number;
   dopplerFees: {
@@ -33,7 +43,27 @@ interface RevenuePayload {
     blockNumber: number;
     txHash: string;
   }>;
-  estimatedTotalRevenueUsd: number;
+  /** Funds held, not money earned. */
+  treasury: {
+    ethBalance: string;
+    ethBalanceUsd: number | null;
+    usdcBalance: string;
+    usdcBalanceUsd: number;
+    totalUsd: number | null;
+  };
+  /** Doppler fees earned but not yet claimed. */
+  claimableFeesUsd: number;
+  /** null until a payment is attributable to a paid endpoint. */
+  customerRevenueUsd: null;
+  customerRevenueStatus: "unavailable";
+  priceSource: "coingecko" | "dexscreener" | "unavailable";
+  x402ChallengeNetwork: string;
+  x402ChallengeNetworkLabel: string;
+  /**
+   * @deprecated Treasury + unclaimed fees, kept for older consumers only.
+   * Not revenue; the dashboard reads `treasury` and `customerRevenueUsd`.
+   */
+  estimatedTotalRevenueUsd: number | null;
 }
 
 async function rpcCall(method: string, params: any[]): Promise<any> {
@@ -128,6 +158,26 @@ async function getDopplerFees(): Promise<RevenuePayload["dopplerFees"]> {
   }
 }
 
+/**
+ * ETH/USD from CoinGecko, or null. Deliberately returns null rather than a
+ * hardcoded price: a stale number presented as a valuation is a lie with extra
+ * steps, and it silently changes every USD figure derived from it.
+ */
+async function getEthPriceUsd(): Promise<number | null> {
+  try {
+    const resp = await fetch(
+      "https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd",
+      { signal: AbortSignal.timeout(8_000), cache: "no-store" },
+    );
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    const usd = Number(data?.ethereum?.usd);
+    return Number.isFinite(usd) && usd > 0 ? usd : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function GET() {
   try {
     const [ethHex, usdcHex, receiptCount, dopplerFees] = await Promise.all([
@@ -138,36 +188,43 @@ export async function GET() {
     ]);
 
     const ethBalance = BigInt(ethHex).toString();
-    const usdcBalance = (Number(BigInt(usdcHex)) / 1e6).toFixed(6);
+    const usdcBalance = BigInt(usdcHex).toString();
 
-    // ETH price estimate (from Doppler or static fallback)
-    const ethPrice = dopplerFees?.wethUsd
-      ? dopplerFees.wethUsd / (parseFloat(dopplerFees.wethClaimable) || 1e-18)
-      : 1929; // fallback
+    // No fabricated fallback price: if no source answers, ETH is reported as
+    // unpriced (null) instead of being valued at a stale hardcoded number.
+    const ethPriceUsd = await getEthPriceUsd();
 
-    const ethBalanceUsd =
-      (Number(BigInt(ethHex)) / 1e18) * ethPrice;
-    const usdcBalanceUsd = parseFloat(usdcBalance);
-
-    const estimatedTotalRevenueUsd =
-      usdcBalanceUsd +
-      ethBalanceUsd +
-      (dopplerFees?.devioUsd ?? 0) +
-      (dopplerFees?.wethUsd ?? 0);
+    const split = computeRevenue(
+      {
+        ethWei: ethBalance,
+        usdcUnits: usdcBalance,
+        ethPriceUsd,
+        ethPriceSource: ethPriceUsd === null ? "unavailable" : "coingecko",
+      },
+      dopplerFees,
+    );
 
     const payload: RevenuePayload = {
       status: "success",
       timestamp: new Date().toISOString(),
       wallet: FEE_RECIPIENT,
       chain: "Base",
-      ethBalance: (Number(BigInt(ethHex)) / 1e18).toFixed(18),
-      ethBalanceUsd,
-      usdcBalance,
-      usdcBalanceUsd,
+      ethBalance: split.treasury.ethBalance,
+      ethBalanceUsd: split.treasury.ethBalanceUsd,
+      usdcBalance: split.treasury.usdcBalance,
+      usdcBalanceUsd: split.treasury.usdcBalanceUsd,
       dopplerFees,
       x402Receipts: receiptCount,
-      recentTransfers: [], // populated from x402-economy data file when available
-      estimatedTotalRevenueUsd,
+      // Nothing is attributed here without a settlement we can point at.
+      recentTransfers: [],
+      treasury: split.treasury,
+      claimableFeesUsd: split.claimableFeesUsd,
+      customerRevenueUsd: split.customerRevenueUsd,
+      customerRevenueStatus: split.customerRevenueStatus,
+      priceSource: split.priceSource,
+      x402ChallengeNetwork: X402_CHALLENGE_NETWORK,
+      x402ChallengeNetworkLabel: chainLabel(X402_CHALLENGE_NETWORK),
+      estimatedTotalRevenueUsd: split.treasuryAndFeesUsd,
     };
 
     return NextResponse.json(payload, {

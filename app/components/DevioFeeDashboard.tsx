@@ -24,7 +24,12 @@ interface RevenueData {
     share: string;
   } | null;
   x402Receipts: number;
-  estimatedTotalRevenueUsd: number;
+  treasury?: { totalUsd: number | null };
+  claimableFeesUsd?: number;
+  customerRevenueUsd?: null;
+  x402ChallengeNetworkLabel?: string;
+  /** @deprecated treasury + unclaimed fees; not revenue. */
+  estimatedTotalRevenueUsd: number | null;
 }
 
 function fmtUsd(value: number): string {
@@ -115,14 +120,23 @@ export default function DevioFeeDashboard() {
               />
             </div>
 
-            {/* Total Revenue Strip */}
-            <div className="flex items-center justify-between rounded-xl border border-emerald-400/25 bg-emerald-950/[0.15] px-5 py-3">
-              <span className="text-sm font-black uppercase tracking-[0.18em] text-emerald-300/80 font-doto">
-                Total Revenue (est.)
-              </span>
-              <span className="text-2xl font-black tracking-tight text-emerald-200">
-                {fmtUsd(data.estimatedTotalRevenueUsd)}
-              </span>
+            {/* Treasury strip — deliberately not labelled "revenue": held funds
+                and unclaimed fees are not money a customer paid us. */}
+            <div className="rounded-xl border border-emerald-400/25 bg-emerald-950/[0.15] px-5 py-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-black uppercase tracking-[0.18em] text-emerald-300/80 font-doto">
+                  Treasury + Unclaimed Fees
+                </span>
+                <span className="text-2xl font-black tracking-tight text-emerald-200">
+                  {data.treasury?.totalUsd == null
+                    ? "—"
+                    : fmtUsd((data.treasury.totalUsd ?? 0) + (data.claimableFeesUsd ?? 0))}
+                </span>
+              </div>
+              <p className="mt-1 text-[10px] uppercase tracking-[0.14em] text-white/35 font-doto">
+                Customer revenue: unavailable
+                {data.x402ChallengeNetworkLabel ? ` · x402 on ${data.x402ChallengeNetworkLabel}` : ""}
+              </p>
             </div>
 
             {/* Quick action — full fee detail links */}
