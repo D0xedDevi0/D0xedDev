@@ -20,6 +20,26 @@ interface Agent {
   created_at: string;
 }
 
+/**
+ * The registry's public list returns a deliberately small subset (id, name,
+ * capabilities, status, version, created_at). The card renders wallet, pricing
+ * and endpoint too, so fill the gaps here rather than assuming the payload.
+ */
+function normaliseAgent(raw: Partial<Agent> & { id?: string }): Agent {
+  return {
+    id: String(raw.id ?? ""),
+    name: raw.name?.trim() || "Unnamed agent",
+    wallet: typeof raw.wallet === "string" ? raw.wallet : "",
+    description: raw.description ?? null,
+    capabilities: Array.isArray(raw.capabilities) ? raw.capabilities : [],
+    endpoint_url: raw.endpoint_url ?? null,
+    pricing_usdc: raw.pricing_usdc != null ? Number(raw.pricing_usdc) : null,
+    status: raw.status ?? "active",
+    version: raw.version ?? "",
+    created_at: raw.created_at ?? "",
+  };
+}
+
 interface RegisterForm {
   name: string;
   wallet: string;
@@ -89,7 +109,7 @@ export default function AgentsPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d.status === "success") {
-          setAgents(d.data);
+          setAgents((d.data ?? []).map(normaliseAgent));
           setStorage(d.storage);
         }
       })
@@ -431,9 +451,11 @@ export default function AgentsPage() {
                       <div className="flex items-center justify-between text-xs text-gray-600 mt-4 pt-4 border-t border-base-blue/10">
                         <span
                           className="font-mono truncate max-w-[140px]"
-                          title={agent.wallet}
+                          title={agent.wallet || undefined}
                         >
-                          {agent.wallet.slice(0, 6)}…{agent.wallet.slice(-4)}
+                          {agent.wallet
+                            ? `${agent.wallet.slice(0, 6)}…${agent.wallet.slice(-4)}`
+                            : "wallet not published"}
                         </span>
                         <div className="flex items-center gap-2">
                           {getAgentSocialPlatforms(agent.capabilities).map(
