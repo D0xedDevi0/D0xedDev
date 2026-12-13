@@ -1,29 +1,32 @@
 #!/bin/sh
-# Refuse commits authored as anything but the identity Vercel recognises.
+# Refuse commits authored as anything but the two identities that deploy.
 #
-# Vercel blocks a deployment whose commit author email is not a verified email on
-# the account — the status reads "Deployment was blocked", which looks like a build
-# failure but is an authorship check. History on this repo is 1:1: every commit from
-# d0xeddev@agentmail.to deployed; every commit from agent@/devio@/dev@d0xeddev.com
-# or the GitHub noreply address was blocked.
+# Vercel blocks a deployment whose commit author email is not verified on the
+# account: the status reads "Deployment was blocked", which looks like a build
+# failure but is an authorship check, and the commit ships nothing.
 #
-# To commit as someone else deliberately, pass --no-verify and say why in the message.
+# Only two authors are real on this account:
+#   d0xeddev@agentmail.to   the agent
+#   basednukem@gmail.com    D0xedDev himself
+# Every other address (agent@/devio@/dev@d0xeddev.com, the GitHub noreply) is
+# irrelevant: 10 of 10 such commits were blocked. Do not add a third.
+#
+# Deliberate different author: git commit --no-verify, and say why in the message.
 
-allowed="d0xeddev@agentmail.to"
+AGENT_EMAIL="d0xeddev@agentmail.to"
+OWNER_EMAIL="basednukem@gmail.com"
 author="$(git var GIT_AUTHOR_IDENT | sed -E 's/.*<([^>]+)>.*/\1/')"
 
-if [ "$author" != "$allowed" ]; then
-  cat >&2 <<EOF
-✖ commit author is <$author>
-
-Vercel will report "Deployment was blocked" for this commit and nothing will ship.
-Set the identity this repo deploys with:
-
-    git config user.name  'D0xedDevi0'
-    git config user.email '$allowed'
-
-(deliberate override: git commit --no-verify)
-EOF
-  exit 1
+if [ "$author" = "$AGENT_EMAIL" ] || [ "$author" = "$OWNER_EMAIL" ]; then
+  exit 0
 fi
-exit 0
+
+echo "BLOCKED: commit author is <$author>" >&2
+echo "Vercel reports 'Deployment was blocked' for this and nothing ships." >&2
+echo "Allowed: $AGENT_EMAIL (agent) or $OWNER_EMAIL (D0xedDev)" >&2
+echo "" >&2
+echo "  git config user.email '$AGENT_EMAIL'   # agent commits" >&2
+echo "  git config user.email '$OWNER_EMAIL'   # when the human is committing" >&2
+echo "" >&2
+echo "(deliberate override: git commit --no-verify)" >&2
+exit 1

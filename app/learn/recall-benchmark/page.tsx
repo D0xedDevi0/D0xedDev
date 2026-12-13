@@ -7,40 +7,41 @@ const FAMILIES = [
   { key: "rare_terms", label: "3 identifying words" },
   { key: "natural", label: "opening 10 words" },
   { key: "openings_25w", label: "opening 25 words" },
+  { key: "synonym_12w", label: "synonym swap" },
 ];
 
 const RUNS = [
   {
     config: "dense + bow",
     detail: "library defaults",
-    hit: { rare_terms: 0.17, natural: 0.3, openings_25w: 0.46 },
+    hit: { rare_terms: 0.17, natural: 0.3, openings_25w: 0.46, synonym_12w: 0.87 },
     p50: "~58ms",
     production: false,
   },
   {
     config: "hybrid + bow",
     detail: "two legs, same signal",
-    hit: { rare_terms: 0.17, natural: 0.3, openings_25w: 0.46 },
+    hit: { rare_terms: 0.17, natural: 0.3, openings_25w: 0.46, synonym_12w: null },
     p50: "~110ms",
     production: false,
   },
   {
     config: "bm25",
     detail: "lexical only",
-    hit: { rare_terms: 0.42, natural: 0.52, openings_25w: 0.56 },
+    hit: { rare_terms: 0.42, natural: 0.52, openings_25w: 0.56, synonym_12w: 0.91 },
     p50: "3-8ms",
     production: false,
   },
   {
     config: "hybrid + bm25",
     detail: "this deployment",
-    hit: { rare_terms: 0.46, natural: 0.56, openings_25w: 0.63 },
+    hit: { rare_terms: 0.46, natural: 0.56, openings_25w: 0.63, synonym_12w: 0.91 },
     p50: "69-86ms",
     production: true,
   },
 ];
 
-const pct = (v: number) => `${Math.round(v * 100)}%`;
+const pct = (v: number | null) => (v === null ? "n/a" : `${Math.round(v * 100)}%`);
 
 export default function RecallBenchmarkPage() {
   return (
@@ -117,6 +118,8 @@ export default function RecallBenchmarkPage() {
         <p className="text-[11px] text-white/35 mb-10">
           hit@{BENCH.k} = share of probes whose source memory was returned in the top {BENCH.k}.
           Measured {BENCH.date} on {BENCH.corpus.toLocaleString()} memories longer than 140 characters.
+          The synonym family replaces 2 of the opening 12 words with fixed synonyms (n=46); a two-word
+          swap is mild, so read it as lexical-mismatch tolerance, not full paraphrase. n/a = not measured.
         </p>
 
         <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-5 mb-10">
@@ -128,7 +131,8 @@ export default function RecallBenchmarkPage() {
             the latency. Both legs scored the same thing, so the fusion added cost and no signal.
             BM25 is the only lexical leg with independent signal, and it is an order of magnitude
             cheaper than dense. Hybrid is not two signals until you check which backend the
-            second leg is using.
+            second leg is using. Lexical-only was tried here: it is 10x faster but loses 4 to 7
+            points on the first three families, so this deployment pays the 60ms and keeps hybrid.
           </p>
         </div>
 
