@@ -273,6 +273,72 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── START HERE — the three things a first-time visitor can actually do.
+          Everything else on the page is context for these. ── */}
+      <section aria-labelledby="start-here-title" className="relative px-6 py-16">
+        <div className="mx-auto max-w-[1280px]">
+          <h2
+            id="start-here-title"
+            className="mb-2 text-[clamp(24px,3vw,34px)] font-black tracking-[-0.02em] text-white [font-family:var(--font-display)]"
+          >
+            Three things you can do right now
+          </h2>
+          <p className="mb-8 max-w-2xl text-sm text-white/55">
+            No account, no wallet, no payment. Each one finishes in under a minute.
+          </p>
+          <div className="grid gap-4 md:grid-cols-3">
+            <a
+              href="/studio"
+              className="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 no-underline transition hover:border-[#00d4ff]/40 hover:bg-white/[0.06]"
+            >
+              <p className="mb-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#00d4ff]/80">
+                01 / Build
+              </p>
+              <p className="mb-2 text-lg font-bold text-white">Draft a Base build in private</p>
+              <p className="text-sm text-white/55">
+                Write it, save it in this browser, export it. Nothing uploads and nothing
+                publishes — drafting is the only capability, on purpose.
+              </p>
+              <p className="mt-4 text-sm font-semibold text-[#00d4ff] group-hover:underline">
+                Open Studio →
+              </p>
+            </a>
+            <a
+              href="/studio#verify-receipt"
+              className="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 no-underline transition hover:border-[#00d4ff]/40 hover:bg-white/[0.06]"
+            >
+              <p className="mb-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#00d4ff]/80">
+                02 / Verify
+              </p>
+              <p className="mb-2 text-lg font-bold text-white">Check a file against its receipt</p>
+              <p className="text-sm text-white/55">
+                SHA-256 byte comparison. It proves the bytes match — not authorship, not
+                time. Try the sample files if you have none handy.
+              </p>
+              <p className="mt-4 text-sm font-semibold text-[#00d4ff] group-hover:underline">
+                Verify a receipt →
+              </p>
+            </a>
+            <a
+              href="/developers"
+              className="group rounded-2xl border border-white/10 bg-white/[0.03] p-6 no-underline transition hover:border-[#00d4ff]/40 hover:bg-white/[0.06]"
+            >
+              <p className="mb-2 text-[11px] font-black uppercase tracking-[0.2em] text-[#00d4ff]/80">
+                03 / Integrate
+              </p>
+              <p className="mb-2 text-lg font-bold text-white">Hit an endpoint from your agent</p>
+              <p className="text-sm text-white/55">
+                One free read, plus a no-payment x402 challenge you can inspect before
+                spending anything.
+              </p>
+              <p className="mt-4 text-sm font-semibold text-[#00d4ff] group-hover:underline">
+                Read the quick start →
+              </p>
+            </a>
+          </div>
+        </div>
+      </section>
+
       {/* ── DESTINATIONS — small number of clear routes ── */}
       <section
         aria-labelledby="destinations-title"
