@@ -49,6 +49,23 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Baseline security headers on every route (pages, API JSON, assets).
+        // CSP here is intentionally the non-breaking subset: it locks down
+        // framing/base/plugins without restricting which origins may be loaded,
+        // so analytics, fonts, Sentry and inline Next hydration still work.
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'",
+          },
+        ],
+      },
+      {
         source: "/",
         headers: [
           {
