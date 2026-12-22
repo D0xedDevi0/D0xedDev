@@ -42,19 +42,19 @@ window.YD = {
   {
    "name": "Kinny Peterkin",
    "role": "Founder",
-   "img": "assets/team-kinny.webp",
+   "img": "/yuckyducks/assets/team-kinny.webp",
    "x": "https://x.com/OGYuckyDuck"
   },
   {
    "name": "Jennifer Peterkin",
    "role": "Co-Founder",
-   "img": "assets/team-jennifer.webp",
+   "img": "/yuckyducks/assets/team-jennifer.webp",
    "x": "https://x.com/MrsYuckyDuck"
   },
   {
    "name": "Victor Guiza",
    "role": "Art Director",
-   "img": "assets/team-victor.avif",
+   "img": "/yuckyducks/assets/team-victor.avif",
    "x": null
   }
  ],
@@ -85,211 +85,211 @@ window.YD = {
    "slug": "unisex-track-jacket",
    "name": "Stay Yucky Track Jacket",
    "price": 76.5,
-   "img": "assets/shop/unisex-track-jacket.avif",
+   "img": "/yuckyducks/assets/shop/unisex-track-jacket.avif",
    "url": "https://www.yuckyducks.com/product-page/unisex-track-jacket"
   },
   {
    "slug": "stay-yucky-sweatpants",
    "name": "Stay Yucky Sweatpants \u2014 Black Logo",
    "price": 38.29,
-   "img": "assets/shop/stay-yucky-sweatpants.avif",
+   "img": "/yuckyducks/assets/shop/stay-yucky-sweatpants.avif",
    "url": "https://www.yuckyducks.com/product-page/stay-yucky-sweatpants"
   },
   {
    "slug": "stay-yucky-sweatpants-white-logo",
    "name": "Stay Yucky Sweatpants \u2014 White Logo",
    "price": 38.29,
-   "img": "assets/shop/stay-yucky-sweatpants-white-logo.avif",
+   "img": "/yuckyducks/assets/shop/stay-yucky-sweatpants-white-logo.avif",
    "url": "https://www.yuckyducks.com/product-page/stay-yucky-sweatpants-white-logo"
   },
   {
    "slug": "the-stay-yucky-slides-mens",
    "name": "Stay Yucky Slides \u2014 Men's",
    "price": 39.0,
-   "img": "assets/shop/the-stay-yucky-slides-mens.avif",
+   "img": "/yuckyducks/assets/shop/the-stay-yucky-slides-mens.avif",
    "url": "https://www.yuckyducks.com/product-page/the-stay-yucky-slides-mens"
   },
   {
    "slug": "the-stay-yucky-slides-womens",
    "name": "Stay Yucky Slides \u2014 Women's",
    "price": 39.0,
-   "img": "assets/shop/the-stay-yucky-slides-womens.avif",
+   "img": "/yuckyducks/assets/shop/the-stay-yucky-slides-womens.avif",
    "url": "https://www.yuckyducks.com/product-page/the-stay-yucky-slides-womens"
   },
   {
    "slug": "the-pattern-duck-tote",
    "name": "Pattern Duck Tote",
    "price": 24.0,
-   "img": "assets/shop/the-pattern-duck-tote.avif",
+   "img": "/yuckyducks/assets/shop/the-pattern-duck-tote.avif",
    "url": "https://www.yuckyducks.com/product-page/the-pattern-duck-tote"
   },
   {
    "slug": "the-choose-community-tote",
    "name": "Choose Community Tote",
    "price": 24.0,
-   "img": "assets/shop/the-choose-community-tote.avif",
+   "img": "/yuckyducks/assets/shop/the-choose-community-tote.avif",
    "url": "https://www.yuckyducks.com/product-page/the-choose-community-tote"
   },
   {
    "slug": "black-logo-yucky-unisex-hoodie",
    "name": "The Waddle Hoodie \u2014 Black Logo",
    "price": 59.0,
-   "img": "assets/shop/black-logo-yucky-unisex-hoodie.avif",
+   "img": "/yuckyducks/assets/shop/black-logo-yucky-unisex-hoodie.avif",
    "url": "https://www.yuckyducks.com/product-page/black-logo-yucky-unisex-hoodie"
   },
   {
    "slug": "black-logo-yucky-trucker-cap",
    "name": "Flat-Bill 5-Panel \u2014 Black Logo",
    "price": 29.0,
-   "img": "assets/shop/black-logo-yucky-trucker-cap.avif",
+   "img": "/yuckyducks/assets/shop/black-logo-yucky-trucker-cap.avif",
    "url": "https://www.yuckyducks.com/product-page/black-logo-yucky-trucker-cap"
   },
   {
    "slug": "white-logo-yucky-unisex-hoodie",
    "name": "The Waddle Hoodie \u2014 White Logo",
    "price": 59.0,
-   "img": "assets/shop/white-logo-yucky-unisex-hoodie.avif",
+   "img": "/yuckyducks/assets/shop/white-logo-yucky-unisex-hoodie.avif",
    "url": "https://www.yuckyducks.com/product-page/white-logo-yucky-unisex-hoodie"
   },
   {
    "slug": "yucky-pink-foam-trucker-hat",
    "name": "Foam Trucker \u2014 White & Pink",
    "price": 29.0,
-   "img": "assets/shop/yucky-pink-foam-trucker-hat.avif",
+   "img": "/yuckyducks/assets/shop/yucky-pink-foam-trucker-hat.avif",
    "url": "https://www.yuckyducks.com/product-page/yucky-pink-foam-trucker-hat"
   },
   {
    "slug": "blue-white-yucky-trucker-cap",
    "name": "Flat-Bill 5-Panel \u2014 Royal Blue",
    "price": 29.0,
-   "img": "assets/shop/blue-white-yucky-trucker-cap.avif",
+   "img": "/yuckyducks/assets/shop/blue-white-yucky-trucker-cap.avif",
    "url": "https://www.yuckyducks.com/product-page/blue-white-yucky-trucker-cap"
   },
   {
    "slug": "white-logo-yucky-trucker-cap",
    "name": "Flat-Bill 5-Panel \u2014 White Logo",
    "price": 29.0,
-   "img": "assets/shop/white-logo-yucky-trucker-cap.avif",
+   "img": "/yuckyducks/assets/shop/white-logo-yucky-trucker-cap.avif",
    "url": "https://www.yuckyducks.com/product-page/white-logo-yucky-trucker-cap"
   },
   {
    "slug": "black-yucky-short-sleeve-t-shirt",
    "name": "The Waddle Tee \u2014 Black Logo",
    "price": 34.0,
-   "img": "assets/shop/black-yucky-short-sleeve-t-shirt.avif",
+   "img": "/yuckyducks/assets/shop/black-yucky-short-sleeve-t-shirt.avif",
    "url": "https://www.yuckyducks.com/product-page/black-yucky-short-sleeve-t-shirt"
   },
   {
    "slug": "white-yucky-short-sleeve-t-shirt",
    "name": "The Waddle Tee \u2014 White Logo",
    "price": 34.0,
-   "img": "assets/shop/white-yucky-short-sleeve-t-shirt.avif",
+   "img": "/yuckyducks/assets/shop/white-yucky-short-sleeve-t-shirt.avif",
    "url": "https://www.yuckyducks.com/product-page/white-yucky-short-sleeve-t-shirt"
   },
   {
    "slug": "yucky-pink-retro-trucker-cap",
    "name": "Retro Trucker",
    "price": 29.0,
-   "img": "assets/shop/yucky-pink-retro-trucker-cap.avif",
+   "img": "/yuckyducks/assets/shop/yucky-pink-retro-trucker-cap.avif",
    "url": "https://www.yuckyducks.com/product-page/yucky-pink-retro-trucker-cap"
   }
  ],
  "nfts": [
   {
    "id": 1129,
-   "img": "assets/nft/1129.webp"
+   "img": "/yuckyducks/assets/nft/1129.webp"
   },
   {
    "id": 6244,
-   "img": "assets/nft/6244.webp"
+   "img": "/yuckyducks/assets/nft/6244.webp"
   },
   {
    "id": 7266,
-   "img": "assets/nft/7266.webp"
+   "img": "/yuckyducks/assets/nft/7266.webp"
   },
   {
    "id": 3758,
-   "img": "assets/nft/3758.webp"
+   "img": "/yuckyducks/assets/nft/3758.webp"
   },
   {
    "id": 1452,
-   "img": "assets/nft/1452.webp"
+   "img": "/yuckyducks/assets/nft/1452.webp"
   },
   {
    "id": 1077,
-   "img": "assets/nft/1077.webp"
+   "img": "/yuckyducks/assets/nft/1077.webp"
   },
   {
    "id": 6056,
-   "img": "assets/nft/6056.webp"
+   "img": "/yuckyducks/assets/nft/6056.webp"
   },
   {
    "id": 590,
-   "img": "assets/nft/590.webp"
+   "img": "/yuckyducks/assets/nft/590.webp"
   },
   {
    "id": 1969,
-   "img": "assets/nft/1969.webp"
+   "img": "/yuckyducks/assets/nft/1969.webp"
   },
   {
    "id": 3002,
-   "img": "assets/nft/3002.webp"
+   "img": "/yuckyducks/assets/nft/3002.webp"
   },
   {
    "id": 4625,
-   "img": "assets/nft/4625.webp"
+   "img": "/yuckyducks/assets/nft/4625.webp"
   },
   {
    "id": 4582,
-   "img": "assets/nft/4582.webp"
+   "img": "/yuckyducks/assets/nft/4582.webp"
   },
   {
    "id": 6010,
-   "img": "assets/nft/6010.webp"
+   "img": "/yuckyducks/assets/nft/6010.webp"
   },
   {
    "id": 3819,
-   "img": "assets/nft/3819.webp"
+   "img": "/yuckyducks/assets/nft/3819.webp"
   },
   {
    "id": 2947,
-   "img": "assets/nft/2947.webp"
+   "img": "/yuckyducks/assets/nft/2947.webp"
   },
   {
    "id": 4744,
-   "img": "assets/nft/4744.webp"
+   "img": "/yuckyducks/assets/nft/4744.webp"
   },
   {
    "id": 1805,
-   "img": "assets/nft/1805.webp"
+   "img": "/yuckyducks/assets/nft/1805.webp"
   },
   {
    "id": 6851,
-   "img": "assets/nft/6851.webp"
+   "img": "/yuckyducks/assets/nft/6851.webp"
   },
   {
    "id": 424,
-   "img": "assets/nft/424.webp"
+   "img": "/yuckyducks/assets/nft/424.webp"
   },
   {
    "id": 4689,
-   "img": "assets/nft/4689.webp"
+   "img": "/yuckyducks/assets/nft/4689.webp"
   },
   {
    "id": 7548,
-   "img": "assets/nft/7548.webp"
+   "img": "/yuckyducks/assets/nft/7548.webp"
   },
   {
    "id": 4728,
-   "img": "assets/nft/4728.webp"
+   "img": "/yuckyducks/assets/nft/4728.webp"
   },
   {
    "id": 6175,
-   "img": "assets/nft/6175.webp"
+   "img": "/yuckyducks/assets/nft/6175.webp"
   },
   {
    "id": 4254,
-   "img": "assets/nft/4254.webp"
+   "img": "/yuckyducks/assets/nft/4254.webp"
   }
  ],
  "rpc": [
@@ -300,28 +300,28 @@ window.YD = {
   {
    "title": "Perpetual Gold Yuckpot Access",
    "desc": "Ongoing eligibility for holders-only giveaways. More valuable ETH rewards, NFTs, and charity donations flow forever.",
-   "img": "assets/sticker-golden.webp",
+   "img": "/yuckyducks/assets/sticker-golden.webp",
    "big": true
   },
   {
    "title": "Yucklings NFT Airdrop",
    "desc": "22,222 Yucklings planned post-mint to onboard a new wave of Web3 collectors.",
-   "img": "assets/sticker-yuckling.webp"
+   "img": "/yuckyducks/assets/sticker-yuckling.webp"
   },
   {
    "title": "Metallic Waddle Membership Card",
    "desc": "A collector's card with a scannable QR code linking directly to the NFT page. Your proof of place in The Waddle.",
-   "img": "assets/card-7777.png"
+   "img": "/yuckyducks/assets/card-7777.png"
   },
   {
    "title": "Access to The Marsh",
    "desc": "A holders-only private Discord where Waddlers connect, plot, quack, and vibe.",
-   "img": "assets/sticker-waddle-pair.webp"
+   "img": "/yuckyducks/assets/sticker-waddle-pair.webp"
   },
   {
    "title": "Yuck Swag Discounts",
    "desc": "Exclusive discounts on official Yucky Ducks merch, so you can waddle in style.",
-   "img": "assets/merch-slide.webp"
+   "img": "/yuckyducks/assets/merch-slide.webp"
   },
   {
    "title": "Become a Waddler",

@@ -12,7 +12,7 @@ html{scroll-behavior:smooth}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 body{background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-img{display:block;max-width:100%}
+img{display:block;max-width:100%;height:auto}
 a{color:inherit;text-decoration:none}
 button{font:inherit;cursor:pointer;background:none;border:none;color:inherit}
 ::selection{background:var(--magenta);color:var(--paper)}
@@ -35,7 +35,9 @@ main,header,footer{position:relative;z-index:2}
 .concept-bar{position:relative;z-index:60;background:var(--cobalt);color:var(--paper);font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-align:center;padding:7px 14px}
 .concept-bar a{text-decoration:underline;text-underline-offset:3px;color:var(--yellow)}
 /* nav */
-.nav{position:fixed;top:46px;left:50%;transform:translateX(-50%);z-index:50;width:min(1180px,94vw);height:var(--nav-h);display:flex;align-items:center;gap:8px;padding:0 10px 0 18px;background:rgba(16,20,42,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--hair);border-radius:var(--r-pill);transition:box-shadow .3s,border-color .3s}
+.nav{position:fixed;top:46px;left:50%;transform:translateX(-50%);z-index:50;width:min(1180px,94vw);height:var(--nav-h);display:flex;align-items:center;gap:8px;padding:0 10px 0 18px;background:rgba(16,20,42,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--hair);border-radius:var(--r-pill);transition:box-shadow .3s,border-color .3s,top .35s cubic-bezier(.4,0,.2,1),transform .35s cubic-bezier(.4,0,.2,1);will-change:transform}
+.nav.nav-dock{top:8px}
+.nav.nav-hide{transform:translateX(-50%) translateY(-190%)}
 .nav.scrolled{border-color:var(--hair2);box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .nav-logo{display:flex;align-items:center;gap:10px;margin-right:auto}
 .nav-logo img{height:46px;width:auto}
@@ -78,7 +80,7 @@ main,header,footer{position:relative;z-index:2}
 #preloader .pl-bar i{position:absolute;inset:0;background:var(--cyan);transform-origin:left;transform:scaleX(0)}
 /* hero */
 .hero{min-height:100svh;display:flex;align-items:center;padding:150px 0 90px;position:relative;overflow:hidden}
-.hero-bg-art{position:absolute;right:-2vw;top:50%;transform:translateY(-50%) rotate(-1.5deg);width:min(680px,52vw);z-index:0;pointer-events:none}
+.hero-bg-art{position:absolute;right:1vw;top:50%;transform:translateY(-50%);width:min(600px,44vw);z-index:0;pointer-events:none}
 .hero-poster{position:relative;border:1px solid var(--hair2);border-radius:20px;padding:10px;background:rgba(16,20,42,.5);box-shadow:0 30px 70px rgba(0,0,0,.55)}
 .hero-poster img{width:100%;border-radius:12px;display:block}
 .poster-cap{font-size:10px;letter-spacing:.24em;color:var(--mut);text-align:center;padding:9px 0 3px;text-transform:uppercase}
@@ -296,7 +298,7 @@ footer{background:var(--ink);border-top:1px solid var(--hair);padding:70px 0 0;p
 html.no-motion .rv,html.no-js .rv{opacity:1;transform:none}
 /* responsive */
 @media(max-width:1100px){
-.hero-bg-art{width:52vw;opacity:.5}
+.hero-bg-art{width:46vw;opacity:.6}
 .teaser-strip{grid-template-columns:repeat(4,1fr)}
 .gallery{grid-template-columns:repeat(4,1fr)}
 .shop-grid{grid-template-columns:repeat(3,1fr)}
@@ -359,3 +361,40 @@ html{scroll-behavior:auto}
 .perk-cta .btn{margin-top:16px}
 
 section[id],.lp-sec{scroll-margin-top:120px}
+
+/* ===== BRING IT TO LIFE ===== */
+.sec-title,.hero-title span{position:relative}
+.lt{display:inline-block;white-space:pre;will-change:transform,opacity;transform-origin:50% 80%}
+.hero-title .lt,.sec-title .lt{cursor:default}
+/* scroll progress brush */
+.scroll-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;pointer-events:none;background:rgba(244,237,220,.06)}
+.scroll-progress i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,var(--cyan),var(--magenta),var(--yellow));box-shadow:0 0 12px rgba(25,194,255,.6)}
+/* waddle parade */
+.waddle-parade{position:relative;height:104px;overflow:hidden;background:linear-gradient(180deg,var(--ink),var(--ink2));border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);z-index:2}
+.waddle-parade::after{content:"";position:absolute;left:0;right:0;bottom:14px;height:2px;background:repeating-linear-gradient(90deg,var(--hair2) 0 14px,transparent 14px 28px)}
+.parade-label{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.34em;color:var(--mut);text-transform:uppercase;z-index:1}
+.waddler{position:absolute;left:-90px;bottom:var(--b,16px);width:var(--w,54px);height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:waddle var(--d,24s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes waddle{
+ 0%{transform:translateX(0) translateY(0) rotate(-5deg)}
+ 25%{transform:translateX(26vw) translateY(-9px) rotate(5deg)}
+ 50%{transform:translateX(52vw) translateY(0) rotate(-5deg)}
+ 75%{transform:translateX(78vw) translateY(-9px) rotate(5deg)}
+ 100%{transform:translateX(108vw) translateY(0) rotate(-5deg)}
+}
+/* preloader duck */
+.pl-duck{position:absolute;bottom:calc(50% - 64px);left:0;width:46px;height:auto;z-index:3;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));animation:plbob .5s ease-in-out infinite;transition:left .12s linear}
+@keyframes plbob{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-7px) rotate(5deg)}}
+/* card tilt */
+.perk,.tile,.product,.member,.friend-card{transform-style:preserve-3d}
+.perk{transition:border-color .25s}
+/* reduced motion */
+html.no-motion .waddler{animation:none;left:auto;right:calc(var(--i,0)*16%);transform:none}
+html.no-motion .pl-duck{animation:none}
+html.no-motion .scroll-progress{display:none}
+@media (prefers-reduced-motion:reduce){.waddler{animation:none}.pl-duck{animation:none}}
+@media (max-width:860px){
+ .waddle-parade{height:84px}
+ .waddler{width:calc(var(--w,54px)*.78)}
+ .parade-label{font-size:9px;letter-spacing:.24em}
+ .nav.nav-dock{top:6px}
+}
