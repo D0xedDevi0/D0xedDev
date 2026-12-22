@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yucky Ducks — The Yuckiest Movement in Web3 · 2027 Concept</title>
+<meta name="description" content="7,777 Yucky Ducks turning mud, stains and chaos into joy, kindness and giving. The Infinite Yuckpot: win, share, repeat. Concept redesign for the Yucky Ducks team.">
+<meta property="og:title" content="Yucky Ducks — The Yuckiest Movement in Web3">
+<meta property="og:description" content="7,777 ducks. One infinite pot. Win. Share. Repeat. — 2027 concept redesign.">
+<meta property="og:image" content="assets/hero-scene.webp">
+<meta name="theme-color" content="#0A0D1C">
+<link rel="icon" type="image/png" href="assets/logo-duck.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script defer src="assets/vendor/gsap.min.js"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="assets/vendor/lenis.min.js"></script>
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="concept-bar">CONCEPT REDESIGN · UNOFFICIAL · FOR TEAM REVIEW — <a href="https://www.yuckyducks.com" target="_blank" rel="noopener">official site: yuckyducks.com ↗</a></div>
+<div id="preloader" aria-hidden="true">
+<img src="assets/golden-yuckpot.webp" alt="">
+<div class="pl-word">STAY YUCKY</div>
+<div class="pl-bar"><i></i></div>
+<div class="pl-pct">000%</div>
+</div>
+<canvas id="mud-canvas" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav" role="banner">
+<a class="nav-logo" href="index.html" aria-label="Yucky Ducks home">
+<img src="assets/logo-duck.png" alt="Yucky Ducks" width="48" height="48">
+
+</a>
+<nav class="nav-links" aria-label="Primary">
+<a href="index.html#yuckpot">Yuckpot</a>
+<a href="index.html#ducks">The Ducks</a>
+<a href="collection.html">Collection</a>
+<a href="litepaper.html">Litepaper</a>
+<a href="shop.html">Shop</a>
+<a href="community.html">Community</a>
+</nav>
+<a class="btn btn-cobalt btn-sm nav-cta" href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener">Join the Waddle</a>
+<button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<nav class="mobile-menu" aria-label="Mobile">
+<a href="index.html">Home <small>00</small></a>
+<a href="index.html#yuckpot">Yuckpot <small>01</small></a>
+<a href="index.html#ducks">The Ducks <small>02</small></a>
+<a href="collection.html">Collection <small>03</small></a>
+<a href="litepaper.html">Litepaper <small>04</small></a>
+<a href="shop.html">Shop <small>05</small></a>
+<a href="community.html">Community <small>06</small></a>
+<a href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener">Join the Waddle <small>↗</small></a>
+</nav>
+<main>
+<section class="hero" id="top">
+<div class="hero-bg-art"><div class="hero-poster"><span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span><img src="assets/hero-scene.webp" alt="Yucky Ducks hero artwork — the flock at the fence line" fetchpriority="high" width="1400" height="760"><div class="poster-cap mono">THE WADDLE · FENCE LINE · EST. 2025</div></div></div>
+<div class="hero-stickers" aria-hidden="true">
+<img class="st-1" src="assets/sticker-duck-1.png" alt="" width="120" height="134">
+<img class="st-2" src="assets/sticker-golden.webp" alt="" width="96" height="96">
+<img class="st-3" src="assets/sticker-yuckling.webp" alt="" width="84" height="84">
+</div>
+<div class="hero-inner">
+<div class="hero-kicker">7,777 DUCKS · ONE INFINITE POT · EST. 2025</div>
+<h1 class="hero-title">
+<span class="l1">THE</span>
+<span class="l2">YUCKIEST</span>
+<span class="l3">MOVEMENT</span>
+<span class="l4 brush">IN WEB3</span>
+</h1>
+<p class="hero-sub">Adorable water birds turning mud, stains and chaos into joy, kindness and giving. <strong>Win. Share. Repeat.</strong> The stew never stops simmering.</p>
+<div class="hero-ctas">
+<a class="btn btn-magenta" href="https://opensea.io/collection/officialyuckyducks" target="_blank" rel="noopener">Buy a Duck <span class="arr">↗</span></a>
+<a class="btn btn-cobalt" href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener">Join the Waddle</a>
+<a class="btn btn-outline" href="litepaper.html">Read the Litepaper</a>
+</div>
+<div class="hud" aria-label="Live collection data">
+<div class="hud-chip"><span class="k"><i class="live-dot snap"></i>YUCKPOT · <span class="pot-status">SNAPSHOT</span></span><span class="v"><span data-pot-snap>16.7774</span> <small>ETH</small></span></div>
+<div class="hud-chip"><span class="k">SUPPLY · ON-CHAIN</span><span class="v" data-supply>7,777</span></div>
+<div class="hud-chip"><span class="k">FLOOR · SNAPSHOT</span><span class="v" data-floor>0.0158Ξ</span></div>
+<div class="hud-chip"><span class="k">X FOLLOWERS</span><span class="v" data-x-followers>25,850</span></div>
+</div>
+<p class="hud-note">Pot balance reads live from Ethereum mainnet (public RPC). Floor &amp; followers: snapshot 2026-12-22. NFA / DYOR.</p>
+</div>
+</section>
+<div class="marquee" aria-hidden="true">
+<div class="marquee-track" id="mq-track">
+<div class="mq-item">7,777 YUCKY DUCKS <span class="star">✦</span></div>
+<div class="mq-item"><img src="assets/card-7777.png" alt="" width="88" height="42"> <span class="star">✦</span></div>
+<div class="mq-item">WIN. SHARE. REPEAT. <span class="star">✦</span></div>
+<div class="mq-item">PROUDLY MADE IN A MESS <span class="star">✦</span></div>
+<div class="mq-item">THE STEW NEVER STOPS SIMMERING <span class="star">✦</span></div>
+</div>
+</div>
+<section id="yuckpot">
+<div class="wrap">
+<div class="eyebrow">THE INFINITE YUCKPOT</div>
+<h2 class="sec-title accent-yellow">The stew that never stops simmering.</h2>
+<div class="pot-grid">
+<div class="pot-visual rv">
+<img class="pot-anim" src="assets/golden-yuckpot.webp" alt="The Golden Yuckpot — animated" width="420" height="420">
+<div class="pot-card">
+<div class="k"><i class="live-dot snap"></i><span class="pot-status">SNAPSHOT</span> · ETHEREUM MAINNET</div>
+<div class="big pot-big"><span data-pot-snap>16.7774</span> <small>ETH</small></div>
+<div class="usd pot-usd">≈ $24,805 · implied ETH $1,478.50 (snapshot)</div>
+<div class="mono pot-block" style="font-size:11px;color:var(--mut);margin-bottom:14px">SNAPSHOT · 2026-12-22 · block 26,688,295</div>
+<div class="addr"><span data-pot-addr>0x1Fa0e5aA2ff1904176dBAc116d3D882c8DBf1B25</span><br><a href="https://etherscan.io/address/0x1Fa0e5aA2ff1904176dBAc116d3D882c8DBf1B25" target="_blank" rel="noopener">View on Etherscan ↗</a></div>
+</div>
+</div>
+<div>
+<p class="sec-sub rv">The Infinite Yuckpot is our perpetual giveaway. Every round features NFTs from artists and communities across Web3 — supporting the Waddle, charitable organizations, and the wider NFT ecosystem all at once.</p>
+<div class="loop" id="loop"></div>
+<div class="pot-note rv"><b>Every winner selects a charity</b>, which receives a portion of the loot. Endless rewards. Endless giving.</div>
+<div style="margin-top:26px" class="rv"><a class="btn btn-outline" href="https://etherscan.io/address/0x1Fa0e5aA2ff1904176dBAc116d3D882c8DBf1B25" target="_blank" rel="noopener">View the Pot on-chain <span class="arr">↗</span></a></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="ducks">
+<div class="wrap">
+<div class="eyebrow">THE DUCKS · NFTS &amp; PERKS</div>
+<h2 class="sec-title accent-cyan">Holding a duck unlocks lasting value.</h2>
+<p class="sec-sub rv">Two layers of membership keep The Waddle inclusive while rewarding the ducks who dive deepest into the muck.</p>
+<div class="layers member-layers">
+<div class="friend-card rv"><h3>Yuckmates</h3><p>Anyone who joins the Discord and follows on socials. Access to community events and the Standard Yuckpot giveaways.</p></div>
+<div class="friend-card rv"><h3 style="color:var(--yellow)">Waddlers</h3><p>Holders of Yucky Duck or Yucklings NFTs. VIP perks and perpetual access to the Gold Yuckpot — bigger and better rewards.</p></div>
+</div>
+<div class="bento" id="bento"></div>
+<div style="margin-top:64px">
+<div class="eyebrow">FRESH FROM THE POND</div>
+<div class="teaser-strip" id="teaser"></div>
+<div class="strip-cta">
+<a class="btn btn-magenta" href="collection.html">Explore the Collection <span class="arr">→</span></a>
+<span class="mono" style="font-size:11.5px;color:var(--mut)">24 OF 7,777 SHOWN · TRAITS &amp; RARITY ON OPENSEA · SUPPLY VERIFIED ON-CHAIN</span>
+</div>
+</div>
+</div>
+</section>
+<section class="lore">
+<div class="lore-bg"><img src="assets/hero-bg.webp" alt="" loading="lazy" width="1400" height="1244"></div>
+<div class="wrap">
+<div class="eyebrow">THE LORE</div>
+<div class="lore-quote rv">Where others see filth, they see fun.</div>
+<p class="rv">The world is chaotic, unpredictable, and messy; but Yucky Ducks don't just survive in it, they thrive. Where others see stains and mud, they see joy, play, and the freedom to embrace imperfection.</p>
+<p class="rv">At the heart of this story is The Waddle — more than a flock, a movement of people who understand that the mess isn't something to escape, it's something to celebrate. Together, The Waddle turns chaos into connection, and grime into good times.</p>
+<div class="mission rv">MISSION — SPREAD GOOD TIMES, KINDNESS, AND GIVING ACROSS WEB3</div>
+</div>
+</section>
+<section id="team">
+<div class="wrap">
+<div class="eyebrow">CREATORS. BUILDERS. BELIEVERS.</div>
+<h2 class="sec-title accent-magenta">The flock behind the mud.</h2>
+<div class="team-grid" id="team-grid"></div>
+</div>
+</section>
+<section id="community">
+<div class="wrap">
+<div class="eyebrow">THE WADDLE</div>
+<h2 class="sec-title accent-lime">More than a flock. A movement.</h2>
+<div class="comm-grid">
+<div>
+<p class="sec-sub rv">The Waddle unites Ducks across Web3, spreading Yuck through giveaways, charity, and community-shared earnings. Waddle with us — the pond is warm and the mud is deep.</p>
+<div class="friends-row" id="friends-row"></div>
+<div style="margin-top:28px" class="rv"><a class="btn btn-cobalt" href="community.html">Enter the Waddle Hub <span class="arr">→</span></a></div>
+</div>
+<div class="social-pills">
+<a class="social-pill rv" href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener"><img src="assets/icon-discord.png" alt=""><span class="nm">Discord</span><span class="hd">The Waddle ↗</span></a>
+<a class="social-pill rv" href="https://x.com/yuckyducks" target="_blank" rel="noopener"><img src="assets/icon-x.png" alt=""><span class="nm">X / Twitter</span><span class="hd">@yuckyducks ↗</span></a>
+<a class="social-pill rv" href="https://www.tiktok.com/@officialyuckyducks" target="_blank" rel="noopener"><img src="assets/icon-tiktok.png" alt=""><span class="nm">TikTok</span><span class="hd">@officialyuckyducks ↗</span></a>
+<a class="social-pill rv" href="https://www.instagram.com/officialyuckyducks" target="_blank" rel="noopener"><img src="assets/icon-instagram.png" alt=""><span class="nm">Instagram</span><span class="hd">@officialyuckyducks ↗</span></a>
+</div>
+</div>
+</div>
+</section>
+<section class="shop-section" id="shop">
+<div class="wrap">
+<div class="eyebrow">YUCK SWAG</div>
+<h2 class="sec-title" style="color:var(--ink)">Waddle in style.</h2>
+<p class="sec-sub rv">Official merch from the Waddle. Holders get exclusive Yuck Swag discounts — so you can waddle in style.</p>
+<div class="shop-grid" id="shop-teaser"></div>
+<div class="strip-cta">
+<a class="btn btn-paper" style="border:1.5px solid var(--ink)" href="shop.html">Full Shop · 16 Pieces <span class="arr">→</span></a>
+<span class="shop-note">CHECKOUT ON YUCKYDUCKS.COM · PRICES SNAPSHOT 2026-12-22</span>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<div class="foot-grid">
+<div class="foot-brand">
+<img src="assets/logo-duck.png" alt="Yucky Ducks" width="64" height="64">
+<p>Doing good, getting messy, and occasionally spilling the stew. Proudly made in a mess.</p>
+<div class="foot-socials">
+<a href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener" aria-label="Discord"><img src="assets/icon-discord.png" alt=""></a>
+<a href="https://x.com/yuckyducks" target="_blank" rel="noopener" aria-label="X"><img src="assets/icon-x.png" alt=""></a>
+<a href="https://www.tiktok.com/@officialyuckyducks" target="_blank" rel="noopener" aria-label="TikTok"><img src="assets/icon-tiktok.png" alt=""></a>
+<a href="https://www.instagram.com/officialyuckyducks" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/icon-instagram.png" alt=""></a>
+<a href="https://opensea.io/collection/officialyuckyducks" target="_blank" rel="noopener" aria-label="OpenSea"><img src="assets/icon-opensea.png" alt=""></a>
+</div>
+</div>
+<div class="foot-col">
+<h4>Explore</h4>
+<a href="index.html#yuckpot">The Yuckpot</a>
+<a href="index.html#ducks">The Ducks &amp; Perks</a>
+<a href="collection.html">Collection</a>
+<a href="litepaper.html">Litepaper</a>
+<a href="shop.html">Shop</a>
+</div>
+<div class="foot-col">
+<h4>Community</h4>
+<a href="community.html">Waddle Hub</a>
+<a href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener">Discord ↗</a>
+<a href="https://x.com/yuckyducks" target="_blank" rel="noopener">X ↗</a>
+<a href="https://www.yuckyducks.com/claimyourtrees" target="_blank" rel="noopener">Claim Your Trees ↗</a>
+<a href="https://www.yuckyducks.com/jointhemudrush" target="_blank" rel="noopener">Mud Rush ↗</a>
+</div>
+<div class="foot-col">
+<h4>Official</h4>
+<a href="https://www.yuckyducks.com" target="_blank" rel="noopener">yuckyducks.com ↗</a>
+<a href="https://www.yuckyducks.com/waitlist" target="_blank" rel="noopener">Waitlist ↗</a>
+<a href="https://www.yuckyducks.com/xspaces" target="_blank" rel="noopener">X Spaces ↗</a>
+<a href="https://www.yuckyducks.com/privacypolicy" target="_blank" rel="noopener">Privacy ↗</a>
+<a href="https://etherscan.io/token/0xd479349a4818a5523bc36464cd9ea746f03ccb4b" target="_blank" rel="noopener">Contract ↗</a>
+</div>
+</div>
+<div class="foot-bottom">
+<span>© 2026 YUCKY DUCKS · PROUDLY MADE IN A MESS</span>
+<span class="concept">CONCEPT REDESIGN BY <a href="https://www.d0xeddev.com" target="_blank" rel="noopener" style="color:var(--cyan)">D0XEDDEV</a> · UNOFFICIAL · FOR TEAM REVIEW · NFA/DYOR</span>
+</div>
+</div>
+</footer>
+<noscript><div style="position:fixed;bottom:0;left:0;right:0;background:var(--magenta);color:#fff;padding:10px;text-align:center;font-size:13px;z-index:200">Enable JavaScript for the live pot balance, gallery and motion. All core content remains readable.</div></noscript>
+</body>
+</html>

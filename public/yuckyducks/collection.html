@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collection — 7,777 Yucky Ducks · 2027 Concept</title>
+<meta name="description" content="Browse 24 real Yucky Ducks tokens. Supply verified on-chain, live Yuckpot balance, floor snapshot.">
+<meta property="og:title" content="Collection — 7,777 Yucky Ducks · 2027 Concept">
+<meta property="og:image" content="assets/hero-scene.webp">
+<meta name="theme-color" content="#0A0D1C">
+<link rel="icon" type="image/png" href="assets/logo-duck.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script defer src="assets/vendor/gsap.min.js"></script>
+<script defer src="assets/vendor/ScrollTrigger.min.js"></script>
+<script defer src="assets/vendor/lenis.min.js"></script>
+<script defer src="data.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<div class="concept-bar">CONCEPT REDESIGN · UNOFFICIAL · FOR TEAM REVIEW — <a href="https://www.yuckyducks.com" target="_blank" rel="noopener">official site: yuckyducks.com ↗</a></div>
+<canvas id="mud-canvas" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<header class="nav" role="banner">
+<a class="nav-logo" href="index.html" aria-label="Yucky Ducks home"><img src="assets/logo-duck.png" alt="Yucky Ducks" width="48" height="48"></a>
+<nav class="nav-links" aria-label="Primary">
+<a href="index.html#yuckpot">Yuckpot</a><a href="index.html#ducks">The Ducks</a><a href="collection.html">Collection</a><a href="litepaper.html">Litepaper</a><a href="shop.html">Shop</a><a href="community.html">Community</a>
+</nav>
+<a class="btn btn-cobalt btn-sm nav-cta" href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener">Join the Waddle</a>
+<button class="burger" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<nav class="mobile-menu" aria-label="Mobile">
+<a href="index.html">Home <small>00</small></a><a href="index.html#yuckpot">Yuckpot <small>01</small></a><a href="index.html#ducks">The Ducks <small>02</small></a><a href="collection.html">Collection <small>03</small></a><a href="litepaper.html">Litepaper <small>04</small></a><a href="shop.html">Shop <small>05</small></a><a href="community.html">Community <small>06</small></a><a href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener">Join the Waddle <small>↗</small></a>
+</nav>
+<main>
+
+<div class="page-head">
+<div class="wrap">
+<div class="eyebrow">THE COLLECTION · ETHEREUM MAINNET</div>
+<h1 class="sec-title accent-cyan">7,777 ducks. Zero clean ones.</h1>
+<p class="sec-sub">7,777 Yucky Ducks have defeated the Clean Ducks and reclaimed the Yuckpot. Mint sold out — April 2026. Every duck is a Waddler: perpetual Gold Yuckpot access, Yucklings airdrop eligibility, and the full holder perk stack.</p>
+<div class="stats-row">
+<div class="stat rv"><div class="k">SUPPLY · ON-CHAIN</div><div class="v" data-supply>7,777</div><div class="s">totalSupply() verified</div></div>
+<div class="stat rv"><div class="k">LISTED · OPENSEA</div><div class="v" data-listed>7,775</div><div class="s">snapshot 2026-12-22</div></div>
+<div class="stat rv"><div class="k">FLOOR · SNAPSHOT</div><div class="v" data-floor>0.0158Ξ</div><div class="s">≈ $23.36 · 2026-12-22</div></div>
+<div class="stat rv"><div class="k"><i class="live-dot snap"></i>YUCKPOT · <span class="pot-status">SNAPSHOT</span></div><div class="v"><span data-pot-snap>16.7774</span>Ξ</div><div class="s pot-block">block 26,688,295</div></div>
+</div>
+</div>
+</div>
+<section style="padding-top:20px">
+<div class="wrap">
+<div class="frame">
+<span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+<div class="axis"><span>SUPPLY <b>7,777</b></span><span>CHAIN <b>ETH</b></span><span>MINT <b>SOLD OUT · APR 2026</b></span><span>SHOWN <b>24 REAL TOKENS</b></span></div>
+<div class="gallery" id="gallery"></div>
+</div>
+<div class="contract-card rv">
+<div class="addr"><b>CONTRACT · ETHEREUM</b><span data-contract>0xd479349a4818a5523bc36464cd9ea746f03ccb4b</span></div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<a class="btn btn-outline btn-sm" href="https://etherscan.io/token/0xd479349a4818a5523bc36464cd9ea746f03ccb4b" target="_blank" rel="noopener">Etherscan ↗</a>
+<a class="btn btn-magenta btn-sm" href="https://opensea.io/collection/officialyuckyducks" target="_blank" rel="noopener">Buy on OpenSea ↗</a>
+</div>
+</div>
+<p class="mono rv" style="font-size:11.5px;color:var(--mut);margin-top:22px;letter-spacing:.04em">TRAITS, RARITY &amp; FULL METADATA LIVE ON OPENSEA. THIS CONCEPT SHOWS 24 REAL TOKENS; ART SERVED FROM THE COLLECTION'S OWN MEDIA. POT READS LIVE FROM PUBLIC RPC; FLOOR/LISTED ARE SNAPSHOTS. NFA/DYOR.</p>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap">
+<div class="foot-grid">
+<div class="foot-brand"><img src="assets/logo-duck.png" alt="Yucky Ducks" width="64" height="64"><p>Doing good, getting messy, and occasionally spilling the stew. Proudly made in a mess.</p>
+<div class="foot-socials">
+<a href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener" aria-label="Discord"><img src="assets/icon-discord.png" alt=""></a>
+<a href="https://x.com/yuckyducks" target="_blank" rel="noopener" aria-label="X"><img src="assets/icon-x.png" alt=""></a>
+<a href="https://www.tiktok.com/@officialyuckyducks" target="_blank" rel="noopener" aria-label="TikTok"><img src="assets/icon-tiktok.png" alt=""></a>
+<a href="https://www.instagram.com/officialyuckyducks" target="_blank" rel="noopener" aria-label="Instagram"><img src="assets/icon-instagram.png" alt=""></a>
+<a href="https://opensea.io/collection/officialyuckyducks" target="_blank" rel="noopener" aria-label="OpenSea"><img src="assets/icon-opensea.png" alt=""></a>
+</div></div>
+<div class="foot-col"><h4>Explore</h4><a href="index.html#yuckpot">The Yuckpot</a><a href="index.html#ducks">The Ducks &amp; Perks</a><a href="collection.html">Collection</a><a href="litepaper.html">Litepaper</a><a href="shop.html">Shop</a></div>
+<div class="foot-col"><h4>Community</h4><a href="community.html">Waddle Hub</a><a href="https://discord.gg/ut3eDVP6by" target="_blank" rel="noopener">Discord ↗</a><a href="https://x.com/yuckyducks" target="_blank" rel="noopener">X ↗</a><a href="https://www.yuckyducks.com/claimyourtrees" target="_blank" rel="noopener">Claim Your Trees ↗</a><a href="https://www.yuckyducks.com/jointhemudrush" target="_blank" rel="noopener">Mud Rush ↗</a></div>
+<div class="foot-col"><h4>Official</h4><a href="https://www.yuckyducks.com" target="_blank" rel="noopener">yuckyducks.com ↗</a><a href="https://www.yuckyducks.com/waitlist" target="_blank" rel="noopener">Waitlist ↗</a><a href="https://www.yuckyducks.com/xspaces" target="_blank" rel="noopener">X Spaces ↗</a><a href="https://www.yuckyducks.com/privacypolicy" target="_blank" rel="noopener">Privacy ↗</a><a href="https://etherscan.io/token/0xd479349a4818a5523bc36464cd9ea746f03ccb4b" target="_blank" rel="noopener">Contract ↗</a></div>
+</div>
+<div class="foot-bottom"><span>© 2026 YUCKY DUCKS · PROUDLY MADE IN A MESS</span><span class="concept">CONCEPT REDESIGN BY <a href="https://www.d0xeddev.com" target="_blank" rel="noopener" style="color:var(--cyan)">D0XEDDEV</a> · UNOFFICIAL · FOR TEAM REVIEW · NFA/DYOR</span></div>
+</div>
+</footer>
+</body>
+</html>
