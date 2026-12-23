@@ -88,8 +88,8 @@ main,header,footer{position:relative;z-index:2}
 .hero-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.34em;color:var(--cyan);margin-bottom:26px;display:flex;align-items:center;gap:12px}
 .hero-kicker::before{content:'';width:34px;height:1px;background:var(--cyan)}
 .hero-title{position:relative;margin-bottom:30px}
-.hero-title .l1{font-family:var(--disp);font-size:clamp(30px,4.4vw,54px);color:var(--paper);display:block;margin-left:4px}
-.hero-title .l2{font-family:var(--disp);font-size:clamp(64px,11.5vw,150px);color:var(--cyan);display:block;text-shadow:4px 4px 0 rgba(32,56,200,.55);margin-left:2px}
+.hero-title .l1{font-family:var(--disp);font-size:clamp(30px,4.4vw,54px);color:var(--paper);display:block;margin-left:0}
+.hero-title .l2{font-family:var(--disp);font-size:clamp(64px,11.5vw,150px);color:var(--cyan);display:block;text-shadow:4px 4px 0 rgba(32,56,200,.55);margin-left:0}
 .hero-title .l3{font-family:var(--disp);font-size:clamp(44px,7.4vw,96px);color:var(--magenta);display:block;margin-left:clamp(40px,12vw,200px);text-shadow:3px 3px 0 rgba(32,56,200,.55)}
 .hero-title .l4{font-family:var(--disp);font-size:clamp(22px,3vw,40px);letter-spacing:.03em;color:var(--yellow);display:block;margin:10px 0 0 clamp(44px,12.4vw,206px);text-shadow:2px 2px 0 rgba(32,56,200,.4)}
 .hero-sub{max-width:46ch;color:var(--mut);font-size:17px;margin-bottom:34px}
