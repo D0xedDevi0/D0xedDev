@@ -55,7 +55,7 @@ function spawnDrop(x,y,pow){
  drops.push({x:x,y:y,vx:rnd(-1,1)*pow,vy:rnd(-3.4,-1.6)*pow,g:0.16,r:rnd(3,7),life:1,rot:rnd(0,6.28),tear:Math.random()<0.4});
 }
 function spawnSteam(x,y){
- steams.push({x:x,y:y,vy:rnd(-0.5,-0.9),amp:rnd(8,22),ph:rnd(0,6.28),w:rnd(10,22),life:1,drift:rnd(-0.2,0.2)});
+ steams.push({x:x,y:y,vy:rnd(-0.28,-0.5),amp:rnd(7,16),ph:rnd(0,6.28),w:rnd(9,18),life:1,drift:rnd(-0.15,0.15)});
 }
 function spawnBubble(pb){
  bubbles.push({x:pb.cx+rnd(-pb.w*0.28,pb.w*0.28),y:pb.rim+rnd(-4,6),r:rnd(2,5),max:rnd(9,20),grow:rnd(0.25,0.6),life:1});
@@ -128,7 +128,7 @@ function frame(now){
   if(now-lastDrop>340){spawnDrop(pb.cx+rnd(-pb.w*0.3,pb.w*0.3),pb.rim,rnd(0.8,1.5));lastDrop=now;}
   if(now-lastBub>520){spawnBubble(pb);lastBub=now;}
  }
- steams=steams.filter(function(s){s.y+=s.vy*dt*0.06;s.x+=s.drift*dt*0.06;s.ph+=0.02;s.life-=0.006*dt*0.06;drawSteam(s);return s.life>0;});
+ steams=steams.filter(function(s){s.y+=s.vy*dt*0.06;s.x+=s.drift*dt*0.06;s.ph+=0.02;s.life-=0.016*dt*0.06;if(s.life<=0)return false;drawSteam(s);return true;});
  bubbles=bubbles.filter(function(b){b.r+=b.grow*dt*0.06;b.y-=0.12*dt*0.06;
   if(b.r>=b.max){for(var k=0;k<5;k++)spawnDrop(b.x,b.y,rnd(0.8,1.6));return false;}
   drawBubble(b);return true;});
@@ -142,7 +142,7 @@ raf=requestAnimationFrame(frame);
 var pct=pl.querySelector('.pl-pct'), fill=pl.querySelector('.pl-meter-fill'), status=pl.querySelector('.pl-status');
 var LINES=['BREWING THE STEW','SUMMONING THE FLOCK','COUNTING THE DUCKS','STIRRING THE POT','SEASONING THE MUD','ALMOST YUCKY','THE WADDLE APPROACHES'];
 var li=0;
-function setPct(v){ if(pct){pct.textContent=String(Math.round(v)).padStart(3,'0')+'%';pct.classList.remove('tick');void pct.offsetWidth;pct.classList.add('tick');}
+function setPct(v){ if(pct){pct.textContent=Math.round(v)+'%';pct.classList.remove('tick');void pct.offsetWidth;pct.classList.add('tick');}
  if(fill)fill.style.height=v+'%'; }
 var iv=setInterval(function(){
  n=Math.min(100,n+rnd(3,11));
