@@ -14,20 +14,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/yuckyducks/styles.css">
+<link rel="stylesheet" href="/yuckyducks/cinematic.css">
 <script defer src="/yuckyducks/assets/vendor/gsap.min.js"></script>
 <script defer src="/yuckyducks/assets/vendor/ScrollTrigger.min.js"></script>
 <script defer src="/yuckyducks/assets/vendor/lenis.min.js"></script>
 <script defer src="/yuckyducks/data.js"></script>
+<script defer src="/yuckyducks/cinematic.js"></script>
 <script defer src="/yuckyducks/app.js"></script>
 </head>
 <body>
 <div class="concept-bar">CONCEPT REDESIGN · UNOFFICIAL · FOR TEAM REVIEW — <a href="https://www.yuckyducks.com" target="_blank" rel="noopener">official site: yuckyducks.com ↗</a></div>
 <div id="preloader" aria-hidden="true">
-<img src="/yuckyducks/assets/golden-yuckpot.webp" alt="">
-<div class="pl-word">STAY YUCKY</div>
-<img class="pl-duck" src="/yuckyducks/assets/sticker-duck-1.png" alt="">
-<div class="pl-bar"><i></i></div>
+<div class="pl-bar-cine top"></div><div class="pl-bar-cine bot"></div>
+<div class="pl-stage">
+<div class="pl-bloom"></div>
+<img class="pl-pot" src="/yuckyducks/assets/golden-yuckpot.webp" alt="" width="420" height="421">
+<canvas class="pl-fx"></canvas>
+<div class="pl-ducks"><img class="pl-waddler" src="/yuckyducks/assets/sticker-duck-1.png" alt="" style="--d:20s;--dl:0s;--w:56px;"><img class="pl-waddler" src="/yuckyducks/assets/sticker-duck-1.png" alt="" style="--d:20s;--dl:-3.3s;--w:46px;--flip:-1;"><img class="pl-waddler" src="/yuckyducks/assets/sticker-duck-1.png" alt="" style="--d:20s;--dl:-6.6s;--w:60px;"><img class="pl-waddler" src="/yuckyducks/assets/sticker-duck-1.png" alt="" style="--d:20s;--dl:-10s;--w:44px;--flip:-1;"><img class="pl-waddler" src="/yuckyducks/assets/sticker-duck-1.png" alt="" style="--d:20s;--dl:-13.3s;--w:52px;"><img class="pl-waddler" src="/yuckyducks/assets/sticker-duck-1.png" alt="" style="--d:20s;--dl:-16.6s;--w:48px;--flip:-1;"></div>
+</div>
+<div class="pl-word">STAY <em>YUCKY</em></div>
+<div class="pl-meter"><div class="pl-meter-fill"></div></div>
+<div class="pl-meter-label">YUCK<br>METER</div>
+<div class="pl-hud">
+<div class="pl-status">BREWING THE STEW</div>
 <div class="pl-pct">000%</div>
+<div class="pl-hint">tap anywhere to <b>SPLAT</b><span class="pl-hint-extra"> · move to stir the pot</span></div>
+</div>
+<button class="pl-skip" type="button">skip the stew →</button>
+<div class="pl-flash"></div><div class="pl-grain"></div>
 </div>
 <div class="scroll-progress" aria-hidden="true"><i></i></div>
 <canvas id="mud-canvas" aria-hidden="true"></canvas>
