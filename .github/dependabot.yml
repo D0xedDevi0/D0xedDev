@@ -55,15 +55,7 @@ updates:
       - "dependencies"
       - "npm"
 
-  # ── x402 Facilitator ─────────────────────────────────────
-  - package-ecosystem: "npm"
-    directory: "/devio-x402-facilitator"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-      - "npm"
+
 
   # ── Python ML Pipeline ───────────────────────────────────
   - package-ecosystem: "pip"

@@ -22,7 +22,6 @@ jobs:
           - "devio-x402-server"
           - "devio-contracts"
           - "devio-wallet"
-          - "devio-x402-facilitator"
     steps:
       - uses: actions/checkout@v4
 

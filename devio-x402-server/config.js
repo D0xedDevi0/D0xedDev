@@ -199,11 +199,36 @@ export const createAuthHeaders = async (methodOrPath, url) => {
   }
 };
 
-// --- Facilitator Client ---
-export const facilitatorClient = networkConfig.requiresAuth
-  ? new HTTPFacilitatorClient({ url: FACILITATOR_URL, createAuthHeaders })
-  : new HTTPFacilitatorClient({ url: FACILITATOR_URL });
+// --- Facilitator: local self-facilitation (x402-4) or remote HTTP fallback ---
+// X402_FACILITATOR=local + FACILITATOR_PRIVATE_KEY → this process IS the facilitator:
+// verify/settle run in-process against Base via viem, removing the dead CDP dependency.
+// The signer wallet pays settlement gas — keep it funded with ETH.
+let facilitatorClient = null;
+let x402Server;
 
-// --- Resource Server with EVM scheme ---
-export const x402Server = new x402ResourceServer(facilitatorClient)
-  .register(NETWORK, new ExactEvmScheme());
+if (process.env.X402_FACILITATOR === 'local' && process.env.FACILITATOR_PRIVATE_KEY) {
+  const { x402Facilitator } = await import('@x402/core/facilitator');
+  const { registerExactEvmScheme } = await import('@x402/evm/exact/facilitator');
+  const { toFacilitatorEvmSigner } = await import('@x402/evm');
+  const { createPublicClient, createWalletClient, http } = await import('viem');
+  const { privateKeyToAccount } = await import('viem/accounts');
+  const { base } = await import('viem/chains');
+
+  const account = privateKeyToAccount(process.env.FACILITATOR_PRIVATE_KEY.trim());
+  const transport = http(process.env.BASE_RPC_URL || 'https://mainnet.base.org');
+  const publicClient = createPublicClient({ chain: base, transport });
+  const walletClient = createWalletClient({ account, chain: base, transport });
+  const signer = toFacilitatorEvmSigner({ ...publicClient, ...walletClient, address: account.address });
+  const facilitator = registerExactEvmScheme(new x402Facilitator(), { signer, networks: NETWORK });
+  // x402Facilitator structurally implements FacilitatorClient (verify/settle/getSupported);
+  // the resource server awaits getSupported(), so its sync return is compatible.
+  x402Server = new x402ResourceServer(facilitator).register(NETWORK, new ExactEvmScheme());
+  console.log(`🏦 Local x402 facilitator active — settle signer ${account.address}, network ${NETWORK}`);
+} else {
+  facilitatorClient = networkConfig.requiresAuth
+    ? new HTTPFacilitatorClient({ url: FACILITATOR_URL, createAuthHeaders })
+    : new HTTPFacilitatorClient({ url: FACILITATOR_URL });
+  x402Server = new x402ResourceServer(facilitatorClient).register(NETWORK, new ExactEvmScheme());
+}
+
+export { facilitatorClient, x402Server };

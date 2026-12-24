@@ -53,6 +53,16 @@ const PRICED_ENDPOINT_PATTERNS = Object.entries(ENDPOINT_PRICING).map(([path, co
   config,
 }));
 
+// x402-6: Express endpoints that map to on-chain registered receipt services.
+// Only these POST a receipt; amountUsdc is derived from ENDPOINT_PRICING (USD → 6-dec raw).
+const RECORDED_SERVICES = {
+  'POST /api/scam-score': { service: 'scam-score' },
+  'GET /api/agent-intel': { service: 'agent-intel' },
+  'GET /api/trading/signals': { service: 'trading-signals' },
+  'GET /api/social/generate': { service: 'social-generate' },
+  'GET /api/agents/directory/premium': { service: 'agent-directory-premium' },
+};
+
 const app = express();
 const PORT = process.env.X402_SERVER_PORT || 4020;
 
@@ -148,6 +158,21 @@ app.use((req, res, next) => {
     res.on('finish', () => {
       // Only trigger on successful responses for payment-gated endpoints
       if (res.statusCode >= 200 && res.statusCode < 300 && payerAddress) {
+        // x402-6: record the settled payment on-chain via the VPS recorder.
+        // Express is long-lived, so this fire-and-forget lands (unlike Bankr handlers);
+        // it runs after res.finish, adding no client latency. Registered services only.
+        const rec = RECORDED_SERVICES[`${req.method} ${endpoint}`];
+        if (rec) {
+          fetch('https://api.d0xeddev.com/x402/record-receipt', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': process.env.X_RECORDER_TOKEN || process.env.X402_RECORDER_TOKEN || '' },
+            body: JSON.stringify({ service: rec.service, amountUsdc: Math.round(match.config.usdc * 1e6) }),
+            signal: AbortSignal.timeout(20000),
+          }).then(async (r) => {
+            if (r.ok) console.log(`[recorder] ✅ express receipt: ${rec.service}`);
+            else console.warn(`[recorder] ⚠️ HTTP ${r.status}: ${(await r.text().catch(() => '')).slice(0, 160)}`);
+          }).catch((e) => console.warn(`[recorder] ❌ ${rec.service}: ${e.message}`));
+        }
         triggerBurn(payerAddress, match.config.usdc).then((result) => {
           if (result.dryRun) {
             console.log(`[flywheel] DRY RUN x402 burn: ${payerAddress} ${match.config.usdc} USDC (${endpoint})`);
