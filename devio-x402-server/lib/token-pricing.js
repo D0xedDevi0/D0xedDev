@@ -8,7 +8,10 @@ import { JsonRpcProvider, Contract } from 'ethers';
 
 const UNISWAP_V3_POOL_ADDRESS = process.env.UNISWAP_V3_POOL_ADDRESS;
 const USDC_ADDRESS = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USDC on Base Mainnet
+const DEVIO_ADDRESS =
+  process.env.DEVIO_TOKEN_ADDRESS || '0x112fd9bb2f09777cfcadefed92b3935568f20ba3';
 const DECIMALS_ADJUSTMENT = 10 ** 12; // 10^(18-6): DEVIO has 18 decimals, USDC has 6
+const GECKOTERMINAL_POOLS_URL = `https://api.geckoterminal.com/api/v2/networks/base/tokens/${DEVIO_ADDRESS.toLowerCase()}/pools?page=1`;
 
 // Cache price (update every 1 hour)
 let cachedPrice = null;
@@ -56,9 +59,39 @@ async function readPriceFromPool(poolAddress, rpcUrl) {
 }
 
 /**
- * Get current $DEVIO price in USD from Uniswap V3 pool.
- * Falls back to CoinGecko API, then to a hardcoded launch price.
- * @returns {Promise<number>} Price in USD
+ * Read the live DEVIO/USD price from GeckoTerminal pool data.
+ * DEVIO's only live market is Bankr's internal Uniswap-v4 DEVIO/WETH pool
+ * (bytes32 pool id — invisible to v3/Aerodrome factory scans); GeckoTerminal
+ * tracks it. Picks the price field matching DEVIO whether it is base or quote.
+ * @returns {Promise<number|null>} Price in USD, or null when no pool reports one
+ */
+async function readPriceFromGeckoTerminal() {
+  const response = await fetch(GECKOTERMINAL_POOLS_URL, {
+    signal: AbortSignal.timeout(8_000),
+    headers: { accept: 'application/json' },
+  });
+  if (!response.ok) return null;
+  const data = await response.json();
+  for (const pool of data?.data ?? []) {
+    const attrs = pool.attributes ?? {};
+    const baseIsDevio =
+      pool.relationships?.base_token?.data?.id?.toLowerCase() ===
+      `base_${DEVIO_ADDRESS.toLowerCase()}`;
+    const raw = baseIsDevio ? attrs.base_token_price_usd : attrs.quote_token_price_usd;
+    const price = Number(raw);
+    if (Number.isFinite(price) && price > 0) return price;
+  }
+  return null;
+}
+
+/**
+ * Get current $DEVIO price in USD.
+ * Sources in order: env Uniswap V3 pool (on-chain), GeckoTerminal (live Bankr
+ * v4 pool), CoinGecko (unlisted as of Dec 2026; kept in case that changes).
+ * Returns null when no live market is found — never fabricates a price. The
+ * legacy hardcoded $0.0004 launch fallback drifted ~3,900x above the real
+ * market and silently underpriced every DEVIO-denominated calculation.
+ * @returns {Promise<number|null>} Price in USD, or null when unavailable
  */
 export async function getDEVIOPrice() {
   const now = Date.now();
@@ -72,15 +105,26 @@ export async function getDEVIOPrice() {
   if (UNISWAP_V3_POOL_ADDRESS && process.env.BASE_RPC_URL) {
     try {
       const price = await readPriceFromPool(UNISWAP_V3_POOL_ADDRESS, process.env.BASE_RPC_URL);
-
       cachedPrice = { devio_usd: price, timestamp: now };
       return price;
     } catch (err) {
-      console.warn('⚠️ Uniswap price fetch failed, trying CoinGecko fallback...', err.message);
+      console.warn('⚠️ Uniswap price fetch failed, trying GeckoTerminal fallback...', err.message);
     }
   }
 
-  // Method 2: CoinGecko API (public, free)
+  // Method 2: GeckoTerminal (tracks the Bankr v4 DEVIO/WETH pool — the only live market)
+  try {
+    const price = await readPriceFromGeckoTerminal();
+    if (price) {
+      cachedPrice = { devio_usd: price, timestamp: now };
+      return price;
+    }
+    console.warn('⚠️ GeckoTerminal reported no pool price for DEVIO');
+  } catch (err) {
+    console.error('❌ GeckoTerminal fetch failed:', err.message);
+  }
+
+  // Method 3: CoinGecko API (public, free)
   try {
     const response = await fetch(
       'https://api.coingecko.com/api/v3/simple/price?ids=devio&vs_currencies=usd',
@@ -95,21 +139,29 @@ export async function getDEVIOPrice() {
       }
     }
   } catch (err) {
-    console.error('❌ CoinGecko fetch failed, using hardcoded fallback:', err.message);
+    console.error('❌ CoinGecko fetch failed:', err.message);
   }
 
-  // Fallback to initial launch price
-  return 0.0004;
+  // No live market found — fail honestly instead of inventing a number.
+  console.warn('⚠️ DEVIO price unavailable from all sources; returning null');
+  return null;
 }
 
 /**
  * Calculate the $DEVIO amount equivalent to a given USDC amount.
  * @param {number} usdcAmount - Price in USDC (e.g. 0.02)
- * @returns {Promise<number>} Equivalent amount in $DEVIO tokens
+ * @returns {Promise<number|null>} Equivalent amount in $DEVIO tokens, or null
+ *   when no live price exists (callers must fail closed — never guess).
  */
 export async function calculateDEVIOAmount(usdcAmount) {
   const devioPrice = await getDEVIOPrice();
+  if (devioPrice === null) return null;
   return usdcAmount / devioPrice;
+}
+
+/** Format a USD price without losing sub-cent precision. */
+function formatUsd(price) {
+  return price < 1e-4 ? price.toExponential(4) : price.toFixed(6);
 }
 
 /**
@@ -119,6 +171,7 @@ export async function calculateDEVIOAmount(usdcAmount) {
  */
 export async function getPriceDisplay(usdcAmount) {
   const devioPrice = await getDEVIOPrice();
+  if (devioPrice === null) return `${usdcAmount} USDC (DEVIO price unavailable)`;
   const devioAmount = usdcAmount / devioPrice;
-  return `${usdcAmount} USDC or ${devioAmount.toFixed(0)} $DEVIO (@ $${devioPrice.toFixed(6)})`;
+  return `${usdcAmount} USDC or ${devioAmount.toFixed(0)} $DEVIO (@ $${formatUsd(devioPrice)})`;
 }

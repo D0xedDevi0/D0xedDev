@@ -25,7 +25,6 @@ router.get('/pricing/*endpoint', async (req, res) => {
 
   try {
     const devioPrice = await getDEVIOPrice();
-    const devioAmount = pricing.usdc / devioPrice;
 
     res.json({
       status: 'success',
@@ -34,11 +33,14 @@ router.get('/pricing/*endpoint', async (req, res) => {
         description: pricing.description,
         pricing: {
           usdc: { amount: pricing.usdc, symbol: 'USDC' },
-          devio: {
-            amount: Math.ceil(devioAmount), // round up so users always cover the USDC equivalent
-            symbol: 'DEVIO',
-            price: `$${devioPrice.toFixed(6)}`,
-          },
+          devio: devioPrice
+            ? {
+                // round up so users always cover the USDC equivalent
+                amount: Math.ceil(pricing.usdc / devioPrice),
+                symbol: 'DEVIO',
+                price: `$${devioPrice < 1e-4 ? devioPrice.toExponential(4) : devioPrice.toFixed(6)}`,
+              }
+            : { amount: null, symbol: 'DEVIO', price: 'unavailable' },
         },
       },
     });
@@ -79,6 +81,13 @@ router.post('/pay', async (req, res) => {
       verified = await verifyUSDCTransfer(fromAddress, treasuryAddress, String(pricing.usdc), txHash);
     } else {
       const devioAmount = await calculateDEVIOAmount(pricing.usdc);
+      if (devioAmount === null) {
+        // Fail closed: never verify a DEVIO payment against a fabricated price.
+        return res.status(503).json({
+          status: 'error',
+          message: 'DEVIO price unavailable — cannot verify DEVIO payments right now. Please pay in USDC.',
+        });
+      }
       verified = await verifyDEVIOTransfer(fromAddress, treasuryAddress, String(devioAmount), txHash);
     }
 
