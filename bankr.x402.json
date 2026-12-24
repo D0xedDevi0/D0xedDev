@@ -33,7 +33,7 @@
           }
         }
       },
-      "agentAccess": {
+      "agent": {
         "enabled": true
       }
     },
@@ -83,7 +83,7 @@
           }
         }
       },
-      "agentAccess": {
+      "agent": {
         "enabled": true
       }
     },
@@ -130,7 +130,7 @@
           }
         }
       },
-      "agentAccess": {
+      "agent": {
         "enabled": true
       }
     },
@@ -171,7 +171,7 @@
           }
         }
       },
-      "agentAccess": {
+      "agent": {
         "enabled": true
       }
     },
@@ -219,7 +219,7 @@
           }
         }
       },
-      "agentAccess": {
+      "agent": {
         "enabled": true
       }
     }

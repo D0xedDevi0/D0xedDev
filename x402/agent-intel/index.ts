@@ -36,13 +36,23 @@ export default async function handler(req: Request, ctx: any): Promise<Response>
       .catch((err: any) => console.error('askAgent failed:', err?.message ?? err));
   }
 
-  // Fire-and-forget: record on-chain receipt
+  // Awaited: record the on-chain receipt BEFORE returning. The Bankr runtime
+  // drops un-awaited async work once the handler responds (only ctx.askAgent
+  // survives server-side). The recorder broadcasts via cast (~2-6s); the 20s
+  // cap keeps us inside the 30s handler limit. Failure never blocks the reply.
   if (typeof fetch === 'function') {
-    void fetch('https://api.d0xeddev.com/x402/record-receipt', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': process.env.X402_RECORDER_TOKEN || '' },
-      body: JSON.stringify({ service: 'agent-intel', amountUsdc: 50000 }),
-    }).catch(() => {});
+    try {
+      const r = await fetch('https://api.d0xeddev.com/x402/record-receipt', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': process.env.X402_RECORDER_TOKEN || '' },
+        body: JSON.stringify({ service: 'agent-intel', amountUsdc: 50000 }),
+        signal: AbortSignal.timeout(20000),
+      });
+      if (r.ok) console.log('receipt recorded: agent-intel');
+      else console.error('receipt recorder HTTP', r.status, (await r.text().catch(() => '')).slice(0, 200));
+    } catch (e: any) {
+      console.error('receipt record failed: agent-intel', e?.message ?? e);
+    }
   }
 
   return new Response(JSON.stringify({
