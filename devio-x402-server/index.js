@@ -175,7 +175,7 @@ app.use((req, res, next) => {
         if (rec) {
           fetch('https://api.d0xeddev.com/x402/record-receipt', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': process.env.X_RECORDER_TOKEN || process.env.X402_RECORDER_TOKEN || '' },
+            headers: { 'Content-Type': 'application/json', 'X-Recorder-Token': process.env.X402_RECORDER_TOKEN || process.env.X_RECORDER_TOKEN || '' },
             body: JSON.stringify({ service: rec.service, amountUsdc: Math.round(match.config.usdc * 1e6) }),
             signal: AbortSignal.timeout(20000),
           }).then(async (r) => {
