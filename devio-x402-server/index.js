@@ -153,11 +153,21 @@ app.use((req, res, next) => {
   );
 
   if (match) {
-    const payerAddress = req.headers['x-payment-sender'] || req.query?.wallet || null;
-
     res.on('finish', () => {
       // Only trigger on successful responses for payment-gated endpoints
-      if (res.statusCode >= 200 && res.statusCode < 300 && payerAddress) {
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        // x402-6: derive the payer from the settled v2 PAYMENT-RESPONSE header
+        // (base64 JSON), falling back to legacy x-payment-sender / ?wallet=.
+        let payerAddress = req.headers['x-payment-sender'] || req.query?.wallet || null;
+        if (!payerAddress) {
+          const prh = res.getHeader('payment-response');
+          if (prh) {
+            const s = String(prh);
+            try { payerAddress = JSON.parse(Buffer.from(s, 'base64').toString('utf8')).payer || null; }
+            catch { try { payerAddress = JSON.parse(s).payer || null; } catch {} }
+          }
+        }
+        if (!payerAddress) return;
         // x402-6: record the settled payment on-chain via the VPS recorder.
         // Express is long-lived, so this fire-and-forget lands (unlike Bankr handlers);
         // it runs after res.finish, adding no client latency. Registered services only.
