@@ -1,18 +1,44 @@
 {
   "parser": "@typescript-eslint/parser",
-  "plugins": ["@typescript-eslint", "prettier", "react-hooks", "@next/next"],
-  "extends": ["plugin:@typescript-eslint/recommended", "prettier"],
+  "plugins": [
+    "@typescript-eslint",
+    "prettier",
+    "react-hooks",
+    "@next/next"
+  ],
+  "extends": [
+    "plugin:@typescript-eslint/recommended",
+    "prettier"
+  ],
   "rules": {
     "prettier/prettier": "warn",
     "@typescript-eslint/no-explicit-any": "warn",
-    "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
+    "@typescript-eslint/no-unused-vars": [
+      "warn",
+      {
+        "argsIgnorePattern": "^_"
+      }
+    ],
     "react-hooks/rules-of-hooks": "error",
     "react-hooks/exhaustive-deps": "warn"
   },
-  "ignorePatterns": ["node_modules/", ".next/", "dist/", "devio-x402-server/", "devio-contracts/", "ml/", "ecosystem.config.js", "scripts/"],
+  "ignorePatterns": [
+    "node_modules/",
+    ".next/",
+    "dist/",
+    "devio-x402-server/",
+    "devio-contracts/",
+    "ml/",
+    "ecosystem.config.js",
+    "scripts/",
+    "public/yuckyducks/assets/vendor/"
+  ],
   "overrides": [
     {
-      "files": ["*.js", "*.cjs"],
+      "files": [
+        "*.js",
+        "*.cjs"
+      ],
       "rules": {
         "@typescript-eslint/no-var-requires": "off"
       }
