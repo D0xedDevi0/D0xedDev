@@ -100,3 +100,18 @@ downgrade guard). Tests: **96 pass / 0 fail / 2 skipped**.
 `scripts/run-all-tests.sh` → **96 pass / 0 fail / 2 skipped**. Downgrade guard →
 **0 downgrades**. The production deploy builds `npm ci` off these lockfiles
 inside `node:20-bookworm-slim`; the deploy loop is the surviving build gate.
+
+## 2026-12-24 addendum — Python (pip-audit) residual
+
+`pip audit (ml/)` had been red on `main` since at least 2026-12-22 on
+**CVE-2026-92786 / GHSA-fhjh-xqqj-cjf5** — *LightGBM through 4.7.0, out-of-bounds
+write via crafted model file* (CVSS v4 `AV:L/AC:L/PR:N/UI:P`, so: requires
+loading an attacker-supplied model locally). **No fixed release exists yet**
+(OSV `last_affected: 4.7.0`), so there is nothing to bump and the gate could only
+ever stay red. Accepted, scoped, and documented inline in
+`.github/workflows/security-audit.yml` via `--ignore-vuln CVE-2026-92786`.
+
+Why it's acceptable here: `ml/` only loads models trained and stored in-repo
+(`ml/models/`); no user-uploaded or third-party model artifacts are parsed.
+Drop the ignore as soon as LightGBM ships a fix (Dependabot will open the PR on
+`lightgbm`).

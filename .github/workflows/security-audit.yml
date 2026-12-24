@@ -63,4 +63,8 @@ jobs:
         run: pip install pip-audit
 
       - name: Run pip-audit
-        run: pip-audit -r ml/requirements.txt --ignore-vuln PYSEC-2024-277
+        # CVE-2026-92786 / GHSA-fhjh-xqqj-cjf5 (lightgbm <=4.7.0, no fixed release yet):
+        # OOB write when parsing a *crafted* text model file. ml/ only loads models
+        # we train ourselves; no untrusted model files are loaded. Revisit when an
+        # upstream fix ships. See docs/security-residual.md.
+        run: pip-audit -r ml/requirements.txt --ignore-vuln PYSEC-2024-277 --ignore-vuln CVE-2026-92786
