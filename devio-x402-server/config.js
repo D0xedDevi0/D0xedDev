@@ -210,12 +210,12 @@ if (process.env.X402_FACILITATOR === 'local' && process.env.FACILITATOR_PRIVATE_
   const { x402Facilitator } = await import('@x402/core/facilitator');
   const { registerExactEvmScheme } = await import('@x402/evm/exact/facilitator');
   const { toFacilitatorEvmSigner } = await import('@x402/evm');
-  const { createPublicClient, createWalletClient, http } = await import('viem');
+  const { createPublicClient, createWalletClient, http, fallback } = await import('viem');
   const { privateKeyToAccount } = await import('viem/accounts');
   const { base } = await import('viem/chains');
 
   const account = privateKeyToAccount(process.env.FACILITATOR_PRIVATE_KEY.trim());
-  const transport = http(process.env.BASE_RPC_URL || 'https://mainnet.base.org');
+  const transport = fallback((process.env.FACILITATOR_RPC_URL || 'https://mainnet.base.org,https://base-rpc.publicnode.com').split(',').map((u) => http(u.trim())));
   const publicClient = createPublicClient({ chain: base, transport });
   const walletClient = createWalletClient({ account, chain: base, transport });
   const signer = toFacilitatorEvmSigner({ ...publicClient, ...walletClient, address: account.address });
