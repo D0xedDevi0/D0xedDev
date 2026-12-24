@@ -12,7 +12,7 @@ export default async function handler(req: Request, ctx: any): Promise<Response>
   let rows = REGISTRY;
   if (q) {
     rows = rows.filter((a) =>
-      (a.name + ' ' + a.id + ' ' + a.type + ' ' + a.description).toLowerCase().includes(q),
+      (a.name + ' ' + a.id + ' ' + a.type + ' ' + ((a as { description?: string }).description ?? '')).toLowerCase().includes(q),
     );
   }
 

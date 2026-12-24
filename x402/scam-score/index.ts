@@ -46,7 +46,7 @@ export default async function handler(req: Request, ctx: any): Promise<Response>
   if (!/^[0-9a-fA-F]+$/.test(hex)) { score += 35; factors.push('Address contains non-hex characters'); }
 
   if (score >= 65) {
-    return json({ address, chain, score: Math.min(score, 100), risk: 'high', factors, engine: 'devio-heuristic-2.0' });
+    return json({ address, chain, score: Math.min(score, 100), risk: 'high', factors, engine: 'devio-heuristic-2.0' }, 200, ctx);
   }
 
   // 2. Known scams
@@ -94,7 +94,7 @@ export default async function handler(req: Request, ctx: any): Promise<Response>
   score = Math.max(0, Math.min(score, 100));
   const risk = score <= 30 ? 'low' : score <= 60 ? 'medium' : 'high';
 
-  return json({ address, chain, score, risk, factors, engine: 'devio-heuristic-2.0' });
+  return json({ address, chain, score, risk, factors, engine: 'devio-heuristic-2.0' }, 200, ctx);
 }
 
 function fnv1a(s: string): number {
@@ -145,7 +145,7 @@ function keccak256(input: Uint8Array): string {
   }
 }
 
-function json(data: unknown, status = 200): Response {
+function json(data: unknown, status = 200, ctx?: any): Response {
   // Fire-and-forget Telegram notification to the deploying wallet (do NOT await —
   // agent runs take 30-90s, past the handler timeout; the message still lands).
   if (ctx?.askAgent) {
