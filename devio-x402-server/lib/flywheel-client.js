@@ -20,29 +20,70 @@ const FLYWHEEL_ABI = [
   'event FlywheelBurn(address indexed payer, uint256 usdcAmount, uint256 devioBurned, uint256 totalBurned)',
 ];
 
-// ── Config from environment ───────────────────────────────────────────────
+// ── Config from environment ────────────────────────────────────────────────
 const DRY_RUN = process.env.FLYWHEEL_DRY_RUN !== 'false'; // default: true
 const FLYWHEEL_ADDRESS = process.env.DEVIO_FLYWHEEL_ADDRESS || null;
 const PRIVATE_KEY = process.env.FLYWHEEL_WALLET_PRIVATE_KEY || null;
 const RPC_URL = process.env.BASE_RPC_URL || null;
+const USDC_ADDRESS = process.env.DEVIO_USDC_ADDRESS ||
+  '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913'; // USDC on Base Mainnet
 
+// USDC ERC-20 surface needed for flywheel pull-approvals: processBurn pulls its
+// slice via safeTransferFrom(msg.sender), so the wallet must have allowance.
+const USDC_ABI = [
+  'function approve(address spender, uint256 amount) external returns (bool)',
+  'function allowance(address owner, address spender) external view returns (uint256)',
+];
+
+let _signer = null;
 let _contract = null;
+let _usdc = null;
 
 /**
  * Lazily initialises and returns the flywheel contract instance.
  * Returns null if any required env var is missing.
  */
-function getContract() {
-  if (_contract) return _contract;
-  if (!FLYWHEEL_ADDRESS || !PRIVATE_KEY || !RPC_URL) return null;
+function getSigner() {
+  if (_signer) return _signer;
+  if (!PRIVATE_KEY || !RPC_URL) return null;
 
   try {
     const provider = new JsonRpcProvider(RPC_URL);
-    const signer = new Wallet(PRIVATE_KEY, provider);
+    _signer = new Wallet(PRIVATE_KEY, provider);
+    return _signer;
+  } catch (err) {
+    console.error('[flywheel-client] Failed to initialise signer:', err.message);
+    return null;
+  }
+}
+
+function getContract() {
+  if (_contract) return _contract;
+  if (!FLYWHEEL_ADDRESS) return null;
+
+  const signer = getSigner();
+  if (!signer) return null;
+
+  try {
     _contract = new Contract(FLYWHEEL_ADDRESS, FLYWHEEL_ABI, signer);
     return _contract;
   } catch (err) {
     console.error('[flywheel-client] Failed to initialise contract:', err.message);
+    return null;
+  }
+}
+
+function getUsdc() {
+  if (_usdc) return _usdc;
+
+  const signer = getSigner();
+  if (!signer) return null;
+
+  try {
+    _usdc = new Contract(USDC_ADDRESS, USDC_ABI, signer);
+    return _usdc;
+  } catch (err) {
+    console.error('[flywheel-client] Failed to initialise USDC contract:', err.message);
     return null;
   }
 }
@@ -88,6 +129,23 @@ export async function triggerBurn(payerAddress, usdcAmount) {
 
     // Convert human-readable USDC amount to 6-decimal units
     const usdcUnits = parseUnits(usdcAmount.toFixed(6), 6);
+
+    // processBurn pulls its slice via safeTransferFrom(msg.sender). Approve the
+    // exact burn slice on demand (no standing allowance) — same minimal-exposure
+    // pattern the legacy lib/flywheel.js documented.
+    const usdc = getUsdc();
+    if (!usdc) {
+      return { success: false, dryRun: false, error: 'USDC contract initialisation failed' };
+    }
+    const signer = getSigner();
+    const burnBps = BigInt(await contract.burnPercentageBps());
+    const burnSlice = (usdcUnits * burnBps) / 10000n;
+    const allowance = await usdc.allowance(signer.address, FLYWHEEL_ADDRESS);
+    if (allowance < burnSlice) {
+      const approveTx = await usdc.approve(FLYWHEEL_ADDRESS, burnSlice);
+      await approveTx.wait();
+      console.log(`[flywheel-client] USDC approve tx: ${approveTx.hash} (slice ${burnSlice})`);
+    }
 
     console.log(`[flywheel-client] Triggering burn: payer=${payerAddress} usdc=${usdcAmount}`);
     const tx = await contract.processBurn(payerAddress, usdcUnits);
