@@ -23,7 +23,7 @@ const config: HardhatUserConfig = {
   networks: {
     base: {
       type: "http",
-      url: `https://base-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY || ""}`,
+      url: process.env.BASE_RPC_URL || `https://base-mainnet.g.alchemy.com/v2/${process.env.ALCHEMY_API_KEY || ""}`,
       chainId: 8453,
       accounts: process.env.DEVIO_WALLET_KEY ? [process.env.DEVIO_WALLET_KEY] : [],
     },

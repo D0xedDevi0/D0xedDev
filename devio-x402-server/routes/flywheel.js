@@ -7,8 +7,9 @@
  */
 
 import { Router } from 'express';
+import { ethers } from 'ethers';
 import { checkRateLimit } from '../middleware/rate-limit.js';
-import { getFlywheelStats } from '../lib/flywheel.js';
+import { getFlywheelStats } from '../lib/flywheel-client.js';
 
 const router = Router();
 
@@ -29,7 +30,20 @@ router.get('/flywheel/stats', async (req, res) => {
   }
 
   try {
-    const stats = await getFlywheelStats();
+    // flywheel-client returns raw bigints (or null when not deployed/configured) —
+    // format for JSON and keep the frontend's "Coming Soon" contract.
+    const raw = await getFlywheelStats();
+    const stats = raw
+      ? {
+          deployed: true,
+          contractAddress: process.env.DEVIO_FLYWHEEL_ADDRESS,
+          totalUsdcProcessed: ethers.formatUnits(raw.totalUsdcProcessed, 6),
+          totalDevioBurned: ethers.formatEther(raw.totalDevioBurned),
+          burnCount: Number(raw.burnCount),
+          burnPercentageBps: Number(raw.burnPercentageBps),
+          lastBurnTimestamp: Number(raw.lastBurnTimestamp),
+        }
+      : { deployed: false, message: 'Flywheel contract not yet deployed' };
     statsCache = stats;
     statsCacheTs = Date.now();
     res.json(stats);
