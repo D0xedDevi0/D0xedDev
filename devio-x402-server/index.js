@@ -39,6 +39,7 @@ import ethSkillsRoutes from './routes/eth-skills.js';
 import sponsorshipRoutes from './routes/sponsorships.js';
 import nukemListRoutes from './routes/nukem-list.js';
 import nukemAppealRoutes from './routes/nukem-appeals.js';
+import flywheelRoutes from './routes/flywheel.js';
 import { triggerBurn } from './lib/flywheel-client.js';
 import { ENDPOINT_PRICING } from './lib/utils.js';
 
@@ -126,6 +127,8 @@ app.use('/api', paymentRoutes);
 app.use('/api', messageRoutes);
 // Free governance + staking stats — no payment required
 app.use('/api', governanceRoutes);
+// Free on-chain flywheel stats — Coming Soon stub until DEVIO_FLYWHEEL_ADDRESS is set
+app.use('/api', flywheelRoutes);
 // Community showcase — free endpoint, registered before x402 gate
 app.use('/api', showcaseRoutes);
 // Eth-skills free endpoints (GET /api/eth-skills and GET /api/eth-skills/:topic)
