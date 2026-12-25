@@ -43,7 +43,7 @@ refuses to ship a container without the core keys.
 (`/etc/nginx/sites-enabled/api.d0xeddev.com`), prefix-stripped onto `127.0.0.1:4020`:
 
 - `GET|HEAD /x402-api/health`
-- `GET|HEAD /x402-api/api/{hub-data, agent-intel, agents/analytics, agents/directory/premium, collaborations, ml/model-stats, social/analytics, social/generate, tasks, trading/positions, trading/signals}`
+- `GET|HEAD /x402-api/api/{hub-data, agent-intel, agents/analytics, agents/directory/premium, collaborations, ml/model-stats, social/analytics, social/generate, tasks, trading/positions, trading/signals, flywheel/stats}`
 - `GET|HEAD /x402-api/api/{tasks/count, nukem-list}`
 - `POST /x402-api/{api/agents/invoke, api/scam-score, scam-score}`
 
